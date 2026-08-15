@@ -1,0 +1,6 @@
+msg/AckermannNow.idl
+msg/AckermannNow.msg
+msg/MerveCommand.idl
+msg/MerveCommand.msg
+msg/StableGpsPath.idl
+msg/StableGpsPath.msg

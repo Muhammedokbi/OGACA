@@ -1,0 +1,1 @@
+/home/lagaca/MERVE/build/lio_sam/rosidl_generator_rs/lio_sam/rust/build.rs

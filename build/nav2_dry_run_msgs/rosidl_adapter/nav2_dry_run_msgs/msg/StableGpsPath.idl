@@ -1,0 +1,34 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from nav2_dry_run_msgs/msg/StableGpsPath.msg
+// generated code does not contain a copyright notice
+
+#include "sensor_msgs/msg/NavSatFix.idl"
+#include "std_msgs/msg/Header.idl"
+
+module nav2_dry_run_msgs {
+  module msg {
+    @verbatim (language="comment", text=
+      "A complete Nav2 global path converted to WGS84 GPS points." "\n"
+      "This message is published only after the source /plan has remained" "\n"
+      "materially unchanged for the configured stability interval.")
+    struct StableGpsPath {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "Increments only when a materially different stable route is published.")
+      uint32 route_id;
+
+      @verbatim (language="comment", text=
+        "Original Nav2 Path frame, normally \"map\".")
+      string source_frame;
+
+      @verbatim (language="comment", text=
+        "Total 2D length of the source Nav2 path in metres.")
+      double total_length_m;
+
+      @verbatim (language="comment", text=
+        "WGS84 points in the same order as the original Nav2 path.")
+      sequence<sensor_msgs::msg::NavSatFix> points;
+    };
+  };
+};

@@ -1,0 +1,24 @@
+[  2%] Built target nav2_dry_run_msgs__rs
+[  4%] Built target nav2_dry_run_msgs__rosidl_generator_type_description
+[  4%] Built target ament_cmake_python_symlink_nav2_dry_run_msgs
+[  6%] Built target nav2_dry_run_msgs__cpp
+[ 24%] Built target nav2_dry_run_msgs__rosidl_generator_c
+[ 33%] Built target nav2_dry_run_msgs__rosidl_typesupport_introspection_c
+[ 42%] Built target nav2_dry_run_msgs__rosidl_typesupport_cpp
+[ 51%] Built target nav2_dry_run_msgs__rosidl_typesupport_c
+[ 60%] Built target nav2_dry_run_msgs__rosidl_typesupport_fastrtps_cpp
+[ 68%] Built target nav2_dry_run_msgs__rosidl_typesupport_introspection_cpp
+[ 77%] Built target nav2_dry_run_msgs__rosidl_typesupport_fastrtps_c
+[ 77%] Built target nav2_dry_run_msgs
+[ 80%] Built target nav2_dry_run_msgs__py
+[ 86%] Built target nav2_dry_run_msgs__rosidl_generator_py
+[ 95%] Built target nav2_dry_run_msgs_s__rosidl_typesupport_introspection_c
+[ 95%] Built target nav2_dry_run_msgs_s__rosidl_typesupport_c
+[100%] Built target nav2_dry_run_msgs_s__rosidl_typesupport_fastrtps_c
+running egg_info
+writing nav2_dry_run_msgs.egg-info/PKG-INFO
+writing dependency_links to nav2_dry_run_msgs.egg-info/dependency_links.txt
+writing top-level names to nav2_dry_run_msgs.egg-info/top_level.txt
+reading manifest file 'nav2_dry_run_msgs.egg-info/SOURCES.txt'
+writing manifest file 'nav2_dry_run_msgs.egg-info/SOURCES.txt'
+[100%] Built target ament_cmake_python_build_nav2_dry_run_msgs_egg

@@ -1,0 +1,1 @@
+/home/lagaca/MERVE/src/rslidar_msg/msg/RslidarPacket.msg

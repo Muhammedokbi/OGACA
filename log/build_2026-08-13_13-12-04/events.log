@@ -1,0 +1,1038 @@
+[0.000000] (-) TimerEvent: {}
+[0.000330] (lio_sam) JobQueued: {'identifier': 'lio_sam', 'dependencies': OrderedDict()}
+[0.000373] (nav2_dry_run_msgs) JobQueued: {'identifier': 'nav2_dry_run_msgs', 'dependencies': OrderedDict()}
+[0.000397] (rslidar_msg) JobQueued: {'identifier': 'rslidar_msg', 'dependencies': OrderedDict()}
+[0.000416] (nav2_dry_run) JobQueued: {'identifier': 'nav2_dry_run', 'dependencies': OrderedDict({'nav2_dry_run_msgs': '/home/lagaca/MERVE/install/nav2_dry_run_msgs'})}
+[0.000438] (rslidar_sdk) JobQueued: {'identifier': 'rslidar_sdk', 'dependencies': OrderedDict({'rslidar_msg': '/home/lagaca/MERVE/install/rslidar_msg'})}
+[0.000459] (nav2_dry_run_msgs) JobStarted: {'identifier': 'nav2_dry_run_msgs'}
+[0.007420] (rslidar_msg) JobStarted: {'identifier': 'rslidar_msg'}
+[0.009899] (lio_sam) JobStarted: {'identifier': 'lio_sam'}
+[0.012874] (nav2_dry_run_msgs) JobProgress: {'identifier': 'nav2_dry_run_msgs', 'progress': 'cmake'}
+[0.013605] (nav2_dry_run_msgs) JobProgress: {'identifier': 'nav2_dry_run_msgs', 'progress': 'build'}
+[0.013733] (nav2_dry_run_msgs) Command: {'cmd': ['/usr/bin/cmake', '--build', '/home/lagaca/MERVE/build/nav2_dry_run_msgs', '--', '-j20', '-l20'], 'cwd': '/home/lagaca/MERVE/build/nav2_dry_run_msgs', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'BOOST_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/boost-system', 'LANGUAGE': 'en_US:en', 'WM_PROJECT': 'OpenFOAM', 'FOAM_SITE_LIBBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib', 'WM_DIR': '/usr/lib/openfoam/openfoam2312/wmake', 'USER': 'lagaca', 'LC_TIME': 'tr_TR.UTF-8', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'CCACHE_DIR': '/home/lagaca/.ccache', 'XDG_SESSION_TYPE': 'x11', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lagaca', 'CYCLONEDDS_URI': 'file:///home/lagaca/.config/cyclonedds/cyclonedds.xml', 'OLDPWD': '/home/lagaca/MERVE', 'DESKTOP_SESSION': 'ubuntu', 'NVM_BIN': '/home/lagaca/.nvm/versions/node/v22.21.1/bin', 'NVM_INC': '/home/lagaca/.nvm/versions/node/v22.21.1/include/node', 'FOAM_API': '2312', 'WM_PROJECT_DIR': '/usr/lib/openfoam/openfoam2312', 'ROS_PYTHON_VERSION': '3', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'LC_MONETARY': 'tr_TR.UTF-8', 'FOAM_ETC': '/usr/lib/openfoam/openfoam2312/etc', 'WM_COMPILE_OPTION': 'Opt', 'DBUS_STARTER_BUS_TYPE': 'session', 'SYSTEMD_EXEC_PID': '3452', 'GSM_SKIP_SSH_AGENT_WORKAROUND': 'true', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'COLORTERM': 'truecolor', 'ADIOS2_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/ADIOS2-2.9.2', 'FOAM_SITE_APPBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin', 'FOAM_USER_LIBBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib', 'NVM_DIR': '/home/lagaca/.nvm', 'DEBUGINFOD_URLS': 'https://debuginfod.ubuntu.com', 'COLCON_PREFIX_PATH': '/home/lagaca/MERVE/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lagaca', 'FOAM_APP': '/usr/lib/openfoam/openfoam2312/applications', 'MPI_ARCH_PATH': '/usr/lib/x86_64-linux-gnu/openmpi', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'WM_PRECISION_OPTION': 'DP', 'MEMORY_PRESSURE_WATCH': '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/app-gnome\\x2dsession\\x2dmanager.slice/gnome-session-manager@ubuntu.service/memory.pressure', 'XDG_SESSION_CLASS': 'user', 'USERNAME': 'lagaca', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'WM_COMPILER_TYPE': 'system', 'FOAM_MPI': 'sys-openmpi', 'WINDOWPATH': '2', 'WM_COMPILER_LIB_ARCH': '64', 'PATH': '/usr/lib/x86_64-linux-gnu/openmpi/bin:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/bin:/usr/lib/openfoam/openfoam2312/wmake:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/home/lagaca/.nvm/versions/node/v22.21.1/bin:/home/lagaca/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/lagaca/flutter/bin:/usr/local/go/bin:/home/lagaca/go/bin', 'SESSION_MANAGER': 'local/lagaca:@/tmp/.ICE-unix/3452,unix/lagaca:/tmp/.ICE-unix/3452', 'XDG_MENU_PREFIX': 'gnome-', 'CGAL_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/cgal-system', 'LC_ADDRESS': 'tr_TR.UTF-8', 'GNOME_TERMINAL_SCREEN': '/org/gnome/Terminal/screen/3b6be764_bdb2_4d67_9706_79f17fb39e8b', 'FOAM_UTILITIES': '/usr/lib/openfoam/openfoam2312/applications/utilities', 'FOAM_SRC': '/usr/lib/openfoam/openfoam2312/src', 'SCOTCH_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64GccDPInt32/scotch-system', 'XDG_RUNTIME_DIR': '/run/user/1000', 'FOAM_USER_APPBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin', 'WM_OPTIONS': 'linux64GccDPInt32Opt', 'WM_PROJECT_VERSION': 'v2312', 'DISPLAY': ':1', 'FFTW_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/fftw-system', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'tr_TR.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_cyclonedds_cpp', 'XMODIFIERS': '@im=ibus', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'GNOME_TERMINAL_SERVICE': ':1.110', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'WM_ARCH': 'linux64', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LC_NAME': 'tr_TR.UTF-8', 'FOAM_LIBBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib', 'GOPATH': '/home/lagaca/go', 'QT_ACCESSIBILITY': '1', 'CXX': '/usr/lib/ccache/g++', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'LC_MEASUREMENT': 'tr_TR.UTF-8', 'WM_COMPILER': 'Gcc', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'tr_TR.UTF-8', 'WM_PROJECT_USER_DIR': '/home/lagaca/OpenFOAM/lagaca-v2312', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/lagaca/MERVE/build/nav2_dry_run_msgs', 'FOAM_TUTORIALS': '/usr/lib/openfoam/openfoam2312/tutorials', 'LC_ALL': 'en_US.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'WM_MPLIB': 'SYSTEMOPENMPI', 'WM_LABEL_SIZE': '32', 'NVM_CD_FLAGS': '', 'DBUS_STARTER_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/home/lagaca/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'FOAM_RUN': '/home/lagaca/OpenFOAM/lagaca-v2312/run', 'WM_THIRD_PARTY_DIR': '/usr/lib/openfoam/openfoam2312/ThirdParty', 'QTWEBENGINE_DICTIONARIES_PATH': '/usr/share/hunspell-bdic/', 'PYTHONPATH': '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/build/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'LC_NUMERIC': 'tr_TR.UTF-8', 'LC_PAPER': 'tr_TR.UTF-8', 'WM_LABEL_OPTION': 'Int32', 'FOAM_SOLVERS': '/usr/lib/openfoam/openfoam2312/applications/solvers', 'CC': '/usr/lib/ccache/gcc', 'COLCON': '1', 'MEMORY_PRESSURE_WRITE': 'c29tZSAyMDAwMDAgMjAwMDAwMAA=', 'FOAM_APPBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin', 'VTE_VERSION': '7600', 'CMAKE_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy'}), 'shell': False}
+[0.015296] (rslidar_msg) JobProgress: {'identifier': 'rslidar_msg', 'progress': 'cmake'}
+[0.015604] (rslidar_msg) JobProgress: {'identifier': 'rslidar_msg', 'progress': 'build'}
+[0.015911] (rslidar_msg) Command: {'cmd': ['/usr/bin/cmake', '--build', '/home/lagaca/MERVE/build/rslidar_msg', '--', '-j20', '-l20'], 'cwd': '/home/lagaca/MERVE/build/rslidar_msg', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'BOOST_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/boost-system', 'LANGUAGE': 'en_US:en', 'WM_PROJECT': 'OpenFOAM', 'FOAM_SITE_LIBBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib', 'WM_DIR': '/usr/lib/openfoam/openfoam2312/wmake', 'USER': 'lagaca', 'LC_TIME': 'tr_TR.UTF-8', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'CCACHE_DIR': '/home/lagaca/.ccache', 'XDG_SESSION_TYPE': 'x11', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lagaca', 'CYCLONEDDS_URI': 'file:///home/lagaca/.config/cyclonedds/cyclonedds.xml', 'OLDPWD': '/home/lagaca/MERVE', 'DESKTOP_SESSION': 'ubuntu', 'NVM_BIN': '/home/lagaca/.nvm/versions/node/v22.21.1/bin', 'NVM_INC': '/home/lagaca/.nvm/versions/node/v22.21.1/include/node', 'FOAM_API': '2312', 'WM_PROJECT_DIR': '/usr/lib/openfoam/openfoam2312', 'ROS_PYTHON_VERSION': '3', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'LC_MONETARY': 'tr_TR.UTF-8', 'FOAM_ETC': '/usr/lib/openfoam/openfoam2312/etc', 'WM_COMPILE_OPTION': 'Opt', 'DBUS_STARTER_BUS_TYPE': 'session', 'SYSTEMD_EXEC_PID': '3452', 'GSM_SKIP_SSH_AGENT_WORKAROUND': 'true', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'COLORTERM': 'truecolor', 'ADIOS2_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/ADIOS2-2.9.2', 'FOAM_SITE_APPBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin', 'FOAM_USER_LIBBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib', 'NVM_DIR': '/home/lagaca/.nvm', 'DEBUGINFOD_URLS': 'https://debuginfod.ubuntu.com', 'COLCON_PREFIX_PATH': '/home/lagaca/MERVE/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lagaca', 'FOAM_APP': '/usr/lib/openfoam/openfoam2312/applications', 'MPI_ARCH_PATH': '/usr/lib/x86_64-linux-gnu/openmpi', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'WM_PRECISION_OPTION': 'DP', 'MEMORY_PRESSURE_WATCH': '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/app-gnome\\x2dsession\\x2dmanager.slice/gnome-session-manager@ubuntu.service/memory.pressure', 'XDG_SESSION_CLASS': 'user', 'USERNAME': 'lagaca', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'WM_COMPILER_TYPE': 'system', 'FOAM_MPI': 'sys-openmpi', 'WINDOWPATH': '2', 'WM_COMPILER_LIB_ARCH': '64', 'PATH': '/usr/lib/x86_64-linux-gnu/openmpi/bin:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/bin:/usr/lib/openfoam/openfoam2312/wmake:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/home/lagaca/.nvm/versions/node/v22.21.1/bin:/home/lagaca/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/lagaca/flutter/bin:/usr/local/go/bin:/home/lagaca/go/bin', 'SESSION_MANAGER': 'local/lagaca:@/tmp/.ICE-unix/3452,unix/lagaca:/tmp/.ICE-unix/3452', 'XDG_MENU_PREFIX': 'gnome-', 'CGAL_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/cgal-system', 'LC_ADDRESS': 'tr_TR.UTF-8', 'GNOME_TERMINAL_SCREEN': '/org/gnome/Terminal/screen/3b6be764_bdb2_4d67_9706_79f17fb39e8b', 'FOAM_UTILITIES': '/usr/lib/openfoam/openfoam2312/applications/utilities', 'FOAM_SRC': '/usr/lib/openfoam/openfoam2312/src', 'SCOTCH_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64GccDPInt32/scotch-system', 'XDG_RUNTIME_DIR': '/run/user/1000', 'FOAM_USER_APPBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin', 'WM_OPTIONS': 'linux64GccDPInt32Opt', 'WM_PROJECT_VERSION': 'v2312', 'DISPLAY': ':1', 'FFTW_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/fftw-system', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'tr_TR.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_cyclonedds_cpp', 'XMODIFIERS': '@im=ibus', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'GNOME_TERMINAL_SERVICE': ':1.110', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'WM_ARCH': 'linux64', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LC_NAME': 'tr_TR.UTF-8', 'FOAM_LIBBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib', 'GOPATH': '/home/lagaca/go', 'QT_ACCESSIBILITY': '1', 'CXX': '/usr/lib/ccache/g++', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'LC_MEASUREMENT': 'tr_TR.UTF-8', 'WM_COMPILER': 'Gcc', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'tr_TR.UTF-8', 'WM_PROJECT_USER_DIR': '/home/lagaca/OpenFOAM/lagaca-v2312', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/lagaca/MERVE/build/rslidar_msg', 'FOAM_TUTORIALS': '/usr/lib/openfoam/openfoam2312/tutorials', 'LC_ALL': 'en_US.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'WM_MPLIB': 'SYSTEMOPENMPI', 'WM_LABEL_SIZE': '32', 'NVM_CD_FLAGS': '', 'DBUS_STARTER_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/home/lagaca/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'FOAM_RUN': '/home/lagaca/OpenFOAM/lagaca-v2312/run', 'WM_THIRD_PARTY_DIR': '/usr/lib/openfoam/openfoam2312/ThirdParty', 'QTWEBENGINE_DICTIONARIES_PATH': '/usr/share/hunspell-bdic/', 'PYTHONPATH': '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/build/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'LC_NUMERIC': 'tr_TR.UTF-8', 'LC_PAPER': 'tr_TR.UTF-8', 'WM_LABEL_OPTION': 'Int32', 'FOAM_SOLVERS': '/usr/lib/openfoam/openfoam2312/applications/solvers', 'CC': '/usr/lib/ccache/gcc', 'COLCON': '1', 'MEMORY_PRESSURE_WRITE': 'c29tZSAyMDAwMDAgMjAwMDAwMAA=', 'FOAM_APPBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin', 'VTE_VERSION': '7600', 'CMAKE_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy'}), 'shell': False}
+[0.017795] (lio_sam) JobProgress: {'identifier': 'lio_sam', 'progress': 'cmake'}
+[0.018611] (lio_sam) Command: {'cmd': ['/usr/bin/cmake', '/home/lagaca/MERVE/src/LIO-SAM-ROS2', '-DCMAKE_INSTALL_PREFIX=/home/lagaca/MERVE/install/lio_sam'], 'cwd': '/home/lagaca/MERVE/build/lio_sam', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'BOOST_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/boost-system', 'LANGUAGE': 'en_US:en', 'WM_PROJECT': 'OpenFOAM', 'FOAM_SITE_LIBBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib', 'WM_DIR': '/usr/lib/openfoam/openfoam2312/wmake', 'USER': 'lagaca', 'LC_TIME': 'tr_TR.UTF-8', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'CCACHE_DIR': '/home/lagaca/.ccache', 'XDG_SESSION_TYPE': 'x11', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lagaca', 'CYCLONEDDS_URI': 'file:///home/lagaca/.config/cyclonedds/cyclonedds.xml', 'OLDPWD': '/home/lagaca/MERVE', 'DESKTOP_SESSION': 'ubuntu', 'NVM_BIN': '/home/lagaca/.nvm/versions/node/v22.21.1/bin', 'NVM_INC': '/home/lagaca/.nvm/versions/node/v22.21.1/include/node', 'FOAM_API': '2312', 'WM_PROJECT_DIR': '/usr/lib/openfoam/openfoam2312', 'ROS_PYTHON_VERSION': '3', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'LC_MONETARY': 'tr_TR.UTF-8', 'FOAM_ETC': '/usr/lib/openfoam/openfoam2312/etc', 'WM_COMPILE_OPTION': 'Opt', 'DBUS_STARTER_BUS_TYPE': 'session', 'SYSTEMD_EXEC_PID': '3452', 'GSM_SKIP_SSH_AGENT_WORKAROUND': 'true', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'COLORTERM': 'truecolor', 'ADIOS2_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/ADIOS2-2.9.2', 'FOAM_SITE_APPBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin', 'FOAM_USER_LIBBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib', 'NVM_DIR': '/home/lagaca/.nvm', 'DEBUGINFOD_URLS': 'https://debuginfod.ubuntu.com', 'COLCON_PREFIX_PATH': '/home/lagaca/MERVE/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lagaca', 'FOAM_APP': '/usr/lib/openfoam/openfoam2312/applications', 'MPI_ARCH_PATH': '/usr/lib/x86_64-linux-gnu/openmpi', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'WM_PRECISION_OPTION': 'DP', 'MEMORY_PRESSURE_WATCH': '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/app-gnome\\x2dsession\\x2dmanager.slice/gnome-session-manager@ubuntu.service/memory.pressure', 'XDG_SESSION_CLASS': 'user', 'USERNAME': 'lagaca', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'WM_COMPILER_TYPE': 'system', 'FOAM_MPI': 'sys-openmpi', 'WINDOWPATH': '2', 'WM_COMPILER_LIB_ARCH': '64', 'PATH': '/usr/lib/x86_64-linux-gnu/openmpi/bin:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/bin:/usr/lib/openfoam/openfoam2312/wmake:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/home/lagaca/.nvm/versions/node/v22.21.1/bin:/home/lagaca/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/lagaca/flutter/bin:/usr/local/go/bin:/home/lagaca/go/bin', 'SESSION_MANAGER': 'local/lagaca:@/tmp/.ICE-unix/3452,unix/lagaca:/tmp/.ICE-unix/3452', 'XDG_MENU_PREFIX': 'gnome-', 'CGAL_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/cgal-system', 'LC_ADDRESS': 'tr_TR.UTF-8', 'GNOME_TERMINAL_SCREEN': '/org/gnome/Terminal/screen/3b6be764_bdb2_4d67_9706_79f17fb39e8b', 'FOAM_UTILITIES': '/usr/lib/openfoam/openfoam2312/applications/utilities', 'FOAM_SRC': '/usr/lib/openfoam/openfoam2312/src', 'SCOTCH_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64GccDPInt32/scotch-system', 'XDG_RUNTIME_DIR': '/run/user/1000', 'FOAM_USER_APPBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin', 'WM_OPTIONS': 'linux64GccDPInt32Opt', 'WM_PROJECT_VERSION': 'v2312', 'DISPLAY': ':1', 'FFTW_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/fftw-system', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'tr_TR.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_cyclonedds_cpp', 'XMODIFIERS': '@im=ibus', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'GNOME_TERMINAL_SERVICE': ':1.110', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'WM_ARCH': 'linux64', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LC_NAME': 'tr_TR.UTF-8', 'FOAM_LIBBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib', 'GOPATH': '/home/lagaca/go', 'QT_ACCESSIBILITY': '1', 'CXX': '/usr/lib/ccache/g++', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'LC_MEASUREMENT': 'tr_TR.UTF-8', 'WM_COMPILER': 'Gcc', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'tr_TR.UTF-8', 'WM_PROJECT_USER_DIR': '/home/lagaca/OpenFOAM/lagaca-v2312', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/lagaca/MERVE/build/lio_sam', 'FOAM_TUTORIALS': '/usr/lib/openfoam/openfoam2312/tutorials', 'LC_ALL': 'en_US.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'WM_MPLIB': 'SYSTEMOPENMPI', 'WM_LABEL_SIZE': '32', 'NVM_CD_FLAGS': '', 'DBUS_STARTER_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/home/lagaca/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'FOAM_RUN': '/home/lagaca/OpenFOAM/lagaca-v2312/run', 'WM_THIRD_PARTY_DIR': '/usr/lib/openfoam/openfoam2312/ThirdParty', 'QTWEBENGINE_DICTIONARIES_PATH': '/usr/share/hunspell-bdic/', 'PYTHONPATH': '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/build/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'LC_NUMERIC': 'tr_TR.UTF-8', 'LC_PAPER': 'tr_TR.UTF-8', 'WM_LABEL_OPTION': 'Int32', 'FOAM_SOLVERS': '/usr/lib/openfoam/openfoam2312/applications/solvers', 'CC': '/usr/lib/ccache/gcc', 'COLCON': '1', 'MEMORY_PRESSURE_WRITE': 'c29tZSAyMDAwMDAgMjAwMDAwMAA=', 'FOAM_APPBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin', 'VTE_VERSION': '7600', 'CMAKE_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy'}), 'shell': False}
+[0.029847] (lio_sam) StdoutLine: {'line': b'-- Found ament_cmake: 2.5.6 (/opt/ros/jazzy/share/ament_cmake/cmake)\n'}
+[0.060062] (nav2_dry_run_msgs) StdoutLine: {'line': b'[  2%] Built target nav2_dry_run_msgs__rosidl_generator_type_description\n'}
+[0.061149] (rslidar_msg) StdoutLine: {'line': b'[  2%] Built target rslidar_msg__rosidl_generator_type_description\n'}
+[0.061791] (rslidar_msg) StdoutLine: {'line': b'[  5%] Built target rslidar_msg__rs\n'}
+[0.063599] (nav2_dry_run_msgs) StdoutLine: {'line': b'[  4%] Built target nav2_dry_run_msgs__rs\n'}
+[0.067979] (nav2_dry_run_msgs) StdoutLine: {'line': b'[  4%] Built target ament_cmake_python_symlink_nav2_dry_run_msgs\n'}
+[0.069701] (rslidar_msg) StdoutLine: {'line': b'[  5%] Built target ament_cmake_python_symlink_rslidar_msg\n'}
+[0.075383] (rslidar_msg) StdoutLine: {'line': b'[ 20%] Built target rslidar_msg__rosidl_generator_c\n'}
+[0.078374] (rslidar_msg) StdoutLine: {'line': b'[ 22%] Built target rslidar_msg__cpp\n'}
+[0.079177] (nav2_dry_run_msgs) StdoutLine: {'line': b'[  6%] Built target nav2_dry_run_msgs__cpp\n'}
+[0.079813] (nav2_dry_run_msgs) StdoutLine: {'line': b'[ 24%] Built target nav2_dry_run_msgs__rosidl_generator_c\n'}
+[0.095451] (rslidar_msg) StdoutLine: {'line': b'[ 31%] Built target rslidar_msg__rosidl_typesupport_introspection_c\n'}
+[0.097040] (rslidar_msg) StdoutLine: {'line': b'[ 40%] Built target rslidar_msg__rosidl_typesupport_fastrtps_c\n'}
+[0.099477] (-) TimerEvent: {}
+[0.099998] (rslidar_msg) StdoutLine: {'line': b'[ 48%] Built target rslidar_msg__rosidl_typesupport_c\n'}
+[0.101884] (rslidar_msg) StdoutLine: {'line': b'[ 57%] Built target rslidar_msg__rosidl_typesupport_introspection_cpp\n'}
+[0.102199] (rslidar_msg) StdoutLine: {'line': b'[ 65%] Built target rslidar_msg__rosidl_typesupport_cpp\n'}
+[0.103854] (nav2_dry_run_msgs) StdoutLine: {'line': b'[ 33%] Built target nav2_dry_run_msgs__rosidl_typesupport_fastrtps_c\n'}
+[0.104062] (nav2_dry_run_msgs) StdoutLine: {'line': b'[ 42%] Built target nav2_dry_run_msgs__rosidl_typesupport_introspection_c\n'}
+[0.104659] (nav2_dry_run_msgs) StdoutLine: {'line': b'[ 51%] Built target nav2_dry_run_msgs__rosidl_typesupport_c\n'}
+[0.107612] (rslidar_msg) StdoutLine: {'line': b'[ 74%] Built target rslidar_msg__rosidl_typesupport_fastrtps_cpp\n'}
+[0.107878] (nav2_dry_run_msgs) StdoutLine: {'line': b'[ 60%] Built target nav2_dry_run_msgs__rosidl_typesupport_introspection_cpp\n'}
+[0.109301] (nav2_dry_run_msgs) StdoutLine: {'line': b'[ 68%] Built target nav2_dry_run_msgs__rosidl_typesupport_cpp\n'}
+[0.110816] (nav2_dry_run_msgs) StdoutLine: {'line': b'[ 77%] Built target nav2_dry_run_msgs__rosidl_typesupport_fastrtps_cpp\n'}
+[0.118641] (lio_sam) StdoutLine: {'line': b'-- Override CMake install command with custom implementation using symlinks instead of copying resources\n'}
+[0.127850] (lio_sam) StdoutLine: {'line': b'-- Found rosidl_default_generators: 1.6.1 (/opt/ros/jazzy/share/rosidl_default_generators/cmake)\n'}
+[0.130871] (rslidar_msg) StdoutLine: {'line': b'[ 74%] Built target rslidar_msg\n'}
+[0.131327] (lio_sam) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c\n'}
+[0.132945] (nav2_dry_run_msgs) StdoutLine: {'line': b'[ 77%] Built target nav2_dry_run_msgs\n'}
+[0.151747] (rslidar_msg) StdoutLine: {'line': b'[ 77%] Built target rslidar_msg__py\n'}
+[0.154515] (nav2_dry_run_msgs) StdoutLine: {'line': b'[ 80%] Built target nav2_dry_run_msgs__py\n'}
+[0.171304] (lio_sam) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp\n'}
+[0.175150] (rslidar_msg) StdoutLine: {'line': b'[ 82%] Built target rslidar_msg__rosidl_generator_py\n'}
+[0.182675] (nav2_dry_run_msgs) StdoutLine: {'line': b'[ 86%] Built target nav2_dry_run_msgs__rosidl_generator_py\n'}
+[0.192717] (rslidar_msg) StdoutLine: {'line': b'[ 88%] Built target rslidar_msg_s__rosidl_typesupport_fastrtps_c\n'}
+[0.198925] (rslidar_msg) StdoutLine: {'line': b'[ 94%] Built target rslidar_msg_s__rosidl_typesupport_c\n'}
+[0.199552] (-) TimerEvent: {}
+[0.200714] (nav2_dry_run_msgs) StdoutLine: {'line': b'[ 91%] Built target nav2_dry_run_msgs_s__rosidl_typesupport_introspection_c\n'}
+[0.200930] (nav2_dry_run_msgs) StdoutLine: {'line': b'[ 95%] Built target nav2_dry_run_msgs_s__rosidl_typesupport_fastrtps_c\n'}
+[0.201174] (rslidar_msg) StdoutLine: {'line': b'[100%] Built target rslidar_msg_s__rosidl_typesupport_introspection_c\n'}
+[0.205527] (nav2_dry_run_msgs) StdoutLine: {'line': b'[100%] Built target nav2_dry_run_msgs_s__rosidl_typesupport_c\n'}
+[0.214671] (lio_sam) StdoutLine: {'line': b'-- Found rosidl_adapter: 4.6.9 (/opt/ros/jazzy/share/rosidl_adapter/cmake)\n'}
+[0.217294] (lio_sam) StdoutLine: {'line': b'-- Found rclcpp: 28.1.21 (/opt/ros/jazzy/share/rclcpp/cmake)\n'}
+[0.288544] (lio_sam) StdoutLine: {'line': b'-- Found rmw_implementation_cmake: 7.3.3 (/opt/ros/jazzy/share/rmw_implementation_cmake/cmake)\n'}
+[0.289081] (rslidar_msg) StdoutLine: {'line': b'running egg_info\n'}
+[0.290011] (lio_sam) StdoutLine: {'line': b'-- Found rmw_cyclonedds_cpp: 2.2.3 (/opt/ros/jazzy/share/rmw_cyclonedds_cpp/cmake)\n'}
+[0.296764] (nav2_dry_run_msgs) StdoutLine: {'line': b'running egg_info\n'}
+[0.299632] (-) TimerEvent: {}
+[0.310188] (rslidar_msg) StdoutLine: {'line': b'writing rslidar_msg.egg-info/PKG-INFO\n'}
+[0.310395] (rslidar_msg) StdoutLine: {'line': b'writing dependency_links to rslidar_msg.egg-info/dependency_links.txt\n'}
+[0.310533] (rslidar_msg) StdoutLine: {'line': b'writing top-level names to rslidar_msg.egg-info/top_level.txt\n'}
+[0.313658] (lio_sam) StdoutLine: {'line': b"-- Using RMW implementation 'rmw_cyclonedds_cpp' as default\n"}
+[0.319631] (nav2_dry_run_msgs) StdoutLine: {'line': b'writing nav2_dry_run_msgs.egg-info/PKG-INFO\n'}
+[0.319871] (nav2_dry_run_msgs) StdoutLine: {'line': b'writing dependency_links to nav2_dry_run_msgs.egg-info/dependency_links.txt\n'}
+[0.320032] (nav2_dry_run_msgs) StdoutLine: {'line': b'writing top-level names to nav2_dry_run_msgs.egg-info/top_level.txt\n'}
+[0.377311] (rslidar_msg) StdoutLine: {'line': b"reading manifest file 'rslidar_msg.egg-info/SOURCES.txt'\n"}
+[0.378110] (rslidar_msg) StdoutLine: {'line': b"writing manifest file 'rslidar_msg.egg-info/SOURCES.txt'\n"}
+[0.383453] (lio_sam) StdoutLine: {'line': b'-- Found rclpy: 7.1.11 (/opt/ros/jazzy/share/rclpy/cmake)\n'}
+[0.383694] (lio_sam) StdoutLine: {'line': b'-- Found cv_bridge: 4.1.0 (/opt/ros/jazzy/share/cv_bridge/cmake)\n'}
+[0.387378] (nav2_dry_run_msgs) StdoutLine: {'line': b"reading manifest file 'nav2_dry_run_msgs.egg-info/SOURCES.txt'\n"}
+[0.387926] (nav2_dry_run_msgs) StdoutLine: {'line': b"writing manifest file 'nav2_dry_run_msgs.egg-info/SOURCES.txt'\n"}
+[0.399736] (-) TimerEvent: {}
+[0.407126] (rslidar_msg) StdoutLine: {'line': b'[100%] Built target ament_cmake_python_build_rslidar_msg_egg\n'}
+[0.414421] (nav2_dry_run_msgs) StdoutLine: {'line': b'[100%] Built target ament_cmake_python_build_nav2_dry_run_msgs_egg\n'}
+[0.418668] (rslidar_msg) CommandEnded: {'returncode': 0}
+[0.419068] (rslidar_msg) JobProgress: {'identifier': 'rslidar_msg', 'progress': 'install'}
+[0.427120] (rslidar_msg) Command: {'cmd': ['/usr/bin/cmake', '--install', '/home/lagaca/MERVE/build/rslidar_msg'], 'cwd': '/home/lagaca/MERVE/build/rslidar_msg', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'BOOST_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/boost-system', 'LANGUAGE': 'en_US:en', 'WM_PROJECT': 'OpenFOAM', 'FOAM_SITE_LIBBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib', 'WM_DIR': '/usr/lib/openfoam/openfoam2312/wmake', 'USER': 'lagaca', 'LC_TIME': 'tr_TR.UTF-8', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'CCACHE_DIR': '/home/lagaca/.ccache', 'XDG_SESSION_TYPE': 'x11', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lagaca', 'CYCLONEDDS_URI': 'file:///home/lagaca/.config/cyclonedds/cyclonedds.xml', 'OLDPWD': '/home/lagaca/MERVE', 'DESKTOP_SESSION': 'ubuntu', 'NVM_BIN': '/home/lagaca/.nvm/versions/node/v22.21.1/bin', 'NVM_INC': '/home/lagaca/.nvm/versions/node/v22.21.1/include/node', 'FOAM_API': '2312', 'WM_PROJECT_DIR': '/usr/lib/openfoam/openfoam2312', 'ROS_PYTHON_VERSION': '3', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'LC_MONETARY': 'tr_TR.UTF-8', 'FOAM_ETC': '/usr/lib/openfoam/openfoam2312/etc', 'WM_COMPILE_OPTION': 'Opt', 'DBUS_STARTER_BUS_TYPE': 'session', 'SYSTEMD_EXEC_PID': '3452', 'GSM_SKIP_SSH_AGENT_WORKAROUND': 'true', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'COLORTERM': 'truecolor', 'ADIOS2_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/ADIOS2-2.9.2', 'FOAM_SITE_APPBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin', 'FOAM_USER_LIBBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib', 'NVM_DIR': '/home/lagaca/.nvm', 'DEBUGINFOD_URLS': 'https://debuginfod.ubuntu.com', 'COLCON_PREFIX_PATH': '/home/lagaca/MERVE/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lagaca', 'FOAM_APP': '/usr/lib/openfoam/openfoam2312/applications', 'MPI_ARCH_PATH': '/usr/lib/x86_64-linux-gnu/openmpi', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'WM_PRECISION_OPTION': 'DP', 'MEMORY_PRESSURE_WATCH': '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/app-gnome\\x2dsession\\x2dmanager.slice/gnome-session-manager@ubuntu.service/memory.pressure', 'XDG_SESSION_CLASS': 'user', 'USERNAME': 'lagaca', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'WM_COMPILER_TYPE': 'system', 'FOAM_MPI': 'sys-openmpi', 'WINDOWPATH': '2', 'WM_COMPILER_LIB_ARCH': '64', 'PATH': '/usr/lib/x86_64-linux-gnu/openmpi/bin:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/bin:/usr/lib/openfoam/openfoam2312/wmake:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/home/lagaca/.nvm/versions/node/v22.21.1/bin:/home/lagaca/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/lagaca/flutter/bin:/usr/local/go/bin:/home/lagaca/go/bin', 'SESSION_MANAGER': 'local/lagaca:@/tmp/.ICE-unix/3452,unix/lagaca:/tmp/.ICE-unix/3452', 'XDG_MENU_PREFIX': 'gnome-', 'CGAL_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/cgal-system', 'LC_ADDRESS': 'tr_TR.UTF-8', 'GNOME_TERMINAL_SCREEN': '/org/gnome/Terminal/screen/3b6be764_bdb2_4d67_9706_79f17fb39e8b', 'FOAM_UTILITIES': '/usr/lib/openfoam/openfoam2312/applications/utilities', 'FOAM_SRC': '/usr/lib/openfoam/openfoam2312/src', 'SCOTCH_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64GccDPInt32/scotch-system', 'XDG_RUNTIME_DIR': '/run/user/1000', 'FOAM_USER_APPBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin', 'WM_OPTIONS': 'linux64GccDPInt32Opt', 'WM_PROJECT_VERSION': 'v2312', 'DISPLAY': ':1', 'FFTW_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/fftw-system', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'tr_TR.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_cyclonedds_cpp', 'XMODIFIERS': '@im=ibus', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'GNOME_TERMINAL_SERVICE': ':1.110', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'WM_ARCH': 'linux64', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LC_NAME': 'tr_TR.UTF-8', 'FOAM_LIBBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib', 'GOPATH': '/home/lagaca/go', 'QT_ACCESSIBILITY': '1', 'CXX': '/usr/lib/ccache/g++', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'LC_MEASUREMENT': 'tr_TR.UTF-8', 'WM_COMPILER': 'Gcc', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'tr_TR.UTF-8', 'WM_PROJECT_USER_DIR': '/home/lagaca/OpenFOAM/lagaca-v2312', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/lagaca/MERVE/build/rslidar_msg', 'FOAM_TUTORIALS': '/usr/lib/openfoam/openfoam2312/tutorials', 'LC_ALL': 'en_US.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'WM_MPLIB': 'SYSTEMOPENMPI', 'WM_LABEL_SIZE': '32', 'NVM_CD_FLAGS': '', 'DBUS_STARTER_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/home/lagaca/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'FOAM_RUN': '/home/lagaca/OpenFOAM/lagaca-v2312/run', 'WM_THIRD_PARTY_DIR': '/usr/lib/openfoam/openfoam2312/ThirdParty', 'QTWEBENGINE_DICTIONARIES_PATH': '/usr/share/hunspell-bdic/', 'PYTHONPATH': '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/build/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'LC_NUMERIC': 'tr_TR.UTF-8', 'LC_PAPER': 'tr_TR.UTF-8', 'WM_LABEL_OPTION': 'Int32', 'FOAM_SOLVERS': '/usr/lib/openfoam/openfoam2312/applications/solvers', 'CC': '/usr/lib/ccache/gcc', 'COLCON': '1', 'MEMORY_PRESSURE_WRITE': 'c29tZSAyMDAwMDAgMjAwMDAwMAA=', 'FOAM_APPBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin', 'VTE_VERSION': '7600', 'CMAKE_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy'}), 'shell': False}
+[0.428101] (nav2_dry_run_msgs) CommandEnded: {'returncode': 0}
+[0.428462] (nav2_dry_run_msgs) JobProgress: {'identifier': 'nav2_dry_run_msgs', 'progress': 'install'}
+[0.428661] (nav2_dry_run_msgs) Command: {'cmd': ['/usr/bin/cmake', '--install', '/home/lagaca/MERVE/build/nav2_dry_run_msgs'], 'cwd': '/home/lagaca/MERVE/build/nav2_dry_run_msgs', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'BOOST_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/boost-system', 'LANGUAGE': 'en_US:en', 'WM_PROJECT': 'OpenFOAM', 'FOAM_SITE_LIBBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib', 'WM_DIR': '/usr/lib/openfoam/openfoam2312/wmake', 'USER': 'lagaca', 'LC_TIME': 'tr_TR.UTF-8', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'CCACHE_DIR': '/home/lagaca/.ccache', 'XDG_SESSION_TYPE': 'x11', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lagaca', 'CYCLONEDDS_URI': 'file:///home/lagaca/.config/cyclonedds/cyclonedds.xml', 'OLDPWD': '/home/lagaca/MERVE', 'DESKTOP_SESSION': 'ubuntu', 'NVM_BIN': '/home/lagaca/.nvm/versions/node/v22.21.1/bin', 'NVM_INC': '/home/lagaca/.nvm/versions/node/v22.21.1/include/node', 'FOAM_API': '2312', 'WM_PROJECT_DIR': '/usr/lib/openfoam/openfoam2312', 'ROS_PYTHON_VERSION': '3', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'LC_MONETARY': 'tr_TR.UTF-8', 'FOAM_ETC': '/usr/lib/openfoam/openfoam2312/etc', 'WM_COMPILE_OPTION': 'Opt', 'DBUS_STARTER_BUS_TYPE': 'session', 'SYSTEMD_EXEC_PID': '3452', 'GSM_SKIP_SSH_AGENT_WORKAROUND': 'true', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'COLORTERM': 'truecolor', 'ADIOS2_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/ADIOS2-2.9.2', 'FOAM_SITE_APPBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin', 'FOAM_USER_LIBBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib', 'NVM_DIR': '/home/lagaca/.nvm', 'DEBUGINFOD_URLS': 'https://debuginfod.ubuntu.com', 'COLCON_PREFIX_PATH': '/home/lagaca/MERVE/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lagaca', 'FOAM_APP': '/usr/lib/openfoam/openfoam2312/applications', 'MPI_ARCH_PATH': '/usr/lib/x86_64-linux-gnu/openmpi', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'WM_PRECISION_OPTION': 'DP', 'MEMORY_PRESSURE_WATCH': '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/app-gnome\\x2dsession\\x2dmanager.slice/gnome-session-manager@ubuntu.service/memory.pressure', 'XDG_SESSION_CLASS': 'user', 'USERNAME': 'lagaca', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'WM_COMPILER_TYPE': 'system', 'FOAM_MPI': 'sys-openmpi', 'WINDOWPATH': '2', 'WM_COMPILER_LIB_ARCH': '64', 'PATH': '/usr/lib/x86_64-linux-gnu/openmpi/bin:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/bin:/usr/lib/openfoam/openfoam2312/wmake:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/home/lagaca/.nvm/versions/node/v22.21.1/bin:/home/lagaca/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/lagaca/flutter/bin:/usr/local/go/bin:/home/lagaca/go/bin', 'SESSION_MANAGER': 'local/lagaca:@/tmp/.ICE-unix/3452,unix/lagaca:/tmp/.ICE-unix/3452', 'XDG_MENU_PREFIX': 'gnome-', 'CGAL_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/cgal-system', 'LC_ADDRESS': 'tr_TR.UTF-8', 'GNOME_TERMINAL_SCREEN': '/org/gnome/Terminal/screen/3b6be764_bdb2_4d67_9706_79f17fb39e8b', 'FOAM_UTILITIES': '/usr/lib/openfoam/openfoam2312/applications/utilities', 'FOAM_SRC': '/usr/lib/openfoam/openfoam2312/src', 'SCOTCH_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64GccDPInt32/scotch-system', 'XDG_RUNTIME_DIR': '/run/user/1000', 'FOAM_USER_APPBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin', 'WM_OPTIONS': 'linux64GccDPInt32Opt', 'WM_PROJECT_VERSION': 'v2312', 'DISPLAY': ':1', 'FFTW_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/fftw-system', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'tr_TR.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_cyclonedds_cpp', 'XMODIFIERS': '@im=ibus', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'GNOME_TERMINAL_SERVICE': ':1.110', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'WM_ARCH': 'linux64', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LC_NAME': 'tr_TR.UTF-8', 'FOAM_LIBBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib', 'GOPATH': '/home/lagaca/go', 'QT_ACCESSIBILITY': '1', 'CXX': '/usr/lib/ccache/g++', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'LC_MEASUREMENT': 'tr_TR.UTF-8', 'WM_COMPILER': 'Gcc', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'tr_TR.UTF-8', 'WM_PROJECT_USER_DIR': '/home/lagaca/OpenFOAM/lagaca-v2312', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/lagaca/MERVE/build/nav2_dry_run_msgs', 'FOAM_TUTORIALS': '/usr/lib/openfoam/openfoam2312/tutorials', 'LC_ALL': 'en_US.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'WM_MPLIB': 'SYSTEMOPENMPI', 'WM_LABEL_SIZE': '32', 'NVM_CD_FLAGS': '', 'DBUS_STARTER_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/home/lagaca/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'FOAM_RUN': '/home/lagaca/OpenFOAM/lagaca-v2312/run', 'WM_THIRD_PARTY_DIR': '/usr/lib/openfoam/openfoam2312/ThirdParty', 'QTWEBENGINE_DICTIONARIES_PATH': '/usr/share/hunspell-bdic/', 'PYTHONPATH': '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/build/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'LC_NUMERIC': 'tr_TR.UTF-8', 'LC_PAPER': 'tr_TR.UTF-8', 'WM_LABEL_OPTION': 'Int32', 'FOAM_SOLVERS': '/usr/lib/openfoam/openfoam2312/applications/solvers', 'CC': '/usr/lib/ccache/gcc', 'COLCON': '1', 'MEMORY_PRESSURE_WRITE': 'c29tZSAyMDAwMDAgMjAwMDAwMAA=', 'FOAM_APPBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin', 'VTE_VERSION': '7600', 'CMAKE_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy'}), 'shell': False}
+[0.435979] (rslidar_msg) StdoutLine: {'line': b'-- Install configuration: ""\n'}
+[0.436295] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Install configuration: ""\n'}
+[0.436416] (rslidar_msg) StdoutLine: {'line': b'-- Execute custom install script\n'}
+[0.436516] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/ament_index/resource_index/rosidl_interfaces/rslidar_msg\n'}
+[0.436612] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/msg/RslidarPacket.json\n'}
+[0.436686] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Execute custom install script\n'}
+[0.436795] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/ament_index/resource_index/rosidl_interfaces/nav2_dry_run_msgs\n'}
+[0.436841] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__functions.h\n'}
+[0.436889] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/msg/AckermannNow.json\n'}
+[0.436934] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__struct.h\n'}
+[0.436979] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__type_support.h\n'}
+[0.437023] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/rosidl_generator_c__visibility_control.h\n'}
+[0.437066] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/rslidar_packet.h\n'}
+[0.437120] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/msg/MerveCommand.json\n'}
+[0.437209] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/environment/library_path.sh\n'}
+[0.437274] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/ackermann_now.h\n'}
+[0.437308] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/environment/library_path.dsv\n'}
+[0.437341] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__functions.h\n'}
+[0.437388] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__struct.h\n'}
+[0.437433] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__rosidl_typesupport_fastrtps_c.h\n'}
+[0.437479] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__type_support.h\n'}
+[0.437524] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/rosidl_typesupport_fastrtps_c__visibility_control.h\n'}
+[0.437585] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__functions.h\n'}
+[0.437620] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__struct.h\n'}
+[0.437654] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__type_support.h\n'}
+[0.437716] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/merve_command.h\n'}
+[0.437749] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__builder.hpp\n'}
+[0.437783] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/rosidl_generator_c__visibility_control.h\n'}
+[0.437815] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/library_path.sh\n'}
+[0.437860] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__struct.hpp\n'}
+[0.437911] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__traits.hpp\n'}
+[0.437943] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__type_support.hpp\n'}
+[0.437974] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/rosidl_generator_cpp__visibility_control.hpp\n'}
+[0.438006] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/rslidar_packet.hpp\n'}
+[0.438038] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/library_path.dsv\n'}
+[0.438107] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__rosidl_typesupport_fastrtps_c.h\n'}
+[0.438146] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__rosidl_typesupport_fastrtps_c.h\n'}
+[0.438178] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/rosidl_typesupport_fastrtps_c__visibility_control.h\n'}
+[0.438228] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__rosidl_typesupport_fastrtps_cpp.hpp\n'}
+[0.438262] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h\n'}
+[0.438326] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__rosidl_typesupport_introspection_c.h\n'}
+[0.438363] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__rosidl_typesupport_introspection_c.h\n'}
+[0.438425] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__rosidl_typesupport_introspection_c.h\n'}
+[0.438458] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/rosidl_typesupport_introspection_c__visibility_control.h\n'}
+[0.438491] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/rosidl_typesupport_introspection_c__visibility_control.h\n'}
+[0.438534] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__rosidl_typesupport_introspection_cpp.hpp\n'}
+[0.438602] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/ackermann_now.hpp\n'}
+[0.438638] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/environment/pythonpath.sh\n'}
+[0.438695] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__builder.hpp\n'}
+[0.438739] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__struct.hpp\n'}
+[0.438773] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/environment/pythonpath.dsv\n'}
+[0.438815] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg-0.0.0-py3.12.egg-info/PKG-INFO\n'}
+[0.438874] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__traits.hpp\n'}
+[0.438910] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg-0.0.0-py3.12.egg-info/SOURCES.txt\n'}
+[0.438953] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg-0.0.0-py3.12.egg-info/dependency_links.txt\n'}
+[0.439012] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__type_support.hpp\n'}
+[0.439047] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__builder.hpp\n'}
+[0.439081] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg-0.0.0-py3.12.egg-info/top_level.txt\n'}
+[0.439139] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__struct.hpp\n'}
+[0.439177] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__traits.hpp\n'}
+[0.439211] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__type_support.hpp\n'}
+[0.439256] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/__init__.py\n'}
+[0.439304] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/_rslidar_msg_s.ep.rosidl_typesupport_c.c\n'}
+[0.439384] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/merve_command.hpp\n'}
+[0.439418] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/rosidl_generator_cpp__visibility_control.hpp\n'}
+[0.439451] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__rosidl_typesupport_fastrtps_cpp.hpp\n'}
+[0.439520] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__rosidl_typesupport_fastrtps_cpp.hpp\n'}
+[0.439553] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/_rslidar_msg_s.ep.rosidl_typesupport_fastrtps_c.c\n'}
+[0.439587] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/_rslidar_msg_s.ep.rosidl_typesupport_introspection_c.c\n'}
+[0.439621] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h\n'}
+[0.439655] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/msg/__init__.py\n'}
+[0.439689] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/msg/_rslidar_packet.py\n'}
+[0.439721] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/msg/_rslidar_packet_s.c\n'}
+[0.439768] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__rosidl_typesupport_introspection_cpp.hpp\n'}
+[0.439814] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/rslidar_msg_s__rosidl_typesupport_c.so\n'}
+[0.439877] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/rslidar_msg_s__rosidl_typesupport_fastrtps_c.so\n'}
+[0.439910] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/rslidar_msg_s__rosidl_typesupport_introspection_c.so\n'}
+[0.439950] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/rslidar_msg_s__rosidl_typesupport_fastrtps_c.so\n'}
+[0.439983] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__rosidl_typesupport_introspection_cpp.hpp\n'}
+[0.440015] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/pythonpath.sh\n'}
+[0.440047] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/pythonpath.dsv\n'}
+[0.440078] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs-0.1.0-py3.12.egg-info/PKG-INFO\n'}
+[0.440125] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs-0.1.0-py3.12.egg-info/SOURCES.txt\n'}
+[0.440185] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs-0.1.0-py3.12.egg-info/dependency_links.txt\n'}
+[0.440221] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs-0.1.0-py3.12.egg-info/top_level.txt\n'}
+[0.440265] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/rslidar_msg_s__rosidl_typesupport_introspection_c.so\n'}
+[0.440334] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/rslidar_msg_s__rosidl_typesupport_c.so\n'}
+[0.440374] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/ament_index/resource_index/rust_packages/rslidar_msg\n'}
+[0.440408] (lio_sam) StdoutLine: {'line': b'-- Found nav_msgs: 5.3.8 (/opt/ros/jazzy/share/nav_msgs/cmake)\n'}
+[0.440478] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/rust/Cargo.toml\n'}
+[0.440511] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/rust/build.rs\n'}
+[0.440562] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/rust/src/lib.rs\n'}
+[0.440594] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/__init__.py\n'}
+[0.440627] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/_nav2_dry_run_msgs_s.ep.rosidl_typesupport_c.c\n'}
+[0.440660] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/_nav2_dry_run_msgs_s.ep.rosidl_typesupport_fastrtps_c.c\n'}
+[0.440706] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/rust/src/msg.rs\n'}
+[0.440739] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/_nav2_dry_run_msgs_s.ep.rosidl_typesupport_introspection_c.c\n'}
+[0.440771] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/msg/__init__.py\n'}
+[0.440803] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/msg/_ackermann_now.py\n'}
+[0.440845] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/msg/_ackermann_now_s.c\n'}
+[0.440906] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/msg/_merve_command.py\n'}
+[0.440941] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/msg/_merve_command_s.c\n'}
+[0.440973] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/nav2_dry_run_msgs_s__rosidl_typesupport_c.so\n'}
+[0.441006] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/nav2_dry_run_msgs_s__rosidl_typesupport_fastrtps_c.so\n'}
+[0.441037] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/rust/src/msg/rmw.rs\n'}
+[0.441081] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/nav2_dry_run_msgs_s__rosidl_typesupport_introspection_c.so\n'}
+[0.441148] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/nav2_dry_run_msgs_s__rosidl_typesupport_fastrtps_c.so\n'}
+[0.441222] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/msg/RslidarPacket.idl\n'}
+[0.441261] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/msg/RslidarPacket.msg\n'}
+[0.441294] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/ament_index/resource_index/package_run_dependencies/rslidar_msg\n'}
+[0.441327] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/ament_index/resource_index/parent_prefix_path/rslidar_msg\n'}
+[0.441360] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/environment/ament_prefix_path.sh\n'}
+[0.441395] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/environment/ament_prefix_path.dsv\n'}
+[0.441442] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/environment/path.sh\n'}
+[0.441477] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/nav2_dry_run_msgs_s__rosidl_typesupport_introspection_c.so\n'}
+[0.441510] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/nav2_dry_run_msgs_s__rosidl_typesupport_c.so\n'}
+[0.441543] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/ament_index/resource_index/rust_packages/nav2_dry_run_msgs\n'}
+[0.441601] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/environment/path.dsv\n'}
+[0.441639] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/local_setup.bash\n'}
+[0.441681] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/local_setup.sh\n'}
+[0.441714] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/local_setup.zsh\n'}
+[0.441745] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/local_setup.dsv\n'}
+[0.441787] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/rust/Cargo.toml\n'}
+[0.441851] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/rust/build.rs\n'}
+[0.441884] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/rust/src/lib.rs\n'}
+[0.441915] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/rust/src/msg.rs\n'}
+[0.441955] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/rust/src/msg/rmw.rs\n'}
+[0.441994] (rslidar_msg) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/package.dsv\n'}
+[0.442025] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/msg/AckermannNow.idl\n'}
+[0.442063] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/msg/MerveCommand.idl\n'}
+[0.442095] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/msg/AckermannNow.msg\n'}
+[0.442166] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/msg/MerveCommand.msg\n'}
+[0.442257] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/ament_index/resource_index/package_run_dependencies/nav2_dry_run_msgs\n'}
+[0.442346] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/ament_index/resource_index/parent_prefix_path/nav2_dry_run_msgs\n'}
+[0.442424] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/ament_prefix_path.sh\n'}
+[0.442495] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/ament_prefix_path.dsv\n'}
+[0.442565] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/path.sh\n'}
+[0.442634] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/path.dsv\n'}
+[0.442731] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/local_setup.bash\n'}
+[0.442899] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/local_setup.sh\n'}
+[0.442987] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/local_setup.zsh\n'}
+[0.443081] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/local_setup.dsv\n'}
+[0.443171] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/package.dsv\n'}
+[0.450565] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/ament_index/resource_index/packages/rslidar_msg\n'}
+[0.450697] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rosidl_cmake-extras.cmake\n'}
+[0.450754] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/ament_cmake_export_dependencies-extras.cmake\n'}
+[0.450806] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/ament_cmake_export_include_directories-extras.cmake\n'}
+[0.450853] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/ament_cmake_export_libraries-extras.cmake\n'}
+[0.450925] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/ament_cmake_export_targets-extras.cmake\n'}
+[0.451001] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rosidl_cmake_export_typesupport_targets-extras.cmake\n'}
+[0.451077] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rosidl_cmake_export_typesupport_libraries-extras.cmake\n'}
+[0.451161] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rosidl_cmake_aggregate_target-extras.cmake\n'}
+[0.451243] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msgConfig.cmake\n'}
+[0.451296] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msgConfig-version.cmake\n'}
+[0.451372] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/package.xml\n'}
+[0.451425] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/ament_index/resource_index/packages/nav2_dry_run_msgs\n'}
+[0.451512] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/rosidl_cmake-extras.cmake\n'}
+[0.451547] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_generator_c.so\n'}
+[0.451588] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/ament_cmake_export_dependencies-extras.cmake\n'}
+[0.451662] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_fastrtps_c.so\n'}
+[0.451702] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/ament_cmake_export_include_directories-extras.cmake\n'}
+[0.451744] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/ament_cmake_export_libraries-extras.cmake\n'}
+[0.451792] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_fastrtps_cpp.so\n'}
+[0.451835] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/ament_cmake_export_targets-extras.cmake\n'}
+[0.451890] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/rosidl_cmake_export_typesupport_targets-extras.cmake\n'}
+[0.451934] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_introspection_c.so\n'}
+[0.451975] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/rosidl_cmake_export_typesupport_libraries-extras.cmake\n'}
+[0.452021] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_c.so\n'}
+[0.452084] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/rosidl_cmake_aggregate_target-extras.cmake\n'}
+[0.452151] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgsConfig.cmake\n'}
+[0.452188] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_introspection_cpp.so\n'}
+[0.452248] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgsConfig-version.cmake\n'}
+[0.452283] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/package.xml\n'}
+[0.452328] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_cpp.so\n'}
+[0.452372] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_generator_c.so\n'}
+[0.452530] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_typesupport_fastrtps_c.so\n'}
+[0.452684] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_typesupport_introspection_c.so\n'}
+[0.452805] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_typesupport_c.so\n'}
+[0.452926] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_typesupport_fastrtps_cpp.so\n'}
+[0.453037] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_typesupport_introspection_cpp.so\n'}
+[0.453147] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_typesupport_cpp.so\n'}
+[0.458707] (lio_sam) StdoutLine: {'line': b'-- Found visualization_msgs: 5.3.8 (/opt/ros/jazzy/share/visualization_msgs/cmake)\n'}
+[0.478275] (nav2_dry_run_msgs) StdoutLine: {'line': b"Listing '/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs'...\n"}
+[0.478443] (nav2_dry_run_msgs) StdoutLine: {'line': b"Listing '/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/msg'...\n"}
+[0.478991] (lio_sam) StdoutLine: {'line': b'-- Found pcl_msgs: 1.0.0 (/opt/ros/jazzy/share/pcl_msgs/cmake)\n'}
+[0.481756] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_generator_py.so\n'}
+[0.481931] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_generator_cExport.cmake\n'}
+[0.482022] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_generator_cExport-noconfig.cmake\n'}
+[0.482101] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_typesupport_fastrtps_cExport.cmake\n'}
+[0.482229] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_typesupport_fastrtps_cExport-noconfig.cmake\n'}
+[0.482278] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_introspection_cExport.cmake\n'}
+[0.482315] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_introspection_cExport-noconfig.cmake\n'}
+[0.482351] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_cExport.cmake\n'}
+[0.482416] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_cExport-noconfig.cmake\n'}
+[0.482449] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_generator_cppExport.cmake\n'}
+[0.482482] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_typesupport_fastrtps_cppExport.cmake\n'}
+[0.482513] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_typesupport_fastrtps_cppExport-noconfig.cmake\n'}
+[0.482545] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_introspection_cppExport.cmake\n'}
+[0.482575] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_introspection_cppExport-noconfig.cmake\n'}
+[0.482606] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_cppExport.cmake\n'}
+[0.482638] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_cppExport-noconfig.cmake\n'}
+[0.482670] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_generator_pyExport.cmake\n'}
+[0.482703] (nav2_dry_run_msgs) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_generator_pyExport-noconfig.cmake\n'}
+[0.482756] (rslidar_msg) StdoutLine: {'line': b"Listing '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg'...\n"}
+[0.482794] (rslidar_msg) StdoutLine: {'line': b"Listing '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/msg'...\n"}
+[0.483745] (nav2_dry_run_msgs) CommandEnded: {'returncode': 0}
+[0.486659] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_generator_py.so\n'}
+[0.486719] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_generator_cExport.cmake\n'}
+[0.486757] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_generator_cExport-noconfig.cmake\n'}
+[0.486793] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_typesupport_fastrtps_cExport.cmake\n'}
+[0.486827] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_typesupport_fastrtps_cExport-noconfig.cmake\n'}
+[0.486892] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_generator_cppExport.cmake\n'}
+[0.486979] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_typesupport_fastrtps_cppExport.cmake\n'}
+[0.487023] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_typesupport_fastrtps_cppExport-noconfig.cmake\n'}
+[0.487082] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_introspection_cExport.cmake\n'}
+[0.487114] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_introspection_cExport-noconfig.cmake\n'}
+[0.487154] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_cExport.cmake\n'}
+[0.487187] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_cExport-noconfig.cmake\n'}
+[0.487219] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_introspection_cppExport.cmake\n'}
+[0.487252] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_introspection_cppExport-noconfig.cmake\n'}
+[0.487285] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_cppExport.cmake\n'}
+[0.487318] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_cppExport-noconfig.cmake\n'}
+[0.487352] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_generator_pyExport.cmake\n'}
+[0.487383] (rslidar_msg) StdoutLine: {'line': b'-- Up-to-date: /home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_generator_pyExport-noconfig.cmake\n'}
+[0.498353] (lio_sam) StdoutLine: {'line': b'-- Found pcl_conversions: 2.6.4 (/opt/ros/jazzy/share/pcl_conversions/cmake)\n'}
+[0.499869] (-) TimerEvent: {}
+[0.510234] (nav2_dry_run_msgs) JobEnded: {'identifier': 'nav2_dry_run_msgs', 'rc': 0}
+[0.510914] (nav2_dry_run) JobStarted: {'identifier': 'nav2_dry_run'}
+[0.514133] (rslidar_msg) CommandEnded: {'returncode': 0}
+[0.514859] (lio_sam) StderrLine: {'line': b'\x1b[33mCMake Warning (dev) at /usr/lib/x86_64-linux-gnu/cmake/pcl/Modules/FindFLANN.cmake:45 (find_package):\n'}
+[0.514925] (lio_sam) StderrLine: {'line': b'  Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT\n'}
+[0.514963] (lio_sam) StderrLine: {'line': b'  variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the\n'}
+[0.514995] (lio_sam) StderrLine: {'line': b'  cmake_policy command to set the policy and suppress this warning.\n'}
+[0.515029] (lio_sam) StderrLine: {'line': b'\n'}
+[0.515064] (lio_sam) StderrLine: {'line': b'  CMake variable FLANN_ROOT is set to:\n'}
+[0.515098] (lio_sam) StderrLine: {'line': b'\n'}
+[0.515140] (lio_sam) StderrLine: {'line': b'    /usr\n'}
+[0.515173] (lio_sam) StderrLine: {'line': b'\n'}
+[0.515206] (lio_sam) StderrLine: {'line': b'  For compatibility, find_package is ignoring the variable, but code in a\n'}
+[0.515238] (lio_sam) StderrLine: {'line': b'  .cmake module might still use it.\n'}
+[0.515335] (lio_sam) StderrLine: {'line': b'Call Stack (most recent call first):\n'}
+[0.515364] (lio_sam) StderrLine: {'line': b'  /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:261 (find_package)\n'}
+[0.515394] (lio_sam) StderrLine: {'line': b'  /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:306 (find_flann)\n'}
+[0.515423] (lio_sam) StderrLine: {'line': b'  /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:570 (find_external_library)\n'}
+[0.515452] (lio_sam) StderrLine: {'line': b'  /opt/ros/jazzy/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[0.515481] (lio_sam) StderrLine: {'line': b'  /opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)\n'}
+[0.515509] (lio_sam) StderrLine: {'line': b'  CMakeLists.txt:23 (find_package)\n'}
+[0.515538] (lio_sam) StderrLine: {'line': b'This warning is for project developers.  Use -Wno-dev to suppress it.\n'}
+[0.515567] (lio_sam) StderrLine: {'line': b'\x1b[0m\n'}
+[0.515637] (lio_sam) StdoutLine: {'line': b'-- Found flann version 1.9.2\n'}
+[0.528988] (rslidar_msg) JobEnded: {'identifier': 'rslidar_msg', 'rc': 0}
+[0.529593] (rslidar_sdk) JobStarted: {'identifier': 'rslidar_sdk'}
+[0.599961] (-) TimerEvent: {}
+[0.700209] (-) TimerEvent: {}
+[0.707513] (rslidar_sdk) JobProgress: {'identifier': 'rslidar_sdk', 'progress': 'cmake'}
+[0.707558] (rslidar_sdk) JobProgress: {'identifier': 'rslidar_sdk', 'progress': 'build'}
+[0.707779] (rslidar_sdk) Command: {'cmd': ['/usr/bin/cmake', '--build', '/home/lagaca/MERVE/build/rslidar_sdk', '--', '-j20', '-l20'], 'cwd': '/home/lagaca/MERVE/build/rslidar_sdk', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'BOOST_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/boost-system', 'LANGUAGE': 'en_US:en', 'WM_PROJECT': 'OpenFOAM', 'FOAM_SITE_LIBBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib', 'WM_DIR': '/usr/lib/openfoam/openfoam2312/wmake', 'USER': 'lagaca', 'LC_TIME': 'tr_TR.UTF-8', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'CCACHE_DIR': '/home/lagaca/.ccache', 'XDG_SESSION_TYPE': 'x11', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lagaca', 'CYCLONEDDS_URI': 'file:///home/lagaca/.config/cyclonedds/cyclonedds.xml', 'OLDPWD': '/home/lagaca/MERVE', 'DESKTOP_SESSION': 'ubuntu', 'NVM_BIN': '/home/lagaca/.nvm/versions/node/v22.21.1/bin', 'NVM_INC': '/home/lagaca/.nvm/versions/node/v22.21.1/include/node', 'FOAM_API': '2312', 'WM_PROJECT_DIR': '/usr/lib/openfoam/openfoam2312', 'ROS_PYTHON_VERSION': '3', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'LC_MONETARY': 'tr_TR.UTF-8', 'FOAM_ETC': '/usr/lib/openfoam/openfoam2312/etc', 'WM_COMPILE_OPTION': 'Opt', 'DBUS_STARTER_BUS_TYPE': 'session', 'SYSTEMD_EXEC_PID': '3452', 'GSM_SKIP_SSH_AGENT_WORKAROUND': 'true', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'COLORTERM': 'truecolor', 'ADIOS2_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/ADIOS2-2.9.2', 'FOAM_SITE_APPBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin', 'FOAM_USER_LIBBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib', 'NVM_DIR': '/home/lagaca/.nvm', 'DEBUGINFOD_URLS': 'https://debuginfod.ubuntu.com', 'COLCON_PREFIX_PATH': '/home/lagaca/MERVE/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lagaca', 'FOAM_APP': '/usr/lib/openfoam/openfoam2312/applications', 'MPI_ARCH_PATH': '/usr/lib/x86_64-linux-gnu/openmpi', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'WM_PRECISION_OPTION': 'DP', 'MEMORY_PRESSURE_WATCH': '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/app-gnome\\x2dsession\\x2dmanager.slice/gnome-session-manager@ubuntu.service/memory.pressure', 'XDG_SESSION_CLASS': 'user', 'USERNAME': 'lagaca', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'WM_COMPILER_TYPE': 'system', 'FOAM_MPI': 'sys-openmpi', 'WINDOWPATH': '2', 'WM_COMPILER_LIB_ARCH': '64', 'PATH': '/usr/lib/x86_64-linux-gnu/openmpi/bin:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/bin:/usr/lib/openfoam/openfoam2312/wmake:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/home/lagaca/.nvm/versions/node/v22.21.1/bin:/home/lagaca/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/lagaca/flutter/bin:/usr/local/go/bin:/home/lagaca/go/bin', 'SESSION_MANAGER': 'local/lagaca:@/tmp/.ICE-unix/3452,unix/lagaca:/tmp/.ICE-unix/3452', 'XDG_MENU_PREFIX': 'gnome-', 'CGAL_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/cgal-system', 'LC_ADDRESS': 'tr_TR.UTF-8', 'GNOME_TERMINAL_SCREEN': '/org/gnome/Terminal/screen/3b6be764_bdb2_4d67_9706_79f17fb39e8b', 'FOAM_UTILITIES': '/usr/lib/openfoam/openfoam2312/applications/utilities', 'FOAM_SRC': '/usr/lib/openfoam/openfoam2312/src', 'SCOTCH_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64GccDPInt32/scotch-system', 'XDG_RUNTIME_DIR': '/run/user/1000', 'FOAM_USER_APPBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin', 'WM_OPTIONS': 'linux64GccDPInt32Opt', 'WM_PROJECT_VERSION': 'v2312', 'DISPLAY': ':1', 'FFTW_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/fftw-system', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'tr_TR.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_cyclonedds_cpp', 'XMODIFIERS': '@im=ibus', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'GNOME_TERMINAL_SERVICE': ':1.110', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'WM_ARCH': 'linux64', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LC_NAME': 'tr_TR.UTF-8', 'FOAM_LIBBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib', 'GOPATH': '/home/lagaca/go', 'QT_ACCESSIBILITY': '1', 'CXX': '/usr/lib/ccache/g++', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'LC_MEASUREMENT': 'tr_TR.UTF-8', 'WM_COMPILER': 'Gcc', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'tr_TR.UTF-8', 'WM_PROJECT_USER_DIR': '/home/lagaca/OpenFOAM/lagaca-v2312', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/lagaca/MERVE/build/rslidar_sdk', 'FOAM_TUTORIALS': '/usr/lib/openfoam/openfoam2312/tutorials', 'LC_ALL': 'en_US.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'WM_MPLIB': 'SYSTEMOPENMPI', 'WM_LABEL_SIZE': '32', 'NVM_CD_FLAGS': '', 'DBUS_STARTER_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/home/lagaca/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'FOAM_RUN': '/home/lagaca/OpenFOAM/lagaca-v2312/run', 'WM_THIRD_PARTY_DIR': '/usr/lib/openfoam/openfoam2312/ThirdParty', 'QTWEBENGINE_DICTIONARIES_PATH': '/usr/share/hunspell-bdic/', 'PYTHONPATH': '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/build/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'LC_NUMERIC': 'tr_TR.UTF-8', 'LC_PAPER': 'tr_TR.UTF-8', 'WM_LABEL_OPTION': 'Int32', 'FOAM_SOLVERS': '/usr/lib/openfoam/openfoam2312/applications/solvers', 'CC': '/usr/lib/ccache/gcc', 'COLCON': '1', 'MEMORY_PRESSURE_WRITE': 'c29tZSAyMDAwMDAgMjAwMDAwMAA=', 'FOAM_APPBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin', 'VTE_VERSION': '7600', 'CMAKE_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy'}), 'shell': False}
+[0.763043] (rslidar_sdk) StdoutLine: {'line': b'[100%] Built target rslidar_sdk_node\n'}
+[0.771033] (rslidar_sdk) CommandEnded: {'returncode': 0}
+[0.771469] (rslidar_sdk) JobProgress: {'identifier': 'rslidar_sdk', 'progress': 'install'}
+[0.771486] (rslidar_sdk) Command: {'cmd': ['/usr/bin/cmake', '--install', '/home/lagaca/MERVE/build/rslidar_sdk'], 'cwd': '/home/lagaca/MERVE/build/rslidar_sdk', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'BOOST_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/boost-system', 'LANGUAGE': 'en_US:en', 'WM_PROJECT': 'OpenFOAM', 'FOAM_SITE_LIBBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib', 'WM_DIR': '/usr/lib/openfoam/openfoam2312/wmake', 'USER': 'lagaca', 'LC_TIME': 'tr_TR.UTF-8', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'CCACHE_DIR': '/home/lagaca/.ccache', 'XDG_SESSION_TYPE': 'x11', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lagaca', 'CYCLONEDDS_URI': 'file:///home/lagaca/.config/cyclonedds/cyclonedds.xml', 'OLDPWD': '/home/lagaca/MERVE', 'DESKTOP_SESSION': 'ubuntu', 'NVM_BIN': '/home/lagaca/.nvm/versions/node/v22.21.1/bin', 'NVM_INC': '/home/lagaca/.nvm/versions/node/v22.21.1/include/node', 'FOAM_API': '2312', 'WM_PROJECT_DIR': '/usr/lib/openfoam/openfoam2312', 'ROS_PYTHON_VERSION': '3', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'LC_MONETARY': 'tr_TR.UTF-8', 'FOAM_ETC': '/usr/lib/openfoam/openfoam2312/etc', 'WM_COMPILE_OPTION': 'Opt', 'DBUS_STARTER_BUS_TYPE': 'session', 'SYSTEMD_EXEC_PID': '3452', 'GSM_SKIP_SSH_AGENT_WORKAROUND': 'true', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'COLORTERM': 'truecolor', 'ADIOS2_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/ADIOS2-2.9.2', 'FOAM_SITE_APPBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin', 'FOAM_USER_LIBBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib', 'NVM_DIR': '/home/lagaca/.nvm', 'DEBUGINFOD_URLS': 'https://debuginfod.ubuntu.com', 'COLCON_PREFIX_PATH': '/home/lagaca/MERVE/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lagaca', 'FOAM_APP': '/usr/lib/openfoam/openfoam2312/applications', 'MPI_ARCH_PATH': '/usr/lib/x86_64-linux-gnu/openmpi', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'WM_PRECISION_OPTION': 'DP', 'MEMORY_PRESSURE_WATCH': '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/app-gnome\\x2dsession\\x2dmanager.slice/gnome-session-manager@ubuntu.service/memory.pressure', 'XDG_SESSION_CLASS': 'user', 'USERNAME': 'lagaca', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'WM_COMPILER_TYPE': 'system', 'FOAM_MPI': 'sys-openmpi', 'WINDOWPATH': '2', 'WM_COMPILER_LIB_ARCH': '64', 'PATH': '/usr/lib/x86_64-linux-gnu/openmpi/bin:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/bin:/usr/lib/openfoam/openfoam2312/wmake:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/home/lagaca/.nvm/versions/node/v22.21.1/bin:/home/lagaca/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/lagaca/flutter/bin:/usr/local/go/bin:/home/lagaca/go/bin', 'SESSION_MANAGER': 'local/lagaca:@/tmp/.ICE-unix/3452,unix/lagaca:/tmp/.ICE-unix/3452', 'XDG_MENU_PREFIX': 'gnome-', 'CGAL_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/cgal-system', 'LC_ADDRESS': 'tr_TR.UTF-8', 'GNOME_TERMINAL_SCREEN': '/org/gnome/Terminal/screen/3b6be764_bdb2_4d67_9706_79f17fb39e8b', 'FOAM_UTILITIES': '/usr/lib/openfoam/openfoam2312/applications/utilities', 'FOAM_SRC': '/usr/lib/openfoam/openfoam2312/src', 'SCOTCH_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64GccDPInt32/scotch-system', 'XDG_RUNTIME_DIR': '/run/user/1000', 'FOAM_USER_APPBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin', 'WM_OPTIONS': 'linux64GccDPInt32Opt', 'WM_PROJECT_VERSION': 'v2312', 'DISPLAY': ':1', 'FFTW_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/fftw-system', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'tr_TR.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_cyclonedds_cpp', 'XMODIFIERS': '@im=ibus', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'GNOME_TERMINAL_SERVICE': ':1.110', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'WM_ARCH': 'linux64', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LC_NAME': 'tr_TR.UTF-8', 'FOAM_LIBBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib', 'GOPATH': '/home/lagaca/go', 'QT_ACCESSIBILITY': '1', 'CXX': '/usr/lib/ccache/g++', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'LC_MEASUREMENT': 'tr_TR.UTF-8', 'WM_COMPILER': 'Gcc', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'tr_TR.UTF-8', 'WM_PROJECT_USER_DIR': '/home/lagaca/OpenFOAM/lagaca-v2312', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/lagaca/MERVE/build/rslidar_sdk', 'FOAM_TUTORIALS': '/usr/lib/openfoam/openfoam2312/tutorials', 'LC_ALL': 'en_US.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'WM_MPLIB': 'SYSTEMOPENMPI', 'WM_LABEL_SIZE': '32', 'NVM_CD_FLAGS': '', 'DBUS_STARTER_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/home/lagaca/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'FOAM_RUN': '/home/lagaca/OpenFOAM/lagaca-v2312/run', 'WM_THIRD_PARTY_DIR': '/usr/lib/openfoam/openfoam2312/ThirdParty', 'QTWEBENGINE_DICTIONARIES_PATH': '/usr/share/hunspell-bdic/', 'PYTHONPATH': '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/build/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'LC_NUMERIC': 'tr_TR.UTF-8', 'LC_PAPER': 'tr_TR.UTF-8', 'WM_LABEL_OPTION': 'Int32', 'FOAM_SOLVERS': '/usr/lib/openfoam/openfoam2312/applications/solvers', 'CC': '/usr/lib/ccache/gcc', 'COLCON': '1', 'MEMORY_PRESSURE_WRITE': 'c29tZSAyMDAwMDAgMjAwMDAwMAA=', 'FOAM_APPBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin', 'VTE_VERSION': '7600', 'CMAKE_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy'}), 'shell': False}
+[0.777147] (rslidar_sdk) StdoutLine: {'line': b'-- Install configuration: "Release"\n'}
+[0.777333] (rslidar_sdk) StdoutLine: {'line': b'-- Execute custom install script\n'}
+[0.777531] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/lib/rslidar_sdk/rslidar_sdk_node\n'}
+[0.777772] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/launch/elequent_start.py\n'}
+[0.777910] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/launch/humble_start.py\n'}
+[0.778002] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/launch/start.launch\n'}
+[0.778084] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/launch/start.py\n'}
+[0.778189] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/rviz/rviz.rviz\n'}
+[0.778272] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/rviz/rviz2.rviz\n'}
+[0.778361] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/ament_index/resource_index/package_run_dependencies/rslidar_sdk\n'}
+[0.778453] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/ament_index/resource_index/parent_prefix_path/rslidar_sdk\n'}
+[0.778531] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/environment/ament_prefix_path.sh\n'}
+[0.778609] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/environment/ament_prefix_path.dsv\n'}
+[0.778687] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/environment/path.sh\n'}
+[0.778789] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/environment/path.dsv\n'}
+[0.778867] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/local_setup.bash\n'}
+[0.778937] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/local_setup.sh\n'}
+[0.779009] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/local_setup.zsh\n'}
+[0.779078] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/local_setup.dsv\n'}
+[0.779156] (rslidar_sdk) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/package.dsv\n'}
+[0.788262] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/ament_index/resource_index/packages/rslidar_sdk\n'}
+[0.788442] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/cmake/rslidar_sdkConfig.cmake\n'}
+[0.788527] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/cmake/rslidar_sdkConfig-version.cmake\n'}
+[0.788600] (rslidar_sdk) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/package.xml\n'}
+[0.789662] (rslidar_sdk) CommandEnded: {'returncode': 0}
+[0.796455] (rslidar_sdk) JobEnded: {'identifier': 'rslidar_sdk', 'rc': 0}
+[0.800333] (-) TimerEvent: {}
+[0.900542] (-) TimerEvent: {}
+[0.906636] (lio_sam) StdoutLine: {'line': b'-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)\n'}
+[0.912346] (lio_sam) StdoutLine: {'line': b'-- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)\n'}
+[1.000671] (-) TimerEvent: {}
+[1.100867] (-) TimerEvent: {}
+[1.201151] (-) TimerEvent: {}
+[1.250702] (nav2_dry_run) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'egg_info', '--egg-base', '../../build/nav2_dry_run', 'build', '--build-base', '/home/lagaca/MERVE/build/nav2_dry_run/build', 'install', '--record', '/home/lagaca/MERVE/build/nav2_dry_run/install.log', '--single-version-externally-managed', 'install_data'], 'cwd': '/home/lagaca/MERVE/src/nav2_dry_run', 'env': {'LESSOPEN': '| /usr/bin/lesspipe %s', 'BOOST_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/boost-system', 'LANGUAGE': 'en_US:en', 'WM_PROJECT': 'OpenFOAM', 'FOAM_SITE_LIBBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib', 'WM_DIR': '/usr/lib/openfoam/openfoam2312/wmake', 'USER': 'lagaca', 'LC_TIME': 'tr_TR.UTF-8', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'CCACHE_DIR': '/home/lagaca/.ccache', 'XDG_SESSION_TYPE': 'x11', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lagaca', 'CYCLONEDDS_URI': 'file:///home/lagaca/.config/cyclonedds/cyclonedds.xml', 'OLDPWD': '/home/lagaca/MERVE', 'DESKTOP_SESSION': 'ubuntu', 'NVM_BIN': '/home/lagaca/.nvm/versions/node/v22.21.1/bin', 'NVM_INC': '/home/lagaca/.nvm/versions/node/v22.21.1/include/node', 'FOAM_API': '2312', 'WM_PROJECT_DIR': '/usr/lib/openfoam/openfoam2312', 'ROS_PYTHON_VERSION': '3', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'LC_MONETARY': 'tr_TR.UTF-8', 'FOAM_ETC': '/usr/lib/openfoam/openfoam2312/etc', 'WM_COMPILE_OPTION': 'Opt', 'DBUS_STARTER_BUS_TYPE': 'session', 'SYSTEMD_EXEC_PID': '3452', 'GSM_SKIP_SSH_AGENT_WORKAROUND': 'true', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'COLORTERM': 'truecolor', 'ADIOS2_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/ADIOS2-2.9.2', 'FOAM_SITE_APPBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin', 'FOAM_USER_LIBBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib', 'NVM_DIR': '/home/lagaca/.nvm', 'DEBUGINFOD_URLS': 'https://debuginfod.ubuntu.com', 'COLCON_PREFIX_PATH': '/home/lagaca/MERVE/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lagaca', 'FOAM_APP': '/usr/lib/openfoam/openfoam2312/applications', 'MPI_ARCH_PATH': '/usr/lib/x86_64-linux-gnu/openmpi', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'WM_PRECISION_OPTION': 'DP', 'MEMORY_PRESSURE_WATCH': '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/app-gnome\\x2dsession\\x2dmanager.slice/gnome-session-manager@ubuntu.service/memory.pressure', 'XDG_SESSION_CLASS': 'user', 'USERNAME': 'lagaca', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'WM_COMPILER_TYPE': 'system', 'FOAM_MPI': 'sys-openmpi', 'WINDOWPATH': '2', 'WM_COMPILER_LIB_ARCH': '64', 'PATH': '/usr/lib/x86_64-linux-gnu/openmpi/bin:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/bin:/usr/lib/openfoam/openfoam2312/wmake:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/home/lagaca/.nvm/versions/node/v22.21.1/bin:/home/lagaca/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/lagaca/flutter/bin:/usr/local/go/bin:/home/lagaca/go/bin', 'SESSION_MANAGER': 'local/lagaca:@/tmp/.ICE-unix/3452,unix/lagaca:/tmp/.ICE-unix/3452', 'XDG_MENU_PREFIX': 'gnome-', 'CGAL_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/cgal-system', 'LC_ADDRESS': 'tr_TR.UTF-8', 'GNOME_TERMINAL_SCREEN': '/org/gnome/Terminal/screen/3b6be764_bdb2_4d67_9706_79f17fb39e8b', 'FOAM_UTILITIES': '/usr/lib/openfoam/openfoam2312/applications/utilities', 'FOAM_SRC': '/usr/lib/openfoam/openfoam2312/src', 'SCOTCH_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64GccDPInt32/scotch-system', 'XDG_RUNTIME_DIR': '/run/user/1000', 'FOAM_USER_APPBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin', 'WM_OPTIONS': 'linux64GccDPInt32Opt', 'WM_PROJECT_VERSION': 'v2312', 'DISPLAY': ':1', 'FFTW_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/fftw-system', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'tr_TR.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_cyclonedds_cpp', 'XMODIFIERS': '@im=ibus', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'GNOME_TERMINAL_SERVICE': ':1.110', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'WM_ARCH': 'linux64', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LC_NAME': 'tr_TR.UTF-8', 'FOAM_LIBBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib', 'GOPATH': '/home/lagaca/go', 'QT_ACCESSIBILITY': '1', 'CXX': '/usr/lib/ccache/g++', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'LC_MEASUREMENT': 'tr_TR.UTF-8', 'WM_COMPILER': 'Gcc', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'tr_TR.UTF-8', 'WM_PROJECT_USER_DIR': '/home/lagaca/OpenFOAM/lagaca-v2312', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/lagaca/MERVE/build/nav2_dry_run', 'FOAM_TUTORIALS': '/usr/lib/openfoam/openfoam2312/tutorials', 'LC_ALL': 'en_US.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'WM_MPLIB': 'SYSTEMOPENMPI', 'WM_LABEL_SIZE': '32', 'NVM_CD_FLAGS': '', 'DBUS_STARTER_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/home/lagaca/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'FOAM_RUN': '/home/lagaca/OpenFOAM/lagaca-v2312/run', 'WM_THIRD_PARTY_DIR': '/usr/lib/openfoam/openfoam2312/ThirdParty', 'QTWEBENGINE_DICTIONARIES_PATH': '/usr/share/hunspell-bdic/', 'PYTHONPATH': '/home/lagaca/MERVE/build/nav2_dry_run/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/build/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'LC_NUMERIC': 'tr_TR.UTF-8', 'LC_PAPER': 'tr_TR.UTF-8', 'WM_LABEL_OPTION': 'Int32', 'FOAM_SOLVERS': '/usr/lib/openfoam/openfoam2312/applications/solvers', 'CC': '/usr/lib/ccache/gcc', 'COLCON': '1', 'MEMORY_PRESSURE_WRITE': 'c29tZSAyMDAwMDAgMjAwMDAwMAA=', 'FOAM_APPBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin', 'VTE_VERSION': '7600', 'CMAKE_PREFIX_PATH': '/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor'}, 'shell': False}
+[1.301297] (-) TimerEvent: {}
+[1.349180] (lio_sam) StdoutLine: {'line': b'-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)\n'}
+[1.354460] (lio_sam) StdoutLine: {'line': b'-- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)\n'}
+[1.401426] (-) TimerEvent: {}
+[1.440074] (nav2_dry_run) StdoutLine: {'line': b'running egg_info\n'}
+[1.453806] (nav2_dry_run) StdoutLine: {'line': b'writing ../../build/nav2_dry_run/nav2_dry_run.egg-info/PKG-INFO\n'}
+[1.453974] (nav2_dry_run) StdoutLine: {'line': b'writing dependency_links to ../../build/nav2_dry_run/nav2_dry_run.egg-info/dependency_links.txt\n'}
+[1.454057] (nav2_dry_run) StdoutLine: {'line': b'writing entry points to ../../build/nav2_dry_run/nav2_dry_run.egg-info/entry_points.txt\n'}
+[1.454155] (nav2_dry_run) StdoutLine: {'line': b'writing requirements to ../../build/nav2_dry_run/nav2_dry_run.egg-info/requires.txt\n'}
+[1.454232] (nav2_dry_run) StdoutLine: {'line': b'writing top-level names to ../../build/nav2_dry_run/nav2_dry_run.egg-info/top_level.txt\n'}
+[1.482730] (nav2_dry_run) StdoutLine: {'line': b"reading manifest file '../../build/nav2_dry_run/nav2_dry_run.egg-info/SOURCES.txt'\n"}
+[1.483275] (nav2_dry_run) StdoutLine: {'line': b"writing manifest file '../../build/nav2_dry_run/nav2_dry_run.egg-info/SOURCES.txt'\n"}
+[1.483372] (nav2_dry_run) StdoutLine: {'line': b'running build\n'}
+[1.483449] (nav2_dry_run) StdoutLine: {'line': b'running build_py\n'}
+[1.483610] (nav2_dry_run) StdoutLine: {'line': b'running install\n'}
+[1.487685] (nav2_dry_run) StdoutLine: {'line': b'running install_lib\n'}
+[1.501524] (-) TimerEvent: {}
+[1.502509] (nav2_dry_run) StdoutLine: {'line': b'running install_data\n'}
+[1.502653] (nav2_dry_run) StdoutLine: {'line': b'running install_egg_info\n'}
+[1.519050] (nav2_dry_run) StdoutLine: {'line': b"removing '/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run-0.3.0-py3.12.egg-info' (and everything under it)\n"}
+[1.519200] (nav2_dry_run) StdoutLine: {'line': b'Copying ../../build/nav2_dry_run/nav2_dry_run.egg-info to /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run-0.3.0-py3.12.egg-info\n'}
+[1.519620] (nav2_dry_run) StdoutLine: {'line': b'running install_scripts\n'}
+[1.601615] (-) TimerEvent: {}
+[1.619296] (nav2_dry_run) StdoutLine: {'line': b'Installing auto_avoidance_supervisor script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run\n'}
+[1.619515] (nav2_dry_run) StdoutLine: {'line': b'Installing command_reporter script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run\n'}
+[1.619609] (nav2_dry_run) StdoutLine: {'line': b'Installing lio_odom_bridge script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run\n'}
+[1.619690] (nav2_dry_run) StdoutLine: {'line': b'Installing navgoal_abs script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run\n'}
+[1.619810] (nav2_dry_run) StdoutLine: {'line': b'Installing navgoal_rel script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run\n'}
+[1.619887] (nav2_dry_run) StdoutLine: {'line': b'Installing remaining_plan_publisher script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run\n'}
+[1.619993] (nav2_dry_run) StdoutLine: {'line': b"writing list of installed files to '/home/lagaca/MERVE/build/nav2_dry_run/install.log'\n"}
+[1.637896] (nav2_dry_run) CommandEnded: {'returncode': 0}
+[1.641502] (nav2_dry_run) JobEnded: {'identifier': 'nav2_dry_run', 'rc': 0}
+[1.691819] (lio_sam) StdoutLine: {'line': b'-- Found Qhull version 8.0.2\n'}
+[1.701775] (-) TimerEvent: {}
+[1.802013] (-) TimerEvent: {}
+[1.902304] (-) TimerEvent: {}
+[2.002679] (-) TimerEvent: {}
+[2.035187] (lio_sam) StdoutLine: {'line': b'-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)\n'}
+[2.102810] (-) TimerEvent: {}
+[2.203075] (-) TimerEvent: {}
+[2.303360] (-) TimerEvent: {}
+[2.381010] (lio_sam) StdoutLine: {'line': b'-- Found tf2: 0.36.21 (/opt/ros/jazzy/share/tf2/cmake)\n'}
+[2.383652] (lio_sam) StdoutLine: {'line': b'-- Found tf2_geometry_msgs: 0.36.21 (/opt/ros/jazzy/share/tf2_geometry_msgs/cmake)\n'}
+[2.386137] (lio_sam) StdoutLine: {'line': b'-- Found eigen3_cmake_module: 0.3.1 (/opt/ros/jazzy/share/eigen3_cmake_module/cmake)\n'}
+[2.387240] (lio_sam) StdoutLine: {'line': b'-- Ensuring Eigen3 include directory is part of orocos-kdl CMake target\n'}
+[2.403485] (-) TimerEvent: {}
+[2.466429] (lio_sam) StdoutLine: {'line': b'-- Found tf2_sensor_msgs: 0.36.21 (/opt/ros/jazzy/share/tf2_sensor_msgs/cmake)\n'}
+[2.469519] (lio_sam) StdoutLine: {'line': b'-- Found tf2_eigen: 0.36.21 (/opt/ros/jazzy/share/tf2_eigen/cmake)\n'}
+[2.474706] (lio_sam) StderrLine: {'line': b'\x1b[33mCMake Warning (dev) at CMakeLists.txt:31 (find_package):\n'}
+[2.474853] (lio_sam) StderrLine: {'line': b'  Policy CMP0074 is not set: find_package uses <PackageName>_ROOT variables.\n'}
+[2.474934] (lio_sam) StderrLine: {'line': b'  Run "cmake --help-policy CMP0074" for policy details.  Use the cmake_policy\n'}
+[2.475007] (lio_sam) StderrLine: {'line': b'  command to set the policy and suppress this warning.\n'}
+[2.475079] (lio_sam) StderrLine: {'line': b'\n'}
+[2.475214] (lio_sam) StderrLine: {'line': b'  CMake variable PCL_ROOT is set to:\n'}
+[2.475274] (lio_sam) StderrLine: {'line': b'\n'}
+[2.475312] (lio_sam) StderrLine: {'line': b'    /usr\n'}
+[2.475348] (lio_sam) StderrLine: {'line': b'\n'}
+[2.475382] (lio_sam) StderrLine: {'line': b'  For compatibility, CMake is ignoring the variable.\n'}
+[2.475416] (lio_sam) StderrLine: {'line': b'This warning is for project developers.  Use -Wno-dev to suppress it.\n'}
+[2.475450] (lio_sam) StderrLine: {'line': b'\x1b[0m\n'}
+[2.488957] (lio_sam) StdoutLine: {'line': b'-- GTSAM include directory:  /usr/local/lib/cmake/GTSAM/../../../include\n'}
+[2.503589] (-) TimerEvent: {}
+[2.603777] (-) TimerEvent: {}
+[2.704053] (-) TimerEvent: {}
+[2.715706] (lio_sam) StdoutLine: {'line': b'-- Found ament_cmake_ros: 0.12.1 (/opt/ros/jazzy/share/ament_cmake_ros/cmake)\n'}
+[2.804256] (-) TimerEvent: {}
+[2.852375] (lio_sam) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c\n'}
+[2.904338] (-) TimerEvent: {}
+[3.004516] (-) TimerEvent: {}
+[3.044845] (lio_sam) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp\n'}
+[3.045629] (lio_sam) StdoutLine: {'line': b'-- Found python_cmake_module: 0.11.1 (/opt/ros/jazzy/share/python_cmake_module/cmake)\n'}
+[3.104628] (-) TimerEvent: {}
+[3.206157] (-) TimerEvent: {}
+[3.306384] (-) TimerEvent: {}
+[3.308098] (lio_sam) StdoutLine: {'line': b'-- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter Development NumPy Development.Module Development.Embed \n'}
+[3.391573] (lio_sam) StdoutLine: {'line': b'-- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter \n'}
+[3.406453] (-) TimerEvent: {}
+[3.506650] (-) TimerEvent: {}
+[3.534993] (lio_sam) StdoutLine: {'line': b'-- Found ament_lint_auto: 0.17.5 (/opt/ros/jazzy/share/ament_lint_auto/cmake)\n'}
+[3.541412] (lio_sam) StdoutLine: {'line': b"-- Added test 'copyright' to check source files copyright and LICENSE\n"}
+[3.542647] (lio_sam) StdoutLine: {'line': b"-- Added test 'cppcheck' to perform static code analysis on C / C++ code\n"}
+[3.545703] (lio_sam) StdoutLine: {'line': b'-- Configured cppcheck include dirs: /home/lagaca/MERVE/src/LIO-SAM-ROS2/include\n'}
+[3.545820] (lio_sam) StdoutLine: {'line': b'-- Configured cppcheck exclude dirs and/or files: \n'}
+[3.546777] (lio_sam) StdoutLine: {'line': b"-- Added test 'cpplint' to check C / C++ code against the Google style\n"}
+[3.546864] (lio_sam) StdoutLine: {'line': b'-- Configured cpplint exclude dirs and/or files: \n'}
+[3.547086] (lio_sam) StdoutLine: {'line': b"-- Added test 'flake8' to check Python code syntax and style conventions\n"}
+[3.547166] (lio_sam) StdoutLine: {'line': b"-- Configured 'flake8' exclude dirs and/or files: \n"}
+[3.547494] (lio_sam) StdoutLine: {'line': b"-- Added test 'lint_cmake' to check CMake code style\n"}
+[3.547768] (lio_sam) StdoutLine: {'line': b"-- Added test 'pep257' to check Python code against some of the docstring style conventions in PEP 257\n"}
+[3.548763] (lio_sam) StdoutLine: {'line': b"-- Added test 'uncrustify' to check C / C++ code style\n"}
+[3.548860] (lio_sam) StdoutLine: {'line': b'-- Configured uncrustify additional arguments: \n'}
+[3.549035] (lio_sam) StdoutLine: {'line': b"-- Added test 'xmllint' to check XML markup files\n"}
+[3.550856] (lio_sam) StdoutLine: {'line': b'-- Configuring done (3.5s)\n'}
+[3.606776] (-) TimerEvent: {}
+[3.676988] (lio_sam) StdoutLine: {'line': b'-- Generating done (0.1s)\n'}
+[3.699054] (lio_sam) StdoutLine: {'line': b'-- Build files have been written to: /home/lagaca/MERVE/build/lio_sam\n'}
+[3.706888] (-) TimerEvent: {}
+[3.715826] (lio_sam) CommandEnded: {'returncode': 0}
+[3.716393] (lio_sam) JobProgress: {'identifier': 'lio_sam', 'progress': 'build'}
+[3.716828] (lio_sam) Command: {'cmd': ['/usr/bin/cmake', '--build', '/home/lagaca/MERVE/build/lio_sam', '--', '-j20', '-l20'], 'cwd': '/home/lagaca/MERVE/build/lio_sam', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'BOOST_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/boost-system', 'LANGUAGE': 'en_US:en', 'WM_PROJECT': 'OpenFOAM', 'FOAM_SITE_LIBBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib', 'WM_DIR': '/usr/lib/openfoam/openfoam2312/wmake', 'USER': 'lagaca', 'LC_TIME': 'tr_TR.UTF-8', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'CCACHE_DIR': '/home/lagaca/.ccache', 'XDG_SESSION_TYPE': 'x11', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lagaca', 'CYCLONEDDS_URI': 'file:///home/lagaca/.config/cyclonedds/cyclonedds.xml', 'OLDPWD': '/home/lagaca/MERVE', 'DESKTOP_SESSION': 'ubuntu', 'NVM_BIN': '/home/lagaca/.nvm/versions/node/v22.21.1/bin', 'NVM_INC': '/home/lagaca/.nvm/versions/node/v22.21.1/include/node', 'FOAM_API': '2312', 'WM_PROJECT_DIR': '/usr/lib/openfoam/openfoam2312', 'ROS_PYTHON_VERSION': '3', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'LC_MONETARY': 'tr_TR.UTF-8', 'FOAM_ETC': '/usr/lib/openfoam/openfoam2312/etc', 'WM_COMPILE_OPTION': 'Opt', 'DBUS_STARTER_BUS_TYPE': 'session', 'SYSTEMD_EXEC_PID': '3452', 'GSM_SKIP_SSH_AGENT_WORKAROUND': 'true', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'COLORTERM': 'truecolor', 'ADIOS2_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/ADIOS2-2.9.2', 'FOAM_SITE_APPBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin', 'FOAM_USER_LIBBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib', 'NVM_DIR': '/home/lagaca/.nvm', 'DEBUGINFOD_URLS': 'https://debuginfod.ubuntu.com', 'COLCON_PREFIX_PATH': '/home/lagaca/MERVE/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lagaca', 'FOAM_APP': '/usr/lib/openfoam/openfoam2312/applications', 'MPI_ARCH_PATH': '/usr/lib/x86_64-linux-gnu/openmpi', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'WM_PRECISION_OPTION': 'DP', 'MEMORY_PRESSURE_WATCH': '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/app-gnome\\x2dsession\\x2dmanager.slice/gnome-session-manager@ubuntu.service/memory.pressure', 'XDG_SESSION_CLASS': 'user', 'USERNAME': 'lagaca', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'WM_COMPILER_TYPE': 'system', 'FOAM_MPI': 'sys-openmpi', 'WINDOWPATH': '2', 'WM_COMPILER_LIB_ARCH': '64', 'PATH': '/usr/lib/x86_64-linux-gnu/openmpi/bin:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/bin:/usr/lib/openfoam/openfoam2312/wmake:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/home/lagaca/.nvm/versions/node/v22.21.1/bin:/home/lagaca/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/lagaca/flutter/bin:/usr/local/go/bin:/home/lagaca/go/bin', 'SESSION_MANAGER': 'local/lagaca:@/tmp/.ICE-unix/3452,unix/lagaca:/tmp/.ICE-unix/3452', 'XDG_MENU_PREFIX': 'gnome-', 'CGAL_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/cgal-system', 'LC_ADDRESS': 'tr_TR.UTF-8', 'GNOME_TERMINAL_SCREEN': '/org/gnome/Terminal/screen/3b6be764_bdb2_4d67_9706_79f17fb39e8b', 'FOAM_UTILITIES': '/usr/lib/openfoam/openfoam2312/applications/utilities', 'FOAM_SRC': '/usr/lib/openfoam/openfoam2312/src', 'SCOTCH_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64GccDPInt32/scotch-system', 'XDG_RUNTIME_DIR': '/run/user/1000', 'FOAM_USER_APPBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin', 'WM_OPTIONS': 'linux64GccDPInt32Opt', 'WM_PROJECT_VERSION': 'v2312', 'DISPLAY': ':1', 'FFTW_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/fftw-system', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'tr_TR.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_cyclonedds_cpp', 'XMODIFIERS': '@im=ibus', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'GNOME_TERMINAL_SERVICE': ':1.110', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'WM_ARCH': 'linux64', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LC_NAME': 'tr_TR.UTF-8', 'FOAM_LIBBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib', 'GOPATH': '/home/lagaca/go', 'QT_ACCESSIBILITY': '1', 'CXX': '/usr/lib/ccache/g++', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'LC_MEASUREMENT': 'tr_TR.UTF-8', 'WM_COMPILER': 'Gcc', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'tr_TR.UTF-8', 'WM_PROJECT_USER_DIR': '/home/lagaca/OpenFOAM/lagaca-v2312', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/lagaca/MERVE/build/lio_sam', 'FOAM_TUTORIALS': '/usr/lib/openfoam/openfoam2312/tutorials', 'LC_ALL': 'en_US.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'WM_MPLIB': 'SYSTEMOPENMPI', 'WM_LABEL_SIZE': '32', 'NVM_CD_FLAGS': '', 'DBUS_STARTER_ADDRESS': 'unix:path=/run/user/1000/bus,guid=2e1347de3a90eaa14e91cda96a7c6539', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/home/lagaca/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'FOAM_RUN': '/home/lagaca/OpenFOAM/lagaca-v2312/run', 'WM_THIRD_PARTY_DIR': '/usr/lib/openfoam/openfoam2312/ThirdParty', 'QTWEBENGINE_DICTIONARIES_PATH': '/usr/share/hunspell-bdic/', 'PYTHONPATH': '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/build/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'LC_NUMERIC': 'tr_TR.UTF-8', 'LC_PAPER': 'tr_TR.UTF-8', 'WM_LABEL_OPTION': 'Int32', 'FOAM_SOLVERS': '/usr/lib/openfoam/openfoam2312/applications/solvers', 'CC': '/usr/lib/ccache/gcc', 'COLCON': '1', 'MEMORY_PRESSURE_WRITE': 'c29tZSAyMDAwMDAgMjAwMDAwMAA=', 'FOAM_APPBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin', 'VTE_VERSION': '7600', 'CMAKE_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy'}), 'shell': False}
+[3.761443] (lio_sam) StdoutLine: {'line': b'[  1%] \x1b[34m\x1b[1mGenerating type hashes for ROS interfaces\x1b[0m\n'}
+[3.764154] (lio_sam) StdoutLine: {'line': b'[  2%] \x1b[34m\x1b[1mGenerating Rust code for ROS interfaces\x1b[0m\n'}
+[3.772253] (lio_sam) StdoutLine: {'line': b'[  2%] Built target ament_cmake_python_symlink_lio_sam\n'}
+[3.807083] (-) TimerEvent: {}
+[3.907326] (-) TimerEvent: {}
+[3.980824] (lio_sam) StdoutLine: {'line': b'running egg_info\n'}
+[4.001854] (lio_sam) StdoutLine: {'line': b'writing lio_sam.egg-info/PKG-INFO\n'}
+[4.002026] (lio_sam) StdoutLine: {'line': b'writing dependency_links to lio_sam.egg-info/dependency_links.txt\n'}
+[4.002130] (lio_sam) StdoutLine: {'line': b'writing top-level names to lio_sam.egg-info/top_level.txt\n'}
+[4.007394] (-) TimerEvent: {}
+[4.031965] (lio_sam) StdoutLine: {'line': b'[  2%] Built target lio_sam__rosidl_generator_type_description\n'}
+[4.044791] (lio_sam) StdoutLine: {'line': b'[  4%] \x1b[34m\x1b[1mGenerating C code for ROS interfaces\x1b[0m\n'}
+[4.055940] (lio_sam) StdoutLine: {'line': b'[  5%] \x1b[34m\x1b[1mGenerating C++ code for ROS interfaces\x1b[0m\n'}
+[4.058126] (lio_sam) StdoutLine: {'line': b"reading manifest file 'lio_sam.egg-info/SOURCES.txt'\n"}
+[4.058569] (lio_sam) StdoutLine: {'line': b"writing manifest file 'lio_sam.egg-info/SOURCES.txt'\n"}
+[4.073378] (lio_sam) StdoutLine: {'line': b'[  5%] Built target lio_sam__rs\n'}
+[4.080250] (lio_sam) StdoutLine: {'line': b'[  5%] Built target ament_cmake_python_build_lio_sam_egg\n'}
+[4.107517] (-) TimerEvent: {}
+[4.207769] (-) TimerEvent: {}
+[4.308030] (-) TimerEvent: {}
+[4.408150] (lio_sam) StdoutLine: {'line': b'[  5%] Built target lio_sam__cpp\n'}
+[4.408350] (-) TimerEvent: {}
+[4.445620] (lio_sam) StdoutLine: {'line': b'[  8%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/cloud_info__functions.c.o\x1b[0m\n'}
+[4.445861] (lio_sam) StdoutLine: {'line': b'[  8%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/four_wheel_steering__functions.c.o\x1b[0m\n'}
+[4.447691] (lio_sam) StdoutLine: {'line': b'[ 10%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/srv/detail/save_map__description.c.o\x1b[0m\n'}
+[4.447917] (lio_sam) StdoutLine: {'line': b'[ 11%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/srv/detail/save_map__type_support.c.o\x1b[0m\n'}
+[4.448016] (lio_sam) StdoutLine: {'line': b'[ 13%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/cloud_info__description.c.o\x1b[0m\n'}
+[4.448120] (lio_sam) StdoutLine: {'line': b'[ 14%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/cloud_info__type_support.c.o\x1b[0m\n'}
+[4.448241] (lio_sam) StdoutLine: {'line': b'[ 16%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/four_wheel_steering__description.c.o\x1b[0m\n'}
+[4.450721] (lio_sam) StdoutLine: {'line': b'[ 19%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/four_wheel_steering__type_support.c.o\x1b[0m\n'}
+[4.450910] (lio_sam) StdoutLine: {'line': b'[ 19%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/srv/detail/save_map__functions.c.o\x1b[0m\n'}
+[4.508453] (-) TimerEvent: {}
+[4.540687] (lio_sam) StdoutLine: {'line': b'[ 20%] \x1b[32m\x1b[1mLinking C shared library liblio_sam__rosidl_generator_c.so\x1b[0m\n'}
+[4.578724] (lio_sam) StdoutLine: {'line': b'[ 20%] Built target lio_sam__rosidl_generator_c\n'}
+[4.587346] (lio_sam) StdoutLine: {'line': b'[ 23%] \x1b[34m\x1b[1mGenerating C++ type support dispatch for ROS interfaces\x1b[0m\n'}
+[4.587538] (lio_sam) StdoutLine: {'line': b'[ 23%] \x1b[34m\x1b[1mGenerating C++ introspection for ROS interfaces\x1b[0m\n'}
+[4.589328] (lio_sam) StdoutLine: {'line': b'[ 25%] \x1b[34m\x1b[1mGenerating C type support for eProsima Fast-RTPS\x1b[0m\n'}
+[4.589508] (lio_sam) StdoutLine: {'line': b'[ 28%] \x1b[34m\x1b[1mGenerating C introspection for ROS interfaces\x1b[0m\n'}
+[4.589609] (lio_sam) StdoutLine: {'line': b'[ 28%] \x1b[34m\x1b[1mGenerating C type support dispatch for ROS interfaces\x1b[0m\n'}
+[4.589840] (lio_sam) StdoutLine: {'line': b'[ 29%] \x1b[34m\x1b[1mGenerating C++ type support for eProsima Fast-RTPS\x1b[0m\n'}
+[4.608544] (-) TimerEvent: {}
+[4.708796] (-) TimerEvent: {}
+[4.809055] (-) TimerEvent: {}
+[4.909335] (-) TimerEvent: {}
+[4.953665] (lio_sam) StdoutLine: {'line': b'[ 34%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/lio_sam/msg/cloud_info__type_support.cpp.o\x1b[0m\n'}
+[4.953979] (lio_sam) StdoutLine: {'line': b'[ 34%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/lio_sam/srv/save_map__type_support.cpp.o\x1b[0m\n'}
+[4.954142] (lio_sam) StdoutLine: {'line': b'[ 34%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/lio_sam/msg/four_wheel_steering__type_support.cpp.o\x1b[0m\n'}
+[4.966182] (lio_sam) StdoutLine: {'line': b'[ 35%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_c.dir/rosidl_typesupport_c/lio_sam/msg/four_wheel_steering__type_support.cpp.o\x1b[0m\n'}
+[4.968588] (lio_sam) StdoutLine: {'line': b'[ 37%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_c.dir/rosidl_typesupport_c/lio_sam/msg/cloud_info__type_support.cpp.o\x1b[0m\n'}
+[4.969030] (lio_sam) StdoutLine: {'line': b'[ 38%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_c.dir/rosidl_typesupport_c/lio_sam/srv/save_map__type_support.cpp.o\x1b[0m\n'}
+[4.977610] (lio_sam) StdoutLine: {'line': b'[ 40%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/lio_sam/msg/detail/four_wheel_steering__type_support.c.o\x1b[0m\n'}
+[4.977899] (lio_sam) StdoutLine: {'line': b'[ 41%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/lio_sam/msg/detail/cloud_info__type_support.cpp.o\x1b[0m\n'}
+[4.980883] (lio_sam) StdoutLine: {'line': b'[ 43%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/lio_sam/msg/detail/cloud_info__type_support.c.o\x1b[0m\n'}
+[4.981432] (lio_sam) StdoutLine: {'line': b'[ 46%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/lio_sam/msg/detail/four_wheel_steering__type_support.cpp.o\x1b[0m\n'}
+[4.981617] (lio_sam) StdoutLine: {'line': b'[ 46%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/lio_sam/srv/detail/save_map__type_support.c.o\x1b[0m\n'}
+[4.981965] (lio_sam) StdoutLine: {'line': b'[ 47%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/lio_sam/srv/detail/save_map__type_support.cpp.o\x1b[0m\n'}
+[5.009445] (-) TimerEvent: {}
+[5.033267] (lio_sam) StdoutLine: {'line': b'[ 49%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/lio_sam/msg/detail/dds_fastrtps/cloud_info__type_support.cpp.o\x1b[0m\n'}
+[5.033565] (lio_sam) StdoutLine: {'line': b'[ 50%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/lio_sam/msg/detail/dds_fastrtps/four_wheel_steering__type_support.cpp.o\x1b[0m\n'}
+[5.033858] (lio_sam) StdoutLine: {'line': b'[ 52%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/lio_sam/srv/detail/dds_fastrtps/save_map__type_support.cpp.o\x1b[0m\n'}
+[5.048588] (lio_sam) StdoutLine: {'line': b'[ 53%] \x1b[32m\x1b[1mLinking C shared library liblio_sam__rosidl_typesupport_introspection_c.so\x1b[0m\n'}
+[5.053071] (lio_sam) StdoutLine: {'line': b'[ 55%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/lio_sam/msg/detail/cloud_info__type_support_c.cpp.o\x1b[0m\n'}
+[5.053357] (lio_sam) StdoutLine: {'line': b'[ 56%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/lio_sam/srv/detail/save_map__type_support_c.cpp.o\x1b[0m\n'}
+[5.056106] (lio_sam) StdoutLine: {'line': b'[ 58%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/lio_sam/msg/detail/four_wheel_steering__type_support_c.cpp.o\x1b[0m\n'}
+[5.057781] (lio_sam) StdoutLine: {'line': b'[ 59%] \x1b[32m\x1b[1mLinking CXX shared library liblio_sam__rosidl_typesupport_c.so\x1b[0m\n'}
+[5.090135] (lio_sam) StdoutLine: {'line': b'[ 59%] Built target lio_sam__rosidl_typesupport_introspection_c\n'}
+[5.102920] (lio_sam) StdoutLine: {'line': b'[ 59%] Built target lio_sam__rosidl_typesupport_c\n'}
+[5.109532] (-) TimerEvent: {}
+[5.209818] (-) TimerEvent: {}
+[5.310143] (-) TimerEvent: {}
+[5.311038] (lio_sam) StdoutLine: {'line': b'[ 61%] \x1b[32m\x1b[1mLinking CXX shared library liblio_sam__rosidl_typesupport_cpp.so\x1b[0m\n'}
+[5.323716] (lio_sam) StdoutLine: {'line': b'[ 62%] \x1b[32m\x1b[1mLinking CXX shared library liblio_sam__rosidl_typesupport_introspection_cpp.so\x1b[0m\n'}
+[5.368337] (lio_sam) StdoutLine: {'line': b'[ 62%] Built target lio_sam__rosidl_typesupport_cpp\n'}
+[5.387799] (lio_sam) StdoutLine: {'line': b'[ 62%] Built target lio_sam__rosidl_typesupport_introspection_cpp\n'}
+[5.388108] (lio_sam) StdoutLine: {'line': b'[ 64%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam_fourWheelSteeringKinematics.dir/src/fourWheelSteeringKinematics.cpp.o\x1b[0m\n'}
+[5.404660] (lio_sam) StdoutLine: {'line': b'[ 65%] \x1b[32m\x1b[1mLinking CXX executable lio_sam_simpleGpsOdom\x1b[0m\n'}
+[5.409505] (lio_sam) StdoutLine: {'line': b'[ 67%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam_imuPreintegration.dir/src/imuPreintegration.cpp.o\x1b[0m\n'}
+[5.410213] (-) TimerEvent: {}
+[5.413620] (lio_sam) StdoutLine: {'line': b'[ 68%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam_featureExtraction.dir/src/featureExtraction.cpp.o\x1b[0m\n'}
+[5.420860] (lio_sam) StdoutLine: {'line': b'[ 70%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam_imageProjection.dir/src/imageProjection.cpp.o\x1b[0m\n'}
+[5.424700] (lio_sam) StdoutLine: {'line': b'[ 71%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam_mapOptimization.dir/src/mapOptmization.cpp.o\x1b[0m\n'}
+[5.510334] (-) TimerEvent: {}
+[5.549214] (lio_sam) StdoutLine: {'line': b'[ 73%] \x1b[32m\x1b[1mLinking CXX shared library liblio_sam__rosidl_typesupport_fastrtps_cpp.so\x1b[0m\n'}
+[5.594113] (lio_sam) StdoutLine: {'line': b'[ 74%] \x1b[32m\x1b[1mLinking CXX shared library liblio_sam__rosidl_typesupport_fastrtps_c.so\x1b[0m\n'}
+[5.610436] (-) TimerEvent: {}
+[5.635073] (lio_sam) StdoutLine: {'line': b'[ 74%] Built target lio_sam__rosidl_typesupport_fastrtps_cpp\n'}
+[5.677975] (lio_sam) StdoutLine: {'line': b'[ 74%] Built target lio_sam__rosidl_typesupport_fastrtps_c\n'}
+[5.703197] (lio_sam) StdoutLine: {'line': b'[ 74%] Built target lio_sam\n'}
+[5.710535] (-) TimerEvent: {}
+[5.726149] (lio_sam) StdoutLine: {'line': b'[ 76%] \x1b[34m\x1b[1mGenerating Python code for ROS interfaces\x1b[0m\n'}
+[5.810638] (-) TimerEvent: {}
+[5.859574] (lio_sam) StderrLine: {'line': b'In file included from \x1b[01m\x1b[K/home/lagaca/MERVE/src/LIO-SAM-ROS2/src/fourWheelSteeringKinematics.cpp:1\x1b[m\x1b[K:\n'}
+[5.859797] (lio_sam) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lagaca/MERVE/src/LIO-SAM-ROS2/include/lio_sam/utility.hpp:16:10:\x1b[m\x1b[K \x1b[01;31m\x1b[Kfatal error: \x1b[m\x1b[Kvisualization_msgs/msg/marker.hpp: No such file or directory\n'}
+[5.859935] (lio_sam) StderrLine: {'line': b'   16 | #include \x1b[01;31m\x1b[K<visualization_msgs/msg/marker.hpp>\x1b[m\x1b[K\n'}
+[5.860050] (lio_sam) StderrLine: {'line': b'      |          \x1b[01;31m\x1b[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[5.860172] (lio_sam) StderrLine: {'line': b'compilation terminated.\n'}
+[5.870678] (lio_sam) StderrLine: {'line': b'gmake[2]: *** [CMakeFiles/lio_sam_fourWheelSteeringKinematics.dir/build.make:76: CMakeFiles/lio_sam_fourWheelSteeringKinematics.dir/src/fourWheelSteeringKinematics.cpp.o] Error 1\n'}
+[5.870969] (lio_sam) StderrLine: {'line': b'gmake[1]: *** [CMakeFiles/Makefile2:794: CMakeFiles/lio_sam_fourWheelSteeringKinematics.dir/all] Error 2\n'}
+[5.871159] (lio_sam) StderrLine: {'line': b'gmake[1]: *** Waiting for unfinished jobs....\n'}
+[5.885687] (lio_sam) StdoutLine: {'line': b'[ 77%] Built target lio_sam_simpleGpsOdom\n'}
+[5.910767] (-) TimerEvent: {}
+[6.011054] (-) TimerEvent: {}
+[6.111342] (-) TimerEvent: {}
+[6.211625] (-) TimerEvent: {}
+[6.311916] (-) TimerEvent: {}
+[6.375506] (lio_sam) StdoutLine: {'line': b'[ 77%] Built target lio_sam__py\n'}
+[6.411995] (-) TimerEvent: {}
+[6.512263] (-) TimerEvent: {}
+[6.612553] (-) TimerEvent: {}
+[6.712796] (-) TimerEvent: {}
+[6.813056] (-) TimerEvent: {}
+[6.913339] (-) TimerEvent: {}
+[7.013599] (-) TimerEvent: {}
+[7.113859] (-) TimerEvent: {}
+[7.214168] (-) TimerEvent: {}
+[7.314418] (-) TimerEvent: {}
+[7.414673] (-) TimerEvent: {}
+[7.514925] (-) TimerEvent: {}
+[7.615176] (-) TimerEvent: {}
+[7.715433] (-) TimerEvent: {}
+[7.815692] (-) TimerEvent: {}
+[7.915970] (-) TimerEvent: {}
+[8.016174] (-) TimerEvent: {}
+[8.116426] (-) TimerEvent: {}
+[8.216683] (-) TimerEvent: {}
+[8.316986] (-) TimerEvent: {}
+[8.417261] (-) TimerEvent: {}
+[8.517569] (-) TimerEvent: {}
+[8.617858] (-) TimerEvent: {}
+[8.718126] (-) TimerEvent: {}
+[8.818429] (-) TimerEvent: {}
+[8.918680] (-) TimerEvent: {}
+[9.018944] (-) TimerEvent: {}
+[9.119204] (-) TimerEvent: {}
+[9.219501] (-) TimerEvent: {}
+[9.319773] (-) TimerEvent: {}
+[9.420072] (-) TimerEvent: {}
+[9.520345] (-) TimerEvent: {}
+[9.620655] (-) TimerEvent: {}
+[9.720920] (-) TimerEvent: {}
+[9.821181] (-) TimerEvent: {}
+[9.921473] (-) TimerEvent: {}
+[10.021764] (-) TimerEvent: {}
+[10.121983] (-) TimerEvent: {}
+[10.222318] (-) TimerEvent: {}
+[10.322617] (-) TimerEvent: {}
+[10.422923] (-) TimerEvent: {}
+[10.523212] (-) TimerEvent: {}
+[10.623483] (-) TimerEvent: {}
+[10.723757] (-) TimerEvent: {}
+[10.824037] (-) TimerEvent: {}
+[10.924324] (-) TimerEvent: {}
+[11.024591] (-) TimerEvent: {}
+[11.124866] (-) TimerEvent: {}
+[11.225224] (-) TimerEvent: {}
+[11.325520] (-) TimerEvent: {}
+[11.425806] (-) TimerEvent: {}
+[11.526085] (-) TimerEvent: {}
+[11.626361] (-) TimerEvent: {}
+[11.726664] (-) TimerEvent: {}
+[11.826936] (-) TimerEvent: {}
+[11.927282] (-) TimerEvent: {}
+[12.027543] (-) TimerEvent: {}
+[12.127812] (-) TimerEvent: {}
+[12.228109] (-) TimerEvent: {}
+[12.328389] (-) TimerEvent: {}
+[12.428707] (-) TimerEvent: {}
+[12.528966] (-) TimerEvent: {}
+[12.629246] (-) TimerEvent: {}
+[12.729523] (-) TimerEvent: {}
+[12.829820] (-) TimerEvent: {}
+[12.930154] (-) TimerEvent: {}
+[13.030411] (-) TimerEvent: {}
+[13.130713] (-) TimerEvent: {}
+[13.231063] (-) TimerEvent: {}
+[13.331329] (-) TimerEvent: {}
+[13.431624] (-) TimerEvent: {}
+[13.531920] (-) TimerEvent: {}
+[13.632182] (-) TimerEvent: {}
+[13.732471] (-) TimerEvent: {}
+[13.832735] (-) TimerEvent: {}
+[13.932994] (-) TimerEvent: {}
+[14.033267] (-) TimerEvent: {}
+[14.133541] (-) TimerEvent: {}
+[14.233849] (-) TimerEvent: {}
+[14.334161] (-) TimerEvent: {}
+[14.434421] (-) TimerEvent: {}
+[14.534709] (-) TimerEvent: {}
+[14.634982] (-) TimerEvent: {}
+[14.735248] (-) TimerEvent: {}
+[14.835497] (-) TimerEvent: {}
+[14.935786] (-) TimerEvent: {}
+[15.036065] (-) TimerEvent: {}
+[15.136325] (-) TimerEvent: {}
+[15.236578] (-) TimerEvent: {}
+[15.336839] (-) TimerEvent: {}
+[15.437152] (-) TimerEvent: {}
+[15.537423] (-) TimerEvent: {}
+[15.637728] (-) TimerEvent: {}
+[15.737996] (-) TimerEvent: {}
+[15.838278] (-) TimerEvent: {}
+[15.938559] (-) TimerEvent: {}
+[16.038861] (-) TimerEvent: {}
+[16.139153] (-) TimerEvent: {}
+[16.239443] (-) TimerEvent: {}
+[16.339709] (-) TimerEvent: {}
+[16.439917] (-) TimerEvent: {}
+[16.540233] (-) TimerEvent: {}
+[16.640527] (-) TimerEvent: {}
+[16.740855] (-) TimerEvent: {}
+[16.841126] (-) TimerEvent: {}
+[16.941422] (-) TimerEvent: {}
+[17.041730] (-) TimerEvent: {}
+[17.142066] (-) TimerEvent: {}
+[17.242368] (-) TimerEvent: {}
+[17.342623] (-) TimerEvent: {}
+[17.442907] (-) TimerEvent: {}
+[17.543218] (-) TimerEvent: {}
+[17.643485] (-) TimerEvent: {}
+[17.743735] (-) TimerEvent: {}
+[17.843991] (-) TimerEvent: {}
+[17.944312] (-) TimerEvent: {}
+[18.044607] (-) TimerEvent: {}
+[18.144879] (-) TimerEvent: {}
+[18.245158] (-) TimerEvent: {}
+[18.345424] (-) TimerEvent: {}
+[18.445723] (-) TimerEvent: {}
+[18.546027] (-) TimerEvent: {}
+[18.646311] (-) TimerEvent: {}
+[18.746595] (-) TimerEvent: {}
+[18.846865] (-) TimerEvent: {}
+[18.947222] (-) TimerEvent: {}
+[19.047481] (-) TimerEvent: {}
+[19.147784] (-) TimerEvent: {}
+[19.248044] (-) TimerEvent: {}
+[19.348310] (-) TimerEvent: {}
+[19.448612] (-) TimerEvent: {}
+[19.548873] (-) TimerEvent: {}
+[19.649152] (-) TimerEvent: {}
+[19.749433] (-) TimerEvent: {}
+[19.849713] (-) TimerEvent: {}
+[19.950032] (-) TimerEvent: {}
+[20.050324] (-) TimerEvent: {}
+[20.150598] (-) TimerEvent: {}
+[20.250864] (-) TimerEvent: {}
+[20.351157] (-) TimerEvent: {}
+[20.451422] (-) TimerEvent: {}
+[20.551691] (-) TimerEvent: {}
+[20.651965] (-) TimerEvent: {}
+[20.752244] (-) TimerEvent: {}
+[20.852520] (-) TimerEvent: {}
+[20.952812] (-) TimerEvent: {}
+[21.053132] (-) TimerEvent: {}
+[21.153414] (-) TimerEvent: {}
+[21.253693] (-) TimerEvent: {}
+[21.353999] (-) TimerEvent: {}
+[21.454290] (-) TimerEvent: {}
+[21.554567] (-) TimerEvent: {}
+[21.654853] (-) TimerEvent: {}
+[21.755187] (-) TimerEvent: {}
+[21.855494] (-) TimerEvent: {}
+[21.955794] (-) TimerEvent: {}
+[22.056087] (-) TimerEvent: {}
+[22.156322] (-) TimerEvent: {}
+[22.256599] (-) TimerEvent: {}
+[22.356865] (-) TimerEvent: {}
+[22.457127] (-) TimerEvent: {}
+[22.557403] (-) TimerEvent: {}
+[22.657701] (-) TimerEvent: {}
+[22.757967] (-) TimerEvent: {}
+[22.858251] (-) TimerEvent: {}
+[22.958537] (-) TimerEvent: {}
+[23.058805] (-) TimerEvent: {}
+[23.159122] (-) TimerEvent: {}
+[23.259432] (-) TimerEvent: {}
+[23.359718] (-) TimerEvent: {}
+[23.460018] (-) TimerEvent: {}
+[23.560290] (-) TimerEvent: {}
+[23.660577] (-) TimerEvent: {}
+[23.760840] (-) TimerEvent: {}
+[23.861098] (-) TimerEvent: {}
+[23.961365] (-) TimerEvent: {}
+[24.061630] (-) TimerEvent: {}
+[24.161889] (-) TimerEvent: {}
+[24.262152] (-) TimerEvent: {}
+[24.362420] (-) TimerEvent: {}
+[24.462735] (-) TimerEvent: {}
+[24.563027] (-) TimerEvent: {}
+[24.663343] (-) TimerEvent: {}
+[24.763606] (-) TimerEvent: {}
+[24.863898] (-) TimerEvent: {}
+[24.964182] (-) TimerEvent: {}
+[25.064475] (-) TimerEvent: {}
+[25.164755] (-) TimerEvent: {}
+[25.265050] (-) TimerEvent: {}
+[25.290959] (lio_sam) StdoutLine: {'line': b'[ 79%] \x1b[32m\x1b[1mLinking CXX executable lio_sam_featureExtraction\x1b[0m\n'}
+[25.365161] (-) TimerEvent: {}
+[25.465436] (-) TimerEvent: {}
+[25.565740] (-) TimerEvent: {}
+[25.666017] (-) TimerEvent: {}
+[25.763980] (lio_sam) StdoutLine: {'line': b'[ 79%] Built target lio_sam_featureExtraction\n'}
+[25.766138] (-) TimerEvent: {}
+[25.866344] (-) TimerEvent: {}
+[25.966685] (-) TimerEvent: {}
+[26.067014] (-) TimerEvent: {}
+[26.167279] (-) TimerEvent: {}
+[26.267624] (-) TimerEvent: {}
+[26.367971] (-) TimerEvent: {}
+[26.468203] (-) TimerEvent: {}
+[26.568428] (-) TimerEvent: {}
+[26.668772] (-) TimerEvent: {}
+[26.769136] (-) TimerEvent: {}
+[26.869469] (-) TimerEvent: {}
+[26.969740] (-) TimerEvent: {}
+[27.070005] (-) TimerEvent: {}
+[27.170255] (-) TimerEvent: {}
+[27.270486] (-) TimerEvent: {}
+[27.370753] (-) TimerEvent: {}
+[27.470983] (-) TimerEvent: {}
+[27.571205] (-) TimerEvent: {}
+[27.671442] (-) TimerEvent: {}
+[27.771700] (-) TimerEvent: {}
+[27.871962] (-) TimerEvent: {}
+[27.972179] (-) TimerEvent: {}
+[28.072427] (-) TimerEvent: {}
+[28.172693] (-) TimerEvent: {}
+[28.273000] (-) TimerEvent: {}
+[28.373280] (-) TimerEvent: {}
+[28.473557] (-) TimerEvent: {}
+[28.573830] (-) TimerEvent: {}
+[28.674180] (-) TimerEvent: {}
+[28.774433] (-) TimerEvent: {}
+[28.874781] (-) TimerEvent: {}
+[28.975056] (-) TimerEvent: {}
+[29.075423] (-) TimerEvent: {}
+[29.175719] (-) TimerEvent: {}
+[29.275973] (-) TimerEvent: {}
+[29.376228] (-) TimerEvent: {}
+[29.476504] (-) TimerEvent: {}
+[29.576798] (-) TimerEvent: {}
+[29.677068] (-) TimerEvent: {}
+[29.777333] (-) TimerEvent: {}
+[29.877618] (-) TimerEvent: {}
+[29.977911] (-) TimerEvent: {}
+[30.078208] (-) TimerEvent: {}
+[30.178473] (-) TimerEvent: {}
+[30.278726] (-) TimerEvent: {}
+[30.379018] (-) TimerEvent: {}
+[30.479285] (-) TimerEvent: {}
+[30.579532] (-) TimerEvent: {}
+[30.679792] (-) TimerEvent: {}
+[30.780061] (-) TimerEvent: {}
+[30.880346] (-) TimerEvent: {}
+[30.980615] (-) TimerEvent: {}
+[31.080869] (-) TimerEvent: {}
+[31.181132] (-) TimerEvent: {}
+[31.281377] (-) TimerEvent: {}
+[31.381659] (-) TimerEvent: {}
+[31.481971] (-) TimerEvent: {}
+[31.582261] (-) TimerEvent: {}
+[31.682514] (-) TimerEvent: {}
+[31.782800] (-) TimerEvent: {}
+[31.804022] (lio_sam) StdoutLine: {'line': b'[ 80%] \x1b[32m\x1b[1mLinking CXX executable lio_sam_imageProjection\x1b[0m\n'}
+[31.882896] (-) TimerEvent: {}
+[31.983151] (-) TimerEvent: {}
+[32.083444] (-) TimerEvent: {}
+[32.183717] (-) TimerEvent: {}
+[32.242057] (lio_sam) StdoutLine: {'line': b'[ 80%] Built target lio_sam_imageProjection\n'}
+[32.283838] (-) TimerEvent: {}
+[32.384131] (-) TimerEvent: {}
+[32.484401] (-) TimerEvent: {}
+[32.584676] (-) TimerEvent: {}
+[32.684918] (-) TimerEvent: {}
+[32.785174] (-) TimerEvent: {}
+[32.885421] (-) TimerEvent: {}
+[32.985679] (-) TimerEvent: {}
+[33.086041] (-) TimerEvent: {}
+[33.186289] (-) TimerEvent: {}
+[33.286587] (-) TimerEvent: {}
+[33.386873] (-) TimerEvent: {}
+[33.487154] (-) TimerEvent: {}
+[33.587446] (-) TimerEvent: {}
+[33.687681] (-) TimerEvent: {}
+[33.788018] (-) TimerEvent: {}
+[33.888291] (-) TimerEvent: {}
+[33.988561] (-) TimerEvent: {}
+[34.088807] (-) TimerEvent: {}
+[34.189071] (-) TimerEvent: {}
+[34.289318] (-) TimerEvent: {}
+[34.389580] (-) TimerEvent: {}
+[34.489848] (-) TimerEvent: {}
+[34.590134] (-) TimerEvent: {}
+[34.690375] (-) TimerEvent: {}
+[34.790727] (-) TimerEvent: {}
+[34.891058] (-) TimerEvent: {}
+[34.991302] (-) TimerEvent: {}
+[35.091621] (-) TimerEvent: {}
+[35.191918] (-) TimerEvent: {}
+[35.292236] (-) TimerEvent: {}
+[35.392510] (-) TimerEvent: {}
+[35.492781] (-) TimerEvent: {}
+[35.593124] (-) TimerEvent: {}
+[35.693369] (-) TimerEvent: {}
+[35.793602] (-) TimerEvent: {}
+[35.893832] (-) TimerEvent: {}
+[35.994067] (-) TimerEvent: {}
+[36.094341] (-) TimerEvent: {}
+[36.194584] (-) TimerEvent: {}
+[36.294823] (-) TimerEvent: {}
+[36.395090] (-) TimerEvent: {}
+[36.495342] (-) TimerEvent: {}
+[36.595614] (-) TimerEvent: {}
+[36.695879] (-) TimerEvent: {}
+[36.796251] (-) TimerEvent: {}
+[36.896475] (-) TimerEvent: {}
+[36.996742] (-) TimerEvent: {}
+[37.097098] (-) TimerEvent: {}
+[37.197393] (-) TimerEvent: {}
+[37.297745] (-) TimerEvent: {}
+[37.318432] (lio_sam) StdoutLine: {'line': b'[ 82%] \x1b[32m\x1b[1mLinking CXX executable lio_sam_imuPreintegration\x1b[0m\n'}
+[37.397842] (-) TimerEvent: {}
+[37.498081] (-) TimerEvent: {}
+[37.598334] (-) TimerEvent: {}
+[37.698578] (-) TimerEvent: {}
+[37.798847] (-) TimerEvent: {}
+[37.895705] (lio_sam) StdoutLine: {'line': b'[ 82%] Built target lio_sam_imuPreintegration\n'}
+[37.899003] (-) TimerEvent: {}
+[37.999210] (-) TimerEvent: {}
+[38.099468] (-) TimerEvent: {}
+[38.199702] (-) TimerEvent: {}
+[38.299939] (-) TimerEvent: {}
+[38.400196] (-) TimerEvent: {}
+[38.500478] (-) TimerEvent: {}
+[38.600752] (-) TimerEvent: {}
+[38.701019] (-) TimerEvent: {}
+[38.801275] (-) TimerEvent: {}
+[38.901562] (-) TimerEvent: {}
+[39.001850] (-) TimerEvent: {}
+[39.102212] (-) TimerEvent: {}
+[39.202444] (-) TimerEvent: {}
+[39.302722] (-) TimerEvent: {}
+[39.402953] (-) TimerEvent: {}
+[39.503246] (-) TimerEvent: {}
+[39.603499] (-) TimerEvent: {}
+[39.703736] (-) TimerEvent: {}
+[39.803975] (-) TimerEvent: {}
+[39.904216] (-) TimerEvent: {}
+[40.004458] (-) TimerEvent: {}
+[40.104725] (-) TimerEvent: {}
+[40.205056] (-) TimerEvent: {}
+[40.305302] (-) TimerEvent: {}
+[40.405536] (-) TimerEvent: {}
+[40.505826] (-) TimerEvent: {}
+[40.606102] (-) TimerEvent: {}
+[40.706355] (-) TimerEvent: {}
+[40.806616] (-) TimerEvent: {}
+[40.906882] (-) TimerEvent: {}
+[41.007111] (-) TimerEvent: {}
+[41.107344] (-) TimerEvent: {}
+[41.207601] (-) TimerEvent: {}
+[41.307855] (-) TimerEvent: {}
+[41.408129] (-) TimerEvent: {}
+[41.508421] (-) TimerEvent: {}
+[41.608696] (-) TimerEvent: {}
+[41.708961] (-) TimerEvent: {}
+[41.809188] (-) TimerEvent: {}
+[41.909463] (-) TimerEvent: {}
+[42.009739] (-) TimerEvent: {}
+[42.109982] (-) TimerEvent: {}
+[42.210176] (-) TimerEvent: {}
+[42.310417] (-) TimerEvent: {}
+[42.410690] (-) TimerEvent: {}
+[42.510954] (-) TimerEvent: {}
+[42.611211] (-) TimerEvent: {}
+[42.711467] (-) TimerEvent: {}
+[42.811750] (-) TimerEvent: {}
+[42.912013] (-) TimerEvent: {}
+[43.012263] (-) TimerEvent: {}
+[43.112535] (-) TimerEvent: {}
+[43.212816] (-) TimerEvent: {}
+[43.313068] (-) TimerEvent: {}
+[43.413309] (-) TimerEvent: {}
+[43.513588] (-) TimerEvent: {}
+[43.613842] (-) TimerEvent: {}
+[43.714082] (-) TimerEvent: {}
+[43.814332] (-) TimerEvent: {}
+[43.914608] (-) TimerEvent: {}
+[44.014948] (-) TimerEvent: {}
+[44.115253] (-) TimerEvent: {}
+[44.215535] (-) TimerEvent: {}
+[44.315865] (-) TimerEvent: {}
+[44.416122] (-) TimerEvent: {}
+[44.516361] (-) TimerEvent: {}
+[44.616710] (-) TimerEvent: {}
+[44.716945] (-) TimerEvent: {}
+[44.817221] (-) TimerEvent: {}
+[44.917461] (-) TimerEvent: {}
+[45.017702] (-) TimerEvent: {}
+[45.117998] (-) TimerEvent: {}
+[45.218248] (-) TimerEvent: {}
+[45.318523] (-) TimerEvent: {}
+[45.418761] (-) TimerEvent: {}
+[45.518992] (-) TimerEvent: {}
+[45.619341] (-) TimerEvent: {}
+[45.719634] (-) TimerEvent: {}
+[45.819911] (-) TimerEvent: {}
+[45.920190] (-) TimerEvent: {}
+[46.020526] (-) TimerEvent: {}
+[46.120803] (-) TimerEvent: {}
+[46.221077] (-) TimerEvent: {}
+[46.321447] (-) TimerEvent: {}
+[46.421681] (-) TimerEvent: {}
+[46.521951] (-) TimerEvent: {}
+[46.622199] (-) TimerEvent: {}
+[46.722449] (-) TimerEvent: {}
+[46.822715] (-) TimerEvent: {}
+[46.923078] (-) TimerEvent: {}
+[47.023398] (-) TimerEvent: {}
+[47.123629] (-) TimerEvent: {}
+[47.223986] (-) TimerEvent: {}
+[47.324268] (-) TimerEvent: {}
+[47.424503] (-) TimerEvent: {}
+[47.524732] (-) TimerEvent: {}
+[47.625060] (-) TimerEvent: {}
+[47.725308] (-) TimerEvent: {}
+[47.825565] (-) TimerEvent: {}
+[47.925852] (-) TimerEvent: {}
+[48.026137] (-) TimerEvent: {}
+[48.126447] (-) TimerEvent: {}
+[48.226716] (-) TimerEvent: {}
+[48.327031] (-) TimerEvent: {}
+[48.427275] (-) TimerEvent: {}
+[48.527569] (-) TimerEvent: {}
+[48.627826] (-) TimerEvent: {}
+[48.728100] (-) TimerEvent: {}
+[48.828360] (-) TimerEvent: {}
+[48.928559] (-) TimerEvent: {}
+[49.028824] (-) TimerEvent: {}
+[49.129067] (-) TimerEvent: {}
+[49.229265] (-) TimerEvent: {}
+[49.329465] (-) TimerEvent: {}
+[49.429703] (-) TimerEvent: {}
+[49.529900] (-) TimerEvent: {}
+[49.577294] (lio_sam) StdoutLine: {'line': b'[ 83%] \x1b[32m\x1b[1mLinking CXX executable lio_sam_mapOptimization\x1b[0m\n'}
+[49.630106] (-) TimerEvent: {}
+[49.730350] (-) TimerEvent: {}
+[49.830613] (-) TimerEvent: {}
+[49.930896] (-) TimerEvent: {}
+[50.031137] (-) TimerEvent: {}
+[50.131369] (-) TimerEvent: {}
+[50.231629] (-) TimerEvent: {}
+[50.272613] (lio_sam) StdoutLine: {'line': b'[ 83%] Built target lio_sam_mapOptimization\n'}
+[50.273546] (lio_sam) StderrLine: {'line': b'gmake: *** [Makefile:146: all] Error 2\n'}
+[50.275203] (lio_sam) CommandEnded: {'returncode': 2}
+[50.283859] (lio_sam) JobEnded: {'identifier': 'lio_sam', 'rc': 2}
+[50.294199] (-) EventReactorShutdown: {}

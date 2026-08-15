@@ -1,0 +1,455 @@
+[0.015s] Invoking command in '/home/lagaca/MERVE/build/lio_sam': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/lagaca/MERVE/src/LIO-SAM-ROS2 -DCMAKE_INSTALL_PREFIX=/home/lagaca/MERVE/install/lio_sam
+[0.060s] -- The C compiler identification is GNU 13.3.0
+[0.121s] -- The CXX compiler identification is GNU 13.3.0
+[0.137s] -- Detecting C compiler ABI info
+[0.204s] -- Detecting C compiler ABI info - done
+[0.216s] -- Check for working C compiler: /usr/lib/ccache/gcc - skipped
+[0.216s] -- Detecting C compile features
+[0.217s] -- Detecting C compile features - done
+[0.230s] -- Detecting CXX compiler ABI info
+[0.313s] -- Detecting CXX compiler ABI info - done
+[0.322s] -- Check for working CXX compiler: /usr/lib/ccache/g++ - skipped
+[0.322s] -- Detecting CXX compile features
+[0.323s] -- Detecting CXX compile features - done
+[0.326s] -- Found ament_cmake: 2.5.6 (/opt/ros/jazzy/share/ament_cmake/cmake)
+[0.458s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+[0.569s] -- Found rosidl_default_generators: 1.6.1 (/opt/ros/jazzy/share/rosidl_default_generators/cmake)
+[0.577s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[0.634s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[0.684s] -- Found rosidl_adapter: 4.6.9 (/opt/ros/jazzy/share/rosidl_adapter/cmake)
+[0.687s] -- Found rclcpp: 28.1.21 (/opt/ros/jazzy/share/rclcpp/cmake)
+[0.767s] -- Found rmw_implementation_cmake: 7.3.3 (/opt/ros/jazzy/share/rmw_implementation_cmake/cmake)
+[0.771s] -- Found rmw_cyclonedds_cpp: 2.2.3 (/opt/ros/jazzy/share/rmw_cyclonedds_cpp/cmake)
+[0.802s] -- Using RMW implementation 'rmw_cyclonedds_cpp' as default
+[0.863s] -- Found rclpy: 7.1.11 (/opt/ros/jazzy/share/rclpy/cmake)
+[0.865s] -- Found cv_bridge: 4.1.0 (/opt/ros/jazzy/share/cv_bridge/cmake)
+[0.941s] -- Found nav_msgs: 5.3.8 (/opt/ros/jazzy/share/nav_msgs/cmake)
+[0.965s] -- Found visualization_msgs: 5.3.8 (/opt/ros/jazzy/share/visualization_msgs/cmake)
+[0.992s] -- Found pcl_msgs: 1.0.0 (/opt/ros/jazzy/share/pcl_msgs/cmake)
+[1.014s] -- Found pcl_conversions: 2.6.4 (/opt/ros/jazzy/share/pcl_conversions/cmake)
+[1.069s] [33mCMake Warning (dev) at /usr/lib/x86_64-linux-gnu/cmake/pcl/Modules/FindFLANN.cmake:45 (find_package):
+[1.069s]   Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT
+[1.069s]   variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the
+[1.069s]   cmake_policy command to set the policy and suppress this warning.
+[1.069s] 
+[1.069s]   CMake variable FLANN_ROOT is set to:
+[1.069s] 
+[1.069s]     /usr
+[1.070s] 
+[1.070s]   For compatibility, find_package is ignoring the variable, but code in a
+[1.070s]   .cmake module might still use it.
+[1.070s] Call Stack (most recent call first):
+[1.070s]   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:261 (find_package)
+[1.070s]   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:306 (find_flann)
+[1.070s]   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:570 (find_external_library)
+[1.070s]   /opt/ros/jazzy/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+[1.070s]   /opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)
+[1.070s]   CMakeLists.txt:23 (find_package)
+[1.070s] This warning is for project developers.  Use -Wno-dev to suppress it.
+[1.070s] [0m
+[1.070s] -- Found flann version 1.9.2
+[1.314s] -- Found OpenMP_CXX: -fopenmp (found version "4.5") 
+[1.314s] -- Found OpenMP: TRUE (found version "4.5") found components: CXX 
+[2.566s] -- Checking for module 'libusb-1.0'
+[2.578s] --   Found libusb-1.0, version 1.0.27
+[2.605s] -- Found libusb: /usr/lib/x86_64-linux-gnu/libusb-1.0.so  
+[2.606s] -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+[2.652s] -- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)
+[2.654s] -- Found Pcap: /usr/lib/x86_64-linux-gnu/libpcap.so  
+[2.668s] -- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.3")  
+[2.688s] -- Found PNG: /usr/lib/x86_64-linux-gnu/libpng.so (found version "1.6.43") 
+[3.039s] -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+[3.043s] -- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)
+[3.402s] -- Found Qhull version 8.0.2
+[3.746s] -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+[4.091s] -- Found PCL_COMMON: /usr/lib/x86_64-linux-gnu/libpcl_common.so  
+[4.092s] -- Found PCL_KDTREE: /usr/lib/x86_64-linux-gnu/libpcl_kdtree.so  
+[4.093s] -- Found PCL_OCTREE: /usr/lib/x86_64-linux-gnu/libpcl_octree.so  
+[4.094s] -- Found PCL_SEARCH: /usr/lib/x86_64-linux-gnu/libpcl_search.so  
+[4.094s] -- Found PCL_SAMPLE_CONSENSUS: /usr/lib/x86_64-linux-gnu/libpcl_sample_consensus.so  
+[4.096s] -- Found PCL_FILTERS: /usr/lib/x86_64-linux-gnu/libpcl_filters.so  
+[4.096s] -- Found PCL_2D: /usr/include/pcl-1.14  
+[4.096s] -- Found PCL_GEOMETRY: /usr/include/pcl-1.14  
+[4.097s] -- Found PCL_IO: /usr/lib/x86_64-linux-gnu/libpcl_io.so  
+[4.098s] -- Found PCL_FEATURES: /usr/lib/x86_64-linux-gnu/libpcl_features.so  
+[4.099s] -- Found PCL_ML: /usr/lib/x86_64-linux-gnu/libpcl_ml.so  
+[4.100s] -- Found PCL_SEGMENTATION: /usr/lib/x86_64-linux-gnu/libpcl_segmentation.so  
+[4.101s] -- Found PCL_VISUALIZATION: /usr/lib/x86_64-linux-gnu/libpcl_visualization.so  
+[4.103s] -- Found PCL_SURFACE: /usr/lib/x86_64-linux-gnu/libpcl_surface.so  
+[4.104s] -- Found PCL_REGISTRATION: /usr/lib/x86_64-linux-gnu/libpcl_registration.so  
+[4.105s] -- Found PCL_KEYPOINTS: /usr/lib/x86_64-linux-gnu/libpcl_keypoints.so  
+[4.106s] -- Found PCL_TRACKING: /usr/lib/x86_64-linux-gnu/libpcl_tracking.so  
+[4.107s] -- Found PCL_RECOGNITION: /usr/lib/x86_64-linux-gnu/libpcl_recognition.so  
+[4.108s] -- Found PCL_STEREO: /usr/lib/x86_64-linux-gnu/libpcl_stereo.so  
+[4.109s] -- Found PCL_APPS: /usr/lib/x86_64-linux-gnu/libpcl_apps.so  
+[4.110s] -- Found PCL_IN_HAND_SCANNER: /usr/include/pcl-1.14  
+[4.110s] -- Found PCL_MODELER: /usr/include/pcl-1.14  
+[4.111s] -- Found PCL_POINT_CLOUD_EDITOR: /usr/include/pcl-1.14  
+[4.111s] -- Found PCL_OUTOFCORE: /usr/lib/x86_64-linux-gnu/libpcl_outofcore.so  
+[4.113s] -- Found PCL_PEOPLE: /usr/lib/x86_64-linux-gnu/libpcl_people.so  
+[4.117s] -- Found tf2: 0.36.21 (/opt/ros/jazzy/share/tf2/cmake)
+[4.122s] -- Found tf2_geometry_msgs: 0.36.21 (/opt/ros/jazzy/share/tf2_geometry_msgs/cmake)
+[4.133s] -- Found eigen3_cmake_module: 0.3.1 (/opt/ros/jazzy/share/eigen3_cmake_module/cmake)
+[4.134s] -- Found Eigen3: TRUE (found version "3.4.0") 
+[4.134s] -- Ensuring Eigen3 include directory is part of orocos-kdl CMake target
+[4.246s] -- Found tf2_sensor_msgs: 0.36.21 (/opt/ros/jazzy/share/tf2_sensor_msgs/cmake)
+[4.251s] -- Found tf2_eigen: 0.36.21 (/opt/ros/jazzy/share/tf2_eigen/cmake)
+[4.256s] -- Found OpenCV: /usr (found version "4.6.0") 
+[4.256s] [33mCMake Warning (dev) at CMakeLists.txt:31 (find_package):
+[4.256s]   Policy CMP0074 is not set: find_package uses <PackageName>_ROOT variables.
+[4.256s]   Run "cmake --help-policy CMP0074" for policy details.  Use the cmake_policy
+[4.257s]   command to set the policy and suppress this warning.
+[4.257s] 
+[4.257s]   CMake variable PCL_ROOT is set to:
+[4.257s] 
+[4.257s]     /usr
+[4.257s] 
+[4.257s]   For compatibility, CMake is ignoring the variable.
+[4.257s] This warning is for project developers.  Use -Wno-dev to suppress it.
+[4.257s] [0m
+[4.286s] -- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.83.0/BoostConfig.cmake (found suitable version "1.83.0", minimum required is "1.70") found components: graph serialization program_options random timer chrono 
+[4.289s] -- GTSAM include directory:  /usr/local/lib/cmake/GTSAM/../../../include
+[4.798s] -- Found ament_cmake_ros: 0.12.1 (/opt/ros/jazzy/share/ament_cmake_ros/cmake)
+[5.223s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[5.755s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[5.758s] -- Found python_cmake_module: 0.11.1 (/opt/ros/jazzy/share/python_cmake_module/cmake)
+[5.862s] -- Found PythonExtra: /usr/bin/python3  
+[6.303s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter Development NumPy Development.Module Development.Embed 
+[6.414s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+[6.572s] -- Found ament_lint_auto: 0.17.5 (/opt/ros/jazzy/share/ament_lint_auto/cmake)
+[6.598s] -- Added test 'copyright' to check source files copyright and LICENSE
+[6.600s] -- Added test 'cppcheck' to perform static code analysis on C / C++ code
+[6.603s] -- Configured cppcheck include dirs: /home/lagaca/MERVE/src/LIO-SAM-ROS2/include
+[6.603s] -- Configured cppcheck exclude dirs and/or files: 
+[6.605s] -- Added test 'cpplint' to check C / C++ code against the Google style
+[6.605s] -- Configured cpplint exclude dirs and/or files: 
+[6.605s] -- Added test 'flake8' to check Python code syntax and style conventions
+[6.605s] -- Configured 'flake8' exclude dirs and/or files: 
+[6.606s] -- Added test 'lint_cmake' to check CMake code style
+[6.607s] -- Added test 'pep257' to check Python code against some of the docstring style conventions in PEP 257
+[6.608s] -- Added test 'uncrustify' to check C / C++ code style
+[6.608s] -- Configured uncrustify additional arguments: 
+[6.609s] -- Added test 'xmllint' to check XML markup files
+[6.611s] -- Configuring done (6.6s)
+[6.748s] -- Generating done (0.1s)
+[6.773s] -- Build files have been written to: /home/lagaca/MERVE/build/lio_sam
+[6.795s] Invoked command in '/home/lagaca/MERVE/build/lio_sam' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/lagaca/MERVE/src/LIO-SAM-ROS2 -DCMAKE_INSTALL_PREFIX=/home/lagaca/MERVE/install/lio_sam
+[6.796s] Invoking command in '/home/lagaca/MERVE/build/lio_sam': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/lio_sam -- -j20 -l20
+[6.839s] [  1%] [34m[1mGenerating Rust code for ROS interfaces[0m
+[6.841s] [  3%] [34m[1mGenerating type hashes for ROS interfaces[0m
+[6.849s] [  3%] Built target ament_cmake_python_copy_lio_sam
+[7.040s] running egg_info
+[7.041s] creating lio_sam.egg-info
+[7.060s] writing lio_sam.egg-info/PKG-INFO
+[7.060s] writing dependency_links to lio_sam.egg-info/dependency_links.txt
+[7.060s] writing top-level names to lio_sam.egg-info/top_level.txt
+[7.060s] writing manifest file 'lio_sam.egg-info/SOURCES.txt'
+[7.071s] [  3%] Built target lio_sam__rosidl_generator_type_description
+[7.083s] [  5%] [34m[1mGenerating C code for ROS interfaces[0m
+[7.091s] [  7%] [34m[1mGenerating C++ code for ROS interfaces[0m
+[7.118s] reading manifest file 'lio_sam.egg-info/SOURCES.txt'
+[7.119s] writing manifest file 'lio_sam.egg-info/SOURCES.txt'
+[7.126s] [  7%] Built target lio_sam__rs
+[7.142s] [  7%] Built target ament_cmake_python_build_lio_sam_egg
+[7.388s] [  7%] Built target lio_sam__cpp
+[7.425s] [ 10%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/cloud_info__description.c.o[0m
+[7.425s] [ 10%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/srv/detail/save_map__functions.c.o[0m
+[7.426s] [ 12%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/srv/detail/save_map__type_support.c.o[0m
+[7.426s] [ 14%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/cloud_info__type_support.c.o[0m
+[7.427s] [ 16%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/srv/detail/save_map__description.c.o[0m
+[7.427s] [ 18%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/cloud_info__functions.c.o[0m
+[7.489s] [ 20%] [32m[1mLinking C shared library liblio_sam__rosidl_generator_c.so[0m
+[7.526s] [ 20%] Built target lio_sam__rosidl_generator_c
+[7.535s] [ 25%] [34m[1mGenerating C++ type support dispatch for ROS interfaces[0m
+[7.535s] [ 25%] [34m[1mGenerating C type support for eProsima Fast-RTPS[0m
+[7.535s] [ 25%] [34m[1mGenerating C type support dispatch for ROS interfaces[0m
+[7.537s] [ 27%] [34m[1mGenerating C++ introspection for ROS interfaces[0m
+[7.537s] [ 29%] [34m[1mGenerating C++ type support for eProsima Fast-RTPS[0m
+[7.538s] [ 30%] [34m[1mGenerating C introspection for ROS interfaces[0m
+[7.852s] [ 32%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/lio_sam/msg/cloud_info__type_support.cpp.o[0m
+[7.855s] [ 34%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/lio_sam/srv/save_map__type_support.cpp.o[0m
+[7.868s] [ 36%] [32m[1mLinking CXX shared library liblio_sam__rosidl_typesupport_cpp.so[0m
+[7.873s] [ 38%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_c.dir/rosidl_typesupport_c/lio_sam/msg/cloud_info__type_support.cpp.o[0m
+[7.876s] [ 40%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_c.dir/rosidl_typesupport_c/lio_sam/srv/save_map__type_support.cpp.o[0m
+[7.890s] [ 41%] [32m[1mLinking CXX shared library liblio_sam__rosidl_typesupport_c.so[0m
+[7.911s] [ 43%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/lio_sam/msg/detail/cloud_info__type_support.cpp.o[0m
+[7.913s] [ 45%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/lio_sam/srv/detail/save_map__type_support.cpp.o[0m
+[7.928s] [ 47%] [32m[1mLinking CXX shared library liblio_sam__rosidl_typesupport_introspection_cpp.so[0m
+[7.931s] [ 47%] Built target lio_sam__rosidl_typesupport_c
+[7.934s] [ 47%] Built target lio_sam__rosidl_typesupport_cpp
+[7.935s] [ 49%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/lio_sam/msg/detail/dds_fastrtps/cloud_info__type_support.cpp.o[0m
+[7.939s] [ 50%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/lio_sam/srv/detail/dds_fastrtps/save_map__type_support.cpp.o[0m
+[7.950s] [ 52%] [32m[1mLinking CXX shared library liblio_sam__rosidl_typesupport_fastrtps_cpp.so[0m
+[7.955s] [ 54%] [32mBuilding CXX object CMakeFiles/lio_sam_imageProjection.dir/src/imageProjection.cpp.o[0m
+[7.956s] [ 60%] [32mBuilding CXX object CMakeFiles/lio_sam_imuPreintegration.dir/src/imuPreintegration.cpp.o[0m
+[7.957s] [ 60%] [32mBuilding CXX object CMakeFiles/lio_sam_mapOptimization.dir/src/mapOptmization.cpp.o[0m
+[7.957s] [ 60%] [32mBuilding CXX object CMakeFiles/lio_sam_simpleGpsOdom.dir/src/simpleGpsOdom.cpp.o[0m
+[7.958s] [ 61%] [32mBuilding CXX object CMakeFiles/lio_sam_featureExtraction.dir/src/featureExtraction.cpp.o[0m
+[7.965s] [ 63%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/lio_sam/msg/detail/cloud_info__type_support_c.cpp.o[0m
+[7.969s] [ 65%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/lio_sam/srv/detail/save_map__type_support_c.cpp.o[0m
+[7.983s] [ 67%] [32m[1mLinking CXX executable lio_sam_simpleGpsOdom[0m
+[7.983s] [ 69%] [32m[1mLinking CXX executable lio_sam_imageProjection[0m
+[7.987s] [ 70%] [32m[1mLinking CXX executable lio_sam_mapOptimization[0m
+[7.988s] [ 72%] [32m[1mLinking CXX shared library liblio_sam__rosidl_typesupport_fastrtps_c.so[0m
+[7.994s] [ 74%] [32m[1mLinking CXX executable lio_sam_featureExtraction[0m
+[7.998s] [ 76%] [32m[1mLinking CXX executable lio_sam_imuPreintegration[0m
+[8.022s] [ 76%] Built target lio_sam__rosidl_typesupport_introspection_cpp
+[8.036s] [ 76%] Built target lio_sam__rosidl_typesupport_fastrtps_cpp
+[8.068s] [ 80%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/lio_sam/msg/detail/cloud_info__type_support.c.o[0m
+[8.068s] [ 80%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/lio_sam/srv/detail/save_map__type_support.c.o[0m
+[8.089s] [ 81%] [32m[1mLinking C shared library liblio_sam__rosidl_typesupport_introspection_c.so[0m
+[8.095s] [ 81%] Built target lio_sam__rosidl_typesupport_fastrtps_c
+[8.136s] [ 81%] Built target lio_sam__rosidl_typesupport_introspection_c
+[8.162s] [ 81%] Built target lio_sam
+[8.194s] [ 83%] [34m[1mGenerating Python code for ROS interfaces[0m
+[8.538s] [ 83%] Built target lio_sam_simpleGpsOdom
+[8.560s] [ 83%] Built target lio_sam_featureExtraction
+[8.689s] [ 83%] Built target lio_sam_imageProjection
+[8.755s] [ 83%] Built target lio_sam__py
+[8.776s] [ 85%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_py.dir/rosidl_generator_py/lio_sam/srv/_save_map_s.c.o[0m
+[8.778s] [ 87%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_py.dir/rosidl_generator_py/lio_sam/msg/_cloud_info_s.c.o[0m
+[8.793s] [ 89%] [32m[1mLinking C shared library liblio_sam__rosidl_generator_py.so[0m
+[8.818s] [ 89%] Built target lio_sam_imuPreintegration
+[8.843s] [ 89%] Built target lio_sam__rosidl_generator_py
+[8.865s] [ 94%] [32mBuilding C object CMakeFiles/lio_sam_s__rosidl_typesupport_c.dir/rosidl_generator_py/lio_sam/_lio_sam_s.ep.rosidl_typesupport_c.c.o[0m
+[8.865s] [ 94%] [32mBuilding C object CMakeFiles/lio_sam_s__rosidl_typesupport_introspection_c.dir/rosidl_generator_py/lio_sam/_lio_sam_s.ep.rosidl_typesupport_introspection_c.c.o[0m
+[8.865s] [ 94%] [32mBuilding C object CMakeFiles/lio_sam_s__rosidl_typesupport_fastrtps_c.dir/rosidl_generator_py/lio_sam/_lio_sam_s.ep.rosidl_typesupport_fastrtps_c.c.o[0m
+[8.878s] [ 96%] [32m[1mLinking C shared module rosidl_generator_py/lio_sam/lio_sam_s__rosidl_typesupport_fastrtps_c.so[0m
+[8.879s] [ 98%] [32m[1mLinking C shared module rosidl_generator_py/lio_sam/lio_sam_s__rosidl_typesupport_c.so[0m
+[8.879s] [100%] [32m[1mLinking C shared module rosidl_generator_py/lio_sam/lio_sam_s__rosidl_typesupport_introspection_c.so[0m
+[8.907s] [100%] Built target lio_sam_s__rosidl_typesupport_fastrtps_c
+[8.908s] [100%] Built target lio_sam_s__rosidl_typesupport_introspection_c
+[8.912s] [100%] Built target lio_sam_s__rosidl_typesupport_c
+[9.043s] [100%] Built target lio_sam_mapOptimization
+[9.054s] Invoked command in '/home/lagaca/MERVE/build/lio_sam' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/lio_sam -- -j20 -l20
+[9.055s] Invoking command in '/home/lagaca/MERVE/build/lio_sam': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/lagaca/MERVE/build/lio_sam
+[9.064s] -- Install configuration: "Release"
+[9.064s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/ament_index/resource_index/rosidl_interfaces/lio_sam
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/msg/CloudInfo.json
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/srv/SaveMap.json
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__functions.c
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__struct.h
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__type_support.c
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__type_support.h
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__functions.h
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__description.c
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/rosidl_generator_c__visibility_control.h
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/cloud_info.h
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/save_map.h
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__description.c
+[9.065s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__type_support.h
+[9.066s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__functions.h
+[9.066s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__functions.c
+[9.066s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__type_support.c
+[9.066s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__struct.h
+[9.066s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/library_path.sh
+[9.066s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/library_path.dsv
+[9.066s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_generator_c.so
+[9.066s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_generator_c.so" to ""
+[9.066s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam
+[9.066s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg
+[9.066s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/rosidl_typesupport_fastrtps_c__visibility_control.h
+[9.066s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail
+[9.066s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__rosidl_typesupport_fastrtps_c.h
+[9.066s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv
+[9.066s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail
+[9.066s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__rosidl_typesupport_fastrtps_c.h
+[9.066s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_fastrtps_c.so
+[9.066s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_fastrtps_c.so" to ""
+[9.066s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam
+[9.066s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg
+[9.067s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/rosidl_typesupport_introspection_c__visibility_control.h
+[9.067s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail
+[9.067s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__type_support.c
+[9.067s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__rosidl_typesupport_introspection_c.h
+[9.067s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv
+[9.067s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail
+[9.067s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__type_support.c
+[9.067s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__rosidl_typesupport_introspection_c.h
+[9.067s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_introspection_c.so
+[9.067s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_introspection_c.so" to ""
+[9.067s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_c.so
+[9.067s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_c.so" to ""
+[9.067s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam
+[9.067s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg
+[9.067s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail
+[9.067s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__struct.hpp
+[9.067s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__traits.hpp
+[9.067s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__builder.hpp
+[9.067s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__type_support.hpp
+[9.067s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/cloud_info.hpp
+[9.067s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/rosidl_generator_cpp__visibility_control.hpp
+[9.068s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv
+[9.068s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail
+[9.068s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__builder.hpp
+[9.068s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__struct.hpp
+[9.068s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__type_support.hpp
+[9.068s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__traits.hpp
+[9.068s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/save_map.hpp
+[9.068s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam
+[9.068s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg
+[9.068s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail
+[9.068s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/dds_fastrtps
+[9.068s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__rosidl_typesupport_fastrtps_cpp.hpp
+[9.068s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h
+[9.068s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv
+[9.068s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail
+[9.068s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__rosidl_typesupport_fastrtps_cpp.hpp
+[9.068s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/dds_fastrtps
+[9.068s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_fastrtps_cpp.so
+[9.068s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_fastrtps_cpp.so" to ""
+[9.068s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam
+[9.068s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg
+[9.068s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail
+[9.068s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__type_support.cpp
+[9.068s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__rosidl_typesupport_introspection_cpp.hpp
+[9.069s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv
+[9.069s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__type_support.cpp
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__rosidl_typesupport_introspection_cpp.hpp
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_introspection_cpp.so
+[9.069s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_introspection_cpp.so" to ""
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_cpp.so
+[9.069s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_cpp.so" to ""
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/pythonpath.sh
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/pythonpath.dsv
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam-1.0.0-py3.12.egg-info
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam-1.0.0-py3.12.egg-info/dependency_links.txt
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam-1.0.0-py3.12.egg-info/top_level.txt
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam-1.0.0-py3.12.egg-info/PKG-INFO
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam-1.0.0-py3.12.egg-info/SOURCES.txt
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/__init__.py
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/msg
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/msg/__init__.py
+[9.069s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/msg/_cloud_info.py
+[9.070s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/msg/_cloud_info_s.c
+[9.070s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/_lio_sam_s.ep.rosidl_typesupport_c.c
+[9.070s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/_lio_sam_s.ep.rosidl_typesupport_introspection_c.c
+[9.070s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/srv
+[9.070s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/srv/__init__.py
+[9.070s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/srv/_save_map.py
+[9.070s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/srv/_save_map_s.c
+[9.070s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_c.so
+[9.070s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_fastrtps_c.so
+[9.070s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_introspection_c.so
+[9.070s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/_lio_sam_s.ep.rosidl_typesupport_fastrtps_c.c
+[9.108s] Listing '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam'...
+[9.108s] Compiling '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/__init__.py'...
+[9.108s] Listing '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/msg'...
+[9.108s] Compiling '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/msg/__init__.py'...
+[9.108s] Compiling '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/msg/_cloud_info.py'...
+[9.108s] Listing '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/srv'...
+[9.108s] Compiling '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/srv/__init__.py'...
+[9.108s] Compiling '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/srv/_save_map.py'...
+[9.113s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_fastrtps_c.so
+[9.113s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_fastrtps_c.so" to ""
+[9.113s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_introspection_c.so
+[9.113s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_introspection_c.so" to ""
+[9.113s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_c.so
+[9.113s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_c.so" to ""
+[9.113s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_generator_py.so
+[9.114s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_generator_py.so" to ""
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/ament_index/resource_index/rust_packages/lio_sam
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/Cargo.toml
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/src
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/src/msg
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/src/msg/rmw.rs
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/src/srv
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/src/srv/rmw.rs
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/src/lib.rs
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/src/srv.rs
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/src/msg.rs
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/build.rs
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/msg/CloudInfo.idl
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/srv/SaveMap.idl
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/msg/CloudInfo.msg
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/srv/SaveMap.srv
+[9.114s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//launch
+[9.115s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//launch/run.launch.py
+[9.115s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config
+[9.115s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc
+[9.115s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/device-boat.png
+[9.115s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/system.png
+[9.115s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/kitti2bag
+[9.115s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/kitti2bag/kitti2bag.py
+[9.115s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/kitti2bag/README.md
+[9.115s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/ouster-device.jpg
+[9.115s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/device-hand.png
+[9.115s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/demo.gif
+[9.119s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/ouster-demo.gif
+[9.123s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/gps-demo.gif
+[9.126s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/loop-closure-2.gif
+[9.133s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/kitti-demo.gif
+[9.137s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/device-jackal.png
+[9.137s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/imu-transform.png
+[9.138s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/paper.pdf
+[9.140s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/imu-debug.gif
+[9.142s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/device-hand-2.png
+[9.142s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/kitti-map.png
+[9.142s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/doc/loop-closure.gif
+[9.147s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/params_rs16.yaml
+[9.147s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/robot.urdf.xacro
+[9.147s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/rviz2.rviz
+[9.147s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/params.yaml
+[9.147s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_imageProjection
+[9.148s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_imageProjection" to ""
+[9.149s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_imuPreintegration
+[9.150s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_imuPreintegration" to ""
+[9.150s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_featureExtraction
+[9.150s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_featureExtraction" to ""
+[9.150s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_mapOptimization
+[9.152s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_mapOptimization" to ""
+[9.152s] -- Installing: /home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_simpleGpsOdom
+[9.153s] -- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_simpleGpsOdom" to ""
+[9.153s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include
+[9.153s] -- Up-to-date: /home/lagaca/MERVE/install/lio_sam/include/lio_sam
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/gpsTools.hpp
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/utility.hpp
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/ament_index/resource_index/package_run_dependencies/lio_sam
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/ament_index/resource_index/parent_prefix_path/lio_sam
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/ament_prefix_path.sh
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/ament_prefix_path.dsv
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/path.sh
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/path.dsv
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/local_setup.bash
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/local_setup.sh
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/local_setup.zsh
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/local_setup.dsv
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/package.dsv
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/ament_index/resource_index/packages/lio_sam
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_generator_cExport.cmake
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_generator_cExport-release.cmake
+[9.153s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_typesupport_fastrtps_cExport.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_typesupport_fastrtps_cExport-release.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_introspection_cExport.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_introspection_cExport-release.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_cExport.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_cExport-release.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_generator_cppExport.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_typesupport_fastrtps_cppExport.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_typesupport_fastrtps_cppExport-release.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_introspection_cppExport.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_introspection_cppExport-release.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_cppExport.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_cppExport-release.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_generator_pyExport.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_generator_pyExport-release.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/rosidl_cmake-extras.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/ament_cmake_export_dependencies-extras.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/ament_cmake_export_include_directories-extras.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/ament_cmake_export_libraries-extras.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/ament_cmake_export_targets-extras.cmake
+[9.154s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/rosidl_cmake_export_typesupport_targets-extras.cmake
+[9.155s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/rosidl_cmake_export_typesupport_libraries-extras.cmake
+[9.155s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/rosidl_cmake_aggregate_target-extras.cmake
+[9.155s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_samConfig.cmake
+[9.155s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_samConfig-version.cmake
+[9.155s] -- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/package.xml
+[9.156s] Invoked command in '/home/lagaca/MERVE/build/lio_sam' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/lagaca/MERVE/build/lio_sam

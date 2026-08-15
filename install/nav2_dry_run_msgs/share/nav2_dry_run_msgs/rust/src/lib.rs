@@ -1,0 +1,1 @@
+/home/lagaca/MERVE/build/nav2_dry_run_msgs/rosidl_generator_rs/nav2_dry_run_msgs/rust/src/lib.rs

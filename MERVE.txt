@@ -1,0 +1,87 @@
+ORTAM HAZIRALMA{
+
+    source /opt/ros/jazzy/setup.bash
+    source ~/MERVE/install/setup.bash
+
+    export ROS_DOMAIN_ID=0
+    unset ROS_LOCALHOST_ONLY
+    export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+
+
+
+    HER BAŞLATMADAN ÖNCE BU YAPILMALI
+
+
+}
+
+
+
+
+1.Terminal{
+
+ros2 launch mavros apm.launch fcu_url:=/dev/serial/by-id/usb-Hex_ProfiCNC_CubeBlack_22004D001551393435393230-if00:921600
+
+}
+
+lagaca@lagaca:~$ ros2 topic hz /mavros/imu/data
+WARNING: topic [/mavros/imu/data] does not appear to be published yet
+average rate: 125.428
+	min: 0.003s max: 0.031s std dev: 0.00456s window: 128
+
+
+
+2.Terminal{
+
+ros2 launch rslidar_sdk start.py
+
+}
+
+Fixed Frame = lidar_link olmalı!
+
+
+
+
+
+3..Terminal{
+
+ros2 launch lio_sam run.launch.py   params_file:=/home/lagaca/MERVE/src/LIO-SAM-ROS2/config/params_rs16.yaml
+
+}
+
+
+4.Terminal{
+
+ros2 run pointcloud_to_laserscan   pointcloud_to_laserscan_node   --ros-args   -p target_frame:=lidar_link   -p min_height:=-0.4   -p max_height:=0.3   -p range_min:=0.5   -p range_max:=30.0   -r cloud_in:=/lio_sam/deskew/cloud_deskewed   -r scan:=/scan
+
+}
+
+
+5.Terminal{
+
+ros2 run octomap_server octomap_server_node --ros-args   -p frame_id:=map   -p resolution:=0.1   -p sensor_model.max_range:=30.0   -r cloud_in:=/lio_sam/deskew/cloud_deskewed
+
+}
+
+
+6.Terminal{
+
+ros2 launch nav2_dry_run nav2_dry_run.launch.py   params_file:=/home/lagaca/MERVE/src/nav2_dry_run/config/nav2_params.yaml
+
+}
+
+Managed nodes are active gelene kadar bekle!!
+
+7.Terminal{
+
+ros2 run rviz2 rviz2 --ros-args   -r /tf:=/nav2_dry_run/tf   -r /tf_static:=/nav2_dry_run/tf_static
+
+
+    nav2.rviz kullanılmalı!!
+
+}
+
+
+
+
+ros2 run nav2_dry_run auto_avoidance_supervisor --ros-args   --params-file ~/MERVE/src/nav2_dry_run/config/auto_avoidance.yaml   -r /tf:=/nav2_dry_run/tf   -r /tf_static:=/nav2_dry_run/tf_static
+

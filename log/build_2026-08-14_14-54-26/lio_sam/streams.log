@@ -1,0 +1,218 @@
+[0.011s] Invoking command in '/home/lagaca/MERVE/build/lio_sam': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/lagaca/MERVE/src/LIO-SAM-ROS2 -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/lagaca/MERVE/install/lio_sam
+[0.066s] -- The C compiler identification is GNU 13.3.0
+[0.111s] -- The CXX compiler identification is GNU 13.3.0
+[0.129s] -- Detecting C compiler ABI info
+[0.202s] -- Detecting C compiler ABI info - done
+[0.209s] -- Check for working C compiler: /usr/lib/ccache/gcc - skipped
+[0.209s] -- Detecting C compile features
+[0.209s] -- Detecting C compile features - done
+[0.221s] -- Detecting CXX compiler ABI info
+[0.310s] -- Detecting CXX compiler ABI info - done
+[0.321s] -- Check for working CXX compiler: /usr/lib/ccache/g++ - skipped
+[0.321s] -- Detecting CXX compile features
+[0.321s] -- Detecting CXX compile features - done
+[0.324s] -- Found ament_cmake: 2.5.6 (/opt/ros/jazzy/share/ament_cmake/cmake)
+[0.457s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+[0.514s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[0.553s] -- Found rosidl_default_generators: 1.6.1 (/opt/ros/jazzy/share/rosidl_default_generators/cmake)
+[0.558s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[0.606s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[0.649s] -- Found rosidl_adapter: 4.6.9 (/opt/ros/jazzy/share/rosidl_adapter/cmake)
+[0.652s] -- Found rclcpp: 28.1.21 (/opt/ros/jazzy/share/rclcpp/cmake)
+[0.721s] -- Found rmw_implementation_cmake: 7.3.3 (/opt/ros/jazzy/share/rmw_implementation_cmake/cmake)
+[0.724s] -- Found rmw_cyclonedds_cpp: 2.2.3 (/opt/ros/jazzy/share/rmw_cyclonedds_cpp/cmake)
+[0.749s] -- Using RMW implementation 'rmw_cyclonedds_cpp' as default
+[0.801s] -- Found rclpy: 7.1.11 (/opt/ros/jazzy/share/rclpy/cmake)
+[0.803s] -- Found cv_bridge: 4.1.0 (/opt/ros/jazzy/share/cv_bridge/cmake)
+[0.855s] -- Found nav_msgs: 5.3.8 (/opt/ros/jazzy/share/nav_msgs/cmake)
+[0.874s] -- Found visualization_msgs: 5.3.8 (/opt/ros/jazzy/share/visualization_msgs/cmake)
+[0.894s] -- Found pcl_msgs: 1.0.0 (/opt/ros/jazzy/share/pcl_msgs/cmake)
+[0.911s] -- Found pcl_conversions: 2.6.4 (/opt/ros/jazzy/share/pcl_conversions/cmake)
+[0.954s] [33mCMake Warning (dev) at /usr/lib/x86_64-linux-gnu/cmake/pcl/Modules/FindFLANN.cmake:45 (find_package):
+[0.954s]   Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT
+[0.954s]   variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the
+[0.954s]   cmake_policy command to set the policy and suppress this warning.
+[0.954s] 
+[0.954s]   CMake variable FLANN_ROOT is set to:
+[0.954s] 
+[0.954s]     /usr
+[0.954s] 
+[0.955s]   For compatibility, find_package is ignoring the variable, but code in a
+[0.955s]   .cmake module might still use it.
+[0.955s] Call Stack (most recent call first):
+[0.955s]   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:261 (find_package)
+[0.955s]   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:306 (find_flann)
+[0.955s]   /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:570 (find_external_library)
+[0.955s]   /opt/ros/jazzy/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+[0.955s]   /opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)
+[0.955s]   CMakeLists.txt:23 (find_package)
+[0.955s] This warning is for project developers.  Use -Wno-dev to suppress it.
+[0.955s] [0m
+[0.955s] -- Found flann version 1.9.2
+[1.180s] -- Found OpenMP_CXX: -fopenmp (found version "4.5") 
+[1.180s] -- Found OpenMP: TRUE (found version "4.5") found components: CXX 
+[2.338s] -- Checking for module 'libusb-1.0'
+[2.354s] --   Found libusb-1.0, version 1.0.27
+[2.394s] -- Found libusb: /usr/lib/x86_64-linux-gnu/libusb-1.0.so  
+[2.395s] -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+[2.461s] -- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)
+[2.464s] -- Found Pcap: /usr/lib/x86_64-linux-gnu/libpcap.so  
+[2.476s] -- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.3")  
+[2.493s] -- Found PNG: /usr/lib/x86_64-linux-gnu/libpng.so (found version "1.6.43") 
+[2.864s] -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+[2.869s] -- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)
+[3.192s] -- Found Qhull version 8.0.2
+[3.533s] -- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)
+[3.858s] -- Found PCL_COMMON: /usr/lib/x86_64-linux-gnu/libpcl_common.so  
+[3.859s] -- Found PCL_KDTREE: /usr/lib/x86_64-linux-gnu/libpcl_kdtree.so  
+[3.860s] -- Found PCL_OCTREE: /usr/lib/x86_64-linux-gnu/libpcl_octree.so  
+[3.861s] -- Found PCL_SEARCH: /usr/lib/x86_64-linux-gnu/libpcl_search.so  
+[3.862s] -- Found PCL_SAMPLE_CONSENSUS: /usr/lib/x86_64-linux-gnu/libpcl_sample_consensus.so  
+[3.863s] -- Found PCL_FILTERS: /usr/lib/x86_64-linux-gnu/libpcl_filters.so  
+[3.863s] -- Found PCL_2D: /usr/include/pcl-1.14  
+[3.863s] -- Found PCL_GEOMETRY: /usr/include/pcl-1.14  
+[3.864s] -- Found PCL_IO: /usr/lib/x86_64-linux-gnu/libpcl_io.so  
+[3.866s] -- Found PCL_FEATURES: /usr/lib/x86_64-linux-gnu/libpcl_features.so  
+[3.867s] -- Found PCL_ML: /usr/lib/x86_64-linux-gnu/libpcl_ml.so  
+[3.868s] -- Found PCL_SEGMENTATION: /usr/lib/x86_64-linux-gnu/libpcl_segmentation.so  
+[3.869s] -- Found PCL_VISUALIZATION: /usr/lib/x86_64-linux-gnu/libpcl_visualization.so  
+[3.870s] -- Found PCL_SURFACE: /usr/lib/x86_64-linux-gnu/libpcl_surface.so  
+[3.871s] -- Found PCL_REGISTRATION: /usr/lib/x86_64-linux-gnu/libpcl_registration.so  
+[3.872s] -- Found PCL_KEYPOINTS: /usr/lib/x86_64-linux-gnu/libpcl_keypoints.so  
+[3.873s] -- Found PCL_TRACKING: /usr/lib/x86_64-linux-gnu/libpcl_tracking.so  
+[3.874s] -- Found PCL_RECOGNITION: /usr/lib/x86_64-linux-gnu/libpcl_recognition.so  
+[3.875s] -- Found PCL_STEREO: /usr/lib/x86_64-linux-gnu/libpcl_stereo.so  
+[3.876s] -- Found PCL_APPS: /usr/lib/x86_64-linux-gnu/libpcl_apps.so  
+[3.877s] -- Found PCL_IN_HAND_SCANNER: /usr/include/pcl-1.14  
+[3.877s] -- Found PCL_MODELER: /usr/include/pcl-1.14  
+[3.877s] -- Found PCL_POINT_CLOUD_EDITOR: /usr/include/pcl-1.14  
+[3.878s] -- Found PCL_OUTOFCORE: /usr/lib/x86_64-linux-gnu/libpcl_outofcore.so  
+[3.879s] -- Found PCL_PEOPLE: /usr/lib/x86_64-linux-gnu/libpcl_people.so  
+[3.883s] -- Found tf2: 0.36.21 (/opt/ros/jazzy/share/tf2/cmake)
+[3.889s] -- Found tf2_geometry_msgs: 0.36.21 (/opt/ros/jazzy/share/tf2_geometry_msgs/cmake)
+[3.899s] -- Found eigen3_cmake_module: 0.3.1 (/opt/ros/jazzy/share/eigen3_cmake_module/cmake)
+[3.900s] -- Found Eigen3: TRUE (found version "3.4.0") 
+[3.900s] -- Ensuring Eigen3 include directory is part of orocos-kdl CMake target
+[3.989s] -- Found tf2_sensor_msgs: 0.36.21 (/opt/ros/jazzy/share/tf2_sensor_msgs/cmake)
+[3.993s] -- Found tf2_eigen: 0.36.21 (/opt/ros/jazzy/share/tf2_eigen/cmake)
+[3.997s] -- Found OpenCV: /usr (found version "4.6.0") 
+[3.997s] [33mCMake Warning (dev) at CMakeLists.txt:31 (find_package):
+[3.997s]   Policy CMP0074 is not set: find_package uses <PackageName>_ROOT variables.
+[3.998s]   Run "cmake --help-policy CMP0074" for policy details.  Use the cmake_policy
+[3.998s]   command to set the policy and suppress this warning.
+[3.998s] 
+[3.998s]   CMake variable PCL_ROOT is set to:
+[3.998s] 
+[3.998s]     /usr
+[3.998s] 
+[3.998s]   For compatibility, CMake is ignoring the variable.
+[3.998s] This warning is for project developers.  Use -Wno-dev to suppress it.
+[3.998s] [0m
+[4.023s] -- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.83.0/BoostConfig.cmake (found suitable version "1.83.0", minimum required is "1.70") found components: graph serialization program_options random timer chrono 
+[4.026s] -- GTSAM include directory:  /usr/local/lib/cmake/GTSAM/../../../include
+[4.509s] -- Found ament_cmake_ros: 0.12.1 (/opt/ros/jazzy/share/ament_cmake_ros/cmake)
+[4.917s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[5.435s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[5.437s] -- Found python_cmake_module: 0.11.1 (/opt/ros/jazzy/share/python_cmake_module/cmake)
+[5.536s] -- Found PythonExtra: /usr/bin/python3  
+[5.911s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter Development NumPy Development.Module Development.Embed 
+[6.046s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+[6.198s] -- Found ament_lint_auto: 0.17.5 (/opt/ros/jazzy/share/ament_lint_auto/cmake)
+[6.222s] -- Added test 'copyright' to check source files copyright and LICENSE
+[6.224s] -- Added test 'cppcheck' to perform static code analysis on C / C++ code
+[6.227s] -- Configured cppcheck include dirs: /home/lagaca/MERVE/src/LIO-SAM-ROS2/include
+[6.227s] -- Configured cppcheck exclude dirs and/or files: 
+[6.229s] -- Added test 'cpplint' to check C / C++ code against the Google style
+[6.230s] -- Configured cpplint exclude dirs and/or files: 
+[6.230s] -- Added test 'flake8' to check Python code syntax and style conventions
+[6.230s] -- Configured 'flake8' exclude dirs and/or files: 
+[6.231s] -- Added test 'lint_cmake' to check CMake code style
+[6.232s] -- Added test 'pep257' to check Python code against some of the docstring style conventions in PEP 257
+[6.234s] -- Added test 'uncrustify' to check C / C++ code style
+[6.234s] -- Configured uncrustify additional arguments: 
+[6.235s] -- Added test 'xmllint' to check XML markup files
+[6.238s] -- Configuring done (6.2s)
+[6.381s] -- Generating done (0.1s)
+[6.403s] -- Build files have been written to: /home/lagaca/MERVE/build/lio_sam
+[6.426s] Invoked command in '/home/lagaca/MERVE/build/lio_sam' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/lagaca/MERVE/src/LIO-SAM-ROS2 -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/lagaca/MERVE/install/lio_sam
+[6.427s] Invoking command in '/home/lagaca/MERVE/build/lio_sam': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/lio_sam -- -j20 -l20
+[6.482s] [  1%] [34m[1mGenerating type hashes for ROS interfaces[0m
+[6.482s] [  3%] [34m[1mGenerating Rust code for ROS interfaces[0m
+[6.482s] [  3%] Built target ament_cmake_python_symlink_lio_sam
+[6.682s] running egg_info
+[6.682s] creating lio_sam.egg-info
+[6.702s] writing lio_sam.egg-info/PKG-INFO
+[6.702s] writing dependency_links to lio_sam.egg-info/dependency_links.txt
+[6.703s] writing top-level names to lio_sam.egg-info/top_level.txt
+[6.703s] writing manifest file 'lio_sam.egg-info/SOURCES.txt'
+[6.724s] [  3%] Built target lio_sam__rosidl_generator_type_description
+[6.736s] [  5%] [34m[1mGenerating C code for ROS interfaces[0m
+[6.744s] [  7%] [34m[1mGenerating C++ code for ROS interfaces[0m
+[6.755s] reading manifest file 'lio_sam.egg-info/SOURCES.txt'
+[6.755s] writing manifest file 'lio_sam.egg-info/SOURCES.txt'
+[6.762s] [  7%] Built target lio_sam__rs
+[6.777s] [  7%] Built target ament_cmake_python_build_lio_sam_egg
+[7.064s] [  7%] Built target lio_sam__cpp
+[7.067s] [ 12%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/srv/detail/save_map__functions.c.o[0m
+[7.067s] [ 12%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/srv/detail/save_map__type_support.c.o[0m
+[7.067s] [ 12%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/cloud_info__functions.c.o[0m
+[7.067s] [ 14%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/cloud_info__description.c.o[0m
+[7.069s] [ 16%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/srv/detail/save_map__description.c.o[0m
+[7.069s] [ 18%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/cloud_info__type_support.c.o[0m
+[7.082s] [ 20%] [32m[1mLinking C shared library liblio_sam__rosidl_generator_c.so[0m
+[7.122s] [ 20%] Built target lio_sam__rosidl_generator_c
+[7.132s] [ 23%] [34m[1mGenerating C type support for eProsima Fast-RTPS[0m
+[7.132s] [ 23%] [34m[1mGenerating C++ introspection for ROS interfaces[0m
+[7.134s] [ 25%] [34m[1mGenerating C++ type support dispatch for ROS interfaces[0m
+[7.134s] [ 30%] [34m[1mGenerating C introspection for ROS interfaces[0m
+[7.134s] [ 30%] [34m[1mGenerating C++ type support for eProsima Fast-RTPS[0m
+[7.134s] [ 30%] [34m[1mGenerating C type support dispatch for ROS interfaces[0m
+[7.466s] [ 32%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/lio_sam/srv/save_map__type_support.cpp.o[0m
+[7.466s] [ 34%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/lio_sam/msg/cloud_info__type_support.cpp.o[0m
+[7.473s] [ 36%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_c.dir/rosidl_typesupport_c/lio_sam/msg/cloud_info__type_support.cpp.o[0m
+[7.473s] [ 38%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_c.dir/rosidl_typesupport_c/lio_sam/srv/save_map__type_support.cpp.o[0m
+[7.476s] [ 41%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/lio_sam/srv/detail/save_map__type_support.cpp.o[0m
+[7.476s] [ 41%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/lio_sam/msg/detail/cloud_info__type_support.cpp.o[0m
+[7.485s] [ 43%] [32m[1mLinking CXX shared library liblio_sam__rosidl_typesupport_cpp.so[0m
+[7.488s] [ 45%] [32m[1mLinking CXX shared library liblio_sam__rosidl_typesupport_c.so[0m
+[7.490s] [ 47%] [32m[1mLinking CXX shared library liblio_sam__rosidl_typesupport_introspection_cpp.so[0m
+[7.494s] [ 49%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/lio_sam/srv/detail/save_map__type_support.c.o[0m
+[7.497s] [ 50%] [32mBuilding C object CMakeFiles/lio_sam__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/lio_sam/msg/detail/cloud_info__type_support.c.o[0m
+[7.510s] [ 52%] [32m[1mLinking C shared library liblio_sam__rosidl_typesupport_introspection_c.so[0m
+[7.524s] [ 52%] Built target lio_sam__rosidl_typesupport_c
+[7.528s] [ 54%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/lio_sam/srv/detail/dds_fastrtps/save_map__type_support.cpp.o[0m
+[7.528s] [ 56%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/lio_sam/msg/detail/dds_fastrtps/cloud_info__type_support.cpp.o[0m
+[7.534s] [ 58%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/lio_sam/msg/detail/cloud_info__type_support_c.cpp.o[0m
+[7.534s] [ 60%] [32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/lio_sam/srv/detail/save_map__type_support_c.cpp.o[0m
+[7.540s] [ 61%] [32m[1mLinking CXX shared library liblio_sam__rosidl_typesupport_fastrtps_cpp.so[0m
+[7.547s] [ 63%] [32m[1mLinking CXX shared library liblio_sam__rosidl_typesupport_fastrtps_c.so[0m
+[7.547s] [ 63%] Built target lio_sam__rosidl_typesupport_introspection_c
+[7.553s] [ 63%] Built target lio_sam__rosidl_typesupport_cpp
+[7.571s] [ 70%] [32mBuilding CXX object CMakeFiles/lio_sam_simpleGpsOdom.dir/src/simpleGpsOdom.cpp.o[0m
+[7.571s] [ 70%] [32mBuilding CXX object CMakeFiles/lio_sam_imageProjection.dir/src/imageProjection.cpp.o[0m
+[7.571s] [ 70%] [32mBuilding CXX object CMakeFiles/lio_sam_imuPreintegration.dir/src/imuPreintegration.cpp.o[0m
+[7.571s] [ 70%] [32mBuilding CXX object CMakeFiles/lio_sam_mapOptimization.dir/src/mapOptmization.cpp.o[0m
+[7.575s] [ 70%] Built target lio_sam__rosidl_typesupport_introspection_cpp
+[7.580s] [ 72%] [32mBuilding CXX object CMakeFiles/lio_sam_featureExtraction.dir/src/featureExtraction.cpp.o[0m
+[7.600s] [ 74%] [32m[1mLinking CXX executable lio_sam_imageProjection[0m
+[7.600s] [ 76%] [32m[1mLinking CXX executable lio_sam_imuPreintegration[0m
+[7.604s] [ 78%] [32m[1mLinking CXX executable lio_sam_mapOptimization[0m
+[7.610s] [ 80%] [32m[1mLinking CXX executable lio_sam_featureExtraction[0m
+[7.614s] [ 80%] Built target lio_sam__rosidl_typesupport_fastrtps_c
+[7.622s] [ 80%] Built target lio_sam__rosidl_typesupport_fastrtps_cpp
+[7.649s] [ 80%] Built target lio_sam
+[7.678s] [ 81%] [34m[1mGenerating Python code for ROS interfaces[0m
+[7.797s] [01m[K/home/lagaca/MERVE/src/LIO-SAM-ROS2/src/simpleGpsOdom.cpp:10:10:[m[K [01;31m[Kfatal error: [m[Kmavros_msgs/msg/gpsraw.hpp: No such file or directory
+[7.797s]    10 | #include [01;31m[K<mavros_msgs/msg/gpsraw.hpp>[m[K
+[7.797s]       |          [01;31m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[7.797s] compilation terminated.
+[7.807s] gmake[2]: *** [CMakeFiles/lio_sam_simpleGpsOdom.dir/build.make:76: CMakeFiles/lio_sam_simpleGpsOdom.dir/src/simpleGpsOdom.cpp.o] Error 1
+[7.807s] gmake[1]: *** [CMakeFiles/Makefile2:764: CMakeFiles/lio_sam_simpleGpsOdom.dir/all] Error 2
+[7.807s] gmake[1]: *** Waiting for unfinished jobs....
+[8.187s] [ 81%] Built target lio_sam_featureExtraction
+[8.215s] [ 81%] Built target lio_sam_imageProjection
+[8.229s] [ 81%] Built target lio_sam__py
+[8.388s] [ 81%] Built target lio_sam_imuPreintegration
+[8.565s] [ 81%] Built target lio_sam_mapOptimization
+[8.565s] gmake: *** [Makefile:146: all] Error 2
+[8.567s] Invoked command in '/home/lagaca/MERVE/build/lio_sam' returned '2': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/lio_sam -- -j20 -l20

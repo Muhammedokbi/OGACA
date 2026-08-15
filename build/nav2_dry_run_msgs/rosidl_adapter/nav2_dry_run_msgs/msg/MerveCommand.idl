@@ -1,0 +1,64 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from nav2_dry_run_msgs/msg/MerveCommand.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module nav2_dry_run_msgs {
+  module msg {
+    struct MerveCommand {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "WAITING, ACTIVE, STOPPED, STALE, INVALID_ACKERMANN")
+      string state;
+
+      @verbatim (language="comment", text=
+        "True only while a fresh Nav2 Twist command exists and it is meaningful.")
+      boolean has_command;
+
+      @verbatim (language="comment", text=
+        "True when the command is compatible with the Ackermann vehicle model.")
+      boolean ackermann_valid;
+
+      @verbatim (language="comment", text=
+        "İLERİ, GERİ, DUR")
+      string direction;
+
+      @verbatim (language="comment", text=
+        "Absolute vehicle speed.")
+      double speed_mps;
+
+      @verbatim (language="comment", text=
+        "SOLA, SAĞA, DÜZ")
+      string steering_direction;
+
+      @verbatim (language="comment", text=
+        "Signed equivalent bicycle-model steering angle." "\n"
+        "Positive = left, negative = right.")
+      double steering_angle_deg;
+
+      @verbatim (language="comment", text=
+        "SOLA, SAĞA, DÜZ")
+      string yaw_direction;
+
+      @verbatim (language="comment", text=
+        "Signed yaw rate. Positive = left yaw, negative = right yaw.")
+      double yaw_rate_deg_s;
+
+      @verbatim (language="comment", text=
+        "Absolute turn radius. Straight motion uses +inf.")
+      double turn_radius_m;
+
+      @verbatim (language="comment", text=
+        "Original Nav2 command values, preserved for debugging.")
+      double linear_x_mps;
+
+      double angular_z_radps;
+
+      @verbatim (language="comment", text=
+        "Same human-readable information printed by nav2_command_reporter.")
+      string summary;
+    };
+  };
+};

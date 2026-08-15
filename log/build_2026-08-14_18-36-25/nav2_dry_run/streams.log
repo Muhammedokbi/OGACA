@@ -1,0 +1,26 @@
+[0.802s] Invoking command in '/home/lagaca/MERVE/build/nav2_dry_run': AMENT_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:${CMAKE_PREFIX_PATH} DEBUGINFOD_URLS=https://debuginfod.ubuntu.com LD_LIBRARY_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/lagaca/MERVE/build/nav2_dry_run/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/lagaca/MERVE/build/nav2_dry_run/build --no-deps symlink_data
+[1.087s] running develop
+[1.254s] /usr/lib/python3/dist-packages/setuptools/command/easy_install.py:363: UserWarning: Unbuilt egg for pytest-repeat [unknown version] (/usr/lib/python3/dist-packages)
+[1.254s]   self.local_index = Environment(self.shadow_path + sys.path)
+[1.291s] running egg_info
+[1.311s] writing nav2_dry_run.egg-info/PKG-INFO
+[1.311s] writing dependency_links to nav2_dry_run.egg-info/dependency_links.txt
+[1.312s] writing entry points to nav2_dry_run.egg-info/entry_points.txt
+[1.312s] writing requirements to nav2_dry_run.egg-info/requires.txt
+[1.312s] writing top-level names to nav2_dry_run.egg-info/top_level.txt
+[1.352s] reading manifest file 'nav2_dry_run.egg-info/SOURCES.txt'
+[1.353s] writing manifest file 'nav2_dry_run.egg-info/SOURCES.txt'
+[1.414s] running build_ext
+[1.414s] Creating /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2-dry-run.egg-link (link to .)
+[1.415s] Installing auto_avoidance_supervisor script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.415s] Installing command_reporter script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.415s] Installing guvenlik_kapisi script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.415s] Installing lio_odom_bridge script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.415s] Installing navgoal_abs script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.416s] Installing navgoal_rel script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.416s] Installing remaining_plan_publisher script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.416s] Installing stable_gps_path_publisher script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.416s] 
+[1.416s] Installed /home/lagaca/MERVE/build/nav2_dry_run
+[1.416s] running symlink_data
+[1.451s] Invoked command in '/home/lagaca/MERVE/build/nav2_dry_run' returned '0': AMENT_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:${CMAKE_PREFIX_PATH} DEBUGINFOD_URLS=https://debuginfod.ubuntu.com LD_LIBRARY_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/lagaca/MERVE/build/nav2_dry_run/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/lagaca/MERVE/build/nav2_dry_run/build --no-deps symlink_data

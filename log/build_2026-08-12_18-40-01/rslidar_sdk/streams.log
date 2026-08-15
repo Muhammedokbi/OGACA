@@ -1,0 +1,59 @@
+[0.007s] Invoking command in '/home/lagaca/MERVE/build/rslidar_sdk': CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/lagaca/MERVE/src/rslidar_sdk -DCMAKE_INSTALL_PREFIX=/home/lagaca/MERVE/install/rslidar_sdk
+[0.016s] [0m=============================================================[0m
+[0.016s] [0m-- POINT_TYPE is XYZIRT[0m
+[0.016s] [0m=============================================================[0m
+[0.025s] [0m=============================================================[0m
+[0.025s] [0m-- ROS Not Found. ROS Support is turned Off.[0m
+[0.025s] [0m=============================================================[0m
+[0.198s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[0.229s] -- Found rosidl_generator_c: 4.6.9 (/opt/ros/jazzy/share/rosidl_generator_c/cmake)
+[0.237s] -- Found rosidl_generator_cpp: 4.6.9 (/opt/ros/jazzy/share/rosidl_generator_cpp/cmake)
+[0.246s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[0.257s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[0.301s] -- Found rmw_implementation_cmake: 7.3.3 (/opt/ros/jazzy/share/rmw_implementation_cmake/cmake)
+[0.302s] -- Found rmw_cyclonedds_cpp: 2.2.3 (/opt/ros/jazzy/share/rmw_cyclonedds_cpp/cmake)
+[0.318s] -- Using RMW implementation 'rmw_cyclonedds_cpp' as default
+[0.366s] [0m=============================================================[0m
+[0.366s] [0m-- ROS2 Found. ROS2 Support is turned On.[0m
+[0.366s] [0m=============================================================[0m
+[0.366s] -- Found sensor_msgs: 5.3.8 (/opt/ros/jazzy/share/sensor_msgs/cmake)
+[0.410s] -- Found rslidar_msg: 0.0.0 (/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/cmake)
+[0.424s] [0m=============================================================[0m
+[0.424s] [0m-- CMake run for UNIX GNU Compiler[0m
+[0.424s] [0m=============================================================[0m
+[0.424s] [0m=============================================================[0m
+[0.424s] [0m-- rs_driver Version : v1.5.20[0m
+[0.424s] [0m=============================================================[0m
+[0.498s] -- Configuring done (0.5s)
+[0.505s] -- Generating done (0.0s)
+[0.508s] -- Build files have been written to: /home/lagaca/MERVE/build/rslidar_sdk
+[0.513s] Invoked command in '/home/lagaca/MERVE/build/rslidar_sdk' returned '0': CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/lagaca/MERVE/src/rslidar_sdk -DCMAKE_INSTALL_PREFIX=/home/lagaca/MERVE/install/rslidar_sdk
+[0.515s] Invoking command in '/home/lagaca/MERVE/build/rslidar_sdk': CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/rslidar_sdk -- -j20 -l20
+[0.571s] [100%] Built target rslidar_sdk_node
+[0.581s] Invoked command in '/home/lagaca/MERVE/build/rslidar_sdk' returned '0': CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/rslidar_sdk -- -j20 -l20
+[0.582s] Invoking command in '/home/lagaca/MERVE/build/rslidar_sdk': CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/lagaca/MERVE/build/rslidar_sdk
+[0.590s] -- Install configuration: "Release"
+[0.590s] -- Execute custom install script
+[0.591s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/lib/rslidar_sdk/rslidar_sdk_node
+[0.591s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/launch/elequent_start.py
+[0.591s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/launch/humble_start.py
+[0.591s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/launch/start.launch
+[0.591s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/launch/start.py
+[0.591s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/rviz/rviz.rviz
+[0.591s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/rviz/rviz2.rviz
+[0.591s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/ament_index/resource_index/package_run_dependencies/rslidar_sdk
+[0.591s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/ament_index/resource_index/parent_prefix_path/rslidar_sdk
+[0.592s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/environment/ament_prefix_path.sh
+[0.592s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/environment/ament_prefix_path.dsv
+[0.592s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/environment/path.sh
+[0.592s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/environment/path.dsv
+[0.592s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/local_setup.bash
+[0.592s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/local_setup.sh
+[0.592s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/local_setup.zsh
+[0.592s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/local_setup.dsv
+[0.592s] -- Symlinking: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/package.dsv
+[0.600s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/ament_index/resource_index/packages/rslidar_sdk
+[0.600s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/cmake/rslidar_sdkConfig.cmake
+[0.600s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/cmake/rslidar_sdkConfig-version.cmake
+[0.601s] -- Up-to-date symlink: /home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/package.xml
+[0.602s] Invoked command in '/home/lagaca/MERVE/build/rslidar_sdk' returned '0': CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/lagaca/MERVE/build/rslidar_sdk

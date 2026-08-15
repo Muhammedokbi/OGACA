@@ -1,0 +1,24 @@
+running egg_info
+writing ../../build/nav2_dry_run/nav2_dry_run.egg-info/PKG-INFO
+writing dependency_links to ../../build/nav2_dry_run/nav2_dry_run.egg-info/dependency_links.txt
+writing entry points to ../../build/nav2_dry_run/nav2_dry_run.egg-info/entry_points.txt
+writing requirements to ../../build/nav2_dry_run/nav2_dry_run.egg-info/requires.txt
+writing top-level names to ../../build/nav2_dry_run/nav2_dry_run.egg-info/top_level.txt
+reading manifest file '../../build/nav2_dry_run/nav2_dry_run.egg-info/SOURCES.txt'
+writing manifest file '../../build/nav2_dry_run/nav2_dry_run.egg-info/SOURCES.txt'
+running build
+running build_py
+running install
+running install_lib
+running install_data
+running install_egg_info
+removing '/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run-0.3.0-py3.12.egg-info' (and everything under it)
+Copying ../../build/nav2_dry_run/nav2_dry_run.egg-info to /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run-0.3.0-py3.12.egg-info
+running install_scripts
+Installing auto_avoidance_supervisor script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing command_reporter script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing lio_odom_bridge script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing navgoal_abs script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing navgoal_rel script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing remaining_plan_publisher script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+writing list of installed files to '/home/lagaca/MERVE/build/nav2_dry_run/install.log'

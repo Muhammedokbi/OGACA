@@ -1,0 +1,166 @@
+[0.011s] Invoking command in '/home/lagaca/MERVE/build/nav2_dry_run_msgs': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/lagaca/MERVE/src/nav2_dry_run_msgs -DCMAKE_INSTALL_PREFIX=/home/lagaca/MERVE/install/nav2_dry_run_msgs
+[0.025s] -- Found ament_cmake: 2.5.6 (/opt/ros/jazzy/share/ament_cmake/cmake)
+[0.098s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[0.105s] -- Found rosidl_default_generators: 1.6.1 (/opt/ros/jazzy/share/rosidl_default_generators/cmake)
+[0.108s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[0.132s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[0.151s] -- Found rosidl_adapter: 4.6.9 (/opt/ros/jazzy/share/rosidl_adapter/cmake)
+[0.152s] -- Found std_msgs: 5.3.8 (/opt/ros/jazzy/share/std_msgs/cmake)
+[0.379s] -- Found ament_cmake_ros: 0.12.1 (/opt/ros/jazzy/share/ament_cmake_ros/cmake)
+[0.477s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[0.605s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[0.606s] -- Found python_cmake_module: 0.11.1 (/opt/ros/jazzy/share/python_cmake_module/cmake)
+[0.945s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter Development NumPy Development.Module Development.Embed 
+[1.027s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+[1.035s] -- Configuring done (1.0s)
+[1.059s] -- Generating done (0.0s)
+[1.067s] -- Build files have been written to: /home/lagaca/MERVE/build/nav2_dry_run_msgs
+[1.072s] Invoked command in '/home/lagaca/MERVE/build/nav2_dry_run_msgs' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/lagaca/MERVE/src/nav2_dry_run_msgs -DCMAKE_INSTALL_PREFIX=/home/lagaca/MERVE/install/nav2_dry_run_msgs
+[1.073s] Invoking command in '/home/lagaca/MERVE/build/nav2_dry_run_msgs': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/nav2_dry_run_msgs -- -j20 -l20
+[1.117s] [  4%] Built target nav2_dry_run_msgs__rs
+[1.117s] [  4%] Built target nav2_dry_run_msgs__rosidl_generator_type_description
+[1.123s] [  4%] Built target ament_cmake_python_symlink_nav2_dry_run_msgs
+[1.135s] [  6%] Built target nav2_dry_run_msgs__cpp
+[1.136s] [ 24%] Built target nav2_dry_run_msgs__rosidl_generator_c
+[1.153s] [ 42%] Built target nav2_dry_run_msgs__rosidl_typesupport_cpp
+[1.153s] [ 42%] Built target nav2_dry_run_msgs__rosidl_typesupport_introspection_c
+[1.153s] [ 51%] Built target nav2_dry_run_msgs__rosidl_typesupport_c
+[1.156s] [ 60%] Built target nav2_dry_run_msgs__rosidl_typesupport_introspection_cpp
+[1.161s] [ 68%] Built target nav2_dry_run_msgs__rosidl_typesupport_fastrtps_cpp
+[1.162s] [ 77%] Built target nav2_dry_run_msgs__rosidl_typesupport_fastrtps_c
+[1.184s] [ 77%] Built target nav2_dry_run_msgs
+[1.207s] [ 80%] Built target nav2_dry_run_msgs__py
+[1.228s] [ 86%] Built target nav2_dry_run_msgs__rosidl_generator_py
+[1.250s] [ 91%] Built target nav2_dry_run_msgs_s__rosidl_typesupport_introspection_c
+[1.250s] [ 95%] Built target nav2_dry_run_msgs_s__rosidl_typesupport_fastrtps_c
+[1.250s] [100%] Built target nav2_dry_run_msgs_s__rosidl_typesupport_c
+[1.298s] running egg_info
+[1.313s] writing nav2_dry_run_msgs.egg-info/PKG-INFO
+[1.313s] writing dependency_links to nav2_dry_run_msgs.egg-info/dependency_links.txt
+[1.313s] writing top-level names to nav2_dry_run_msgs.egg-info/top_level.txt
+[1.356s] reading manifest file 'nav2_dry_run_msgs.egg-info/SOURCES.txt'
+[1.356s] writing manifest file 'nav2_dry_run_msgs.egg-info/SOURCES.txt'
+[1.377s] [100%] Built target ament_cmake_python_build_nav2_dry_run_msgs_egg
+[1.385s] Invoked command in '/home/lagaca/MERVE/build/nav2_dry_run_msgs' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/nav2_dry_run_msgs -- -j20 -l20
+[1.394s] Invoking command in '/home/lagaca/MERVE/build/nav2_dry_run_msgs': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/lagaca/MERVE/build/nav2_dry_run_msgs
+[1.400s] -- Install configuration: ""
+[1.401s] -- Execute custom install script
+[1.401s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/ament_index/resource_index/rosidl_interfaces/nav2_dry_run_msgs
+[1.401s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/msg/AckermannNow.json
+[1.401s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/msg/MerveCommand.json
+[1.401s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/ackermann_now.h
+[1.401s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__functions.h
+[1.401s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__struct.h
+[1.401s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__type_support.h
+[1.401s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__functions.h
+[1.402s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__struct.h
+[1.402s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__type_support.h
+[1.402s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/merve_command.h
+[1.402s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/rosidl_generator_c__visibility_control.h
+[1.402s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/library_path.sh
+[1.402s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/library_path.dsv
+[1.402s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__rosidl_typesupport_fastrtps_c.h
+[1.402s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__rosidl_typesupport_fastrtps_c.h
+[1.402s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/rosidl_typesupport_fastrtps_c__visibility_control.h
+[1.402s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__rosidl_typesupport_introspection_c.h
+[1.402s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__rosidl_typesupport_introspection_c.h
+[1.403s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/rosidl_typesupport_introspection_c__visibility_control.h
+[1.403s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/ackermann_now.hpp
+[1.403s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__builder.hpp
+[1.403s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__struct.hpp
+[1.413s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__traits.hpp
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__type_support.hpp
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__builder.hpp
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__struct.hpp
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__traits.hpp
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__type_support.hpp
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/merve_command.hpp
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/rosidl_generator_cpp__visibility_control.hpp
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__rosidl_typesupport_fastrtps_cpp.hpp
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__rosidl_typesupport_fastrtps_cpp.hpp
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/ackermann_now__rosidl_typesupport_introspection_cpp.hpp
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/include/nav2_dry_run_msgs/nav2_dry_run_msgs/msg/detail/merve_command__rosidl_typesupport_introspection_cpp.hpp
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/pythonpath.sh
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/pythonpath.dsv
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs-0.1.0-py3.12.egg-info/PKG-INFO
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs-0.1.0-py3.12.egg-info/SOURCES.txt
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs-0.1.0-py3.12.egg-info/dependency_links.txt
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs-0.1.0-py3.12.egg-info/top_level.txt
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/__init__.py
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/_nav2_dry_run_msgs_s.ep.rosidl_typesupport_c.c
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/_nav2_dry_run_msgs_s.ep.rosidl_typesupport_fastrtps_c.c
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/_nav2_dry_run_msgs_s.ep.rosidl_typesupport_introspection_c.c
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/msg/__init__.py
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/msg/_ackermann_now.py
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/msg/_ackermann_now_s.c
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/msg/_merve_command.py
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/msg/_merve_command_s.c
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/nav2_dry_run_msgs_s__rosidl_typesupport_c.so
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/nav2_dry_run_msgs_s__rosidl_typesupport_fastrtps_c.so
+[1.414s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/nav2_dry_run_msgs_s__rosidl_typesupport_introspection_c.so
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/nav2_dry_run_msgs_s__rosidl_typesupport_fastrtps_c.so
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/nav2_dry_run_msgs_s__rosidl_typesupport_introspection_c.so
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/nav2_dry_run_msgs_s__rosidl_typesupport_c.so
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/ament_index/resource_index/rust_packages/nav2_dry_run_msgs
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/rust/Cargo.toml
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/rust/build.rs
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/rust/src/lib.rs
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/rust/src/msg.rs
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/rust/src/msg/rmw.rs
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/msg/AckermannNow.idl
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/msg/MerveCommand.idl
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/msg/AckermannNow.msg
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/msg/MerveCommand.msg
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/ament_index/resource_index/package_run_dependencies/nav2_dry_run_msgs
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/ament_index/resource_index/parent_prefix_path/nav2_dry_run_msgs
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/ament_prefix_path.sh
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/ament_prefix_path.dsv
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/path.sh
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/environment/path.dsv
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/local_setup.bash
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/local_setup.sh
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/local_setup.zsh
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/local_setup.dsv
+[1.415s] -- Symlinking: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/package.dsv
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/ament_index/resource_index/packages/nav2_dry_run_msgs
+[1.415s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/rosidl_cmake-extras.cmake
+[1.416s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/ament_cmake_export_dependencies-extras.cmake
+[1.416s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/ament_cmake_export_include_directories-extras.cmake
+[1.416s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/ament_cmake_export_libraries-extras.cmake
+[1.416s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/ament_cmake_export_targets-extras.cmake
+[1.416s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/rosidl_cmake_export_typesupport_targets-extras.cmake
+[1.416s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/rosidl_cmake_export_typesupport_libraries-extras.cmake
+[1.416s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/rosidl_cmake_aggregate_target-extras.cmake
+[1.416s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgsConfig.cmake
+[1.416s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgsConfig-version.cmake
+[1.416s] -- Up-to-date symlink: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/package.xml
+[1.416s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_generator_c.so
+[1.416s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_typesupport_fastrtps_c.so
+[1.416s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_typesupport_introspection_c.so
+[1.416s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_typesupport_c.so
+[1.416s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_typesupport_fastrtps_cpp.so
+[1.416s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_typesupport_introspection_cpp.so
+[1.416s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_typesupport_cpp.so
+[1.444s] Listing '/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs'...
+[1.445s] Compiling '/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/__init__.py'...
+[1.445s] Listing '/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages/nav2_dry_run_msgs/msg'...
+[1.449s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/libnav2_dry_run_msgs__rosidl_generator_py.so
+[1.449s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_generator_cExport.cmake
+[1.449s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_generator_cExport-noconfig.cmake
+[1.449s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_typesupport_fastrtps_cExport.cmake
+[1.449s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_typesupport_fastrtps_cExport-noconfig.cmake
+[1.450s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_introspection_cExport.cmake
+[1.450s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_introspection_cExport-noconfig.cmake
+[1.450s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_cExport.cmake
+[1.450s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_cExport-noconfig.cmake
+[1.450s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_generator_cppExport.cmake
+[1.450s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_typesupport_fastrtps_cppExport.cmake
+[1.450s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_typesupport_fastrtps_cppExport-noconfig.cmake
+[1.450s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_introspection_cppExport.cmake
+[1.450s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_introspection_cppExport-noconfig.cmake
+[1.450s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_cppExport.cmake
+[1.450s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/nav2_dry_run_msgs__rosidl_typesupport_cppExport-noconfig.cmake
+[1.450s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_generator_pyExport.cmake
+[1.450s] -- Up-to-date: /home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/cmake/export_nav2_dry_run_msgs__rosidl_generator_pyExport-noconfig.cmake
+[1.452s] Invoked command in '/home/lagaca/MERVE/build/nav2_dry_run_msgs' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/lagaca/MERVE/build/nav2_dry_run_msgs
