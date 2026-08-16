@@ -1,1 +1,77 @@
-/home/lagaca/MERVE/build/nav2_dry_run/config/auto_avoidance.yaml
+nav2_auto_avoidance:
+  ros__parameters:
+    use_sim_time: false
+
+    scan_topic: /scan
+    odom_topic: /nav2_dry_run/odometry
+    ackermann_topic: /ackerman_now
+
+    nav2_cmd_topic: /nav2_dry_run/cmd_vel
+    output_cmd_topic: /nav2_avoidance/cmd_vel
+
+    base_frame: nav2_base_link
+    goal_frame: map
+    planner_id: GridBased
+
+    # Vehicle geometry
+    wheelbase_m: 1.74
+    front_x_m: 0.44
+    rear_x_m: -1.91
+    half_width_m: 0.61
+
+    # Collision trigger:
+    # trigger only if the real swept rectangle will hit within 2 m travel.
+    collision_horizon_m: 2.0
+    collision_sample_step_m: 0.10
+    collision_padding_m: 0.10
+    self_filter_padding_m: 0.05
+    trigger_confirm_s: 0.20
+
+    # /ackerman_now uses radians: +left, -right.
+    # Until the topic exists, straight steering is assumed so the rest of
+    # the system can still be tested.
+    steering_sign: 1.0
+    steering_timeout_s: 0.75
+    assume_straight_when_steering_missing: true
+
+    scan_timeout_s: 0.75
+    odom_timeout_s: 0.75
+    stop_before_nav_delay_s: 0.50
+    navigate_timeout_s: 60.0
+    cooldown_s: 1.0
+
+    # Candidate goals stay on the original heading line.
+    # Their only purpose is to make Nav2 go around the blocking obstacle.
+    goal_min_forward_m: 4.0
+    goal_extra_beyond_obstacle_m: 3.0
+    goal_candidate_step_m: 1.5
+    goal_candidate_count: 4
+    max_goal_forward_m: 12.0
+
+    # Do not accept absurd paths that circle around.
+    max_path_ratio: 3.2
+    max_path_length_m: 30.0
+    max_direction_changes: 4
+    reverse_length_penalty: 1.5
+    direction_change_penalty: 1.0
+
+    # We do not need to reach the exact synthetic goal. Once the vehicle
+    # is clearly past the obstacle, pointing close to the original heading,
+    # and the 2 m forward corridor is clear, Nav2 is cancelled and normal
+    # driving may resume.
+    pass_margin_m: 1.0
+    min_pass_progress_m: 2.5
+    completion_clear_hold_s: 0.80
+    completion_heading_tolerance_rad: 0.349066
+
+    # If a hidden/thick obstacle later makes the chosen goal invalid,
+    # automatically retry with a farther goal.
+    max_retries: 2
+    retry_goal_extension_m: 2.0
+
+    # Current real-vehicle base -> lidar geometry fallback.
+    # Normally TF is used first.
+    allow_scan_tf_fallback: true
+    fallback_scan_to_base_x: 0.124
+    fallback_scan_to_base_y: 0.0
+    fallback_scan_to_base_yaw: 0.0

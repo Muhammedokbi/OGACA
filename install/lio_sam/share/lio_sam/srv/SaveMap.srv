@@ -1,1 +1,4 @@
-/home/lagaca/MERVE/src/LIO-SAM-ROS2/srv/SaveMap.srv
+float32 resolution
+string destination
+---
+bool success

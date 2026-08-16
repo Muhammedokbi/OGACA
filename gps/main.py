@@ -32,13 +32,13 @@ MQTT_GB_MOD_TOPIC = "/oGaca/geri-bildirim/mod"            # "otonom" / "manuel"
 
 # Bu dosya var oldugu ve icindeki PID yasadigi surece merve_surus_koprusu
 # (C++ Nav2 koprusu) ayni MQTT_SURUS_TOPIC'e YAZMAZ. Ikisi ayni anda
-# calisirsa (GPS + kopru) komutlar cakisiyordu (500 vs 600); bu kilit GPS'e
+# calisirsa (GPS + kopru) komutlar cakisiyordu (500 vs 675); bu kilit GPS'e
 # oncelik veriyor.
 GPS_KILIT_DOSYA = "/tmp/merve_gps_otonom.lock"
 
 # ANA KART GUVENLIK ZAMAN ASIMI:
-# Robotaksi_2025_mDNS_11x1.ino icinde ESP_NOW_KOMUT_ZAMAN_ASIMI_MS = 500.
-# 500 ms boyunca YENI bir SN komutu gelmezse kart car_off() cagirip araci
+# Robotaksi_2025_mDNS_11x1.ino icinde ESP_NOW_KOMUT_ZAMAN_ASIMI_MS = 1000.
+# 1000 ms boyunca YENI bir SN komutu gelmezse kart car_off() cagirip araci
 # durduruyor. Bu yuzden komutlar ARKA PLANDA sabit hizla yayinlanmali;
 # GPS mesaji gecikirse/reddedilirse bile yayin kesilmemeli.
 PUB_INTERVAL = 0.1              # saniye (10 Hz) - zaman asiminin cok altinda
@@ -57,30 +57,33 @@ ON_DUZELTME_SURE_S = 3.0
 # --- Yon (heading) ayarlari ---
 COG_MIN_SPEED = 0.4             # m/s, bu hizin ustunde COG guvenilir sayilir
                                 # (arac ~0.8 m/s gidiyor; esik yuksek olursa yon kaynagi surekli kaybolur)
-HEADING_ALPHA = 0.4             # yon yumusatma katsayisi
+HEADING_ALPHA = 0.2             # yon yumusatma katsayisi (0.4 -> 0.2: konum/pusula gurultusune
+                                # daha yavas tepki, direksiyon daha az savruluyor)
 
 # --- Direksiyon agresifligi (duz yolda savrulma olursa buradan ayarla) ---
 # STEER_MAX_ANGLE: bu aci farkinda direksiyon tam kilide gider.
 #   kucuk (18) = cok agresif, gurultuye savrulur
 #   buyuk (35) = yumusak, viraji genis alir
 # LOOKAHEAD_M ile birlikte calisir: lookahead'i buyutmek de savrulmayi azaltir.
-STEER_MAX_ANGLE = 25
+STEER_MAX_ANGLE = 35
+
+# STEER_DEADBAND_DEG: hedef yon farki bu acinin altindaysa direksiyon
+# ortalanir (1301), kucuk GPS/pusula gurultusu direksiyonu kirmaz.
+STEER_DEADBAND_DEG = 5
+
+# STEER_MAX_DEVIATION: direksiyon komutu merkezden (1301) bu kadar sapabilir.
+# Tam kilit +-100'dur; +-80 ile direksiyon hicbir zaman uca kadar kirilmaz.
+STEER_MAX_DEVIATION = 80
 
 # --- KAYNAKLAR: her sey ROS2 uzerinden ---
-# Manyetik pusula tamamen birakildi (donuk monteli + gurultulu).
-# Yon artik /lio_sam/mapping/odometry quaternion'undan geliyor (bkz. ros_kaynak.py).
-# LIO-SAM gelmezse yon icin sadece GPS gidis yonu (COG) kullanilir.
-# GPS de ROS'tan aliniyor: mavros /dev/ttyACM0'i tuttugu icin pymavlink ile
-# ayni portu acmak mumkun degil (LIO-SAM da IMU icin mavros'a muhtac).
+# LIO-SAM / pusula fuzyonu kaldirildi. Yon SADECE GPS gidis yonunden (COG)
+# geliyor: mavcros'un gps_vel (Doppler) topic'inden hesapladigi gercek
+# hareket yonu. Arac dururken COG gecersiz olur, bu durumda son bilinen
+# yon korunur (bkz. ana donguddeki src_hdg secimi).
+# GPS ROS'tan aliniyor: mavros /dev/ttyACM0'i tuttugu icin pymavlink ile
+# ayni portu acmak mumkun degil.
 #   konum : /mavros/global_position/raw/fix
 #   hiz   : /mavros/global_position/raw/gps_vel   (COG bundan gelir, Doppler)
-YON_KAYNAGI = "lio"             # "lio" veya "pusula"
-LIO_MAX_YAS = 1.5               # saniye; LIO mesaji bundan eskiyse kullanilmaz
-UNUT = 0.98                     # ofset olcumu unutma katsayisi (~son 15 sn agirlikli)
-
-# DIKKAT: LIO cercevesinin sifir yonu, LIO-SAM'in baslatildigi andaki arac
-# yonudur; kuzey DEGILDIR. Ofset her calistirmada farkli cikar, bu yuzden
-# elle sabitlenemez - kosarken GPS gidis yonune (COG) karsi olculur.
 
 def haversine(lat1, lon1, lat2, lon2):
     R = 6371000
@@ -128,15 +131,19 @@ def calculate_steering_smooth(current_lat, current_lon, current_heading, target_
     if diff < -180:
         diff += 360
 
+    if abs(diff) < STEER_DEADBAND_DEG:
+        return 1301
+
     # Bu acidan buyuk fark = TAM KILIT. Kucultmek daha agresif, buyutmek daha
     # yumusak yapar. 18 cok agresifti: duz yolda +-10 derecelik yon gurultusu
     # bile direksiyonu %55 kirdirip araci saga sola savuruyordu.
     max_angle = STEER_MAX_ANGLE
 
     angle_ratio = max(-1, min(1, diff / max_angle))
-    # Direksiyon araligi 1201 - 1401 (Merkez 1301)
-    steering_val = int(1301 + angle_ratio * 100)
-    return max(1201, min(1401, steering_val))
+    # Direksiyon araligi 1201 - 1401 (Merkez 1301), ama STEER_MAX_DEVIATION
+    # ile uca kadar kirilmasi engellenir.
+    steering_val = int(1301 + angle_ratio * STEER_MAX_DEVIATION)
+    return max(1301 - STEER_MAX_DEVIATION, min(1301 + STEER_MAX_DEVIATION, steering_val))
 
 def _publish(client, value):
     """Ethernet/MQTT uzerinden tek bir SN komutu yollar.
@@ -308,17 +315,6 @@ def main():
         print(f"       Kontrol: ros2 topic hz {rk.__class__.__module__}.VEL_TOPIC")
         print("       LIO-SAM calismiyorsa yon kaynagi kalmaz!")
 
-    yon_kaynagi = None
-    if YON_KAYNAGI == "lio":
-        _ilk = rk.yon[0] if rk.bekle_yon(5.0) else None
-        if _ilk is not None:
-            yon_kaynagi = rk
-            print(f"[INFO] LIO-SAM yon kaynagi hazir (ilk aci {_ilk:.1f} derece).")
-        else:
-            print("[WARN] LIO-SAM'dan mesaj gelmedi (5s). LIO-SAM calisiyor mu?")
-            print("       Kontrol: ros2 topic hz /lio_sam/mapping/odometry")
-            print("       Yon icin sadece GPS gidis yonu (COG) kullanilacak.")
-
     # --- Ethernet / MQTT baglantisi (eski TCP soketinin yerine) ---
     sock = mqtt.Client()
 
@@ -405,27 +401,17 @@ def main():
         print("[WARN] Ilk GPS verisi alinamadi, mecburen 1. noktadan baslaniyor.")
 
     # =====================================================================
-    # ACILIS YON KALIBRASYONU
+    # ACILIS YONU
     # Arac HER ZAMAN gitmesi gereken noktaya bakacak sekilde park ediliyor.
-    # Yani aracin gercek yonu = ilerideki hedefin yonu. LIO ham acisini
-    # bundan cikarinca ofset ANINDA bulunur; surup COG'un olusmasini
-    # beklemeye gerek yok (eski "once duz git" asamasi bu yuzden kaldirildi).
+    # Bu yon, arac hareket edip COG olusana kadar tohum olarak kullanilir.
     # =====================================================================
     baslangic_yonu = None
-    baslangic_ofseti = None
     if init_msg_received:
         _hedef_i = find_lookahead_target(waypoints, idx, LOOKAHEAD_M)
         baslangic_yonu = bearing_hesapla(init_lat, init_lon,
                                          waypoints[_hedef_i][0], waypoints[_hedef_i][1])
         print(f"[INFO] Arac hedefe bakiyor kabul edildi -> gercek yon {baslangic_yonu:.1f} derece "
               f"({_hedef_i+1}. noktaya dogru).")
-        _lio0 = rk.yon[0] if yon_kaynagi is not None else None
-        if _lio0 is not None:
-            baslangic_ofseti = (baslangic_yonu - _lio0) % 360.0
-            print(f"[INFO] KALIBRE EDILDI: LIO ham aci {_lio0:.1f} -> ofset "
-                  f"{baslangic_ofseti:.1f} derece. Yon ilk kareden itibaren hazir.")
-        else:
-            print("[WARN] LIO acisi yok; yon icin baslangic yonu + GPS rotasi kullanilacak.")
 
     # =====================================================================
     # BASLAMADAN ONCE TUS BEKLE
@@ -448,11 +434,6 @@ def main():
         except Exception:
             pass
         rk.kapat()
-        if yon_kaynagi is not None:
-            try:
-                yon_kaynagi.kapat()
-            except Exception:
-                pass
         cv2.destroyAllWindows()
         return
 
@@ -468,8 +449,8 @@ def main():
     # eski bir konumla ise baslamasin (ROS'ta yalnizca EN SON fix tutulur)
     rk.yeni_gps()
 
-    # HIZ SABIT 600 - hicbir yerde yavaslama yapilmiyor
-    speed_forward = 600
+    # HIZ SABIT 650 - hicbir yerde yavaslama yapilmiyor
+    speed_forward = 650
 
     # =====================================================================
     # YAYIN THREAD'I
@@ -534,26 +515,11 @@ def main():
         filtered_heading = None
         last_good_t = time.time()
         last_warn_t = 0.0
-        last_ofset_print_t = 0.0
         last_hdg_warn_t = 0.0
         last_mod_warn_t = 0.0
         rejected_total = 0
-        # pusula ofseti icin dairesel toplamlar
-        ofset_sin = 0.0
-        ofset_cos = 0.0
-        ofset_n = 0
         hdg_kaynak = "-"
-        son_anormal_t = 0.0
         on_duzeltme_bitis = 0.0   # engelden kacinma sonrasi "sadece on direksiyon" penceresi
-
-        # Acilis kalibrasyonunu birikime TOHUM olarak koy. Agirligi kucuk
-        # tutuluyor ki birkac saniyelik gercek COG olcumu bunu duzeltebilsin.
-        TOHUM_AGIRLIK = 5.0
-        pusula_ofset = baslangic_ofseti
-        if baslangic_ofseti is not None:
-            ofset_sin = math.sin(math.radians(baslangic_ofseti)) * TOHUM_AGIRLIK
-            ofset_cos = math.cos(math.radians(baslangic_ofseti)) * TOHUM_AGIRLIK
-            ofset_n = TOHUM_AGIRLIK
 
         # Filtre zaman tabani: fix.t (ROS callback'inde alinan time.monotonic).
         # Tek saat kullanildigi icin dt tutarli.
@@ -616,7 +582,6 @@ def main():
                 continue
 
             raw_lat, raw_lon = fix.lat, fix.lon
-            raw_hdg = None          # manyetik pusula artik kullanilmiyor
 
             if not fix.fix_var:
                 if now - last_warn_t > 1.0:
@@ -651,13 +616,10 @@ def main():
             current_lat, current_lon = res.lat, res.lon
 
             # ---------------------------------------------------------------
-            # YON (HEADING)
-            # Ofset ACILISTA belirlendi (arac hedefe bakacak sekilde park
-            # edildigi icin). Yani yon ILK KAREDEN itibaren hazir; "once duz
-            # git de ogrenelim" asamasi YOK. Surerken GPS gidis yonu (COG) ile
-            # olculen deger bu ofseti rafine eder, gerekirse duzeltir.
+            # YON (HEADING) - SADECE GPS GIDIS YONU (COG)
+            # LIO-SAM/pusula fuzyonu kaldirildi. COG, mavros'un gps_vel
+            # (Doppler) topic'inden gelen gercek hareket yonudur.
             # ---------------------------------------------------------------
-            # COG YALNIZCA GPS'in kendi Doppler hizindan alinir.
             # Kalman'in hiz tahmini KAYNAK OLARAK KULLANILMIYOR: arac durunca
             # tahmin sifira inerken ters yone salinip 180 derece donmus bir yon
             # uretebiliyor (olculdu: duran aracta yon 267 -> 88 derece atladi,
@@ -665,56 +627,15 @@ def main():
             # gecerli bir gidis yonu YOKTUR; son bilinen yon korunur.
             cog = fix.cog
 
-            # Ham yon kaynagi: LIO-SAM yaw'i (yoksa manyetik pusulaya duser)
-            if yon_kaynagi is not None:
-                lio_yon, lio_yas = yon_kaynagi.yon
-                if lio_yon is not None and lio_yas > LIO_MAX_YAS:
-                    lio_yon = None          # bayat, kullanma
-                # LIO-SAM yeniden basladi ya da sicradiysa ESKI OFSET GECERSIZ.
-                # Bu sirada arac hareket halinde oldugu icin acilis varsayimi
-                # (hedefe bakiyor) artik gecerli degil; COG'dan yeniden olculur.
-                if yon_kaynagi.anormal_t > son_anormal_t:
-                    son_anormal_t = yon_kaynagi.anormal_t
-                    ofset_sin = ofset_cos = ofset_n = 0.0
-                    pusula_ofset = None
-                    print("[WARN] LIO-SAM sicrama/restart algilandi -> yon ofseti sifirlandi, "
-                          "GPS rotasindan yeniden olculuyor.")
-            else:
-                lio_yon, lio_yas = None, float('inf')
-
-            ham_yon = lio_yon if lio_yon is not None else raw_hdg
-            ham_ad = "LIO" if lio_yon is not None else "pusula"
-
-            # --- OFSET RAFINE ETME ---
-            # Baslangic degeri acilista kondu (tohum). Arac hareket ettikce
-            # gercek COG olcumleri birikip bunu duzeltir. UNUT katsayisi ile
-            # son ~15 saniye agirlikli tutulur.
-            if cog is not None and ham_yon is not None:
-                fark = (cog - ham_yon + 540.0) % 360.0 - 180.0     # -180..180
-                ofset_sin = ofset_sin * UNUT + math.sin(math.radians(fark))
-                ofset_cos = ofset_cos * UNUT + math.cos(math.radians(fark))
-                ofset_n = ofset_n * UNUT + 1.0
-
-            if ofset_n >= 8:
-                tutarlilik = math.hypot(ofset_sin, ofset_cos) / ofset_n
-                if tutarlilik > 0.85:
-                    pusula_ofset = (math.degrees(math.atan2(ofset_sin, ofset_cos)) + 360.0) % 360.0
-
-            # Kaynak sirasi. Hicbir asamada "bekle/duz git" yok; her durumda
-            # kullanilabilir bir yon uretilir.
-            if ham_yon is not None and pusula_ofset is not None:
-                # Ana kaynak: LIO acisi + ofset. Arac DURURKEN de gecerli.
-                src_hdg = (ham_yon + pusula_ofset) % 360.0
-                hdg_kaynak = f"{ham_ad}+ofset"
-            elif cog is not None:
+            if cog is not None:
                 src_hdg = cog                       # hareket varsa COG gercek yondur
                 hdg_kaynak = "GPS-COG"
             elif filtered_heading is not None:
-                # LIO yok + arac duruyor (COG yok). DURAN ARAC DONMEZ:
-                # son bilinen yonu koru. Baslangic yonuna geri donmek YANLIS -
-                # o aci sadece acilis aninda gecerliydi. (Sahada olculdu: arac
-                # yol ortasinda durunca yon 265'e -acilis degeri- geri donuyor,
-                # gercek yon ~274 iken direksiyon tam kilide sariliyordu.)
+                # Arac duruyor (COG yok). DURAN ARAC DONMEZ: son bilinen yonu
+                # koru. Baslangic yonuna geri donmek YANLIS - o aci sadece
+                # acilis aninda gecerliydi. (Sahada olculdu: arac yol ortasinda
+                # durunca yon acilis degerine geri donup direksiyon tam kilide
+                # sariliyordu.)
                 src_hdg = None              # smooth_heading onceki degeri korur
                 hdg_kaynak = "son-bilinen"
             else:
@@ -725,22 +646,17 @@ def main():
 
             # NOT: COG gurultulu ama yon zaten gercek rotanin 20-40 derece
             # GERISINDE kaliyor; ek yumusatma gecikmeyi buyutup viraji daha da
-            # kacirtir. Cozum yumusatma degil, LIO-SAM'i calistirmak.
+            # kacirtir.
             filtered_heading = smooth_heading(filtered_heading, src_hdg, HEADING_ALPHA)
-            # Hicbir yon kaynagi yoksa (LIO yok + COG yok + baslangic yonu yok)
-            # sahte 0 derece ile direksiyon KIRMA - son direksiyonu koru.
-            # Bu "bekleme" degil; pratikte olusmaz cunku baslangic yonu hep var.
+            # Hicbir yon kaynagi yoksa (COG yok + baslangic yonu yok) sahte 0
+            # derece ile direksiyon KIRMA - son direksiyonu koru. Bu "bekleme"
+            # degil; pratikte olusmaz cunku baslangic yonu hep var.
             if filtered_heading is None:
                 if now - last_hdg_warn_t > 2.0:
                     print("[WARN] Hicbir yon kaynagi yok; direksiyon son degerinde tutuluyor.")
                     last_hdg_warn_t = now
                 continue
             current_heading = filtered_heading
-
-            if now - last_ofset_print_t > 3.0 and pusula_ofset is not None:
-                print(f"[KALIBRE] {ham_ad} ofseti = {pusula_ofset:.1f} derece "
-                      f"(agirlik {ofset_n:.0f}, tutarlilik {math.hypot(ofset_sin, ofset_cos)/ofset_n:.2f})")
-                last_ofset_print_t = now
 
             # 1) Aracin rotadaki EN YAKIN noktasini bul.
             idx, cross_track = find_closest_idx(waypoints, current_lat, current_lon, idx)
@@ -783,19 +699,8 @@ def main():
             hy = int(car_y - heading_len * math.cos(heading_rad))
             cv2.line(img, (car_x, car_y), (hx, hy), (0, 0, 255), 2)
 
-            # HAM PUSULA yonu (gri, kesikli gibi kisa): duzeltmenin ne kadar
-            # dondurdugu ekranda net gorunsun diye ayrica ciziliyor
-            if ham_yon is not None:
-                prad = math.radians(ham_yon)
-                px = int(car_x + 22 * math.sin(prad))
-                py = int(car_y - 22 * math.cos(prad))
-                cv2.line(img, (car_x, car_y), (px, py), (150, 150, 150), 1)
-
-            ofs_txt = f"{pusula_ofset:.1f}" if pusula_ofset is not None else "olculuyor"
-            ham_txt = f"{ham_yon:.0f}" if ham_yon is not None else "-"
             cog_txt = f"{res.course:.0f}" if res.course is not None else "-"
-            cv2.putText(img, f"yon {current_heading:.0f} ({hdg_kaynak})  {ham_ad} {ham_txt}  "
-                             f"GPS-rota {cog_txt}  ofset {ofs_txt}",
+            cv2.putText(img, f"yon {current_heading:.0f} ({hdg_kaynak})  GPS-rota {cog_txt}",
                         (10, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (220, 220, 220), 1)
             if not baglanti["acik"]:
                 cv2.putText(img, "MQTT BAGLANTISI YOK", (10, img_h - 65),

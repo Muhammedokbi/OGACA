@@ -1,1 +1,54 @@
-/home/lagaca/MERVE/build/nav2_dry_run/behavior_trees/navigate_to_pose_stable.xml
+<?xml version="1.0"?>
+<!--
+  ROS 2 Jazzy / Nav2 stable-but-dynamic NavigateToPose tree.
+
+  Policy:
+    - Do NOT continuously recompute a safe route.
+    - Check route validity at 2 Hz.
+    - Recompute only if:
+        * a new global goal is received, OR
+        * the current path becomes invalid in the planner costmap.
+    - FollowPath is ticked continuously, so controller commands keep flowing.
+
+  This follows the Jazzy Nav2 "replanning only if path becomes invalid"
+  behavior-tree structure, with a 2 Hz validity check.
+-->
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <PipelineSequence name="NavigateStableDynamic">
+
+      <ControllerSelector
+        selected_controller="{selected_controller}"
+        default_controller="FollowPath"
+        topic_name="controller_selector"/>
+
+      <PlannerSelector
+        selected_planner="{selected_planner}"
+        default_planner="GridBased"
+        topic_name="planner_selector"/>
+
+      <RateController hz="2.0">
+        <Fallback name="ReplanOnlyIfNeeded">
+          <ReactiveSequence name="KeepValidPath">
+            <Inverter>
+              <GlobalUpdatedGoal/>
+            </Inverter>
+            <IsPathValid path="{path}"/>
+          </ReactiveSequence>
+
+          <ComputePathToPose
+            goal="{goal}"
+            path="{path}"
+            planner_id="{selected_planner}"
+            error_code_id="{compute_path_error_code}"/>
+        </Fallback>
+      </RateController>
+
+      <FollowPath
+        path="{path}"
+        controller_id="{selected_controller}"
+        error_code_id="{follow_path_error_code}"/>
+
+    </PipelineSequence>
+  </BehaviorTree>
+</root>

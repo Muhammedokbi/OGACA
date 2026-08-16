@@ -1,0 +1,894 @@
+[0.000000] (-) TimerEvent: {}
+[0.000526] (-) JobUnselected: {'identifier': 'merve_surus_koprusu'}
+[0.000573] (-) JobUnselected: {'identifier': 'nav2_dry_run'}
+[0.000594] (-) JobUnselected: {'identifier': 'nav2_dry_run_msgs'}
+[0.000611] (-) JobUnselected: {'identifier': 'rslidar_msg'}
+[0.000627] (-) JobUnselected: {'identifier': 'rslidar_sdk'}
+[0.000644] (lio_sam) JobQueued: {'identifier': 'lio_sam', 'dependencies': OrderedDict()}
+[0.000664] (lio_sam) JobStarted: {'identifier': 'lio_sam'}
+[0.009073] (lio_sam) JobProgress: {'identifier': 'lio_sam', 'progress': 'cmake'}
+[0.009575] (lio_sam) Command: {'cmd': ['/usr/bin/cmake', '/home/lagaca/MERVE/src/LIO-SAM-ROS2', '-DAMENT_CMAKE_SYMLINK_INSTALL=1', '-DCMAKE_INSTALL_PREFIX=/home/lagaca/MERVE/install/lio_sam'], 'cwd': '/home/lagaca/MERVE/build/lio_sam', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'BOOST_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/boost-system', 'LANGUAGE': 'en_US:en', 'WM_PROJECT': 'OpenFOAM', 'FOAM_SITE_LIBBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib', 'WM_DIR': '/usr/lib/openfoam/openfoam2312/wmake', 'USER': 'lagaca', 'LC_TIME': 'tr_TR.UTF-8', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'CCACHE_DIR': '/home/lagaca/.ccache', 'XDG_SESSION_TYPE': 'x11', 'CLUTTER_DISABLE_MIPMAPPED_TEXT': '1', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lagaca', 'CYCLONEDDS_URI': 'file:///home/lagaca/.config/cyclonedds/cyclonedds.xml', 'OLDPWD': '/home/lagaca/MERVE', 'DESKTOP_SESSION': 'ubuntu', 'NVM_BIN': '/home/lagaca/.nvm/versions/node/v22.21.1/bin', 'NVM_INC': '/home/lagaca/.nvm/versions/node/v22.21.1/include/node', 'FOAM_API': '2312', 'WM_PROJECT_DIR': '/usr/lib/openfoam/openfoam2312', 'ROS_PYTHON_VERSION': '3', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'LC_MONETARY': 'tr_TR.UTF-8', 'FOAM_ETC': '/usr/lib/openfoam/openfoam2312/etc', 'WM_COMPILE_OPTION': 'Opt', 'SYSTEMD_EXEC_PID': '3471', 'GSM_SKIP_SSH_AGENT_WORKAROUND': 'true', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus', 'COLORTERM': 'truecolor', 'ADIOS2_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/ADIOS2-2.9.2', 'FOAM_SITE_APPBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin', 'FOAM_USER_LIBBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib', 'NVM_DIR': '/home/lagaca/.nvm', 'DEBUGINFOD_URLS': 'https://debuginfod.ubuntu.com', 'COLCON_PREFIX_PATH': '/home/lagaca/MERVE/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lagaca', 'FOAM_APP': '/usr/lib/openfoam/openfoam2312/applications', 'MPI_ARCH_PATH': '/usr/lib/x86_64-linux-gnu/openmpi', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'WM_PRECISION_OPTION': 'DP', 'MEMORY_PRESSURE_WATCH': '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/session.slice/org.gnome.Shell@x11.service/memory.pressure', 'XDG_SESSION_CLASS': 'user', 'USERNAME': 'lagaca', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'WM_COMPILER_TYPE': 'system', 'FOAM_MPI': 'sys-openmpi', 'WINDOWPATH': '2', 'WM_COMPILER_LIB_ARCH': '64', 'PATH': '/usr/lib/x86_64-linux-gnu/openmpi/bin:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/bin:/usr/lib/openfoam/openfoam2312/wmake:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/home/lagaca/.nvm/versions/node/v22.21.1/bin:/home/lagaca/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/lagaca/flutter/bin:/usr/local/go/bin:/home/lagaca/go/bin', 'SESSION_MANAGER': 'local/lagaca:@/tmp/.ICE-unix/3428,unix/lagaca:/tmp/.ICE-unix/3428', 'XDG_MENU_PREFIX': 'gnome-', 'CGAL_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/cgal-system', 'LC_ADDRESS': 'tr_TR.UTF-8', 'GNOME_TERMINAL_SCREEN': '/org/gnome/Terminal/screen/8c83b4ac_a8cb_4191_b03b_47a499a891c2', 'FOAM_UTILITIES': '/usr/lib/openfoam/openfoam2312/applications/utilities', 'FOAM_SRC': '/usr/lib/openfoam/openfoam2312/src', 'SCOTCH_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64GccDPInt32/scotch-system', 'XDG_RUNTIME_DIR': '/run/user/1000', 'FOAM_USER_APPBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin', 'WM_OPTIONS': 'linux64GccDPInt32Opt', 'WM_PROJECT_VERSION': 'v2312', 'DISPLAY': ':1', 'FFTW_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/fftw-system', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'tr_TR.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_cyclonedds_cpp', 'XMODIFIERS': '@im=ibus', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'GNOME_TERMINAL_SERVICE': ':1.414', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'WM_ARCH': 'linux64', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LC_NAME': 'tr_TR.UTF-8', 'FOAM_LIBBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib', 'GOPATH': '/home/lagaca/go', 'QT_ACCESSIBILITY': '1', 'CXX': '/usr/lib/ccache/g++', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'LC_MEASUREMENT': 'tr_TR.UTF-8', 'WM_COMPILER': 'Gcc', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'tr_TR.UTF-8', 'WM_PROJECT_USER_DIR': '/home/lagaca/OpenFOAM/lagaca-v2312', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/lagaca/MERVE/build/lio_sam', 'FOAM_TUTORIALS': '/usr/lib/openfoam/openfoam2312/tutorials', 'LC_ALL': 'en_US.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'WM_MPLIB': 'SYSTEMOPENMPI', 'WM_LABEL_SIZE': '32', 'NVM_CD_FLAGS': '', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/home/lagaca/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'FOAM_RUN': '/home/lagaca/OpenFOAM/lagaca-v2312/run', 'WM_THIRD_PARTY_DIR': '/usr/lib/openfoam/openfoam2312/ThirdParty', 'QTWEBENGINE_DICTIONARIES_PATH': '/usr/share/hunspell-bdic/', 'PYTHONPATH': '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'LC_NUMERIC': 'tr_TR.UTF-8', 'LC_PAPER': 'tr_TR.UTF-8', 'WM_LABEL_OPTION': 'Int32', 'FOAM_SOLVERS': '/usr/lib/openfoam/openfoam2312/applications/solvers', 'CC': '/usr/lib/ccache/gcc', 'COLCON': '1', 'MEMORY_PRESSURE_WRITE': 'c29tZSAyMDAwMDAgMjAwMDAwMAA=', 'FOAM_APPBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin', 'VTE_VERSION': '7600', 'CMAKE_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy'}), 'shell': False}
+[0.065224] (lio_sam) StdoutLine: {'line': b'-- The C compiler identification is GNU 13.3.0\n'}
+[0.099777] (-) TimerEvent: {}
+[0.108530] (lio_sam) StdoutLine: {'line': b'-- The CXX compiler identification is GNU 13.3.0\n'}
+[0.125015] (lio_sam) StdoutLine: {'line': b'-- Detecting C compiler ABI info\n'}
+[0.192455] (lio_sam) StdoutLine: {'line': b'-- Detecting C compiler ABI info - done\n'}
+[0.199602] (lio_sam) StdoutLine: {'line': b'-- Check for working C compiler: /usr/lib/ccache/gcc - skipped\n'}
+[0.199770] (lio_sam) StdoutLine: {'line': b'-- Detecting C compile features\n'}
+[0.199870] (-) TimerEvent: {}
+[0.199972] (lio_sam) StdoutLine: {'line': b'-- Detecting C compile features - done\n'}
+[0.210002] (lio_sam) StdoutLine: {'line': b'-- Detecting CXX compiler ABI info\n'}
+[0.276183] (lio_sam) StdoutLine: {'line': b'-- Detecting CXX compiler ABI info - done\n'}
+[0.281722] (lio_sam) StdoutLine: {'line': b'-- Check for working CXX compiler: /usr/lib/ccache/g++ - skipped\n'}
+[0.281953] (lio_sam) StdoutLine: {'line': b'-- Detecting CXX compile features\n'}
+[0.282139] (lio_sam) StdoutLine: {'line': b'-- Detecting CXX compile features - done\n'}
+[0.284687] (lio_sam) StdoutLine: {'line': b'-- Found ament_cmake: 2.5.6 (/opt/ros/jazzy/share/ament_cmake/cmake)\n'}
+[0.299982] (-) TimerEvent: {}
+[0.394618] (lio_sam) StdoutLine: {'line': b'-- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter \n'}
+[0.400081] (-) TimerEvent: {}
+[0.443602] (lio_sam) StdoutLine: {'line': b'-- Override CMake install command with custom implementation using symlinks instead of copying resources\n'}
+[0.477045] (lio_sam) StdoutLine: {'line': b'-- Found rosidl_default_generators: 1.6.1 (/opt/ros/jazzy/share/rosidl_default_generators/cmake)\n'}
+[0.481925] (lio_sam) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c\n'}
+[0.500153] (-) TimerEvent: {}
+[0.525706] (lio_sam) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp\n'}
+[0.564795] (lio_sam) StdoutLine: {'line': b'-- Found rosidl_adapter: 4.6.9 (/opt/ros/jazzy/share/rosidl_adapter/cmake)\n'}
+[0.567713] (lio_sam) StdoutLine: {'line': b'-- Found rclcpp: 28.1.21 (/opt/ros/jazzy/share/rclcpp/cmake)\n'}
+[0.600213] (-) TimerEvent: {}
+[0.630318] (lio_sam) StdoutLine: {'line': b'-- Found rmw_implementation_cmake: 7.3.3 (/opt/ros/jazzy/share/rmw_implementation_cmake/cmake)\n'}
+[0.632998] (lio_sam) StdoutLine: {'line': b'-- Found rmw_cyclonedds_cpp: 2.2.3 (/opt/ros/jazzy/share/rmw_cyclonedds_cpp/cmake)\n'}
+[0.656525] (lio_sam) StdoutLine: {'line': b"-- Using RMW implementation 'rmw_cyclonedds_cpp' as default\n"}
+[0.700425] (-) TimerEvent: {}
+[0.712495] (lio_sam) StdoutLine: {'line': b'-- Found std_msgs: 5.3.8 (/opt/ros/jazzy/share/std_msgs/cmake)\n'}
+[0.723582] (lio_sam) StdoutLine: {'line': b'-- Found sensor_msgs: 5.3.8 (/opt/ros/jazzy/share/sensor_msgs/cmake)\n'}
+[0.753854] (lio_sam) StdoutLine: {'line': b'-- Found nav_msgs: 5.3.8 (/opt/ros/jazzy/share/nav_msgs/cmake)\n'}
+[0.773585] (lio_sam) StdoutLine: {'line': b'-- Found visualization_msgs: 5.3.8 (/opt/ros/jazzy/share/visualization_msgs/cmake)\n'}
+[0.795155] (lio_sam) StdoutLine: {'line': b'-- Found pcl_msgs: 1.0.0 (/opt/ros/jazzy/share/pcl_msgs/cmake)\n'}
+[0.800578] (-) TimerEvent: {}
+[0.813107] (lio_sam) StdoutLine: {'line': b'-- Found pcl_conversions: 2.6.4 (/opt/ros/jazzy/share/pcl_conversions/cmake)\n'}
+[0.856771] (lio_sam) StderrLine: {'line': b'\x1b[33mCMake Warning (dev) at /usr/lib/x86_64-linux-gnu/cmake/pcl/Modules/FindFLANN.cmake:45 (find_package):\n'}
+[0.856916] (lio_sam) StderrLine: {'line': b'  Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT\n'}
+[0.856958] (lio_sam) StderrLine: {'line': b'  variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the\n'}
+[0.856994] (lio_sam) StderrLine: {'line': b'  cmake_policy command to set the policy and suppress this warning.\n'}
+[0.857031] (lio_sam) StderrLine: {'line': b'\n'}
+[0.857064] (lio_sam) StderrLine: {'line': b'  CMake variable FLANN_ROOT is set to:\n'}
+[0.857098] (lio_sam) StderrLine: {'line': b'\n'}
+[0.857129] (lio_sam) StderrLine: {'line': b'    /usr\n'}
+[0.857162] (lio_sam) StderrLine: {'line': b'\n'}
+[0.857195] (lio_sam) StderrLine: {'line': b'  For compatibility, find_package is ignoring the variable, but code in a\n'}
+[0.857227] (lio_sam) StderrLine: {'line': b'  .cmake module might still use it.\n'}
+[0.857259] (lio_sam) StderrLine: {'line': b'Call Stack (most recent call first):\n'}
+[0.857291] (lio_sam) StderrLine: {'line': b'  /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:261 (find_package)\n'}
+[0.857323] (lio_sam) StderrLine: {'line': b'  /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:306 (find_flann)\n'}
+[0.857359] (lio_sam) StderrLine: {'line': b'  /usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:570 (find_external_library)\n'}
+[0.857391] (lio_sam) StderrLine: {'line': b'  /opt/ros/jazzy/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)\n'}
+[0.857421] (lio_sam) StderrLine: {'line': b'  /opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)\n'}
+[0.857451] (lio_sam) StderrLine: {'line': b'  CMakeLists.txt:23 (find_package)\n'}
+[0.857480] (lio_sam) StderrLine: {'line': b'This warning is for project developers.  Use -Wno-dev to suppress it.\n'}
+[0.866225] (lio_sam) StderrLine: {'line': b'\x1b[0m\n'}
+[0.866280] (lio_sam) StdoutLine: {'line': b'-- Found flann version 1.9.2\n'}
+[0.900679] (-) TimerEvent: {}
+[1.000881] (-) TimerEvent: {}
+[1.075425] (lio_sam) StdoutLine: {'line': b'-- Found OpenMP_CXX: -fopenmp (found version "4.5") \n'}
+[1.075700] (lio_sam) StdoutLine: {'line': b'-- Found OpenMP: TRUE (found version "4.5") found components: CXX \n'}
+[1.100989] (-) TimerEvent: {}
+[1.201200] (-) TimerEvent: {}
+[1.301512] (-) TimerEvent: {}
+[1.401702] (-) TimerEvent: {}
+[1.501966] (-) TimerEvent: {}
+[1.602212] (-) TimerEvent: {}
+[1.702515] (-) TimerEvent: {}
+[1.802832] (-) TimerEvent: {}
+[1.903021] (-) TimerEvent: {}
+[2.003306] (-) TimerEvent: {}
+[2.103599] (-) TimerEvent: {}
+[2.184753] (lio_sam) StdoutLine: {'line': b"-- Checking for module 'libusb-1.0'\n"}
+[2.197269] (lio_sam) StdoutLine: {'line': b'--   Found libusb-1.0, version 1.0.27\n'}
+[2.203671] (-) TimerEvent: {}
+[2.226661] (lio_sam) StdoutLine: {'line': b'-- Found libusb: /usr/lib/x86_64-linux-gnu/libusb-1.0.so  \n'}
+[2.227174] (lio_sam) StdoutLine: {'line': b'-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)\n'}
+[2.278892] (lio_sam) StdoutLine: {'line': b'-- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)\n'}
+[2.280598] (lio_sam) StdoutLine: {'line': b'-- Found Pcap: /usr/lib/x86_64-linux-gnu/libpcap.so  \n'}
+[2.291508] (lio_sam) StdoutLine: {'line': b'-- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.3")  \n'}
+[2.303761] (-) TimerEvent: {}
+[2.306655] (lio_sam) StdoutLine: {'line': b'-- Found PNG: /usr/lib/x86_64-linux-gnu/libpng.so (found version "1.6.43") \n'}
+[2.403855] (-) TimerEvent: {}
+[2.504119] (-) TimerEvent: {}
+[2.604375] (-) TimerEvent: {}
+[2.622690] (lio_sam) StdoutLine: {'line': b'-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)\n'}
+[2.628144] (lio_sam) StdoutLine: {'line': b'-- OpenNI2 found (version: 2.2.0.33, include: /usr/include/openni2, lib: /usr/lib/x86_64-linux-gnu/libOpenNI2.so;libusb::libusb)\n'}
+[2.704513] (-) TimerEvent: {}
+[2.804734] (-) TimerEvent: {}
+[2.904984] (-) TimerEvent: {}
+[2.940983] (lio_sam) StdoutLine: {'line': b'-- Found Qhull version 8.0.2\n'}
+[3.005196] (-) TimerEvent: {}
+[3.105520] (-) TimerEvent: {}
+[3.205778] (-) TimerEvent: {}
+[3.266756] (lio_sam) StdoutLine: {'line': b'-- OpenNI found (version: 1.5.4.0, include: /usr/include/ni, lib: /usr/lib/libOpenNI.so;libusb::libusb)\n'}
+[3.305876] (-) TimerEvent: {}
+[3.406211] (-) TimerEvent: {}
+[3.506548] (-) TimerEvent: {}
+[3.576334] (lio_sam) StdoutLine: {'line': b'-- Found PCL_COMMON: /usr/lib/x86_64-linux-gnu/libpcl_common.so  \n'}
+[3.577148] (lio_sam) StdoutLine: {'line': b'-- Found PCL_KDTREE: /usr/lib/x86_64-linux-gnu/libpcl_kdtree.so  \n'}
+[3.577893] (lio_sam) StdoutLine: {'line': b'-- Found PCL_OCTREE: /usr/lib/x86_64-linux-gnu/libpcl_octree.so  \n'}
+[3.578637] (lio_sam) StdoutLine: {'line': b'-- Found PCL_SEARCH: /usr/lib/x86_64-linux-gnu/libpcl_search.so  \n'}
+[3.579482] (lio_sam) StdoutLine: {'line': b'-- Found PCL_SAMPLE_CONSENSUS: /usr/lib/x86_64-linux-gnu/libpcl_sample_consensus.so  \n'}
+[3.580252] (lio_sam) StdoutLine: {'line': b'-- Found PCL_FILTERS: /usr/lib/x86_64-linux-gnu/libpcl_filters.so  \n'}
+[3.580508] (lio_sam) StdoutLine: {'line': b'-- Found PCL_2D: /usr/include/pcl-1.14  \n'}
+[3.580629] (lio_sam) StdoutLine: {'line': b'-- Found PCL_GEOMETRY: /usr/include/pcl-1.14  \n'}
+[3.581585] (lio_sam) StdoutLine: {'line': b'-- Found PCL_IO: /usr/lib/x86_64-linux-gnu/libpcl_io.so  \n'}
+[3.582426] (lio_sam) StdoutLine: {'line': b'-- Found PCL_FEATURES: /usr/lib/x86_64-linux-gnu/libpcl_features.so  \n'}
+[3.583191] (lio_sam) StdoutLine: {'line': b'-- Found PCL_ML: /usr/lib/x86_64-linux-gnu/libpcl_ml.so  \n'}
+[3.583954] (lio_sam) StdoutLine: {'line': b'-- Found PCL_SEGMENTATION: /usr/lib/x86_64-linux-gnu/libpcl_segmentation.so  \n'}
+[3.584740] (lio_sam) StdoutLine: {'line': b'-- Found PCL_VISUALIZATION: /usr/lib/x86_64-linux-gnu/libpcl_visualization.so  \n'}
+[3.585620] (lio_sam) StdoutLine: {'line': b'-- Found PCL_SURFACE: /usr/lib/x86_64-linux-gnu/libpcl_surface.so  \n'}
+[3.586453] (lio_sam) StdoutLine: {'line': b'-- Found PCL_REGISTRATION: /usr/lib/x86_64-linux-gnu/libpcl_registration.so  \n'}
+[3.587359] (lio_sam) StdoutLine: {'line': b'-- Found PCL_KEYPOINTS: /usr/lib/x86_64-linux-gnu/libpcl_keypoints.so  \n'}
+[3.588078] (lio_sam) StdoutLine: {'line': b'-- Found PCL_TRACKING: /usr/lib/x86_64-linux-gnu/libpcl_tracking.so  \n'}
+[3.588987] (lio_sam) StdoutLine: {'line': b'-- Found PCL_RECOGNITION: /usr/lib/x86_64-linux-gnu/libpcl_recognition.so  \n'}
+[3.589892] (lio_sam) StdoutLine: {'line': b'-- Found PCL_STEREO: /usr/lib/x86_64-linux-gnu/libpcl_stereo.so  \n'}
+[3.590724] (lio_sam) StdoutLine: {'line': b'-- Found PCL_APPS: /usr/lib/x86_64-linux-gnu/libpcl_apps.so  \n'}
+[3.591176] (lio_sam) StdoutLine: {'line': b'-- Found PCL_IN_HAND_SCANNER: /usr/include/pcl-1.14  \n'}
+[3.591341] (lio_sam) StdoutLine: {'line': b'-- Found PCL_MODELER: /usr/include/pcl-1.14  \n'}
+[3.591581] (lio_sam) StdoutLine: {'line': b'-- Found PCL_POINT_CLOUD_EDITOR: /usr/include/pcl-1.14  \n'}
+[3.592589] (lio_sam) StdoutLine: {'line': b'-- Found PCL_OUTOFCORE: /usr/lib/x86_64-linux-gnu/libpcl_outofcore.so  \n'}
+[3.593373] (lio_sam) StdoutLine: {'line': b'-- Found PCL_PEOPLE: /usr/lib/x86_64-linux-gnu/libpcl_people.so  \n'}
+[3.596579] (lio_sam) StdoutLine: {'line': b'-- Found tf2: 0.36.21 (/opt/ros/jazzy/share/tf2/cmake)\n'}
+[3.600555] (lio_sam) StdoutLine: {'line': b'-- Found tf2_geometry_msgs: 0.36.21 (/opt/ros/jazzy/share/tf2_geometry_msgs/cmake)\n'}
+[3.606625] (-) TimerEvent: {}
+[3.609028] (lio_sam) StdoutLine: {'line': b'-- Found eigen3_cmake_module: 0.3.1 (/opt/ros/jazzy/share/eigen3_cmake_module/cmake)\n'}
+[3.609828] (lio_sam) StdoutLine: {'line': b'-- Found Eigen3: TRUE (found version "3.4.0") \n'}
+[3.609902] (lio_sam) StdoutLine: {'line': b'-- Ensuring Eigen3 include directory is part of orocos-kdl CMake target\n'}
+[3.696932] (lio_sam) StdoutLine: {'line': b'-- Found tf2_sensor_msgs: 0.36.21 (/opt/ros/jazzy/share/tf2_sensor_msgs/cmake)\n'}
+[3.701071] (lio_sam) StdoutLine: {'line': b'-- Found tf2_eigen: 0.36.21 (/opt/ros/jazzy/share/tf2_eigen/cmake)\n'}
+[3.704480] (lio_sam) StdoutLine: {'line': b'-- Found mavros_msgs: 2.14.0 (/opt/ros/jazzy/share/mavros_msgs/cmake)\n'}
+[3.706692] (-) TimerEvent: {}
+[3.797422] (lio_sam) StdoutLine: {'line': b'-- Found OpenCV: /usr (found version "4.6.0") \n'}
+[3.797553] (lio_sam) StderrLine: {'line': b'\x1b[33mCMake Warning (dev) at CMakeLists.txt:35 (find_package):\n'}
+[3.797593] (lio_sam) StderrLine: {'line': b'  Policy CMP0074 is not set: find_package uses <PackageName>_ROOT variables.\n'}
+[3.797626] (lio_sam) StderrLine: {'line': b'  Run "cmake --help-policy CMP0074" for policy details.  Use the cmake_policy\n'}
+[3.797659] (lio_sam) StderrLine: {'line': b'  command to set the policy and suppress this warning.\n'}
+[3.797691] (lio_sam) StderrLine: {'line': b'\n'}
+[3.797722] (lio_sam) StderrLine: {'line': b'  CMake variable PCL_ROOT is set to:\n'}
+[3.797752] (lio_sam) StderrLine: {'line': b'\n'}
+[3.797781] (lio_sam) StderrLine: {'line': b'    /usr\n'}
+[3.797812] (lio_sam) StderrLine: {'line': b'\n'}
+[3.797843] (lio_sam) StderrLine: {'line': b'  For compatibility, CMake is ignoring the variable.\n'}
+[3.797873] (lio_sam) StderrLine: {'line': b'This warning is for project developers.  Use -Wno-dev to suppress it.\n'}
+[3.797911] (lio_sam) StderrLine: {'line': b'\x1b[0m\n'}
+[3.806793] (-) TimerEvent: {}
+[3.822322] (lio_sam) StdoutLine: {'line': b'-- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.83.0/BoostConfig.cmake (found suitable version "1.83.0", minimum required is "1.70") found components: graph serialization program_options random timer chrono \n'}
+[3.824759] (lio_sam) StdoutLine: {'line': b'-- GTSAM include directory:  /usr/local/lib/cmake/GTSAM/../../../include\n'}
+[3.906872] (-) TimerEvent: {}
+[4.007045] (-) TimerEvent: {}
+[4.107258] (-) TimerEvent: {}
+[4.207560] (-) TimerEvent: {}
+[4.307738] (-) TimerEvent: {}
+[4.312914] (lio_sam) StdoutLine: {'line': b'-- Found ament_cmake_ros: 0.12.1 (/opt/ros/jazzy/share/ament_cmake_ros/cmake)\n'}
+[4.407819] (-) TimerEvent: {}
+[4.508017] (-) TimerEvent: {}
+[4.608229] (-) TimerEvent: {}
+[4.684265] (lio_sam) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c\n'}
+[4.708423] (-) TimerEvent: {}
+[4.808664] (-) TimerEvent: {}
+[4.908836] (-) TimerEvent: {}
+[5.009049] (-) TimerEvent: {}
+[5.109286] (-) TimerEvent: {}
+[5.194723] (lio_sam) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp\n'}
+[5.197496] (lio_sam) StdoutLine: {'line': b'-- Found python_cmake_module: 0.11.1 (/opt/ros/jazzy/share/python_cmake_module/cmake)\n'}
+[5.209447] (-) TimerEvent: {}
+[5.293918] (lio_sam) StdoutLine: {'line': b'-- Found PythonExtra: /usr/bin/python3  \n'}
+[5.309667] (-) TimerEvent: {}
+[5.409899] (-) TimerEvent: {}
+[5.511539] (-) TimerEvent: {}
+[5.611442] (lio_sam) StdoutLine: {'line': b'-- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter Development NumPy Development.Module Development.Embed \n'}
+[5.611587] (-) TimerEvent: {}
+[5.698966] (lio_sam) StdoutLine: {'line': b'-- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter \n'}
+[5.711784] (-) TimerEvent: {}
+[5.811975] (-) TimerEvent: {}
+[5.829555] (lio_sam) StdoutLine: {'line': b'-- Found ament_lint_auto: 0.17.5 (/opt/ros/jazzy/share/ament_lint_auto/cmake)\n'}
+[5.850846] (lio_sam) StdoutLine: {'line': b"-- Added test 'copyright' to check source files copyright and LICENSE\n"}
+[5.851811] (lio_sam) StdoutLine: {'line': b"-- Added test 'cppcheck' to perform static code analysis on C / C++ code\n"}
+[5.854510] (lio_sam) StdoutLine: {'line': b'-- Configured cppcheck include dirs: /home/lagaca/MERVE/src/LIO-SAM-ROS2/include\n'}
+[5.854588] (lio_sam) StdoutLine: {'line': b'-- Configured cppcheck exclude dirs and/or files: \n'}
+[5.855357] (lio_sam) StdoutLine: {'line': b"-- Added test 'cpplint' to check C / C++ code against the Google style\n"}
+[5.855427] (lio_sam) StdoutLine: {'line': b'-- Configured cpplint exclude dirs and/or files: \n'}
+[5.855739] (lio_sam) StdoutLine: {'line': b"-- Added test 'flake8' to check Python code syntax and style conventions\n"}
+[5.855823] (lio_sam) StdoutLine: {'line': b"-- Configured 'flake8' exclude dirs and/or files: \n"}
+[5.856361] (lio_sam) StdoutLine: {'line': b"-- Added test 'lint_cmake' to check CMake code style\n"}
+[5.856618] (lio_sam) StdoutLine: {'line': b"-- Added test 'pep257' to check Python code against some of the docstring style conventions in PEP 257\n"}
+[5.857571] (lio_sam) StdoutLine: {'line': b"-- Added test 'uncrustify' to check C / C++ code style\n"}
+[5.857647] (lio_sam) StdoutLine: {'line': b'-- Configured uncrustify additional arguments: \n'}
+[5.857874] (lio_sam) StdoutLine: {'line': b"-- Added test 'xmllint' to check XML markup files\n"}
+[5.860256] (lio_sam) StdoutLine: {'line': b'-- Configuring done (5.8s)\n'}
+[5.912091] (-) TimerEvent: {}
+[5.969005] (lio_sam) StdoutLine: {'line': b'-- Generating done (0.1s)\n'}
+[5.987291] (lio_sam) StdoutLine: {'line': b'-- Build files have been written to: /home/lagaca/MERVE/build/lio_sam\n'}
+[6.003757] (lio_sam) CommandEnded: {'returncode': 0}
+[6.004286] (lio_sam) JobProgress: {'identifier': 'lio_sam', 'progress': 'build'}
+[6.005105] (lio_sam) Command: {'cmd': ['/usr/bin/cmake', '--build', '/home/lagaca/MERVE/build/lio_sam', '--', '-j20', '-l20'], 'cwd': '/home/lagaca/MERVE/build/lio_sam', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'BOOST_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/boost-system', 'LANGUAGE': 'en_US:en', 'WM_PROJECT': 'OpenFOAM', 'FOAM_SITE_LIBBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib', 'WM_DIR': '/usr/lib/openfoam/openfoam2312/wmake', 'USER': 'lagaca', 'LC_TIME': 'tr_TR.UTF-8', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'CCACHE_DIR': '/home/lagaca/.ccache', 'XDG_SESSION_TYPE': 'x11', 'CLUTTER_DISABLE_MIPMAPPED_TEXT': '1', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lagaca', 'CYCLONEDDS_URI': 'file:///home/lagaca/.config/cyclonedds/cyclonedds.xml', 'OLDPWD': '/home/lagaca/MERVE', 'DESKTOP_SESSION': 'ubuntu', 'NVM_BIN': '/home/lagaca/.nvm/versions/node/v22.21.1/bin', 'NVM_INC': '/home/lagaca/.nvm/versions/node/v22.21.1/include/node', 'FOAM_API': '2312', 'WM_PROJECT_DIR': '/usr/lib/openfoam/openfoam2312', 'ROS_PYTHON_VERSION': '3', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'LC_MONETARY': 'tr_TR.UTF-8', 'FOAM_ETC': '/usr/lib/openfoam/openfoam2312/etc', 'WM_COMPILE_OPTION': 'Opt', 'SYSTEMD_EXEC_PID': '3471', 'GSM_SKIP_SSH_AGENT_WORKAROUND': 'true', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus', 'COLORTERM': 'truecolor', 'ADIOS2_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/ADIOS2-2.9.2', 'FOAM_SITE_APPBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin', 'FOAM_USER_LIBBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib', 'NVM_DIR': '/home/lagaca/.nvm', 'DEBUGINFOD_URLS': 'https://debuginfod.ubuntu.com', 'COLCON_PREFIX_PATH': '/home/lagaca/MERVE/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lagaca', 'FOAM_APP': '/usr/lib/openfoam/openfoam2312/applications', 'MPI_ARCH_PATH': '/usr/lib/x86_64-linux-gnu/openmpi', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'WM_PRECISION_OPTION': 'DP', 'MEMORY_PRESSURE_WATCH': '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/session.slice/org.gnome.Shell@x11.service/memory.pressure', 'XDG_SESSION_CLASS': 'user', 'USERNAME': 'lagaca', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'WM_COMPILER_TYPE': 'system', 'FOAM_MPI': 'sys-openmpi', 'WINDOWPATH': '2', 'WM_COMPILER_LIB_ARCH': '64', 'PATH': '/usr/lib/x86_64-linux-gnu/openmpi/bin:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/bin:/usr/lib/openfoam/openfoam2312/wmake:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/home/lagaca/.nvm/versions/node/v22.21.1/bin:/home/lagaca/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/lagaca/flutter/bin:/usr/local/go/bin:/home/lagaca/go/bin', 'SESSION_MANAGER': 'local/lagaca:@/tmp/.ICE-unix/3428,unix/lagaca:/tmp/.ICE-unix/3428', 'XDG_MENU_PREFIX': 'gnome-', 'CGAL_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/cgal-system', 'LC_ADDRESS': 'tr_TR.UTF-8', 'GNOME_TERMINAL_SCREEN': '/org/gnome/Terminal/screen/8c83b4ac_a8cb_4191_b03b_47a499a891c2', 'FOAM_UTILITIES': '/usr/lib/openfoam/openfoam2312/applications/utilities', 'FOAM_SRC': '/usr/lib/openfoam/openfoam2312/src', 'SCOTCH_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64GccDPInt32/scotch-system', 'XDG_RUNTIME_DIR': '/run/user/1000', 'FOAM_USER_APPBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin', 'WM_OPTIONS': 'linux64GccDPInt32Opt', 'WM_PROJECT_VERSION': 'v2312', 'DISPLAY': ':1', 'FFTW_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/fftw-system', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'tr_TR.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_cyclonedds_cpp', 'XMODIFIERS': '@im=ibus', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'GNOME_TERMINAL_SERVICE': ':1.414', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'WM_ARCH': 'linux64', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LC_NAME': 'tr_TR.UTF-8', 'FOAM_LIBBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib', 'GOPATH': '/home/lagaca/go', 'QT_ACCESSIBILITY': '1', 'CXX': '/usr/lib/ccache/g++', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'LC_MEASUREMENT': 'tr_TR.UTF-8', 'WM_COMPILER': 'Gcc', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'tr_TR.UTF-8', 'WM_PROJECT_USER_DIR': '/home/lagaca/OpenFOAM/lagaca-v2312', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/lagaca/MERVE/build/lio_sam', 'FOAM_TUTORIALS': '/usr/lib/openfoam/openfoam2312/tutorials', 'LC_ALL': 'en_US.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'WM_MPLIB': 'SYSTEMOPENMPI', 'WM_LABEL_SIZE': '32', 'NVM_CD_FLAGS': '', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/home/lagaca/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'FOAM_RUN': '/home/lagaca/OpenFOAM/lagaca-v2312/run', 'WM_THIRD_PARTY_DIR': '/usr/lib/openfoam/openfoam2312/ThirdParty', 'QTWEBENGINE_DICTIONARIES_PATH': '/usr/share/hunspell-bdic/', 'PYTHONPATH': '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'LC_NUMERIC': 'tr_TR.UTF-8', 'LC_PAPER': 'tr_TR.UTF-8', 'WM_LABEL_OPTION': 'Int32', 'FOAM_SOLVERS': '/usr/lib/openfoam/openfoam2312/applications/solvers', 'CC': '/usr/lib/ccache/gcc', 'COLCON': '1', 'MEMORY_PRESSURE_WRITE': 'c29tZSAyMDAwMDAgMjAwMDAwMAA=', 'FOAM_APPBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin', 'VTE_VERSION': '7600', 'CMAKE_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy'}), 'shell': False}
+[6.012153] (-) TimerEvent: {}
+[6.055546] (lio_sam) StdoutLine: {'line': b'[  1%] \x1b[34m\x1b[1mGenerating type hashes for ROS interfaces\x1b[0m\n'}
+[6.064743] (lio_sam) StdoutLine: {'line': b'[  3%] \x1b[34m\x1b[1mGenerating Rust code for ROS interfaces\x1b[0m\n'}
+[6.064793] (lio_sam) StdoutLine: {'line': b'[  3%] Built target ament_cmake_python_symlink_lio_sam\n'}
+[6.112237] (-) TimerEvent: {}
+[6.212507] (-) TimerEvent: {}
+[6.258358] (lio_sam) StdoutLine: {'line': b'running egg_info\n'}
+[6.259156] (lio_sam) StdoutLine: {'line': b'creating lio_sam.egg-info\n'}
+[6.278760] (lio_sam) StdoutLine: {'line': b'writing lio_sam.egg-info/PKG-INFO\n'}
+[6.279017] (lio_sam) StdoutLine: {'line': b'writing dependency_links to lio_sam.egg-info/dependency_links.txt\n'}
+[6.279156] (lio_sam) StdoutLine: {'line': b'writing top-level names to lio_sam.egg-info/top_level.txt\n'}
+[6.279283] (lio_sam) StdoutLine: {'line': b"writing manifest file 'lio_sam.egg-info/SOURCES.txt'\n"}
+[6.279719] (lio_sam) StdoutLine: {'line': b'[  3%] Built target lio_sam__rosidl_generator_type_description\n'}
+[6.292260] (lio_sam) StdoutLine: {'line': b'[  5%] \x1b[34m\x1b[1mGenerating C code for ROS interfaces\x1b[0m\n'}
+[6.300674] (lio_sam) StdoutLine: {'line': b'[  7%] \x1b[34m\x1b[1mGenerating C++ code for ROS interfaces\x1b[0m\n'}
+[6.312677] (-) TimerEvent: {}
+[6.333822] (lio_sam) StdoutLine: {'line': b'[  7%] Built target lio_sam__rs\n'}
+[6.341198] (lio_sam) StdoutLine: {'line': b"reading manifest file 'lio_sam.egg-info/SOURCES.txt'\n"}
+[6.341757] (lio_sam) StdoutLine: {'line': b"writing manifest file 'lio_sam.egg-info/SOURCES.txt'\n"}
+[6.366320] (lio_sam) StdoutLine: {'line': b'[  7%] Built target ament_cmake_python_build_lio_sam_egg\n'}
+[6.412758] (-) TimerEvent: {}
+[6.512975] (-) TimerEvent: {}
+[6.597259] (lio_sam) StdoutLine: {'line': b'[  7%] Built target lio_sam__cpp\n'}
+[6.613083] (lio_sam) StdoutLine: {'line': b'[ 10%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/srv/detail/save_map__type_support.c.o\x1b[0m\n'}
+[6.613211] (-) TimerEvent: {}
+[6.613268] (lio_sam) StdoutLine: {'line': b'[ 10%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/srv/detail/save_map__functions.c.o\x1b[0m\n'}
+[6.614734] (lio_sam) StdoutLine: {'line': b'[ 12%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/srv/detail/save_map__description.c.o\x1b[0m\n'}
+[6.614796] (lio_sam) StdoutLine: {'line': b'[ 14%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/cloud_info__description.c.o\x1b[0m\n'}
+[6.614851] (lio_sam) StdoutLine: {'line': b'[ 16%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/cloud_info__functions.c.o\x1b[0m\n'}
+[6.615015] (lio_sam) StdoutLine: {'line': b'[ 18%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_c.dir/rosidl_generator_c/lio_sam/msg/detail/cloud_info__type_support.c.o\x1b[0m\n'}
+[6.672952] (lio_sam) StdoutLine: {'line': b'[ 20%] \x1b[32m\x1b[1mLinking C shared library liblio_sam__rosidl_generator_c.so\x1b[0m\n'}
+[6.706607] (lio_sam) StdoutLine: {'line': b'[ 20%] Built target lio_sam__rosidl_generator_c\n'}
+[6.713348] (-) TimerEvent: {}
+[6.714696] (lio_sam) StdoutLine: {'line': b'[ 23%] \x1b[34m\x1b[1mGenerating C++ type support for eProsima Fast-RTPS\x1b[0m\n'}
+[6.714817] (lio_sam) StdoutLine: {'line': b'[ 23%] \x1b[34m\x1b[1mGenerating C++ introspection for ROS interfaces\x1b[0m\n'}
+[6.717060] (lio_sam) StdoutLine: {'line': b'[ 27%] \x1b[34m\x1b[1mGenerating C type support for eProsima Fast-RTPS\x1b[0m\n'}
+[6.717164] (lio_sam) StdoutLine: {'line': b'[ 27%] \x1b[34m\x1b[1mGenerating C introspection for ROS interfaces\x1b[0m\n'}
+[6.717226] (lio_sam) StdoutLine: {'line': b'[ 30%] \x1b[34m\x1b[1mGenerating C type support dispatch for ROS interfaces\x1b[0m\n'}
+[6.717269] (lio_sam) StdoutLine: {'line': b'[ 30%] \x1b[34m\x1b[1mGenerating C++ type support dispatch for ROS interfaces\x1b[0m\n'}
+[6.813440] (-) TimerEvent: {}
+[6.913704] (-) TimerEvent: {}
+[7.013983] (-) TimerEvent: {}
+[7.018963] (lio_sam) StdoutLine: {'line': b'[ 34%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/lio_sam/msg/cloud_info__type_support.cpp.o\x1b[0m\n'}
+[7.019152] (lio_sam) StdoutLine: {'line': b'[ 34%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/lio_sam/srv/save_map__type_support.cpp.o\x1b[0m\n'}
+[7.027696] (lio_sam) StdoutLine: {'line': b'[ 36%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/lio_sam/srv/detail/save_map__type_support.cpp.o\x1b[0m\n'}
+[7.030569] (lio_sam) StdoutLine: {'line': b'[ 38%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/lio_sam/msg/detail/cloud_info__type_support.cpp.o\x1b[0m\n'}
+[7.032479] (lio_sam) StdoutLine: {'line': b'[ 40%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_c.dir/rosidl_typesupport_c/lio_sam/msg/cloud_info__type_support.cpp.o\x1b[0m\n'}
+[7.034709] (lio_sam) StdoutLine: {'line': b'[ 41%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_c.dir/rosidl_typesupport_c/lio_sam/srv/save_map__type_support.cpp.o\x1b[0m\n'}
+[7.038439] (lio_sam) StdoutLine: {'line': b'[ 43%] \x1b[32m\x1b[1mLinking CXX shared library liblio_sam__rosidl_typesupport_cpp.so\x1b[0m\n'}
+[7.044395] (lio_sam) StdoutLine: {'line': b'[ 45%] \x1b[32m\x1b[1mLinking CXX shared library liblio_sam__rosidl_typesupport_introspection_cpp.so\x1b[0m\n'}
+[7.046849] (lio_sam) StdoutLine: {'line': b'[ 47%] \x1b[32m\x1b[1mLinking CXX shared library liblio_sam__rosidl_typesupport_c.so\x1b[0m\n'}
+[7.054862] (lio_sam) StdoutLine: {'line': b'[ 49%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/lio_sam/srv/detail/save_map__type_support.c.o\x1b[0m\n'}
+[7.057829] (lio_sam) StdoutLine: {'line': b'[ 50%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/lio_sam/msg/detail/cloud_info__type_support.c.o\x1b[0m\n'}
+[7.067983] (lio_sam) StdoutLine: {'line': b'[ 52%] \x1b[32m\x1b[1mLinking C shared library liblio_sam__rosidl_typesupport_introspection_c.so\x1b[0m\n'}
+[7.068177] (lio_sam) StdoutLine: {'line': b'[ 54%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/lio_sam/msg/detail/dds_fastrtps/cloud_info__type_support.cpp.o\x1b[0m\n'}
+[7.069204] (lio_sam) StdoutLine: {'line': b'[ 56%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/lio_sam/srv/detail/dds_fastrtps/save_map__type_support.cpp.o\x1b[0m\n'}
+[7.085739] (lio_sam) StdoutLine: {'line': b'[ 58%] \x1b[32m\x1b[1mLinking CXX shared library liblio_sam__rosidl_typesupport_fastrtps_cpp.so\x1b[0m\n'}
+[7.087989] (lio_sam) StdoutLine: {'line': b'[ 58%] Built target lio_sam__rosidl_typesupport_c\n'}
+[7.098642] (lio_sam) StdoutLine: {'line': b'[ 58%] Built target lio_sam__rosidl_typesupport_cpp\n'}
+[7.100549] (lio_sam) StdoutLine: {'line': b'[ 58%] Built target lio_sam__rosidl_typesupport_introspection_c\n'}
+[7.104524] (lio_sam) StdoutLine: {'line': b'[ 58%] Built target lio_sam__rosidl_typesupport_introspection_cpp\n'}
+[7.114089] (-) TimerEvent: {}
+[7.115264] (lio_sam) StdoutLine: {'line': b'[ 61%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam_simpleGpsOdom.dir/src/simpleGpsOdom.cpp.o\x1b[0m\n'}
+[7.115467] (lio_sam) StdoutLine: {'line': b'[ 61%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam_imuPreintegration.dir/src/imuPreintegration.cpp.o\x1b[0m\n'}
+[7.118195] (lio_sam) StdoutLine: {'line': b'[ 63%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam_featureExtraction.dir/src/featureExtraction.cpp.o\x1b[0m\n'}
+[7.121375] (lio_sam) StdoutLine: {'line': b'[ 65%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam_imageProjection.dir/src/imageProjection.cpp.o\x1b[0m\n'}
+[7.122195] (lio_sam) StdoutLine: {'line': b'[ 67%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam_mapOptimization.dir/src/mapOptmization.cpp.o\x1b[0m\n'}
+[7.149926] (lio_sam) StdoutLine: {'line': b'[ 69%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/lio_sam/msg/detail/cloud_info__type_support_c.cpp.o\x1b[0m\n'}
+[7.150600] (lio_sam) StdoutLine: {'line': b'[ 69%] Built target lio_sam__rosidl_typesupport_fastrtps_cpp\n'}
+[7.152985] (lio_sam) StdoutLine: {'line': b'[ 70%] \x1b[32mBuilding CXX object CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/lio_sam/srv/detail/save_map__type_support_c.cpp.o\x1b[0m\n'}
+[7.170923] (lio_sam) StdoutLine: {'line': b'[ 72%] \x1b[32m\x1b[1mLinking CXX shared library liblio_sam__rosidl_typesupport_fastrtps_c.so\x1b[0m\n'}
+[7.214194] (-) TimerEvent: {}
+[7.247014] (lio_sam) StdoutLine: {'line': b'[ 72%] Built target lio_sam__rosidl_typesupport_fastrtps_c\n'}
+[7.271697] (lio_sam) StdoutLine: {'line': b'[ 72%] Built target lio_sam\n'}
+[7.297932] (lio_sam) StdoutLine: {'line': b'[ 74%] \x1b[34m\x1b[1mGenerating Python code for ROS interfaces\x1b[0m\n'}
+[7.314284] (-) TimerEvent: {}
+[7.414563] (-) TimerEvent: {}
+[7.514805] (-) TimerEvent: {}
+[7.615088] (-) TimerEvent: {}
+[7.715358] (-) TimerEvent: {}
+[7.815644] (-) TimerEvent: {}
+[7.828182] (lio_sam) StdoutLine: {'line': b'[ 74%] Built target lio_sam__py\n'}
+[7.853072] (lio_sam) StdoutLine: {'line': b'[ 76%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_py.dir/rosidl_generator_py/lio_sam/msg/_cloud_info_s.c.o\x1b[0m\n'}
+[7.855692] (lio_sam) StdoutLine: {'line': b'[ 78%] \x1b[32mBuilding C object CMakeFiles/lio_sam__rosidl_generator_py.dir/rosidl_generator_py/lio_sam/srv/_save_map_s.c.o\x1b[0m\n'}
+[7.873342] (lio_sam) StdoutLine: {'line': b'[ 80%] \x1b[32m\x1b[1mLinking C shared library liblio_sam__rosidl_generator_py.so\x1b[0m\n'}
+[7.915760] (-) TimerEvent: {}
+[7.933504] (lio_sam) StdoutLine: {'line': b'[ 80%] Built target lio_sam__rosidl_generator_py\n'}
+[7.958545] (lio_sam) StdoutLine: {'line': b'[ 81%] \x1b[32mBuilding C object CMakeFiles/lio_sam_s__rosidl_typesupport_introspection_c.dir/rosidl_generator_py/lio_sam/_lio_sam_s.ep.rosidl_typesupport_introspection_c.c.o\x1b[0m\n'}
+[7.961419] (lio_sam) StdoutLine: {'line': b'[ 85%] \x1b[32mBuilding C object CMakeFiles/lio_sam_s__rosidl_typesupport_fastrtps_c.dir/rosidl_generator_py/lio_sam/_lio_sam_s.ep.rosidl_typesupport_fastrtps_c.c.o\x1b[0m\n'}
+[7.961640] (lio_sam) StdoutLine: {'line': b'[ 85%] \x1b[32mBuilding C object CMakeFiles/lio_sam_s__rosidl_typesupport_c.dir/rosidl_generator_py/lio_sam/_lio_sam_s.ep.rosidl_typesupport_c.c.o\x1b[0m\n'}
+[7.974087] (lio_sam) StdoutLine: {'line': b'[ 87%] \x1b[32m\x1b[1mLinking C shared module rosidl_generator_py/lio_sam/lio_sam_s__rosidl_typesupport_introspection_c.so\x1b[0m\n'}
+[7.979424] (lio_sam) StdoutLine: {'line': b'[ 90%] \x1b[32m\x1b[1mLinking C shared module rosidl_generator_py/lio_sam/lio_sam_s__rosidl_typesupport_c.so\x1b[0m\n'}
+[7.979643] (lio_sam) StdoutLine: {'line': b'[ 90%] \x1b[32m\x1b[1mLinking C shared module rosidl_generator_py/lio_sam/lio_sam_s__rosidl_typesupport_fastrtps_c.so\x1b[0m\n'}
+[8.015872] (-) TimerEvent: {}
+[8.021409] (lio_sam) StdoutLine: {'line': b'[ 90%] Built target lio_sam_s__rosidl_typesupport_introspection_c\n'}
+[8.024255] (lio_sam) StdoutLine: {'line': b'[ 90%] Built target lio_sam_s__rosidl_typesupport_c\n'}
+[8.024457] (lio_sam) StdoutLine: {'line': b'[ 90%] Built target lio_sam_s__rosidl_typesupport_fastrtps_c\n'}
+[8.115970] (-) TimerEvent: {}
+[8.216231] (-) TimerEvent: {}
+[8.316495] (-) TimerEvent: {}
+[8.416805] (-) TimerEvent: {}
+[8.517077] (-) TimerEvent: {}
+[8.617331] (-) TimerEvent: {}
+[8.717553] (-) TimerEvent: {}
+[8.817816] (-) TimerEvent: {}
+[8.918176] (-) TimerEvent: {}
+[9.018444] (-) TimerEvent: {}
+[9.118754] (-) TimerEvent: {}
+[9.219048] (-) TimerEvent: {}
+[9.319329] (-) TimerEvent: {}
+[9.419564] (-) TimerEvent: {}
+[9.519866] (-) TimerEvent: {}
+[9.620145] (-) TimerEvent: {}
+[9.720409] (-) TimerEvent: {}
+[9.820749] (-) TimerEvent: {}
+[9.921032] (-) TimerEvent: {}
+[10.021320] (-) TimerEvent: {}
+[10.121588] (-) TimerEvent: {}
+[10.221861] (-) TimerEvent: {}
+[10.322134] (-) TimerEvent: {}
+[10.422431] (-) TimerEvent: {}
+[10.522788] (-) TimerEvent: {}
+[10.623094] (-) TimerEvent: {}
+[10.723484] (-) TimerEvent: {}
+[10.823752] (-) TimerEvent: {}
+[10.924043] (-) TimerEvent: {}
+[11.024337] (-) TimerEvent: {}
+[11.124603] (-) TimerEvent: {}
+[11.224912] (-) TimerEvent: {}
+[11.325168] (-) TimerEvent: {}
+[11.425492] (-) TimerEvent: {}
+[11.525761] (-) TimerEvent: {}
+[11.626022] (-) TimerEvent: {}
+[11.726314] (-) TimerEvent: {}
+[11.826556] (-) TimerEvent: {}
+[11.926878] (-) TimerEvent: {}
+[12.027144] (-) TimerEvent: {}
+[12.127460] (-) TimerEvent: {}
+[12.227749] (-) TimerEvent: {}
+[12.328046] (-) TimerEvent: {}
+[12.428329] (-) TimerEvent: {}
+[12.528674] (-) TimerEvent: {}
+[12.628952] (-) TimerEvent: {}
+[12.729259] (-) TimerEvent: {}
+[12.829529] (-) TimerEvent: {}
+[12.929796] (-) TimerEvent: {}
+[13.030056] (-) TimerEvent: {}
+[13.130378] (-) TimerEvent: {}
+[13.230653] (-) TimerEvent: {}
+[13.330913] (-) TimerEvent: {}
+[13.431216] (-) TimerEvent: {}
+[13.531537] (-) TimerEvent: {}
+[13.631820] (-) TimerEvent: {}
+[13.732151] (-) TimerEvent: {}
+[13.832541] (-) TimerEvent: {}
+[13.932877] (-) TimerEvent: {}
+[14.033133] (-) TimerEvent: {}
+[14.133398] (-) TimerEvent: {}
+[14.233671] (-) TimerEvent: {}
+[14.333937] (-) TimerEvent: {}
+[14.434196] (-) TimerEvent: {}
+[14.534516] (-) TimerEvent: {}
+[14.634826] (-) TimerEvent: {}
+[14.735119] (-) TimerEvent: {}
+[14.835369] (-) TimerEvent: {}
+[14.935751] (-) TimerEvent: {}
+[15.036018] (-) TimerEvent: {}
+[15.136277] (-) TimerEvent: {}
+[15.236610] (-) TimerEvent: {}
+[15.336840] (-) TimerEvent: {}
+[15.437078] (-) TimerEvent: {}
+[15.537342] (-) TimerEvent: {}
+[15.637556] (-) TimerEvent: {}
+[15.737781] (-) TimerEvent: {}
+[15.838052] (-) TimerEvent: {}
+[15.938310] (-) TimerEvent: {}
+[16.038652] (-) TimerEvent: {}
+[16.138901] (-) TimerEvent: {}
+[16.239164] (-) TimerEvent: {}
+[16.339393] (-) TimerEvent: {}
+[16.439630] (-) TimerEvent: {}
+[16.539864] (-) TimerEvent: {}
+[16.640089] (-) TimerEvent: {}
+[16.740357] (-) TimerEvent: {}
+[16.840587] (-) TimerEvent: {}
+[16.940816] (-) TimerEvent: {}
+[17.041092] (-) TimerEvent: {}
+[17.141365] (-) TimerEvent: {}
+[17.241604] (-) TimerEvent: {}
+[17.341851] (-) TimerEvent: {}
+[17.442109] (-) TimerEvent: {}
+[17.542334] (-) TimerEvent: {}
+[17.642561] (-) TimerEvent: {}
+[17.742791] (-) TimerEvent: {}
+[17.843113] (-) TimerEvent: {}
+[17.943375] (-) TimerEvent: {}
+[18.043650] (-) TimerEvent: {}
+[18.143884] (-) TimerEvent: {}
+[18.244223] (-) TimerEvent: {}
+[18.344561] (-) TimerEvent: {}
+[18.444899] (-) TimerEvent: {}
+[18.545230] (-) TimerEvent: {}
+[18.645575] (-) TimerEvent: {}
+[18.745911] (-) TimerEvent: {}
+[18.846194] (-) TimerEvent: {}
+[18.946429] (-) TimerEvent: {}
+[19.046661] (-) TimerEvent: {}
+[19.146999] (-) TimerEvent: {}
+[19.247268] (-) TimerEvent: {}
+[19.347611] (-) TimerEvent: {}
+[19.447962] (-) TimerEvent: {}
+[19.548298] (-) TimerEvent: {}
+[19.648637] (-) TimerEvent: {}
+[19.748975] (-) TimerEvent: {}
+[19.849308] (-) TimerEvent: {}
+[19.949588] (-) TimerEvent: {}
+[20.049944] (-) TimerEvent: {}
+[20.150293] (-) TimerEvent: {}
+[20.250643] (-) TimerEvent: {}
+[20.350944] (-) TimerEvent: {}
+[20.451280] (-) TimerEvent: {}
+[20.551551] (-) TimerEvent: {}
+[20.651884] (-) TimerEvent: {}
+[20.752229] (-) TimerEvent: {}
+[20.852574] (-) TimerEvent: {}
+[20.952914] (-) TimerEvent: {}
+[21.053187] (-) TimerEvent: {}
+[21.153529] (-) TimerEvent: {}
+[21.253855] (-) TimerEvent: {}
+[21.354210] (-) TimerEvent: {}
+[21.454490] (-) TimerEvent: {}
+[21.554722] (-) TimerEvent: {}
+[21.655059] (-) TimerEvent: {}
+[21.755328] (-) TimerEvent: {}
+[21.855656] (-) TimerEvent: {}
+[21.955987] (-) TimerEvent: {}
+[22.056235] (-) TimerEvent: {}
+[22.156468] (-) TimerEvent: {}
+[22.256829] (-) TimerEvent: {}
+[22.357117] (-) TimerEvent: {}
+[22.457435] (-) TimerEvent: {}
+[22.557656] (-) TimerEvent: {}
+[22.657884] (-) TimerEvent: {}
+[22.758148] (-) TimerEvent: {}
+[22.858466] (-) TimerEvent: {}
+[22.958702] (-) TimerEvent: {}
+[23.058970] (-) TimerEvent: {}
+[23.159238] (-) TimerEvent: {}
+[23.259571] (-) TimerEvent: {}
+[23.359806] (-) TimerEvent: {}
+[23.460064] (-) TimerEvent: {}
+[23.560318] (-) TimerEvent: {}
+[23.660642] (-) TimerEvent: {}
+[23.760871] (-) TimerEvent: {}
+[23.861123] (-) TimerEvent: {}
+[23.961373] (-) TimerEvent: {}
+[24.061550] (-) TimerEvent: {}
+[24.161772] (-) TimerEvent: {}
+[24.262036] (-) TimerEvent: {}
+[24.362261] (-) TimerEvent: {}
+[24.462526] (-) TimerEvent: {}
+[24.562812] (-) TimerEvent: {}
+[24.663144] (-) TimerEvent: {}
+[24.763487] (-) TimerEvent: {}
+[24.863743] (-) TimerEvent: {}
+[24.964000] (-) TimerEvent: {}
+[25.064263] (-) TimerEvent: {}
+[25.164548] (-) TimerEvent: {}
+[25.264803] (-) TimerEvent: {}
+[25.365162] (-) TimerEvent: {}
+[25.465414] (-) TimerEvent: {}
+[25.565686] (-) TimerEvent: {}
+[25.666030] (-) TimerEvent: {}
+[25.766286] (-) TimerEvent: {}
+[25.866619] (-) TimerEvent: {}
+[25.966871] (-) TimerEvent: {}
+[26.067213] (-) TimerEvent: {}
+[26.167515] (-) TimerEvent: {}
+[26.267805] (-) TimerEvent: {}
+[26.368196] (-) TimerEvent: {}
+[26.468452] (-) TimerEvent: {}
+[26.568709] (-) TimerEvent: {}
+[26.669065] (-) TimerEvent: {}
+[26.769449] (-) TimerEvent: {}
+[26.855452] (lio_sam) StdoutLine: {'line': b'[ 92%] \x1b[32m\x1b[1mLinking CXX executable lio_sam_featureExtraction\x1b[0m\n'}
+[26.869692] (-) TimerEvent: {}
+[26.970077] (-) TimerEvent: {}
+[27.070330] (-) TimerEvent: {}
+[27.170638] (-) TimerEvent: {}
+[27.270925] (-) TimerEvent: {}
+[27.293877] (lio_sam) StdoutLine: {'line': b'[ 92%] Built target lio_sam_featureExtraction\n'}
+[27.371142] (-) TimerEvent: {}
+[27.471428] (-) TimerEvent: {}
+[27.571768] (-) TimerEvent: {}
+[27.672050] (-) TimerEvent: {}
+[27.772358] (-) TimerEvent: {}
+[27.872695] (-) TimerEvent: {}
+[27.972970] (-) TimerEvent: {}
+[28.073320] (-) TimerEvent: {}
+[28.173602] (-) TimerEvent: {}
+[28.273820] (-) TimerEvent: {}
+[28.374060] (-) TimerEvent: {}
+[28.474304] (-) TimerEvent: {}
+[28.574549] (-) TimerEvent: {}
+[28.674763] (-) TimerEvent: {}
+[28.775023] (-) TimerEvent: {}
+[28.875288] (-) TimerEvent: {}
+[28.975559] (-) TimerEvent: {}
+[29.075781] (-) TimerEvent: {}
+[29.176039] (-) TimerEvent: {}
+[29.276301] (-) TimerEvent: {}
+[29.376627] (-) TimerEvent: {}
+[29.476840] (-) TimerEvent: {}
+[29.577089] (-) TimerEvent: {}
+[29.677316] (-) TimerEvent: {}
+[29.777554] (-) TimerEvent: {}
+[29.877770] (-) TimerEvent: {}
+[29.978024] (-) TimerEvent: {}
+[30.078270] (-) TimerEvent: {}
+[30.178540] (-) TimerEvent: {}
+[30.278751] (-) TimerEvent: {}
+[30.378961] (-) TimerEvent: {}
+[30.479220] (-) TimerEvent: {}
+[30.579548] (-) TimerEvent: {}
+[30.609603] (lio_sam) StdoutLine: {'line': b'[ 94%] \x1b[32m\x1b[1mLinking CXX executable lio_sam_simpleGpsOdom\x1b[0m\n'}
+[30.679657] (-) TimerEvent: {}
+[30.779988] (-) TimerEvent: {}
+[30.880326] (-) TimerEvent: {}
+[30.980647] (-) TimerEvent: {}
+[31.080961] (-) TimerEvent: {}
+[31.090116] (lio_sam) StdoutLine: {'line': b'[ 94%] Built target lio_sam_simpleGpsOdom\n'}
+[31.181151] (-) TimerEvent: {}
+[31.281380] (-) TimerEvent: {}
+[31.381605] (-) TimerEvent: {}
+[31.481929] (-) TimerEvent: {}
+[31.582179] (-) TimerEvent: {}
+[31.682505] (-) TimerEvent: {}
+[31.782771] (-) TimerEvent: {}
+[31.883032] (-) TimerEvent: {}
+[31.983348] (-) TimerEvent: {}
+[32.083592] (-) TimerEvent: {}
+[32.183906] (-) TimerEvent: {}
+[32.284245] (-) TimerEvent: {}
+[32.384594] (-) TimerEvent: {}
+[32.484919] (-) TimerEvent: {}
+[32.585136] (-) TimerEvent: {}
+[32.685460] (-) TimerEvent: {}
+[32.785799] (-) TimerEvent: {}
+[32.886120] (-) TimerEvent: {}
+[32.952443] (lio_sam) StdoutLine: {'line': b'[ 96%] \x1b[32m\x1b[1mLinking CXX executable lio_sam_imageProjection\x1b[0m\n'}
+[32.986316] (-) TimerEvent: {}
+[33.086650] (-) TimerEvent: {}
+[33.186895] (-) TimerEvent: {}
+[33.287109] (-) TimerEvent: {}
+[33.387435] (-) TimerEvent: {}
+[33.427941] (lio_sam) StdoutLine: {'line': b'[ 96%] Built target lio_sam_imageProjection\n'}
+[33.487609] (-) TimerEvent: {}
+[33.587840] (-) TimerEvent: {}
+[33.688110] (-) TimerEvent: {}
+[33.788436] (-) TimerEvent: {}
+[33.888676] (-) TimerEvent: {}
+[33.988938] (-) TimerEvent: {}
+[34.089207] (-) TimerEvent: {}
+[34.189538] (-) TimerEvent: {}
+[34.290006] (-) TimerEvent: {}
+[34.390218] (-) TimerEvent: {}
+[34.490538] (-) TimerEvent: {}
+[34.590853] (-) TimerEvent: {}
+[34.691165] (-) TimerEvent: {}
+[34.791479] (-) TimerEvent: {}
+[34.891797] (-) TimerEvent: {}
+[34.992032] (-) TimerEvent: {}
+[35.092263] (-) TimerEvent: {}
+[35.192489] (-) TimerEvent: {}
+[35.292698] (-) TimerEvent: {}
+[35.392956] (-) TimerEvent: {}
+[35.493263] (-) TimerEvent: {}
+[35.593573] (-) TimerEvent: {}
+[35.693904] (-) TimerEvent: {}
+[35.794133] (-) TimerEvent: {}
+[35.894437] (-) TimerEvent: {}
+[35.994755] (-) TimerEvent: {}
+[36.094993] (-) TimerEvent: {}
+[36.195213] (-) TimerEvent: {}
+[36.295416] (-) TimerEvent: {}
+[36.395751] (-) TimerEvent: {}
+[36.496058] (-) TimerEvent: {}
+[36.596373] (-) TimerEvent: {}
+[36.696755] (-) TimerEvent: {}
+[36.797112] (-) TimerEvent: {}
+[36.897370] (-) TimerEvent: {}
+[36.997612] (-) TimerEvent: {}
+[37.097938] (-) TimerEvent: {}
+[37.198174] (-) TimerEvent: {}
+[37.298416] (-) TimerEvent: {}
+[37.398670] (-) TimerEvent: {}
+[37.498941] (-) TimerEvent: {}
+[37.599184] (-) TimerEvent: {}
+[37.699511] (-) TimerEvent: {}
+[37.799806] (-) TimerEvent: {}
+[37.900116] (-) TimerEvent: {}
+[38.000417] (-) TimerEvent: {}
+[38.100669] (-) TimerEvent: {}
+[38.200873] (-) TimerEvent: {}
+[38.205347] (lio_sam) StdoutLine: {'line': b'[ 98%] \x1b[32m\x1b[1mLinking CXX executable lio_sam_imuPreintegration\x1b[0m\n'}
+[38.300968] (-) TimerEvent: {}
+[38.401305] (-) TimerEvent: {}
+[38.501521] (-) TimerEvent: {}
+[38.601769] (-) TimerEvent: {}
+[38.702014] (-) TimerEvent: {}
+[38.756533] (lio_sam) StdoutLine: {'line': b'[ 98%] Built target lio_sam_imuPreintegration\n'}
+[38.802199] (-) TimerEvent: {}
+[38.902509] (-) TimerEvent: {}
+[39.002812] (-) TimerEvent: {}
+[39.103036] (-) TimerEvent: {}
+[39.203337] (-) TimerEvent: {}
+[39.303639] (-) TimerEvent: {}
+[39.403953] (-) TimerEvent: {}
+[39.504243] (-) TimerEvent: {}
+[39.604542] (-) TimerEvent: {}
+[39.704737] (-) TimerEvent: {}
+[39.805035] (-) TimerEvent: {}
+[39.905270] (-) TimerEvent: {}
+[40.005590] (-) TimerEvent: {}
+[40.105904] (-) TimerEvent: {}
+[40.206199] (-) TimerEvent: {}
+[40.306495] (-) TimerEvent: {}
+[40.406799] (-) TimerEvent: {}
+[40.507096] (-) TimerEvent: {}
+[40.607406] (-) TimerEvent: {}
+[40.707723] (-) TimerEvent: {}
+[40.808021] (-) TimerEvent: {}
+[40.908321] (-) TimerEvent: {}
+[41.008550] (-) TimerEvent: {}
+[41.108738] (-) TimerEvent: {}
+[41.208965] (-) TimerEvent: {}
+[41.309280] (-) TimerEvent: {}
+[41.409521] (-) TimerEvent: {}
+[41.509825] (-) TimerEvent: {}
+[41.610129] (-) TimerEvent: {}
+[41.710445] (-) TimerEvent: {}
+[41.810782] (-) TimerEvent: {}
+[41.911125] (-) TimerEvent: {}
+[42.011343] (-) TimerEvent: {}
+[42.111556] (-) TimerEvent: {}
+[42.211795] (-) TimerEvent: {}
+[42.312051] (-) TimerEvent: {}
+[42.412280] (-) TimerEvent: {}
+[42.512553] (-) TimerEvent: {}
+[42.612779] (-) TimerEvent: {}
+[42.713006] (-) TimerEvent: {}
+[42.813271] (-) TimerEvent: {}
+[42.913622] (-) TimerEvent: {}
+[43.013977] (-) TimerEvent: {}
+[43.114239] (-) TimerEvent: {}
+[43.214506] (-) TimerEvent: {}
+[43.314770] (-) TimerEvent: {}
+[43.415009] (-) TimerEvent: {}
+[43.515336] (-) TimerEvent: {}
+[43.615558] (-) TimerEvent: {}
+[43.715845] (-) TimerEvent: {}
+[43.816129] (-) TimerEvent: {}
+[43.916470] (-) TimerEvent: {}
+[44.016704] (-) TimerEvent: {}
+[44.116985] (-) TimerEvent: {}
+[44.217235] (-) TimerEvent: {}
+[44.317517] (-) TimerEvent: {}
+[44.417765] (-) TimerEvent: {}
+[44.517995] (-) TimerEvent: {}
+[44.618337] (-) TimerEvent: {}
+[44.718588] (-) TimerEvent: {}
+[44.818935] (-) TimerEvent: {}
+[44.919273] (-) TimerEvent: {}
+[45.019616] (-) TimerEvent: {}
+[45.119860] (-) TimerEvent: {}
+[45.220093] (-) TimerEvent: {}
+[45.320315] (-) TimerEvent: {}
+[45.420633] (-) TimerEvent: {}
+[45.520856] (-) TimerEvent: {}
+[45.621120] (-) TimerEvent: {}
+[45.721438] (-) TimerEvent: {}
+[45.821692] (-) TimerEvent: {}
+[45.921918] (-) TimerEvent: {}
+[46.022145] (-) TimerEvent: {}
+[46.122407] (-) TimerEvent: {}
+[46.222646] (-) TimerEvent: {}
+[46.322878] (-) TimerEvent: {}
+[46.423164] (-) TimerEvent: {}
+[46.523442] (-) TimerEvent: {}
+[46.623726] (-) TimerEvent: {}
+[46.723986] (-) TimerEvent: {}
+[46.824247] (-) TimerEvent: {}
+[46.924513] (-) TimerEvent: {}
+[47.024775] (-) TimerEvent: {}
+[47.125006] (-) TimerEvent: {}
+[47.225335] (-) TimerEvent: {}
+[47.325612] (-) TimerEvent: {}
+[47.425883] (-) TimerEvent: {}
+[47.526226] (-) TimerEvent: {}
+[47.626550] (-) TimerEvent: {}
+[47.726822] (-) TimerEvent: {}
+[47.827049] (-) TimerEvent: {}
+[47.927331] (-) TimerEvent: {}
+[48.027549] (-) TimerEvent: {}
+[48.127783] (-) TimerEvent: {}
+[48.228091] (-) TimerEvent: {}
+[48.328354] (-) TimerEvent: {}
+[48.428581] (-) TimerEvent: {}
+[48.528868] (-) TimerEvent: {}
+[48.629236] (-) TimerEvent: {}
+[48.729551] (-) TimerEvent: {}
+[48.829821] (-) TimerEvent: {}
+[48.930121] (-) TimerEvent: {}
+[49.030388] (-) TimerEvent: {}
+[49.130636] (-) TimerEvent: {}
+[49.230879] (-) TimerEvent: {}
+[49.249449] (lio_sam) StdoutLine: {'line': b'[100%] \x1b[32m\x1b[1mLinking CXX executable lio_sam_mapOptimization\x1b[0m\n'}
+[49.331016] (-) TimerEvent: {}
+[49.431309] (-) TimerEvent: {}
+[49.531592] (-) TimerEvent: {}
+[49.631881] (-) TimerEvent: {}
+[49.732224] (-) TimerEvent: {}
+[49.832456] (-) TimerEvent: {}
+[49.932701] (-) TimerEvent: {}
+[49.984545] (lio_sam) StdoutLine: {'line': b'[100%] Built target lio_sam_mapOptimization\n'}
+[49.996053] (lio_sam) CommandEnded: {'returncode': 0}
+[49.996796] (lio_sam) JobProgress: {'identifier': 'lio_sam', 'progress': 'install'}
+[50.002369] (lio_sam) Command: {'cmd': ['/usr/bin/cmake', '--install', '/home/lagaca/MERVE/build/lio_sam'], 'cwd': '/home/lagaca/MERVE/build/lio_sam', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'BOOST_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/boost-system', 'LANGUAGE': 'en_US:en', 'WM_PROJECT': 'OpenFOAM', 'FOAM_SITE_LIBBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib', 'WM_DIR': '/usr/lib/openfoam/openfoam2312/wmake', 'USER': 'lagaca', 'LC_TIME': 'tr_TR.UTF-8', 'GZ_CONFIG_PATH': '/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz', 'CCACHE_DIR': '/home/lagaca/.ccache', 'XDG_SESSION_TYPE': 'x11', 'CLUTTER_DISABLE_MIPMAPPED_TEXT': '1', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/home/lagaca', 'CYCLONEDDS_URI': 'file:///home/lagaca/.config/cyclonedds/cyclonedds.xml', 'OLDPWD': '/home/lagaca/MERVE', 'DESKTOP_SESSION': 'ubuntu', 'NVM_BIN': '/home/lagaca/.nvm/versions/node/v22.21.1/bin', 'NVM_INC': '/home/lagaca/.nvm/versions/node/v22.21.1/include/node', 'FOAM_API': '2312', 'WM_PROJECT_DIR': '/usr/lib/openfoam/openfoam2312', 'ROS_PYTHON_VERSION': '3', 'GNOME_SHELL_SESSION_MODE': 'ubuntu', 'GTK_MODULES': 'gail:atk-bridge', 'LC_MONETARY': 'tr_TR.UTF-8', 'FOAM_ETC': '/usr/lib/openfoam/openfoam2312/etc', 'WM_COMPILE_OPTION': 'Opt', 'SYSTEMD_EXEC_PID': '3471', 'GSM_SKIP_SSH_AGENT_WORKAROUND': 'true', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus', 'COLORTERM': 'truecolor', 'ADIOS2_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/ADIOS2-2.9.2', 'FOAM_SITE_APPBIN': '/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin', 'FOAM_USER_LIBBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib', 'NVM_DIR': '/home/lagaca/.nvm', 'DEBUGINFOD_URLS': 'https://debuginfod.ubuntu.com', 'COLCON_PREFIX_PATH': '/home/lagaca/MERVE/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'lagaca', 'FOAM_APP': '/usr/lib/openfoam/openfoam2312/applications', 'MPI_ARCH_PATH': '/usr/lib/x86_64-linux-gnu/openmpi', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'WM_PRECISION_OPTION': 'DP', 'MEMORY_PRESSURE_WATCH': '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/session.slice/org.gnome.Shell@x11.service/memory.pressure', 'XDG_SESSION_CLASS': 'user', 'USERNAME': 'lagaca', 'TERM': 'xterm-256color', 'GNOME_DESKTOP_SESSION_ID': 'this-is-deprecated', 'WM_COMPILER_TYPE': 'system', 'FOAM_MPI': 'sys-openmpi', 'WINDOWPATH': '2', 'WM_COMPILER_LIB_ARCH': '64', 'PATH': '/usr/lib/x86_64-linux-gnu/openmpi/bin:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin:/usr/lib/openfoam/openfoam2312/bin:/usr/lib/openfoam/openfoam2312/wmake:/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/home/lagaca/.nvm/versions/node/v22.21.1/bin:/home/lagaca/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/lagaca/flutter/bin:/usr/local/go/bin:/home/lagaca/go/bin', 'SESSION_MANAGER': 'local/lagaca:@/tmp/.ICE-unix/3428,unix/lagaca:/tmp/.ICE-unix/3428', 'XDG_MENU_PREFIX': 'gnome-', 'CGAL_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/cgal-system', 'LC_ADDRESS': 'tr_TR.UTF-8', 'GNOME_TERMINAL_SCREEN': '/org/gnome/Terminal/screen/8c83b4ac_a8cb_4191_b03b_47a499a891c2', 'FOAM_UTILITIES': '/usr/lib/openfoam/openfoam2312/applications/utilities', 'FOAM_SRC': '/usr/lib/openfoam/openfoam2312/src', 'SCOTCH_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64GccDPInt32/scotch-system', 'XDG_RUNTIME_DIR': '/run/user/1000', 'FOAM_USER_APPBIN': '/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/bin', 'WM_OPTIONS': 'linux64GccDPInt32Opt', 'WM_PROJECT_VERSION': 'v2312', 'DISPLAY': ':1', 'FFTW_ARCH_PATH': '/usr/lib/openfoam/openfoam2312/ThirdParty/platforms/linux64Gcc/fftw-system', 'LANG': 'en_US.UTF-8', 'XDG_CURRENT_DESKTOP': 'ubuntu:GNOME', 'LC_TELEPHONE': 'tr_TR.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_cyclonedds_cpp', 'XMODIFIERS': '@im=ibus', 'XDG_SESSION_DESKTOP': 'ubuntu', 'XAUTHORITY': '/run/user/1000/gdm/Xauthority', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'GNOME_TERMINAL_SERVICE': ':1.414', 'SSH_AUTH_SOCK': '/run/user/1000/keyring/ssh', 'WM_ARCH': 'linux64', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LC_NAME': 'tr_TR.UTF-8', 'FOAM_LIBBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib', 'GOPATH': '/home/lagaca/go', 'QT_ACCESSIBILITY': '1', 'CXX': '/usr/lib/ccache/g++', 'GDMSESSION': 'ubuntu', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'LC_MEASUREMENT': 'tr_TR.UTF-8', 'WM_COMPILER': 'Gcc', 'GPG_AGENT_INFO': '/run/user/1000/gnupg/S.gpg-agent:0:1', 'LC_IDENTIFICATION': 'tr_TR.UTF-8', 'WM_PROJECT_USER_DIR': '/home/lagaca/OpenFOAM/lagaca-v2312', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST', 'QT_IM_MODULE': 'ibus', 'PWD': '/home/lagaca/MERVE/build/lio_sam', 'FOAM_TUTORIALS': '/usr/lib/openfoam/openfoam2312/tutorials', 'LC_ALL': 'en_US.UTF-8', 'XDG_CONFIG_DIRS': '/etc/xdg/xdg-ubuntu:/etc/xdg', 'WM_MPLIB': 'SYSTEMOPENMPI', 'WM_LABEL_SIZE': '32', 'NVM_CD_FLAGS': '', 'XDG_DATA_DIRS': '/usr/share/ubuntu:/usr/share/gnome:/home/lagaca/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop', 'FOAM_RUN': '/home/lagaca/OpenFOAM/lagaca-v2312/run', 'WM_THIRD_PARTY_DIR': '/usr/lib/openfoam/openfoam2312/ThirdParty', 'QTWEBENGINE_DICTIONARIES_PATH': '/usr/share/hunspell-bdic/', 'PYTHONPATH': '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'LC_NUMERIC': 'tr_TR.UTF-8', 'LC_PAPER': 'tr_TR.UTF-8', 'WM_LABEL_OPTION': 'Int32', 'FOAM_SOLVERS': '/usr/lib/openfoam/openfoam2312/applications/solvers', 'CC': '/usr/lib/ccache/gcc', 'COLCON': '1', 'MEMORY_PRESSURE_WRITE': 'c29tZSAyMDAwMDAgMjAwMDAwMAA=', 'FOAM_APPBIN': '/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/bin', 'VTE_VERSION': '7600', 'CMAKE_PREFIX_PATH': '/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy'}), 'shell': False}
+[50.007994] (lio_sam) StdoutLine: {'line': b'-- Install configuration: "Release"\n'}
+[50.008239] (lio_sam) StdoutLine: {'line': b'-- Execute custom install script\n'}
+[50.008408] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/ament_index/resource_index/rosidl_interfaces/lio_sam\n'}
+[50.017043] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/msg/CloudInfo.json\n'}
+[50.025154] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/srv/SaveMap.json\n'}
+[50.032817] (-) TimerEvent: {}
+[50.034022] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/cloud_info.h\n'}
+[50.040796] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__functions.h\n'}
+[50.046637] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__struct.h\n'}
+[50.053077] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__type_support.h\n'}
+[50.060018] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/rosidl_generator_c__visibility_control.h\n'}
+[50.065916] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__functions.h\n'}
+[50.073978] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__struct.h\n'}
+[50.081053] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__type_support.h\n'}
+[50.087602] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/save_map.h\n'}
+[50.093959] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/library_path.sh\n'}
+[50.100475] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/library_path.dsv\n'}
+[50.107306] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__rosidl_typesupport_fastrtps_c.h\n'}
+[50.116935] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/rosidl_typesupport_fastrtps_c__visibility_control.h\n'}
+[50.125617] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__rosidl_typesupport_fastrtps_c.h\n'}
+[50.132902] (-) TimerEvent: {}
+[50.133665] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__rosidl_typesupport_introspection_c.h\n'}
+[50.141480] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/rosidl_typesupport_introspection_c__visibility_control.h\n'}
+[50.150609] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__rosidl_typesupport_introspection_c.h\n'}
+[50.159432] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/cloud_info.hpp\n'}
+[50.166749] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__builder.hpp\n'}
+[50.175468] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__struct.hpp\n'}
+[50.181884] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__traits.hpp\n'}
+[50.187674] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__type_support.hpp\n'}
+[50.195435] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/rosidl_generator_cpp__visibility_control.hpp\n'}
+[50.201599] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__builder.hpp\n'}
+[50.208082] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__struct.hpp\n'}
+[50.216037] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__traits.hpp\n'}
+[50.222416] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__type_support.hpp\n'}
+[50.227733] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/save_map.hpp\n'}
+[50.232978] (-) TimerEvent: {}
+[50.236226] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__rosidl_typesupport_fastrtps_cpp.hpp\n'}
+[50.244394] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h\n'}
+[50.252785] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__rosidl_typesupport_fastrtps_cpp.hpp\n'}
+[50.258713] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/msg/detail/cloud_info__rosidl_typesupport_introspection_cpp.hpp\n'}
+[50.265259] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/lio_sam/srv/detail/save_map__rosidl_typesupport_introspection_cpp.hpp\n'}
+[50.273320] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/pythonpath.sh\n'}
+[50.278907] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/pythonpath.dsv\n'}
+[50.285926] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam-1.0.0-py3.12.egg-info/PKG-INFO\n'}
+[50.294153] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam-1.0.0-py3.12.egg-info/SOURCES.txt\n'}
+[50.299763] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam-1.0.0-py3.12.egg-info/dependency_links.txt\n'}
+[50.307261] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam-1.0.0-py3.12.egg-info/top_level.txt\n'}
+[50.315848] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/__init__.py\n'}
+[50.322666] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/_lio_sam_s.ep.rosidl_typesupport_c.c\n'}
+[50.327885] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/_lio_sam_s.ep.rosidl_typesupport_fastrtps_c.c\n'}
+[50.333146] (-) TimerEvent: {}
+[50.336597] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/_lio_sam_s.ep.rosidl_typesupport_introspection_c.c\n'}
+[50.343399] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_c.so\n'}
+[50.351408] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_fastrtps_c.so\n'}
+[50.358663] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_introspection_c.so\n'}
+[50.364297] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/msg/__init__.py\n'}
+[50.373208] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/msg/_cloud_info.py\n'}
+[50.380237] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/msg/_cloud_info_s.c\n'}
+[50.385758] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/srv/__init__.py\n'}
+[50.393756] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/srv/_save_map.py\n'}
+[50.401028] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/srv/_save_map_s.c\n'}
+[50.406832] (lio_sam) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_fastrtps_c.so\n'}
+[50.406991] (lio_sam) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_introspection_c.so\n'}
+[50.407075] (lio_sam) StdoutLine: {'line': b'-- Up-to-date symlink: /home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/lio_sam_s__rosidl_typesupport_c.so\n'}
+[50.407167] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/ament_index/resource_index/rust_packages/lio_sam\n'}
+[50.415451] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/Cargo.toml\n'}
+[50.422240] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/build.rs\n'}
+[50.428287] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/src/lib.rs\n'}
+[50.433226] (-) TimerEvent: {}
+[50.437461] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/src/msg.rs\n'}
+[50.444151] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/src/msg/rmw.rs\n'}
+[50.449465] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/src/srv.rs\n'}
+[50.457578] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/rust/src/srv/rmw.rs\n'}
+[50.463984] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/msg/CloudInfo.idl\n'}
+[50.469326] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/srv/SaveMap.idl\n'}
+[50.477727] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/msg/CloudInfo.msg\n'}
+[50.483585] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/srv/SaveMap.srv\n'}
+[50.489063] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//launch/run.launch.py\n'}
+[50.497265] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/params_rs16.yaml\n'}
+[50.504879] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/robot.urdf.xacro\n'}
+[50.512969] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam//config/rviz2.rviz\n'}
+[50.521115] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_imageProjection\n'}
+[50.526605] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_imuPreintegration\n'}
+[50.533390] (-) TimerEvent: {}
+[50.535142] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_featureExtraction\n'}
+[50.543208] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_mapOptimization\n'}
+[50.548850] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/lib/lio_sam/lio_sam_simpleGpsOdom\n'}
+[50.557016] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/gpsTools.hpp\n'}
+[50.565239] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/include/lio_sam/utility.hpp\n'}
+[50.571192] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/ament_index/resource_index/package_run_dependencies/lio_sam\n'}
+[50.579589] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/ament_index/resource_index/parent_prefix_path/lio_sam\n'}
+[50.585875] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/ament_prefix_path.sh\n'}
+[50.591760] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/ament_prefix_path.dsv\n'}
+[50.600058] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/path.sh\n'}
+[50.606483] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/environment/path.dsv\n'}
+[50.612274] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/local_setup.bash\n'}
+[50.620221] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/local_setup.sh\n'}
+[50.627097] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/local_setup.zsh\n'}
+[50.632944] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/local_setup.dsv\n'}
+[50.633489] (-) TimerEvent: {}
+[50.641489] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/package.dsv\n'}
+[50.647096] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/ament_index/resource_index/packages/lio_sam\n'}
+[50.652872] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/rosidl_cmake-extras.cmake\n'}
+[50.661315] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/ament_cmake_export_dependencies-extras.cmake\n'}
+[50.667031] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/ament_cmake_export_include_directories-extras.cmake\n'}
+[50.672859] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/ament_cmake_export_libraries-extras.cmake\n'}
+[50.680686] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/ament_cmake_export_targets-extras.cmake\n'}
+[50.686830] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/rosidl_cmake_export_typesupport_targets-extras.cmake\n'}
+[50.692990] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/rosidl_cmake_export_typesupport_libraries-extras.cmake\n'}
+[50.701834] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/rosidl_cmake_aggregate_target-extras.cmake\n'}
+[50.708291] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_samConfig.cmake\n'}
+[50.713734] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_samConfig-version.cmake\n'}
+[50.723790] (lio_sam) StdoutLine: {'line': b'-- Symlinking: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/package.xml\n'}
+[50.729822] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_generator_c.so\n'}
+[50.729982] (lio_sam) StdoutLine: {'line': b'-- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_generator_c.so" to ""\n'}
+[50.730055] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_fastrtps_c.so\n'}
+[50.730226] (lio_sam) StdoutLine: {'line': b'-- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_fastrtps_c.so" to ""\n'}
+[50.730440] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_introspection_c.so\n'}
+[50.730587] (lio_sam) StdoutLine: {'line': b'-- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_introspection_c.so" to ""\n'}
+[50.730644] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_c.so\n'}
+[50.730710] (lio_sam) StdoutLine: {'line': b'-- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_c.so" to ""\n'}
+[50.730748] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_fastrtps_cpp.so\n'}
+[50.730805] (lio_sam) StdoutLine: {'line': b'-- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_fastrtps_cpp.so" to ""\n'}
+[50.730840] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_introspection_cpp.so\n'}
+[50.730891] (lio_sam) StdoutLine: {'line': b'-- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_introspection_cpp.so" to ""\n'}
+[50.730926] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_cpp.so\n'}
+[50.730972] (lio_sam) StdoutLine: {'line': b'-- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_typesupport_cpp.so" to ""\n'}
+[50.733591] (-) TimerEvent: {}
+[50.764968] (lio_sam) StdoutLine: {'line': b"Listing '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam'...\n"}
+[50.765133] (lio_sam) StdoutLine: {'line': b"Compiling '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/__init__.py'...\n"}
+[50.765172] (lio_sam) StdoutLine: {'line': b"Listing '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/msg'...\n"}
+[50.765207] (lio_sam) StdoutLine: {'line': b"Compiling '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/msg/__init__.py'...\n"}
+[50.765238] (lio_sam) StdoutLine: {'line': b"Compiling '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/msg/_cloud_info.py'...\n"}
+[50.765268] (lio_sam) StdoutLine: {'line': b"Listing '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/srv'...\n"}
+[50.765298] (lio_sam) StdoutLine: {'line': b"Compiling '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/srv/__init__.py'...\n"}
+[50.765328] (lio_sam) StdoutLine: {'line': b"Compiling '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages/lio_sam/srv/_save_map.py'...\n"}
+[50.769147] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_generator_py.so\n'}
+[50.769229] (lio_sam) StdoutLine: {'line': b'-- Set non-toolchain portion of runtime path of "/home/lagaca/MERVE/install/lio_sam/lib/liblio_sam__rosidl_generator_py.so" to ""\n'}
+[50.769263] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_generator_cExport.cmake\n'}
+[50.769318] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_generator_cExport-release.cmake\n'}
+[50.769369] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_typesupport_fastrtps_cExport.cmake\n'}
+[50.769399] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_typesupport_fastrtps_cExport-release.cmake\n'}
+[50.769429] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_introspection_cExport.cmake\n'}
+[50.769500] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_introspection_cExport-release.cmake\n'}
+[50.769531] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_cExport.cmake\n'}
+[50.769563] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_cExport-release.cmake\n'}
+[50.769596] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_generator_cppExport.cmake\n'}
+[50.769716] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_typesupport_fastrtps_cppExport.cmake\n'}
+[50.769747] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_typesupport_fastrtps_cppExport-release.cmake\n'}
+[50.769802] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_introspection_cppExport.cmake\n'}
+[50.769835] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_introspection_cppExport-release.cmake\n'}
+[50.769882] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_cppExport.cmake\n'}
+[50.769914] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/lio_sam__rosidl_typesupport_cppExport-release.cmake\n'}
+[50.769946] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_generator_pyExport.cmake\n'}
+[50.769975] (lio_sam) StdoutLine: {'line': b'-- Installing: /home/lagaca/MERVE/install/lio_sam/share/lio_sam/cmake/export_lio_sam__rosidl_generator_pyExport-release.cmake\n'}
+[50.771191] (lio_sam) CommandEnded: {'returncode': 0}
+[50.785195] (lio_sam) JobEnded: {'identifier': 'lio_sam', 'rc': 0}
+[50.785697] (-) EventReactorShutdown: {}

@@ -4,10 +4,10 @@
 
 #include <string.h>
 
+#include "lio_sam/srv/detail/save_map__struct.h"
+#include "lio_sam/srv/detail/save_map__functions.h"
 #include "rosidl_typesupport_interface/macros.h"
 #include "lio_sam/srv/detail/save_map__type_support.h"
-#include "lio_sam/srv/detail/save_map__functions.h"
-#include "lio_sam/srv/detail/save_map__struct.h"
 
 #ifdef __cplusplus
 extern "C"

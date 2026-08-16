@@ -1,1 +1,4 @@
-/home/lagaca/MERVE/build/lio_sam/ament_cmake_index/share/ament_index/resource_index/rosidl_interfaces/lio_sam
+msg/CloudInfo.idl
+msg/CloudInfo.msg
+srv/SaveMap.idl
+srv/SaveMap.srv

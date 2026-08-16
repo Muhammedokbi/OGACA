@@ -1,0 +1,617 @@
+[0.118s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', 'build']
+[0.118s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base=None, log_level=None, verb_name='build', build_base='build', install_base='install', merge_install=False, symlink_install=False, test_result_base=None, continue_on_error=False, executor='parallel', parallel_workers=20, event_handlers=None, ignore_user_meta=False, metas=['./colcon.meta'], base_paths=['.'], packages_ignore=None, packages_ignore_regex=None, paths=None, packages_up_to=None, packages_up_to_regex=None, packages_above=None, packages_above_and_dependencies=None, packages_above_depth=None, packages_select_by_dep=None, packages_skip_by_dep=None, packages_skip_up_to=None, packages_select_build_failed=False, packages_skip_build_finished=False, packages_select_test_failures=False, packages_skip_test_passed=False, packages_select=None, packages_skip=None, packages_select_regex=None, packages_skip_regex=None, packages_start=None, packages_end=None, allow_overriding=[], cmake_args=None, cmake_target=None, cmake_target_skip_unavailable=False, cmake_clean_cache=False, cmake_clean_first=False, cmake_force_configure=False, ament_cmake_args=None, catkin_cmake_args=None, catkin_skip_building_tests=False, mixin_files=None, mixin=None, verb_parser=<colcon_mixin.mixin.mixin_argument.MixinArgumentDecorator object at 0x709161330950>, verb_extension=<colcon_core.verb.build.BuildVerb object at 0x7091613304a0>, main=<bound method BuildVerb.main of <colcon_core.verb.build.BuildVerb object at 0x7091613304a0>>, mixin_verb=('build',))
+[0.143s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) check parameters
+[0.143s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) check parameters
+[0.143s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) check parameters
+[0.143s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) check parameters
+[0.143s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) discover
+[0.143s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) discover
+[0.143s] INFO:colcon.colcon_core.package_discovery:Crawling recursively for packages in '/home/lagaca/MERVE'
+[0.143s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ignore', 'ignore_ament_install']
+[0.144s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore'
+[0.144s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore_ament_install'
+[0.144s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_pkg']
+[0.144s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_pkg'
+[0.144s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_meta']
+[0.144s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_meta'
+[0.144s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ros']
+[0.144s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ros'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['cmake', 'python']
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'cmake'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['python_setup_py']
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python_setup_py'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz) by extensions ['ignore', 'ignore_ament_install']
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz) by extension 'ignore'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz) by extension 'ignore_ament_install'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz) by extensions ['colcon_pkg']
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz) by extension 'colcon_pkg'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz) by extensions ['colcon_meta']
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz) by extension 'colcon_meta'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz) by extensions ['ros']
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz) by extension 'ros'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz) by extensions ['cmake', 'python']
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz) by extension 'cmake'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz) by extension 'python'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz) by extensions ['python_setup_py']
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz) by extension 'python_setup_py'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/Gebze) by extensions ['ignore', 'ignore_ament_install']
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/Gebze) by extension 'ignore'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/Gebze) by extension 'ignore_ament_install'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/Gebze) by extensions ['colcon_pkg']
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/Gebze) by extension 'colcon_pkg'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/Gebze) by extensions ['colcon_meta']
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/Gebze) by extension 'colcon_meta'
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/Gebze) by extensions ['ros']
+[0.159s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/Gebze) by extension 'ros'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/Gebze) by extensions ['cmake', 'python']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/Gebze) by extension 'cmake'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/Gebze) by extension 'python'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/Gebze) by extensions ['python_setup_py']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/Gebze) by extension 'python_setup_py'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/__pycache__) by extensions ['ignore', 'ignore_ament_install']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/__pycache__) by extension 'ignore'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/__pycache__) by extension 'ignore_ament_install'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/__pycache__) by extensions ['colcon_pkg']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/__pycache__) by extension 'colcon_pkg'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/__pycache__) by extensions ['colcon_meta']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/__pycache__) by extension 'colcon_meta'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/__pycache__) by extensions ['ros']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/__pycache__) by extension 'ros'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/__pycache__) by extensions ['cmake', 'python']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/__pycache__) by extension 'cmake'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/__pycache__) by extension 'python'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/__pycache__) by extensions ['python_setup_py']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/__pycache__) by extension 'python_setup_py'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket) by extensions ['ignore', 'ignore_ament_install']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket) by extension 'ignore'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket) by extension 'ignore_ament_install'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket) by extensions ['colcon_pkg']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket) by extension 'colcon_pkg'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket) by extensions ['colcon_meta']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket) by extension 'colcon_meta'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket) by extensions ['ros']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket) by extension 'ros'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket) by extensions ['cmake', 'python']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket) by extension 'cmake'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket) by extension 'python'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket) by extensions ['python_setup_py']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket) by extension 'python_setup_py'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/Robotaksi_2025_mDNS_11x1) by extensions ['ignore', 'ignore_ament_install']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/Robotaksi_2025_mDNS_11x1) by extension 'ignore'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/Robotaksi_2025_mDNS_11x1) by extension 'ignore_ament_install'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/Robotaksi_2025_mDNS_11x1) by extensions ['colcon_pkg']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/Robotaksi_2025_mDNS_11x1) by extension 'colcon_pkg'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/Robotaksi_2025_mDNS_11x1) by extensions ['colcon_meta']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/Robotaksi_2025_mDNS_11x1) by extension 'colcon_meta'
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/Robotaksi_2025_mDNS_11x1) by extensions ['ros']
+[0.160s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/Robotaksi_2025_mDNS_11x1) by extension 'ros'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/Robotaksi_2025_mDNS_11x1) by extensions ['cmake', 'python']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/Robotaksi_2025_mDNS_11x1) by extension 'cmake'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/Robotaksi_2025_mDNS_11x1) by extension 'python'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/Robotaksi_2025_mDNS_11x1) by extensions ['python_setup_py']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/Robotaksi_2025_mDNS_11x1) by extension 'python_setup_py'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/cpp) by extensions ['ignore', 'ignore_ament_install']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/cpp) by extension 'ignore'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/cpp) by extension 'ignore_ament_install'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/cpp) by extensions ['colcon_pkg']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/cpp) by extension 'colcon_pkg'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/cpp) by extensions ['colcon_meta']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/cpp) by extension 'colcon_meta'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/cpp) by extensions ['ros']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/cpp) by extension 'ros'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/cpp) by extensions ['cmake', 'python']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/cpp) by extension 'cmake'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/cpp) by extension 'python'
+[0.162s] DEBUG:colcon.colcon_core.package_identification:Package 'arayuz/haraket/cpp' with type 'cmake' and name 'merve_surus_koprusu'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/servo) by extensions ['ignore', 'ignore_ament_install']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/servo) by extension 'ignore'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/servo) by extension 'ignore_ament_install'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/servo) by extensions ['colcon_pkg']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/servo) by extension 'colcon_pkg'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/servo) by extensions ['colcon_meta']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/servo) by extension 'colcon_meta'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/servo) by extensions ['ros']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/servo) by extension 'ros'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/servo) by extensions ['cmake', 'python']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/servo) by extension 'cmake'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/servo) by extension 'python'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/servo) by extensions ['python_setup_py']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/haraket/servo) by extension 'python_setup_py'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/loglar) by extensions ['ignore', 'ignore_ament_install']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/loglar) by extension 'ignore'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/loglar) by extension 'ignore_ament_install'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/loglar) by extensions ['colcon_pkg']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/loglar) by extension 'colcon_pkg'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/loglar) by extensions ['colcon_meta']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/loglar) by extension 'colcon_meta'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/loglar) by extensions ['ros']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/loglar) by extension 'ros'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/loglar) by extensions ['cmake', 'python']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/loglar) by extension 'cmake'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/loglar) by extension 'python'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/loglar) by extensions ['python_setup_py']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(arayuz/loglar) by extension 'python_setup_py'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extensions ['ignore', 'ignore_ament_install']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extension 'ignore'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(build) ignored
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps) by extensions ['ignore', 'ignore_ament_install']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps) by extension 'ignore'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps) by extension 'ignore_ament_install'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps) by extensions ['colcon_pkg']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps) by extension 'colcon_pkg'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps) by extensions ['colcon_meta']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps) by extension 'colcon_meta'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps) by extensions ['ros']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps) by extension 'ros'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps) by extensions ['cmake', 'python']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps) by extension 'cmake'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps) by extension 'python'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps) by extensions ['python_setup_py']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps) by extension 'python_setup_py'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/__pycache__) by extensions ['ignore', 'ignore_ament_install']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/__pycache__) by extension 'ignore'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/__pycache__) by extension 'ignore_ament_install'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/__pycache__) by extensions ['colcon_pkg']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/__pycache__) by extension 'colcon_pkg'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/__pycache__) by extensions ['colcon_meta']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/__pycache__) by extension 'colcon_meta'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/__pycache__) by extensions ['ros']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/__pycache__) by extension 'ros'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/__pycache__) by extensions ['cmake', 'python']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/__pycache__) by extension 'cmake'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/__pycache__) by extension 'python'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/__pycache__) by extensions ['python_setup_py']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/__pycache__) by extension 'python_setup_py'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(gps/logs) by extensions ['ignore', 'ignore_ament_install']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(gps/logs) by extension 'ignore'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(gps/logs) by extension 'ignore_ament_install'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(gps/logs) by extensions ['colcon_pkg']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(gps/logs) by extension 'colcon_pkg'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(gps/logs) by extensions ['colcon_meta']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(gps/logs) by extension 'colcon_meta'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(gps/logs) by extensions ['ros']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(gps/logs) by extension 'ros'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(gps/logs) by extensions ['cmake', 'python']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(gps/logs) by extension 'cmake'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(gps/logs) by extension 'python'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(gps/logs) by extensions ['python_setup_py']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(gps/logs) by extension 'python_setup_py'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extensions ['ignore', 'ignore_ament_install']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extension 'ignore'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(install) ignored
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extensions ['ignore', 'ignore_ament_install']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extension 'ignore'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(log) ignored
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ignore', 'ignore_ament_install']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore_ament_install'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_pkg']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_pkg'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_meta']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_meta'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ros']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ros'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['cmake', 'python']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'cmake'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['python_setup_py']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python_setup_py'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src/LIO-SAM-ROS2) by extensions ['ignore', 'ignore_ament_install']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src/LIO-SAM-ROS2) by extension 'ignore'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src/LIO-SAM-ROS2) by extension 'ignore_ament_install'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src/LIO-SAM-ROS2) by extensions ['colcon_pkg']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src/LIO-SAM-ROS2) by extension 'colcon_pkg'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src/LIO-SAM-ROS2) by extensions ['colcon_meta']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src/LIO-SAM-ROS2) by extension 'colcon_meta'
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src/LIO-SAM-ROS2) by extensions ['ros']
+[0.164s] Level 1:colcon.colcon_core.package_identification:_identify(src/LIO-SAM-ROS2) by extension 'ros'
+[0.167s] DEBUG:colcon.colcon_core.package_identification:Package 'src/LIO-SAM-ROS2' with type 'ros.ament_cmake' and name 'lio_sam'
+[0.167s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run) by extensions ['ignore', 'ignore_ament_install']
+[0.167s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run) by extension 'ignore'
+[0.167s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run) by extension 'ignore_ament_install'
+[0.167s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run) by extensions ['colcon_pkg']
+[0.167s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run) by extension 'colcon_pkg'
+[0.167s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run) by extensions ['colcon_meta']
+[0.167s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run) by extension 'colcon_meta'
+[0.167s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run) by extensions ['ros']
+[0.167s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run) by extension 'ros'
+[0.168s] DEBUG:colcon.colcon_core.package_identification:Package 'src/nav2_dry_run' with type 'ros.ament_python' and name 'nav2_dry_run'
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run_msgs) by extensions ['ignore', 'ignore_ament_install']
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run_msgs) by extension 'ignore'
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run_msgs) by extension 'ignore_ament_install'
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run_msgs) by extensions ['colcon_pkg']
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run_msgs) by extension 'colcon_pkg'
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run_msgs) by extensions ['colcon_meta']
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run_msgs) by extension 'colcon_meta'
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run_msgs) by extensions ['ros']
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/nav2_dry_run_msgs) by extension 'ros'
+[0.168s] DEBUG:colcon.colcon_core.package_identification:Package 'src/nav2_dry_run_msgs' with type 'ros.ament_cmake' and name 'nav2_dry_run_msgs'
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_msg) by extensions ['ignore', 'ignore_ament_install']
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_msg) by extension 'ignore'
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_msg) by extension 'ignore_ament_install'
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_msg) by extensions ['colcon_pkg']
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_msg) by extension 'colcon_pkg'
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_msg) by extensions ['colcon_meta']
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_msg) by extension 'colcon_meta'
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_msg) by extensions ['ros']
+[0.168s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_msg) by extension 'ros'
+[0.169s] DEBUG:colcon.colcon_core.package_identification:Package 'src/rslidar_msg' with type 'ros.ament_cmake' and name 'rslidar_msg'
+[0.169s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_sdk) by extensions ['ignore', 'ignore_ament_install']
+[0.169s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_sdk) by extension 'ignore'
+[0.169s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_sdk) by extension 'ignore_ament_install'
+[0.169s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_sdk) by extensions ['colcon_pkg']
+[0.169s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_sdk) by extension 'colcon_pkg'
+[0.169s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_sdk) by extensions ['colcon_meta']
+[0.169s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_sdk) by extension 'colcon_meta'
+[0.169s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_sdk) by extensions ['ros']
+[0.169s] Level 1:colcon.colcon_core.package_identification:_identify(src/rslidar_sdk) by extension 'ros'
+[0.173s] DEBUG:colcon.colcon_core.package_identification:Package 'src/rslidar_sdk' with type 'ros.ament_cmake' and name 'rslidar_sdk'
+[0.173s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) using defaults
+[0.173s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) discover
+[0.173s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) using defaults
+[0.173s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) discover
+[0.173s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) using defaults
+[0.186s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) check parameters
+[0.186s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) discover
+[0.188s] WARNING:colcon.colcon_ros.prefix_path.ament:The path '/home/lagaca/MERVE/install/lio_sam' in the environment variable AMENT_PREFIX_PATH doesn't exist
+[0.188s] WARNING:colcon.colcon_ros.prefix_path.catkin:The path '/home/lagaca/MERVE/install/lio_sam' in the environment variable CMAKE_PREFIX_PATH doesn't exist
+[0.189s] DEBUG:colcon.colcon_installed_package_information.package_discovery:Found 5 installed packages in /home/lagaca/MERVE/install
+[0.190s] DEBUG:colcon.colcon_installed_package_information.package_discovery:Found 408 installed packages in /opt/ros/jazzy
+[0.190s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) using defaults
+[0.217s] Level 5:colcon.colcon_core.verb:set package 'lio_sam' build argument 'cmake_args' from command line to 'None'
+[0.217s] Level 5:colcon.colcon_core.verb:set package 'lio_sam' build argument 'cmake_target' from command line to 'None'
+[0.217s] Level 5:colcon.colcon_core.verb:set package 'lio_sam' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.217s] Level 5:colcon.colcon_core.verb:set package 'lio_sam' build argument 'cmake_clean_cache' from command line to 'False'
+[0.217s] Level 5:colcon.colcon_core.verb:set package 'lio_sam' build argument 'cmake_clean_first' from command line to 'False'
+[0.217s] Level 5:colcon.colcon_core.verb:set package 'lio_sam' build argument 'cmake_force_configure' from command line to 'False'
+[0.217s] Level 5:colcon.colcon_core.verb:set package 'lio_sam' build argument 'ament_cmake_args' from command line to 'None'
+[0.217s] Level 5:colcon.colcon_core.verb:set package 'lio_sam' build argument 'catkin_cmake_args' from command line to 'None'
+[0.217s] Level 5:colcon.colcon_core.verb:set package 'lio_sam' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.217s] DEBUG:colcon.colcon_core.verb:Building package 'lio_sam' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/lagaca/MERVE/build/lio_sam', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/lagaca/MERVE/install/lio_sam', 'merge_install': False, 'path': '/home/lagaca/MERVE/src/LIO-SAM-ROS2', 'symlink_install': False, 'test_result_base': None}
+[0.217s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run_msgs' build argument 'cmake_args' from command line to 'None'
+[0.217s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run_msgs' build argument 'cmake_target' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run_msgs' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run_msgs' build argument 'cmake_clean_cache' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run_msgs' build argument 'cmake_clean_first' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run_msgs' build argument 'cmake_force_configure' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run_msgs' build argument 'ament_cmake_args' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run_msgs' build argument 'catkin_cmake_args' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run_msgs' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.218s] DEBUG:colcon.colcon_core.verb:Building package 'nav2_dry_run_msgs' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/lagaca/MERVE/build/nav2_dry_run_msgs', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/lagaca/MERVE/install/nav2_dry_run_msgs', 'merge_install': False, 'path': '/home/lagaca/MERVE/src/nav2_dry_run_msgs', 'symlink_install': False, 'test_result_base': None}
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_msg' build argument 'cmake_args' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_msg' build argument 'cmake_target' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_msg' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_msg' build argument 'cmake_clean_cache' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_msg' build argument 'cmake_clean_first' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_msg' build argument 'cmake_force_configure' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_msg' build argument 'ament_cmake_args' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_msg' build argument 'catkin_cmake_args' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_msg' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.218s] DEBUG:colcon.colcon_core.verb:Building package 'rslidar_msg' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/lagaca/MERVE/build/rslidar_msg', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/lagaca/MERVE/install/rslidar_msg', 'merge_install': False, 'path': '/home/lagaca/MERVE/src/rslidar_msg', 'symlink_install': False, 'test_result_base': None}
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'merve_surus_koprusu' build argument 'cmake_args' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'merve_surus_koprusu' build argument 'cmake_target' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'merve_surus_koprusu' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'merve_surus_koprusu' build argument 'cmake_clean_cache' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'merve_surus_koprusu' build argument 'cmake_clean_first' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'merve_surus_koprusu' build argument 'cmake_force_configure' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'merve_surus_koprusu' build argument 'ament_cmake_args' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'merve_surus_koprusu' build argument 'catkin_cmake_args' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'merve_surus_koprusu' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.218s] DEBUG:colcon.colcon_core.verb:Building package 'merve_surus_koprusu' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/lagaca/MERVE/build/merve_surus_koprusu', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/lagaca/MERVE/install/merve_surus_koprusu', 'merge_install': False, 'path': '/home/lagaca/MERVE/arayuz/haraket/cpp', 'symlink_install': False, 'test_result_base': None}
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run' build argument 'cmake_args' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run' build argument 'cmake_target' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run' build argument 'cmake_clean_cache' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run' build argument 'cmake_clean_first' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run' build argument 'cmake_force_configure' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run' build argument 'ament_cmake_args' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run' build argument 'catkin_cmake_args' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'nav2_dry_run' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.218s] DEBUG:colcon.colcon_core.verb:Building package 'nav2_dry_run' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/lagaca/MERVE/build/nav2_dry_run', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/lagaca/MERVE/install/nav2_dry_run', 'merge_install': False, 'path': '/home/lagaca/MERVE/src/nav2_dry_run', 'symlink_install': False, 'test_result_base': None}
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_sdk' build argument 'cmake_args' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_sdk' build argument 'cmake_target' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_sdk' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_sdk' build argument 'cmake_clean_cache' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_sdk' build argument 'cmake_clean_first' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_sdk' build argument 'cmake_force_configure' from command line to 'False'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_sdk' build argument 'ament_cmake_args' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_sdk' build argument 'catkin_cmake_args' from command line to 'None'
+[0.218s] Level 5:colcon.colcon_core.verb:set package 'rslidar_sdk' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.218s] DEBUG:colcon.colcon_core.verb:Building package 'rslidar_sdk' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/lagaca/MERVE/build/rslidar_sdk', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/lagaca/MERVE/install/rslidar_sdk', 'merge_install': False, 'path': '/home/lagaca/MERVE/src/rslidar_sdk', 'symlink_install': False, 'test_result_base': None}
+[0.218s] INFO:colcon.colcon_core.executor:Executing jobs using 'parallel' executor
+[0.219s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete
+[0.219s] INFO:colcon.colcon_ros.task.ament_cmake.build:Building ROS package in '/home/lagaca/MERVE/src/nav2_dry_run_msgs' with build type 'ament_cmake'
+[0.219s] INFO:colcon.colcon_cmake.task.cmake.build:Building CMake package in '/home/lagaca/MERVE/src/nav2_dry_run_msgs'
+[0.223s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_core.shell.bat': Not used on non-Windows systems
+[0.223s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.223s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.225s] INFO:colcon.colcon_ros.task.ament_cmake.build:Building ROS package in '/home/lagaca/MERVE/src/rslidar_msg' with build type 'ament_cmake'
+[0.225s] INFO:colcon.colcon_cmake.task.cmake.build:Building CMake package in '/home/lagaca/MERVE/src/rslidar_msg'
+[0.225s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.225s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.227s] INFO:colcon.colcon_ros.task.ament_cmake.build:Building ROS package in '/home/lagaca/MERVE/src/LIO-SAM-ROS2' with build type 'ament_cmake'
+[0.227s] INFO:colcon.colcon_cmake.task.cmake.build:Building CMake package in '/home/lagaca/MERVE/src/LIO-SAM-ROS2'
+[0.227s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.227s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.238s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/lagaca/MERVE/build/nav2_dry_run_msgs': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/nav2_dry_run_msgs -- -j20 -l20
+[0.240s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/lagaca/MERVE/build/rslidar_msg': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/rslidar_msg -- -j20 -l20
+[0.241s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/lagaca/MERVE/build/lio_sam': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/lagaca/MERVE/src/LIO-SAM-ROS2 -DCMAKE_INSTALL_PREFIX=/home/lagaca/MERVE/install/lio_sam
+[0.549s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/lagaca/MERVE/build/rslidar_msg' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/rslidar_msg -- -j20 -l20
+[0.558s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/lagaca/MERVE/build/rslidar_msg': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/lagaca/MERVE/build/rslidar_msg
+[0.617s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(rslidar_msg)
+[0.617s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/lagaca/MERVE/build/rslidar_msg' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/lagaca/MERVE/build/rslidar_msg
+[0.622s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_msg' for CMake module files
+[0.623s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_msg' for CMake config files
+[0.623s] Level 1:colcon.colcon_core.shell:create_environment_hook('rslidar_msg', 'cmake_prefix_path')
+[0.623s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/cmake_prefix_path.ps1'
+[0.623s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/cmake_prefix_path.dsv'
+[0.624s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/cmake_prefix_path.sh'
+[0.624s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_msg/lib'
+[0.624s] Level 1:colcon.colcon_core.shell:create_environment_hook('rslidar_msg', 'ld_library_path_lib')
+[0.625s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/ld_library_path_lib.ps1'
+[0.625s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/ld_library_path_lib.dsv'
+[0.625s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/ld_library_path_lib.sh'
+[0.625s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_msg/bin'
+[0.625s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_msg/lib/pkgconfig/rslidar_msg.pc'
+[0.625s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages'
+[0.625s] Level 1:colcon.colcon_core.shell:create_environment_hook('rslidar_msg', 'pythonpath')
+[0.626s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/pythonpath.ps1'
+[0.626s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/pythonpath.dsv'
+[0.626s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/pythonpath.sh'
+[0.627s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_msg/bin'
+[0.627s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/package.ps1'
+[0.627s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/package.dsv'
+[0.628s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/package.sh'
+[0.628s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/package.bash'
+[0.629s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/package.zsh'
+[0.629s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/lagaca/MERVE/install/rslidar_msg/share/colcon-core/packages/rslidar_msg)
+[0.629s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(rslidar_msg)
+[0.630s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_msg' for CMake module files
+[0.630s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_msg' for CMake config files
+[0.630s] Level 1:colcon.colcon_core.shell:create_environment_hook('rslidar_msg', 'cmake_prefix_path')
+[0.630s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/cmake_prefix_path.ps1'
+[0.631s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/cmake_prefix_path.dsv'
+[0.631s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/cmake_prefix_path.sh'
+[0.631s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_msg/lib'
+[0.631s] Level 1:colcon.colcon_core.shell:create_environment_hook('rslidar_msg', 'ld_library_path_lib')
+[0.631s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/ld_library_path_lib.ps1'
+[0.632s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/ld_library_path_lib.dsv'
+[0.632s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/ld_library_path_lib.sh'
+[0.632s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_msg/bin'
+[0.632s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_msg/lib/pkgconfig/rslidar_msg.pc'
+[0.632s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages'
+[0.632s] Level 1:colcon.colcon_core.shell:create_environment_hook('rslidar_msg', 'pythonpath')
+[0.633s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/pythonpath.ps1'
+[0.633s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/pythonpath.dsv'
+[0.633s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/hook/pythonpath.sh'
+[0.633s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_msg/bin'
+[0.634s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/package.ps1'
+[0.634s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/package.dsv'
+[0.634s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/package.sh'
+[0.635s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/package.bash'
+[0.635s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_msg/share/rslidar_msg/package.zsh'
+[0.635s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/lagaca/MERVE/install/rslidar_msg/share/colcon-core/packages/rslidar_msg)
+[0.635s] INFO:colcon.colcon_ros.task.ament_cmake.build:Building ROS package in '/home/lagaca/MERVE/src/rslidar_sdk' with build type 'ament_cmake'
+[0.635s] INFO:colcon.colcon_cmake.task.cmake.build:Building CMake package in '/home/lagaca/MERVE/src/rslidar_sdk'
+[0.635s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.636s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.646s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/lagaca/MERVE/build/rslidar_sdk': CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/lio_sam:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com LD_LIBRARY_PATH=/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib PYTHONPATH=/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages /usr/bin/cmake --build /home/lagaca/MERVE/build/rslidar_sdk -- -j20 -l20
+[0.871s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/lagaca/MERVE/build/rslidar_sdk' returned '0': CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/lio_sam:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com LD_LIBRARY_PATH=/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib PYTHONPATH=/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages /usr/bin/cmake --build /home/lagaca/MERVE/build/rslidar_sdk -- -j20 -l20
+[0.872s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/lagaca/MERVE/build/rslidar_sdk': CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/lio_sam:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com LD_LIBRARY_PATH=/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib PYTHONPATH=/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages /usr/bin/cmake --install /home/lagaca/MERVE/build/rslidar_sdk
+[0.892s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(rslidar_sdk)
+[0.892s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_sdk' for CMake module files
+[0.892s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/lagaca/MERVE/build/rslidar_sdk' returned '0': CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/rslidar_msg:/home/lagaca/MERVE/install/lio_sam:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/nav2_dry_run_msgs:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com LD_LIBRARY_PATH=/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib PYTHONPATH=/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages /usr/bin/cmake --install /home/lagaca/MERVE/build/rslidar_sdk
+[0.893s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_sdk' for CMake config files
+[0.893s] Level 1:colcon.colcon_core.shell:create_environment_hook('rslidar_sdk', 'cmake_prefix_path')
+[0.893s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/hook/cmake_prefix_path.ps1'
+[0.894s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/hook/cmake_prefix_path.dsv'
+[0.894s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/hook/cmake_prefix_path.sh'
+[0.895s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_sdk/lib'
+[0.895s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_sdk/bin'
+[0.895s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_sdk/lib/pkgconfig/rslidar_sdk.pc'
+[0.895s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_sdk/lib/python3.12/site-packages'
+[0.895s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_sdk/bin'
+[0.896s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/package.ps1'
+[0.896s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/package.dsv'
+[0.897s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/package.sh'
+[0.897s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/package.bash'
+[0.897s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/package.zsh'
+[0.898s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/lagaca/MERVE/install/rslidar_sdk/share/colcon-core/packages/rslidar_sdk)
+[0.898s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(rslidar_sdk)
+[0.898s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_sdk' for CMake module files
+[0.899s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_sdk' for CMake config files
+[0.899s] Level 1:colcon.colcon_core.shell:create_environment_hook('rslidar_sdk', 'cmake_prefix_path')
+[0.899s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/hook/cmake_prefix_path.ps1'
+[0.899s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/hook/cmake_prefix_path.dsv'
+[0.900s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/hook/cmake_prefix_path.sh'
+[0.900s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_sdk/lib'
+[0.900s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_sdk/bin'
+[0.900s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_sdk/lib/pkgconfig/rslidar_sdk.pc'
+[0.900s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_sdk/lib/python3.12/site-packages'
+[0.901s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/rslidar_sdk/bin'
+[0.901s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/package.ps1'
+[0.901s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/package.dsv'
+[0.901s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/package.sh'
+[0.902s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/package.bash'
+[0.902s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/rslidar_sdk/share/rslidar_sdk/package.zsh'
+[0.902s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/lagaca/MERVE/install/rslidar_sdk/share/colcon-core/packages/rslidar_sdk)
+[2.098s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/lagaca/MERVE/build/nav2_dry_run_msgs' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/nav2_dry_run_msgs -- -j20 -l20
+[2.099s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/lagaca/MERVE/build/nav2_dry_run_msgs': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/lagaca/MERVE/build/nav2_dry_run_msgs
+[2.157s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(nav2_dry_run_msgs)
+[2.157s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/lagaca/MERVE/build/nav2_dry_run_msgs' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/lagaca/MERVE/build/nav2_dry_run_msgs
+[2.157s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run_msgs' for CMake module files
+[2.158s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run_msgs' for CMake config files
+[2.159s] Level 1:colcon.colcon_core.shell:create_environment_hook('nav2_dry_run_msgs', 'cmake_prefix_path')
+[2.159s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/cmake_prefix_path.ps1'
+[2.159s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/cmake_prefix_path.dsv'
+[2.160s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/cmake_prefix_path.sh'
+[2.160s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib'
+[2.160s] Level 1:colcon.colcon_core.shell:create_environment_hook('nav2_dry_run_msgs', 'ld_library_path_lib')
+[2.161s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/ld_library_path_lib.ps1'
+[2.161s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/ld_library_path_lib.dsv'
+[2.161s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/ld_library_path_lib.sh'
+[2.162s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run_msgs/bin'
+[2.162s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/pkgconfig/nav2_dry_run_msgs.pc'
+[2.162s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages'
+[2.162s] Level 1:colcon.colcon_core.shell:create_environment_hook('nav2_dry_run_msgs', 'pythonpath')
+[2.162s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/pythonpath.ps1'
+[2.162s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/pythonpath.dsv'
+[2.163s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/pythonpath.sh'
+[2.164s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run_msgs/bin'
+[2.164s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/package.ps1'
+[2.164s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/package.dsv'
+[2.164s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/package.sh'
+[2.165s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/package.bash'
+[2.165s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/package.zsh'
+[2.165s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/colcon-core/packages/nav2_dry_run_msgs)
+[2.165s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(nav2_dry_run_msgs)
+[2.165s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run_msgs' for CMake module files
+[2.166s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run_msgs' for CMake config files
+[2.166s] Level 1:colcon.colcon_core.shell:create_environment_hook('nav2_dry_run_msgs', 'cmake_prefix_path')
+[2.166s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/cmake_prefix_path.ps1'
+[2.166s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/cmake_prefix_path.dsv'
+[2.166s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/cmake_prefix_path.sh'
+[2.167s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib'
+[2.167s] Level 1:colcon.colcon_core.shell:create_environment_hook('nav2_dry_run_msgs', 'ld_library_path_lib')
+[2.167s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/ld_library_path_lib.ps1'
+[2.167s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/ld_library_path_lib.dsv'
+[2.167s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/ld_library_path_lib.sh'
+[2.168s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run_msgs/bin'
+[2.168s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/pkgconfig/nav2_dry_run_msgs.pc'
+[2.168s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages'
+[2.168s] Level 1:colcon.colcon_core.shell:create_environment_hook('nav2_dry_run_msgs', 'pythonpath')
+[2.168s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/pythonpath.ps1'
+[2.168s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/pythonpath.dsv'
+[2.168s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/hook/pythonpath.sh'
+[2.169s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run_msgs/bin'
+[2.169s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/package.ps1'
+[2.169s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/package.dsv'
+[2.170s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/package.sh'
+[2.170s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/package.bash'
+[2.170s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/nav2_dry_run_msgs/package.zsh'
+[2.170s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/lagaca/MERVE/install/nav2_dry_run_msgs/share/colcon-core/packages/nav2_dry_run_msgs)
+[2.170s] INFO:colcon.colcon_cmake.task.cmake.build:Building CMake package in '/home/lagaca/MERVE/arayuz/haraket/cpp'
+[2.170s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[2.171s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[2.173s] INFO:colcon.colcon_ros.task.ament_python.build:Building ROS package in '/home/lagaca/MERVE/src/nav2_dry_run' with build type 'ament_python'
+[2.173s] Level 1:colcon.colcon_core.shell:create_environment_hook('nav2_dry_run', 'ament_prefix_path')
+[2.173s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/hook/ament_prefix_path.ps1'
+[2.174s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/hook/ament_prefix_path.dsv'
+[2.174s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/hook/ament_prefix_path.sh'
+[2.174s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[2.174s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[2.179s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/lagaca/MERVE/build/merve_surus_koprusu': CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor DEBUGINFOD_URLS=https://debuginfod.ubuntu.com LD_LIBRARY_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib PYTHONPATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages /usr/bin/cmake --build /home/lagaca/MERVE/build/merve_surus_koprusu -- -j20 -l20
+[2.356s] INFO:colcon.colcon_core.task.python.build:Building Python package in '/home/lagaca/MERVE/src/nav2_dry_run'
+[2.356s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[2.356s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[2.399s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/lagaca/MERVE/build/merve_surus_koprusu' returned '0': CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor DEBUGINFOD_URLS=https://debuginfod.ubuntu.com LD_LIBRARY_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib PYTHONPATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages /usr/bin/cmake --build /home/lagaca/MERVE/build/merve_surus_koprusu -- -j20 -l20
+[2.399s] WARNING:colcon.colcon_cmake.task.cmake.build:Could not run installation step for package 'merve_surus_koprusu' because it has no 'install' target
+[2.399s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(merve_surus_koprusu)
+[2.399s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/merve_surus_koprusu' for CMake module files
+[2.399s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/merve_surus_koprusu' for CMake config files
+[2.399s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/merve_surus_koprusu/bin'
+[2.399s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/merve_surus_koprusu/lib/pkgconfig/merve_surus_koprusu.pc'
+[2.400s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/merve_surus_koprusu/lib/python3.12/site-packages'
+[2.400s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/merve_surus_koprusu/bin'
+[2.400s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/merve_surus_koprusu/share/merve_surus_koprusu/package.ps1'
+[2.400s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/lagaca/MERVE/install/merve_surus_koprusu/share/merve_surus_koprusu/package.dsv'
+[2.400s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/merve_surus_koprusu/share/merve_surus_koprusu/package.sh'
+[2.400s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/merve_surus_koprusu/share/merve_surus_koprusu/package.bash'
+[2.401s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/merve_surus_koprusu/share/merve_surus_koprusu/package.zsh'
+[2.401s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/lagaca/MERVE/install/merve_surus_koprusu/share/colcon-core/packages/merve_surus_koprusu)
+[2.867s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/lagaca/MERVE/src/nav2_dry_run': CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor DEBUGINFOD_URLS=https://debuginfod.ubuntu.com LD_LIBRARY_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib PYTHONPATH=/home/lagaca/MERVE/build/nav2_dry_run/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/nav2_dry_run build --build-base /home/lagaca/MERVE/build/nav2_dry_run/build install --record /home/lagaca/MERVE/build/nav2_dry_run/install.log --single-version-externally-managed install_data
+[3.265s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run' for CMake module files
+[3.265s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run' for CMake config files
+[3.265s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/lagaca/MERVE/src/nav2_dry_run' returned '0': CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:/home/lagaca/MERVE/install/lio_sam:/home/lagaca/MERVE/install/rslidar_sdk:/home/lagaca/MERVE/install/rslidar_msg:/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor DEBUGINFOD_URLS=https://debuginfod.ubuntu.com LD_LIBRARY_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:/home/lagaca/MERVE/install/lio_sam/lib:/home/lagaca/MERVE/install/rslidar_msg/lib:/home/lagaca/OpenFOAM/lagaca-v2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/site/2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/sys-openmpi:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib:/usr/lib/x86_64-linux-gnu/openmpi/lib:/usr/lib/openfoam/openfoam2312/platforms/linux64GccDPInt32Opt/lib/dummy:/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib PYTHONPATH=/home/lagaca/MERVE/build/nav2_dry_run/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages:/home/lagaca/MERVE/install/rslidar_msg/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/nav2_dry_run build --build-base /home/lagaca/MERVE/build/nav2_dry_run/build install --record /home/lagaca/MERVE/build/nav2_dry_run/install.log --single-version-externally-managed install_data
+[3.266s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run/lib'
+[3.266s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run/bin'
+[3.266s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run/lib/pkgconfig/nav2_dry_run.pc'
+[3.266s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages'
+[3.266s] Level 1:colcon.colcon_core.shell:create_environment_hook('nav2_dry_run', 'pythonpath')
+[3.266s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/hook/pythonpath.ps1'
+[3.266s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/hook/pythonpath.dsv'
+[3.267s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/hook/pythonpath.sh'
+[3.267s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/nav2_dry_run/bin'
+[3.267s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(nav2_dry_run)
+[3.267s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/package.ps1'
+[3.267s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/package.dsv'
+[3.268s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/package.sh'
+[3.268s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/package.bash'
+[3.268s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/package.zsh'
+[3.268s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/lagaca/MERVE/install/nav2_dry_run/share/colcon-core/packages/nav2_dry_run)
+[6.563s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/lagaca/MERVE/build/lio_sam' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/lagaca/MERVE/src/LIO-SAM-ROS2 -DCMAKE_INSTALL_PREFIX=/home/lagaca/MERVE/install/lio_sam
+[6.563s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/lagaca/MERVE/build/lio_sam': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/lio_sam -- -j20 -l20
+[8.592s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/lagaca/MERVE/build/lio_sam' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/lio_sam -- -j20 -l20
+[8.593s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/lagaca/MERVE/build/lio_sam': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/lagaca/MERVE/build/lio_sam
+[8.677s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(lio_sam)
+[8.677s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/lio_sam' for CMake module files
+[8.677s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/lagaca/MERVE/build/lio_sam' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/lagaca/MERVE/build/lio_sam
+[8.678s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/lio_sam' for CMake config files
+[8.678s] Level 1:colcon.colcon_core.shell:create_environment_hook('lio_sam', 'cmake_prefix_path')
+[8.678s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/cmake_prefix_path.ps1'
+[8.678s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/cmake_prefix_path.dsv'
+[8.679s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/cmake_prefix_path.sh'
+[8.679s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/lio_sam/lib'
+[8.679s] Level 1:colcon.colcon_core.shell:create_environment_hook('lio_sam', 'ld_library_path_lib')
+[8.679s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/ld_library_path_lib.ps1'
+[8.679s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/ld_library_path_lib.dsv'
+[8.679s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/ld_library_path_lib.sh'
+[8.679s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/lio_sam/bin'
+[8.680s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/lio_sam/lib/pkgconfig/lio_sam.pc'
+[8.680s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages'
+[8.680s] Level 1:colcon.colcon_core.shell:create_environment_hook('lio_sam', 'pythonpath')
+[8.680s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/pythonpath.ps1'
+[8.680s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/pythonpath.dsv'
+[8.680s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/pythonpath.sh'
+[8.681s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/lio_sam/bin'
+[8.681s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/package.ps1'
+[8.681s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/package.dsv'
+[8.681s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/package.sh'
+[8.682s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/package.bash'
+[8.682s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/package.zsh'
+[8.682s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/lagaca/MERVE/install/lio_sam/share/colcon-core/packages/lio_sam)
+[8.682s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(lio_sam)
+[8.682s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/lio_sam' for CMake module files
+[8.683s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/lio_sam' for CMake config files
+[8.683s] Level 1:colcon.colcon_core.shell:create_environment_hook('lio_sam', 'cmake_prefix_path')
+[8.683s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/cmake_prefix_path.ps1'
+[8.683s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/cmake_prefix_path.dsv'
+[8.683s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/cmake_prefix_path.sh'
+[8.684s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/lio_sam/lib'
+[8.684s] Level 1:colcon.colcon_core.shell:create_environment_hook('lio_sam', 'ld_library_path_lib')
+[8.684s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/ld_library_path_lib.ps1'
+[8.684s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/ld_library_path_lib.dsv'
+[8.684s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/ld_library_path_lib.sh'
+[8.684s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/lio_sam/bin'
+[8.684s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/lio_sam/lib/pkgconfig/lio_sam.pc'
+[8.684s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/lio_sam/lib/python3.12/site-packages'
+[8.684s] Level 1:colcon.colcon_core.shell:create_environment_hook('lio_sam', 'pythonpath')
+[8.685s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/pythonpath.ps1'
+[8.685s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/pythonpath.dsv'
+[8.685s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/hook/pythonpath.sh'
+[8.685s] Level 1:colcon.colcon_core.environment:checking '/home/lagaca/MERVE/install/lio_sam/bin'
+[8.685s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/package.ps1'
+[8.686s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/package.dsv'
+[8.686s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/package.sh'
+[8.686s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/package.bash'
+[8.686s] INFO:colcon.colcon_core.shell:Creating package script '/home/lagaca/MERVE/install/lio_sam/share/lio_sam/package.zsh'
+[8.687s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/lagaca/MERVE/install/lio_sam/share/colcon-core/packages/lio_sam)
+[8.687s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:closing loop
+[8.687s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:loop closed
+[8.687s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete finished with '0'
+[8.687s] DEBUG:colcon.colcon_core.event_reactor:joining thread
+[8.692s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.terminal_notifier': Not used on non-Darwin systems
+[8.692s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.win32': Not used on non-Windows systems
+[8.692s] INFO:colcon.colcon_notification.desktop_notification:Sending desktop notification using 'notify2'
+[8.706s] DEBUG:colcon.colcon_core.event_reactor:joined thread
+[8.706s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/lagaca/MERVE/install/local_setup.ps1'
+[8.707s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/lagaca/MERVE/install/_local_setup_util_ps1.py'
+[8.707s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/lagaca/MERVE/install/setup.ps1'
+[8.708s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/lagaca/MERVE/install/local_setup.sh'
+[8.708s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/lagaca/MERVE/install/_local_setup_util_sh.py'
+[8.709s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/lagaca/MERVE/install/setup.sh'
+[8.709s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/lagaca/MERVE/install/local_setup.bash'
+[8.710s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/lagaca/MERVE/install/setup.bash'
+[8.710s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/lagaca/MERVE/install/local_setup.zsh'
+[8.711s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/lagaca/MERVE/install/setup.zsh'

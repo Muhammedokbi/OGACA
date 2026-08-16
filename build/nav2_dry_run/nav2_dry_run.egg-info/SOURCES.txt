@@ -1,3 +1,4 @@
+README.txt
 package.xml
 setup.cfg
 setup.py
@@ -27,11 +28,4 @@ nav2_dry_run/lio_odom_bridge_back.py
 nav2_dry_run/navgoal.py
 nav2_dry_run/remaining_plan.py
 nav2_dry_run/stable_gps_path.py
-nav2_dry_run.egg-info/PKG-INFO
-nav2_dry_run.egg-info/SOURCES.txt
-nav2_dry_run.egg-info/dependency_links.txt
-nav2_dry_run.egg-info/entry_points.txt
-nav2_dry_run.egg-info/requires.txt
-nav2_dry_run.egg-info/top_level.txt
-nav2_dry_run.egg-info/zip-safe
 resource/nav2_dry_run

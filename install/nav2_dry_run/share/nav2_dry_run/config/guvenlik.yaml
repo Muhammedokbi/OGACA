@@ -1,1 +1,30 @@
-/home/lagaca/MERVE/build/nav2_dry_run/config/guvenlik.yaml
+guvenlik_kapisi:
+  ros__parameters:
+    # rslidar_sdk'nin DOGRUDAN/HAM ciktisi. LIO-SAM'in deskew ettigi bulut
+    # ya da pointcloud_to_laserscan'in /scan'i DEGIL - bu yuzden sadece
+    # rslidar_sdk calisiyor olsa bile (LIO-SAM/Nav2 kapali/cokmus olsa bile)
+    # bu katman calisir.
+    cloud_topic: /rslidar_points
+
+    # Arac geometrisi (auto_avoidance.yaml ile ayni - arac genisligi 1.22 m).
+    front_x_m: 0.44
+    half_width_m: 0.61
+    horizon_m: 2.0
+    padding_m: 0.05
+
+    # Yukseklik bandi (lidar cercevesinde, z ekseni) - zemin/tavan
+    # yansimalarini eler. pointcloud_to_laserscan ile ayni varsayilan.
+    min_height_m: -0.4
+    max_height_m: 0.3
+
+    # lidar -> arac govdesi sabit donusum. TF KULLANILMIYOR (kasitli): bu
+    # katman TF agaci ayakta olmasa/LIO-SAM/Nav2 coksun bile calismali.
+    scan_to_base_x: 0.124
+    scan_to_base_y: 0.0
+    scan_to_base_yaw: 0.0
+
+    trigger_confirm_s: 0.15
+    release_margin_m: 0.3
+    release_hold_s: 0.5
+    scan_timeout_s: 0.5
+    publish_rate_hz: 20.0

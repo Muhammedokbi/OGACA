@@ -61,8 +61,8 @@ events:
     checks:
       - "Detecting C compiler ABI info"
     directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Ec1JzD"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Ec1JzD"
+      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-7SjYEK"
+      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-7SjYEK"
     cmakeVariables:
       CMAKE_C_FLAGS: ""
       CMAKE_C_FLAGS_DEBUG: "-g"
@@ -71,13 +71,13 @@ events:
       variable: "CMAKE_C_ABI_COMPILED"
       cached: true
       stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Ec1JzD'
+        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-7SjYEK'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_6034d/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_6034d.dir/build.make CMakeFiles/cmTC_6034d.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Ec1JzD'
-        Building C object CMakeFiles/cmTC_6034d.dir/CMakeCCompilerABI.c.o
-        /usr/lib/ccache/gcc   -v -o CMakeFiles/cmTC_6034d.dir/CMakeCCompilerABI.c.o -c /usr/share/cmake-3.28/Modules/CMakeCCompilerABI.c
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_a9045/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_a9045.dir/build.make CMakeFiles/cmTC_a9045.dir/build
+        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-7SjYEK'
+        Building C object CMakeFiles/cmTC_a9045.dir/CMakeCCompilerABI.c.o
+        /usr/lib/ccache/gcc   -v -o CMakeFiles/cmTC_a9045.dir/CMakeCCompilerABI.c.o -c /usr/share/cmake-3.28/Modules/CMakeCCompilerABI.c
         Using built-in specs.
         COLLECT_GCC=/usr/bin/gcc
         OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa
@@ -111,9 +111,9 @@ events:
         COMPILER_PATH=/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../:/lib/:/usr/lib/
         COLLECT_GCC_OPTIONS='-fdiagnostics-color=always' '-v' '-c' '-o' 'CMakeFiles/cmTC_7962d.dir/CMakeCCompilerABI.c.o' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_7962d.dir/CMakeCCompilerABI.c.'
-        Linking C executable cmTC_6034d
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_6034d.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc  -v CMakeFiles/cmTC_6034d.dir/CMakeCCompilerABI.c.o -o cmTC_6034d 
+        Linking C executable cmTC_a9045
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_a9045.dir/link.txt --verbose=1
+        /usr/lib/ccache/gcc  -v CMakeFiles/cmTC_a9045.dir/CMakeCCompilerABI.c.o -o cmTC_a9045 
         Using built-in specs.
         COLLECT_GCC=/usr/bin/gcc
         COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper
@@ -126,10 +126,10 @@ events:
         gcc version 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 
         COMPILER_PATH=/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../:/lib/:/usr/lib/
-        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_6034d' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_6034d.'
-         /usr/libexec/gcc/x86_64-linux-gnu/13/collect2 -plugin /usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper -plugin-opt=-fresolution=/tmp/ccJkdzeH.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_6034d /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o -L/usr/lib/gcc/x86_64-linux-gnu/13 -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/13/../../.. CMakeFiles/cmTC_6034d.dir/CMakeCCompilerABI.c.o -lgcc --push-state --as-needed -lgcc_s --pop-state -lc -lgcc --push-state --as-needed -lgcc_s --pop-state /usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crtn.o
-        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_6034d' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_6034d.'
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Ec1JzD'
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_a9045' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_a9045.'
+         /usr/libexec/gcc/x86_64-linux-gnu/13/collect2 -plugin /usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper -plugin-opt=-fresolution=/tmp/ccpbVzLV.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_a9045 /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o -L/usr/lib/gcc/x86_64-linux-gnu/13 -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/13/../../.. CMakeFiles/cmTC_a9045.dir/CMakeCCompilerABI.c.o -lgcc --push-state --as-needed -lgcc_s --pop-state -lc -lgcc --push-state --as-needed -lgcc_s --pop-state /usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crtn.o
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_a9045' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_a9045.'
+        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-7SjYEK'
         
       exitCode: 0
   -
@@ -163,13 +163,13 @@ events:
     message: |
       Parsed C implicit link information:
         link line regex: [^( *|.*[/\\])(ld|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
-        ignore line: [Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Ec1JzD']
+        ignore line: [Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-7SjYEK']
         ignore line: []
-        ignore line: [Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_6034d/fast]
-        ignore line: [/usr/bin/gmake  -f CMakeFiles/cmTC_6034d.dir/build.make CMakeFiles/cmTC_6034d.dir/build]
-        ignore line: [gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Ec1JzD']
-        ignore line: [Building C object CMakeFiles/cmTC_6034d.dir/CMakeCCompilerABI.c.o]
-        ignore line: [/usr/lib/ccache/gcc   -v -o CMakeFiles/cmTC_6034d.dir/CMakeCCompilerABI.c.o -c /usr/share/cmake-3.28/Modules/CMakeCCompilerABI.c]
+        ignore line: [Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_a9045/fast]
+        ignore line: [/usr/bin/gmake  -f CMakeFiles/cmTC_a9045.dir/build.make CMakeFiles/cmTC_a9045.dir/build]
+        ignore line: [gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-7SjYEK']
+        ignore line: [Building C object CMakeFiles/cmTC_a9045.dir/CMakeCCompilerABI.c.o]
+        ignore line: [/usr/lib/ccache/gcc   -v -o CMakeFiles/cmTC_a9045.dir/CMakeCCompilerABI.c.o -c /usr/share/cmake-3.28/Modules/CMakeCCompilerABI.c]
         ignore line: [Using built-in specs.]
         ignore line: [COLLECT_GCC=/usr/bin/gcc]
         ignore line: [OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa]
@@ -203,9 +203,9 @@ events:
         ignore line: [COMPILER_PATH=/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/]
         ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../:/lib/:/usr/lib/]
         ignore line: [COLLECT_GCC_OPTIONS='-fdiagnostics-color=always' '-v' '-c' '-o' 'CMakeFiles/cmTC_7962d.dir/CMakeCCompilerABI.c.o' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_7962d.dir/CMakeCCompilerABI.c.']
-        ignore line: [Linking C executable cmTC_6034d]
-        ignore line: [/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_6034d.dir/link.txt --verbose=1]
-        ignore line: [/usr/lib/ccache/gcc  -v CMakeFiles/cmTC_6034d.dir/CMakeCCompilerABI.c.o -o cmTC_6034d ]
+        ignore line: [Linking C executable cmTC_a9045]
+        ignore line: [/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_a9045.dir/link.txt --verbose=1]
+        ignore line: [/usr/lib/ccache/gcc  -v CMakeFiles/cmTC_a9045.dir/CMakeCCompilerABI.c.o -o cmTC_a9045 ]
         ignore line: [Using built-in specs.]
         ignore line: [COLLECT_GCC=/usr/bin/gcc]
         ignore line: [COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper]
@@ -218,13 +218,13 @@ events:
         ignore line: [gcc version 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1) ]
         ignore line: [COMPILER_PATH=/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/]
         ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../:/lib/:/usr/lib/]
-        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_6034d' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_6034d.']
-        link line: [ /usr/libexec/gcc/x86_64-linux-gnu/13/collect2 -plugin /usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper -plugin-opt=-fresolution=/tmp/ccJkdzeH.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_6034d /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o -L/usr/lib/gcc/x86_64-linux-gnu/13 -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/13/../../.. CMakeFiles/cmTC_6034d.dir/CMakeCCompilerABI.c.o -lgcc --push-state --as-needed -lgcc_s --pop-state -lc -lgcc --push-state --as-needed -lgcc_s --pop-state /usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crtn.o]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_a9045' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_a9045.']
+        link line: [ /usr/libexec/gcc/x86_64-linux-gnu/13/collect2 -plugin /usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper -plugin-opt=-fresolution=/tmp/ccpbVzLV.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_a9045 /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o -L/usr/lib/gcc/x86_64-linux-gnu/13 -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/13/../../.. CMakeFiles/cmTC_a9045.dir/CMakeCCompilerABI.c.o -lgcc --push-state --as-needed -lgcc_s --pop-state -lc -lgcc --push-state --as-needed -lgcc_s --pop-state /usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crtn.o]
           arg [/usr/libexec/gcc/x86_64-linux-gnu/13/collect2] ==> ignore
           arg [-plugin] ==> ignore
           arg [/usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so] ==> ignore
           arg [-plugin-opt=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper] ==> ignore
-          arg [-plugin-opt=-fresolution=/tmp/ccJkdzeH.res] ==> ignore
+          arg [-plugin-opt=-fresolution=/tmp/ccpbVzLV.res] ==> ignore
           arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
           arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
           arg [-plugin-opt=-pass-through=-lc] ==> ignore
@@ -242,7 +242,7 @@ events:
           arg [-znow] ==> ignore
           arg [-zrelro] ==> ignore
           arg [-o] ==> ignore
-          arg [cmTC_6034d] ==> ignore
+          arg [cmTC_a9045] ==> ignore
           arg [/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o] ==> obj [/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o]
           arg [/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o] ==> obj [/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o]
           arg [/usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o] ==> obj [/usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o]
@@ -254,7 +254,7 @@ events:
           arg [-L/usr/lib/x86_64-linux-gnu] ==> dir [/usr/lib/x86_64-linux-gnu]
           arg [-L/usr/lib/../lib] ==> dir [/usr/lib/../lib]
           arg [-L/usr/lib/gcc/x86_64-linux-gnu/13/../../..] ==> dir [/usr/lib/gcc/x86_64-linux-gnu/13/../../..]
-          arg [CMakeFiles/cmTC_6034d.dir/CMakeCCompilerABI.c.o] ==> ignore
+          arg [CMakeFiles/cmTC_a9045.dir/CMakeCCompilerABI.c.o] ==> ignore
           arg [-lgcc] ==> lib [gcc]
           arg [--push-state] ==> ignore
           arg [--as-needed] ==> ignore
@@ -294,8 +294,8 @@ events:
     checks:
       - "Detecting CXX compiler ABI info"
     directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-66I70w"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-66I70w"
+      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-vCTvN0"
+      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-vCTvN0"
     cmakeVariables:
       CMAKE_CXX_FLAGS: ""
       CMAKE_CXX_FLAGS_DEBUG: "-g"
@@ -304,13 +304,13 @@ events:
       variable: "CMAKE_CXX_ABI_COMPILED"
       cached: true
       stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-66I70w'
+        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-vCTvN0'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_13b18/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_13b18.dir/build.make CMakeFiles/cmTC_13b18.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-66I70w'
-        Building CXX object CMakeFiles/cmTC_13b18.dir/CMakeCXXCompilerABI.cpp.o
-        /usr/lib/ccache/g++   -v -o CMakeFiles/cmTC_13b18.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake-3.28/Modules/CMakeCXXCompilerABI.cpp
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_1c9b4/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_1c9b4.dir/build.make CMakeFiles/cmTC_1c9b4.dir/build
+        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-vCTvN0'
+        Building CXX object CMakeFiles/cmTC_1c9b4.dir/CMakeCXXCompilerABI.cpp.o
+        /usr/lib/ccache/g++   -v -o CMakeFiles/cmTC_1c9b4.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake-3.28/Modules/CMakeCXXCompilerABI.cpp
         Using built-in specs.
         COLLECT_GCC=/usr/bin/g++
         OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa
@@ -348,9 +348,9 @@ events:
         COMPILER_PATH=/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../:/lib/:/usr/lib/
         COLLECT_GCC_OPTIONS='-fdiagnostics-color=always' '-v' '-c' '-o' 'CMakeFiles/cmTC_07b0c.dir/CMakeCXXCompilerABI.cpp.o' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_07b0c.dir/CMakeCXXCompilerABI.cpp.'
-        Linking CXX executable cmTC_13b18
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_13b18.dir/link.txt --verbose=1
-        /usr/lib/ccache/g++  -v CMakeFiles/cmTC_13b18.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_13b18 
+        Linking CXX executable cmTC_1c9b4
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_1c9b4.dir/link.txt --verbose=1
+        /usr/lib/ccache/g++  -v CMakeFiles/cmTC_1c9b4.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_1c9b4 
         Using built-in specs.
         COLLECT_GCC=/usr/bin/g++
         COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper
@@ -363,10 +363,10 @@ events:
         gcc version 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 
         COMPILER_PATH=/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../:/lib/:/usr/lib/
-        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_13b18' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_13b18.'
-         /usr/libexec/gcc/x86_64-linux-gnu/13/collect2 -plugin /usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper -plugin-opt=-fresolution=/tmp/ccJQsE1G.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_13b18 /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o -L/usr/lib/gcc/x86_64-linux-gnu/13 -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/13/../../.. CMakeFiles/cmTC_13b18.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crtn.o
-        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_13b18' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_13b18.'
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-66I70w'
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_1c9b4' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_1c9b4.'
+         /usr/libexec/gcc/x86_64-linux-gnu/13/collect2 -plugin /usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper -plugin-opt=-fresolution=/tmp/ccwrHJGe.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_1c9b4 /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o -L/usr/lib/gcc/x86_64-linux-gnu/13 -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/13/../../.. CMakeFiles/cmTC_1c9b4.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crtn.o
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_1c9b4' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_1c9b4.'
+        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-vCTvN0'
         
       exitCode: 0
   -
@@ -406,13 +406,13 @@ events:
     message: |
       Parsed CXX implicit link information:
         link line regex: [^( *|.*[/\\])(ld|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
-        ignore line: [Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-66I70w']
+        ignore line: [Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-vCTvN0']
         ignore line: []
-        ignore line: [Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_13b18/fast]
-        ignore line: [/usr/bin/gmake  -f CMakeFiles/cmTC_13b18.dir/build.make CMakeFiles/cmTC_13b18.dir/build]
-        ignore line: [gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-66I70w']
-        ignore line: [Building CXX object CMakeFiles/cmTC_13b18.dir/CMakeCXXCompilerABI.cpp.o]
-        ignore line: [/usr/lib/ccache/g++   -v -o CMakeFiles/cmTC_13b18.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake-3.28/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_1c9b4/fast]
+        ignore line: [/usr/bin/gmake  -f CMakeFiles/cmTC_1c9b4.dir/build.make CMakeFiles/cmTC_1c9b4.dir/build]
+        ignore line: [gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-vCTvN0']
+        ignore line: [Building CXX object CMakeFiles/cmTC_1c9b4.dir/CMakeCXXCompilerABI.cpp.o]
+        ignore line: [/usr/lib/ccache/g++   -v -o CMakeFiles/cmTC_1c9b4.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake-3.28/Modules/CMakeCXXCompilerABI.cpp]
         ignore line: [Using built-in specs.]
         ignore line: [COLLECT_GCC=/usr/bin/g++]
         ignore line: [OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa]
@@ -450,9 +450,9 @@ events:
         ignore line: [COMPILER_PATH=/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/]
         ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../:/lib/:/usr/lib/]
         ignore line: [COLLECT_GCC_OPTIONS='-fdiagnostics-color=always' '-v' '-c' '-o' 'CMakeFiles/cmTC_07b0c.dir/CMakeCXXCompilerABI.cpp.o' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_07b0c.dir/CMakeCXXCompilerABI.cpp.']
-        ignore line: [Linking CXX executable cmTC_13b18]
-        ignore line: [/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_13b18.dir/link.txt --verbose=1]
-        ignore line: [/usr/lib/ccache/g++  -v CMakeFiles/cmTC_13b18.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_13b18 ]
+        ignore line: [Linking CXX executable cmTC_1c9b4]
+        ignore line: [/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_1c9b4.dir/link.txt --verbose=1]
+        ignore line: [/usr/lib/ccache/g++  -v CMakeFiles/cmTC_1c9b4.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_1c9b4 ]
         ignore line: [Using built-in specs.]
         ignore line: [COLLECT_GCC=/usr/bin/g++]
         ignore line: [COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper]
@@ -465,13 +465,13 @@ events:
         ignore line: [gcc version 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1) ]
         ignore line: [COMPILER_PATH=/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/]
         ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../:/lib/:/usr/lib/]
-        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_13b18' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_13b18.']
-        link line: [ /usr/libexec/gcc/x86_64-linux-gnu/13/collect2 -plugin /usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper -plugin-opt=-fresolution=/tmp/ccJQsE1G.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_13b18 /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o -L/usr/lib/gcc/x86_64-linux-gnu/13 -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/13/../../.. CMakeFiles/cmTC_13b18.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crtn.o]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_1c9b4' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_1c9b4.']
+        link line: [ /usr/libexec/gcc/x86_64-linux-gnu/13/collect2 -plugin /usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper -plugin-opt=-fresolution=/tmp/ccwrHJGe.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_1c9b4 /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o -L/usr/lib/gcc/x86_64-linux-gnu/13 -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/13/../../.. CMakeFiles/cmTC_1c9b4.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crtn.o]
           arg [/usr/libexec/gcc/x86_64-linux-gnu/13/collect2] ==> ignore
           arg [-plugin] ==> ignore
           arg [/usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so] ==> ignore
           arg [-plugin-opt=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper] ==> ignore
-          arg [-plugin-opt=-fresolution=/tmp/ccJQsE1G.res] ==> ignore
+          arg [-plugin-opt=-fresolution=/tmp/ccwrHJGe.res] ==> ignore
           arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
           arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
           arg [-plugin-opt=-pass-through=-lc] ==> ignore
@@ -489,7 +489,7 @@ events:
           arg [-znow] ==> ignore
           arg [-zrelro] ==> ignore
           arg [-o] ==> ignore
-          arg [cmTC_13b18] ==> ignore
+          arg [cmTC_1c9b4] ==> ignore
           arg [/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o] ==> obj [/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o]
           arg [/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o] ==> obj [/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o]
           arg [/usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o] ==> obj [/usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o]
@@ -501,7 +501,7 @@ events:
           arg [-L/usr/lib/x86_64-linux-gnu] ==> dir [/usr/lib/x86_64-linux-gnu]
           arg [-L/usr/lib/../lib] ==> dir [/usr/lib/../lib]
           arg [-L/usr/lib/gcc/x86_64-linux-gnu/13/../../..] ==> dir [/usr/lib/gcc/x86_64-linux-gnu/13/../../..]
-          arg [CMakeFiles/cmTC_13b18.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
+          arg [CMakeFiles/cmTC_1c9b4.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
           arg [-lstdc++] ==> lib [stdc++]
           arg [-lm] ==> lib [m]
           arg [-lgcc_s] ==> lib [gcc_s]
@@ -552,11 +552,11 @@ events:
       stdout: |
         Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeTmp'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_48d70/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_48d70.dir/build.make CMakeFiles/cmTC_48d70.dir/build
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_afc2e/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_afc2e.dir/build.make CMakeFiles/cmTC_afc2e.dir/build
         gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeTmp'
-        Building C object CMakeFiles/cmTC_48d70.dir/OpenMPTryFlag.c.o
-        /usr/lib/ccache/gcc   -fopenmp -v -o CMakeFiles/cmTC_48d70.dir/OpenMPTryFlag.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/FindOpenMP/OpenMPTryFlag.c
+        Building C object CMakeFiles/cmTC_afc2e.dir/OpenMPTryFlag.c.o
+        /usr/lib/ccache/gcc   -fopenmp -v -o CMakeFiles/cmTC_afc2e.dir/OpenMPTryFlag.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/FindOpenMP/OpenMPTryFlag.c
         Using built-in specs.
         COLLECT_GCC=/usr/bin/gcc
         OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa
@@ -590,9 +590,9 @@ events:
         COMPILER_PATH=/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../:/lib/:/usr/lib/
         COLLECT_GCC_OPTIONS='-fdiagnostics-color=always' '-fopenmp' '-v' '-c' '-o' 'CMakeFiles/cmTC_33e1b.dir/OpenMPTryFlag.c.o' '-mtune=generic' '-march=x86-64' '-pthread' '-dumpdir' 'CMakeFiles/cmTC_33e1b.dir/OpenMPTryFlag.c.'
-        Linking C executable cmTC_48d70
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_48d70.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc  -fopenmp -v CMakeFiles/cmTC_48d70.dir/OpenMPTryFlag.c.o -o cmTC_48d70  -v 
+        Linking C executable cmTC_afc2e
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_afc2e.dir/link.txt --verbose=1
+        /usr/lib/ccache/gcc  -fopenmp -v CMakeFiles/cmTC_afc2e.dir/OpenMPTryFlag.c.o -o cmTC_afc2e  -v 
         Using built-in specs.
         COLLECT_GCC=/usr/bin/gcc
         COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper
@@ -606,9 +606,9 @@ events:
         COMPILER_PATH=/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../:/lib/:/usr/lib/
         Reading specs from /usr/lib/gcc/x86_64-linux-gnu/13/libgomp.spec
-        COLLECT_GCC_OPTIONS='-fopenmp' '-v' '-o' 'cmTC_48d70' '-v' '-mtune=generic' '-march=x86-64' '-pthread' '-dumpdir' 'cmTC_48d70.'
-         /usr/libexec/gcc/x86_64-linux-gnu/13/collect2 -plugin /usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper -plugin-opt=-fresolution=/tmp/cclYhcD2.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lpthread -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_48d70 /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o /usr/lib/gcc/x86_64-linux-gnu/13/crtoffloadbegin.o -L/usr/lib/gcc/x86_64-linux-gnu/13 -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/13/../../.. CMakeFiles/cmTC_48d70.dir/OpenMPTryFlag.c.o -lgomp -lgcc --push-state --as-needed -lgcc_s --pop-state -lpthread -lc -lgcc --push-state --as-needed -lgcc_s --pop-state /usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crtn.o /usr/lib/gcc/x86_64-linux-gnu/13/crtoffloadend.o
-        COLLECT_GCC_OPTIONS='-fopenmp' '-v' '-o' 'cmTC_48d70' '-v' '-mtune=generic' '-march=x86-64' '-pthread' '-dumpdir' 'cmTC_48d70.'
+        COLLECT_GCC_OPTIONS='-fopenmp' '-v' '-o' 'cmTC_afc2e' '-v' '-mtune=generic' '-march=x86-64' '-pthread' '-dumpdir' 'cmTC_afc2e.'
+         /usr/libexec/gcc/x86_64-linux-gnu/13/collect2 -plugin /usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper -plugin-opt=-fresolution=/tmp/ccpoupTx.res -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lpthread -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lgcc_s --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_afc2e /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o /usr/lib/gcc/x86_64-linux-gnu/13/crtoffloadbegin.o -L/usr/lib/gcc/x86_64-linux-gnu/13 -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/13/../../.. CMakeFiles/cmTC_afc2e.dir/OpenMPTryFlag.c.o -lgomp -lgcc --push-state --as-needed -lgcc_s --pop-state -lpthread -lc -lgcc --push-state --as-needed -lgcc_s --pop-state /usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crtn.o /usr/lib/gcc/x86_64-linux-gnu/13/crtoffloadend.o
+        COLLECT_GCC_OPTIONS='-fopenmp' '-v' '-o' 'cmTC_afc2e' '-v' '-mtune=generic' '-march=x86-64' '-pthread' '-dumpdir' 'cmTC_afc2e.'
         gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeTmp'
         
       exitCode: 0
@@ -636,11 +636,11 @@ events:
       stdout: |
         Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeTmp'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_83758/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_83758.dir/build.make CMakeFiles/cmTC_83758.dir/build
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_4c60d/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_4c60d.dir/build.make CMakeFiles/cmTC_4c60d.dir/build
         gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeTmp'
-        Building CXX object CMakeFiles/cmTC_83758.dir/OpenMPTryFlag.cpp.o
-        /usr/lib/ccache/g++   -fopenmp -v -std=gnu++17 -o CMakeFiles/cmTC_83758.dir/OpenMPTryFlag.cpp.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/FindOpenMP/OpenMPTryFlag.cpp
+        Building CXX object CMakeFiles/cmTC_4c60d.dir/OpenMPTryFlag.cpp.o
+        /usr/lib/ccache/g++   -fopenmp -v -std=gnu++17 -o CMakeFiles/cmTC_4c60d.dir/OpenMPTryFlag.cpp.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/FindOpenMP/OpenMPTryFlag.cpp
         Using built-in specs.
         COLLECT_GCC=/usr/bin/g++
         OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa
@@ -678,9 +678,9 @@ events:
         COMPILER_PATH=/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../:/lib/:/usr/lib/
         COLLECT_GCC_OPTIONS='-fdiagnostics-color=always' '-fopenmp' '-std=gnu++17' '-v' '-c' '-o' 'CMakeFiles/cmTC_937e8.dir/OpenMPTryFlag.cpp.o' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-pthread' '-dumpdir' 'CMakeFiles/cmTC_937e8.dir/OpenMPTryFlag.cpp.'
-        Linking CXX executable cmTC_83758
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_83758.dir/link.txt --verbose=1
-        /usr/lib/ccache/g++  -fopenmp -v CMakeFiles/cmTC_83758.dir/OpenMPTryFlag.cpp.o -o cmTC_83758  -v 
+        Linking CXX executable cmTC_4c60d
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_4c60d.dir/link.txt --verbose=1
+        /usr/lib/ccache/g++  -fopenmp -v CMakeFiles/cmTC_4c60d.dir/OpenMPTryFlag.cpp.o -o cmTC_4c60d  -v 
         Using built-in specs.
         COLLECT_GCC=/usr/bin/g++
         COLLECT_LTO_WRAPPER=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper
@@ -694,9 +694,9 @@ events:
         COMPILER_PATH=/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/13/:/usr/libexec/gcc/x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/
         LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/13/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib/:/lib/x86_64-linux-gnu/:/lib/../lib/:/usr/lib/x86_64-linux-gnu/:/usr/lib/../lib/:/usr/lib/gcc/x86_64-linux-gnu/13/../../../:/lib/:/usr/lib/
         Reading specs from /usr/lib/gcc/x86_64-linux-gnu/13/libgomp.spec
-        COLLECT_GCC_OPTIONS='-fopenmp' '-v' '-o' 'cmTC_83758' '-v' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-pthread' '-dumpdir' 'cmTC_83758.'
-         /usr/libexec/gcc/x86_64-linux-gnu/13/collect2 -plugin /usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper -plugin-opt=-fresolution=/tmp/ccwpDdqu.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lpthread -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_83758 /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o /usr/lib/gcc/x86_64-linux-gnu/13/crtoffloadbegin.o -L/usr/lib/gcc/x86_64-linux-gnu/13 -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/13/../../.. CMakeFiles/cmTC_83758.dir/OpenMPTryFlag.cpp.o -lstdc++ -lm -lgomp -lgcc_s -lgcc -lpthread -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crtn.o /usr/lib/gcc/x86_64-linux-gnu/13/crtoffloadend.o
-        COLLECT_GCC_OPTIONS='-fopenmp' '-v' '-o' 'cmTC_83758' '-v' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-pthread' '-dumpdir' 'cmTC_83758.'
+        COLLECT_GCC_OPTIONS='-fopenmp' '-v' '-o' 'cmTC_4c60d' '-v' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-pthread' '-dumpdir' 'cmTC_4c60d.'
+         /usr/libexec/gcc/x86_64-linux-gnu/13/collect2 -plugin /usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so -plugin-opt=/usr/libexec/gcc/x86_64-linux-gnu/13/lto-wrapper -plugin-opt=-fresolution=/tmp/ccl166vy.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lpthread -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr -m elf_x86_64 --hash-style=gnu --as-needed -dynamic-linker /lib64/ld-linux-x86-64.so.2 -pie -z now -z relro -o cmTC_4c60d /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crti.o /usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o /usr/lib/gcc/x86_64-linux-gnu/13/crtoffloadbegin.o -L/usr/lib/gcc/x86_64-linux-gnu/13 -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu -L/usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib -L/lib/x86_64-linux-gnu -L/lib/../lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/../lib -L/usr/lib/gcc/x86_64-linux-gnu/13/../../.. CMakeFiles/cmTC_4c60d.dir/OpenMPTryFlag.cpp.o -lstdc++ -lm -lgomp -lgcc_s -lgcc -lpthread -lc -lgcc_s -lgcc /usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crtn.o /usr/lib/gcc/x86_64-linux-gnu/13/crtoffloadend.o
+        COLLECT_GCC_OPTIONS='-fopenmp' '-v' '-o' 'cmTC_4c60d' '-v' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-pthread' '-dumpdir' 'cmTC_4c60d.'
         gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeTmp'
         
       exitCode: 0
@@ -724,14 +724,14 @@ events:
       stdout: |
         Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeTmp'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_033d7/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_033d7.dir/build.make CMakeFiles/cmTC_033d7.dir/build
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_b56bf/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_b56bf.dir/build.make CMakeFiles/cmTC_b56bf.dir/build
         gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeTmp'
-        Building CXX object CMakeFiles/cmTC_033d7.dir/OpenMPCheckVersion.cpp.o
-        /usr/lib/ccache/g++   -fopenmp -std=gnu++17 -o CMakeFiles/cmTC_033d7.dir/OpenMPCheckVersion.cpp.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/FindOpenMP/OpenMPCheckVersion.cpp
-        Linking CXX executable cmTC_033d7
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_033d7.dir/link.txt --verbose=1
-        /usr/lib/ccache/g++  -fopenmp CMakeFiles/cmTC_033d7.dir/OpenMPCheckVersion.cpp.o -o cmTC_033d7 
+        Building CXX object CMakeFiles/cmTC_b56bf.dir/OpenMPCheckVersion.cpp.o
+        /usr/lib/ccache/g++   -fopenmp -std=gnu++17 -o CMakeFiles/cmTC_b56bf.dir/OpenMPCheckVersion.cpp.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/FindOpenMP/OpenMPCheckVersion.cpp
+        Linking CXX executable cmTC_b56bf
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_b56bf.dir/link.txt --verbose=1
+        /usr/lib/ccache/g++  -fopenmp CMakeFiles/cmTC_b56bf.dir/OpenMPCheckVersion.cpp.o -o cmTC_b56bf 
         gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeTmp'
         
       exitCode: 0
@@ -751,8 +751,8 @@ events:
       - "/opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)"
       - "CMakeLists.txt:27 (find_package)"
     directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-f6QwD9"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-f6QwD9"
+      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-WVRzpV"
+      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-WVRzpV"
     cmakeVariables:
       CMAKE_C_FLAGS: ""
       CMAKE_C_FLAGS_DEBUG: "-g"
@@ -762,17 +762,17 @@ events:
       variable: "CMAKE_HAVE_LIBC_PTHREAD"
       cached: true
       stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-f6QwD9'
+        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-WVRzpV'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_013c6/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_013c6.dir/build.make CMakeFiles/cmTC_013c6.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-f6QwD9'
-        Building C object CMakeFiles/cmTC_013c6.dir/src.c.o
-        /usr/lib/ccache/gcc -DCMAKE_HAVE_LIBC_PTHREAD   -o CMakeFiles/cmTC_013c6.dir/src.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-f6QwD9/src.c
-        Linking C executable cmTC_013c6
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_013c6.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc CMakeFiles/cmTC_013c6.dir/src.c.o -o cmTC_013c6 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-f6QwD9'
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_e791d/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_e791d.dir/build.make CMakeFiles/cmTC_e791d.dir/build
+        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-WVRzpV'
+        Building C object CMakeFiles/cmTC_e791d.dir/src.c.o
+        /usr/lib/ccache/gcc -DCMAKE_HAVE_LIBC_PTHREAD   -o CMakeFiles/cmTC_e791d.dir/src.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-WVRzpV/src.c
+        Linking C executable cmTC_e791d
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_e791d.dir/link.txt --verbose=1
+        /usr/lib/ccache/gcc CMakeFiles/cmTC_e791d.dir/src.c.o -o cmTC_e791d 
+        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-WVRzpV'
         
       exitCode: 0
   -
@@ -791,8 +791,8 @@ events:
       - "CMakeLists.txt:27 (find_package)"
     description: "The MPI test test_mpi for C in mode normal"
     directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-EFeeNg"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-EFeeNg"
+      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Amdnnz"
+      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Amdnnz"
     cmakeVariables:
       CMAKE_C_FLAGS: ""
       CMAKE_C_FLAGS_DEBUG: "-g"
@@ -802,17 +802,17 @@ events:
       variable: "MPI_RESULT_C_test_mpi_normal"
       cached: true
       stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-EFeeNg'
+        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Amdnnz'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_9a4df/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_9a4df.dir/build.make CMakeFiles/cmTC_9a4df.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-EFeeNg'
-        Building C object CMakeFiles/cmTC_9a4df.dir/test_mpi.c.o
-        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_9a4df.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-EFeeNg/test_mpi.c
-        Linking C executable cmTC_9a4df
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_9a4df.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_9a4df.dir/test_mpi.c.o -o cmTC_9a4df  /usr/lib/x86_64-linux-gnu/libmpi.so 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-EFeeNg'
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_a56d7/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_a56d7.dir/build.make CMakeFiles/cmTC_a56d7.dir/build
+        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Amdnnz'
+        Building C object CMakeFiles/cmTC_a56d7.dir/test_mpi.c.o
+        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_a56d7.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Amdnnz/test_mpi.c
+        Linking C executable cmTC_a56d7
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_a56d7.dir/link.txt --verbose=1
+        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_a56d7.dir/test_mpi.c.o -o cmTC_a56d7  /usr/lib/x86_64-linux-gnu/libmpi.so 
+        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Amdnnz'
         
       exitCode: 0
   -
@@ -829,8 +829,8 @@ events:
       - "/opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)"
       - "CMakeLists.txt:27 (find_package)"
     directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-oeqc4R"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-oeqc4R"
+      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-rs2Vng"
+      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-rs2Vng"
     cmakeVariables:
       CMAKE_C_FLAGS: ""
       CMAKE_C_FLAGS_DEBUG: "-g"
@@ -840,17 +840,17 @@ events:
       variable: "X11_LIB_X11_SOLO"
       cached: true
       stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-oeqc4R'
+        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-rs2Vng'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_7ff46/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_7ff46.dir/build.make CMakeFiles/cmTC_7ff46.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-oeqc4R'
-        Building C object CMakeFiles/cmTC_7ff46.dir/CheckFunctionExists.c.o
-        /usr/lib/ccache/gcc   -DCHECK_FUNCTION_EXISTS=XOpenDisplay -o CMakeFiles/cmTC_7ff46.dir/CheckFunctionExists.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-oeqc4R/CheckFunctionExists.c
-        Linking C executable cmTC_7ff46
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7ff46.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc  -DCHECK_FUNCTION_EXISTS=XOpenDisplay CMakeFiles/cmTC_7ff46.dir/CheckFunctionExists.c.o -o cmTC_7ff46  /usr/lib/x86_64-linux-gnu/libX11.so /usr/lib/x86_64-linux-gnu/libXext.so 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-oeqc4R'
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_1189e/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_1189e.dir/build.make CMakeFiles/cmTC_1189e.dir/build
+        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-rs2Vng'
+        Building C object CMakeFiles/cmTC_1189e.dir/CheckFunctionExists.c.o
+        /usr/lib/ccache/gcc   -DCHECK_FUNCTION_EXISTS=XOpenDisplay -o CMakeFiles/cmTC_1189e.dir/CheckFunctionExists.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-rs2Vng/CheckFunctionExists.c
+        Linking C executable cmTC_1189e
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_1189e.dir/link.txt --verbose=1
+        /usr/lib/ccache/gcc  -DCHECK_FUNCTION_EXISTS=XOpenDisplay CMakeFiles/cmTC_1189e.dir/CheckFunctionExists.c.o -o cmTC_1189e  /usr/lib/x86_64-linux-gnu/libX11.so /usr/lib/x86_64-linux-gnu/libXext.so 
+        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-rs2Vng'
         
       exitCode: 0
   -
@@ -867,8 +867,8 @@ events:
       - "/opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)"
       - "CMakeLists.txt:27 (find_package)"
     directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-8WKKvp"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-8WKKvp"
+      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-ZMiUiw"
+      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-ZMiUiw"
     cmakeVariables:
       CMAKE_C_FLAGS: ""
       CMAKE_C_FLAGS_DEBUG: "-g"
@@ -878,17 +878,17 @@ events:
       variable: "CMAKE_HAVE_GETHOSTBYNAME"
       cached: true
       stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-8WKKvp'
+        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-ZMiUiw'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_ba343/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_ba343.dir/build.make CMakeFiles/cmTC_ba343.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-8WKKvp'
-        Building C object CMakeFiles/cmTC_ba343.dir/CheckFunctionExists.c.o
-        /usr/lib/ccache/gcc   -DCHECK_FUNCTION_EXISTS=gethostbyname -o CMakeFiles/cmTC_ba343.dir/CheckFunctionExists.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-8WKKvp/CheckFunctionExists.c
-        Linking C executable cmTC_ba343
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_ba343.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc  -DCHECK_FUNCTION_EXISTS=gethostbyname CMakeFiles/cmTC_ba343.dir/CheckFunctionExists.c.o -o cmTC_ba343 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-8WKKvp'
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_98313/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_98313.dir/build.make CMakeFiles/cmTC_98313.dir/build
+        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-ZMiUiw'
+        Building C object CMakeFiles/cmTC_98313.dir/CheckFunctionExists.c.o
+        /usr/lib/ccache/gcc   -DCHECK_FUNCTION_EXISTS=gethostbyname -o CMakeFiles/cmTC_98313.dir/CheckFunctionExists.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-ZMiUiw/CheckFunctionExists.c
+        Linking C executable cmTC_98313
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_98313.dir/link.txt --verbose=1
+        /usr/lib/ccache/gcc  -DCHECK_FUNCTION_EXISTS=gethostbyname CMakeFiles/cmTC_98313.dir/CheckFunctionExists.c.o -o cmTC_98313 
+        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-ZMiUiw'
         
       exitCode: 0
   -
@@ -905,8 +905,8 @@ events:
       - "/opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)"
       - "CMakeLists.txt:27 (find_package)"
     directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-1OvHuR"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-1OvHuR"
+      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-TPo5zv"
+      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-TPo5zv"
     cmakeVariables:
       CMAKE_C_FLAGS: ""
       CMAKE_C_FLAGS_DEBUG: "-g"
@@ -916,17 +916,17 @@ events:
       variable: "CMAKE_HAVE_CONNECT"
       cached: true
       stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-1OvHuR'
+        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-TPo5zv'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_6c30b/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_6c30b.dir/build.make CMakeFiles/cmTC_6c30b.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-1OvHuR'
-        Building C object CMakeFiles/cmTC_6c30b.dir/CheckFunctionExists.c.o
-        /usr/lib/ccache/gcc   -DCHECK_FUNCTION_EXISTS=connect -o CMakeFiles/cmTC_6c30b.dir/CheckFunctionExists.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-1OvHuR/CheckFunctionExists.c
-        Linking C executable cmTC_6c30b
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_6c30b.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc  -DCHECK_FUNCTION_EXISTS=connect CMakeFiles/cmTC_6c30b.dir/CheckFunctionExists.c.o -o cmTC_6c30b 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-1OvHuR'
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_8a16a/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_8a16a.dir/build.make CMakeFiles/cmTC_8a16a.dir/build
+        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-TPo5zv'
+        Building C object CMakeFiles/cmTC_8a16a.dir/CheckFunctionExists.c.o
+        /usr/lib/ccache/gcc   -DCHECK_FUNCTION_EXISTS=connect -o CMakeFiles/cmTC_8a16a.dir/CheckFunctionExists.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-TPo5zv/CheckFunctionExists.c
+        Linking C executable cmTC_8a16a
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_8a16a.dir/link.txt --verbose=1
+        /usr/lib/ccache/gcc  -DCHECK_FUNCTION_EXISTS=connect CMakeFiles/cmTC_8a16a.dir/CheckFunctionExists.c.o -o cmTC_8a16a 
+        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-TPo5zv'
         
       exitCode: 0
   -
@@ -943,8 +943,8 @@ events:
       - "/opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)"
       - "CMakeLists.txt:27 (find_package)"
     directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-oVlvgd"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-oVlvgd"
+      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-TXNPHp"
+      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-TXNPHp"
     cmakeVariables:
       CMAKE_C_FLAGS: ""
       CMAKE_C_FLAGS_DEBUG: "-g"
@@ -954,17 +954,17 @@ events:
       variable: "CMAKE_HAVE_REMOVE"
       cached: true
       stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-oVlvgd'
+        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-TXNPHp'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_ecdba/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_ecdba.dir/build.make CMakeFiles/cmTC_ecdba.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-oVlvgd'
-        Building C object CMakeFiles/cmTC_ecdba.dir/CheckFunctionExists.c.o
-        /usr/lib/ccache/gcc   -DCHECK_FUNCTION_EXISTS=remove -o CMakeFiles/cmTC_ecdba.dir/CheckFunctionExists.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-oVlvgd/CheckFunctionExists.c
-        Linking C executable cmTC_ecdba
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_ecdba.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc  -DCHECK_FUNCTION_EXISTS=remove CMakeFiles/cmTC_ecdba.dir/CheckFunctionExists.c.o -o cmTC_ecdba 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-oVlvgd'
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_03abf/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_03abf.dir/build.make CMakeFiles/cmTC_03abf.dir/build
+        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-TXNPHp'
+        Building C object CMakeFiles/cmTC_03abf.dir/CheckFunctionExists.c.o
+        /usr/lib/ccache/gcc   -DCHECK_FUNCTION_EXISTS=remove -o CMakeFiles/cmTC_03abf.dir/CheckFunctionExists.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-TXNPHp/CheckFunctionExists.c
+        Linking C executable cmTC_03abf
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_03abf.dir/link.txt --verbose=1
+        /usr/lib/ccache/gcc  -DCHECK_FUNCTION_EXISTS=remove CMakeFiles/cmTC_03abf.dir/CheckFunctionExists.c.o -o cmTC_03abf 
+        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-TXNPHp'
         
       exitCode: 0
   -
@@ -981,8 +981,8 @@ events:
       - "/opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)"
       - "CMakeLists.txt:27 (find_package)"
     directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-4o1zFa"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-4o1zFa"
+      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-jZfyZC"
+      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-jZfyZC"
     cmakeVariables:
       CMAKE_C_FLAGS: ""
       CMAKE_C_FLAGS_DEBUG: "-g"
@@ -992,17 +992,17 @@ events:
       variable: "CMAKE_HAVE_SHMAT"
       cached: true
       stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-4o1zFa'
+        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-jZfyZC'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_d1f6b/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_d1f6b.dir/build.make CMakeFiles/cmTC_d1f6b.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-4o1zFa'
-        Building C object CMakeFiles/cmTC_d1f6b.dir/CheckFunctionExists.c.o
-        /usr/lib/ccache/gcc   -DCHECK_FUNCTION_EXISTS=shmat -o CMakeFiles/cmTC_d1f6b.dir/CheckFunctionExists.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-4o1zFa/CheckFunctionExists.c
-        Linking C executable cmTC_d1f6b
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_d1f6b.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc  -DCHECK_FUNCTION_EXISTS=shmat CMakeFiles/cmTC_d1f6b.dir/CheckFunctionExists.c.o -o cmTC_d1f6b 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-4o1zFa'
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_3ecec/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_3ecec.dir/build.make CMakeFiles/cmTC_3ecec.dir/build
+        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-jZfyZC'
+        Building C object CMakeFiles/cmTC_3ecec.dir/CheckFunctionExists.c.o
+        /usr/lib/ccache/gcc   -DCHECK_FUNCTION_EXISTS=shmat -o CMakeFiles/cmTC_3ecec.dir/CheckFunctionExists.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-jZfyZC/CheckFunctionExists.c
+        Linking C executable cmTC_3ecec
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_3ecec.dir/link.txt --verbose=1
+        /usr/lib/ccache/gcc  -DCHECK_FUNCTION_EXISTS=shmat CMakeFiles/cmTC_3ecec.dir/CheckFunctionExists.c.o -o cmTC_3ecec 
+        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-jZfyZC'
         
       exitCode: 0
   -
@@ -1019,8 +1019,8 @@ events:
       - "/opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)"
       - "CMakeLists.txt:27 (find_package)"
     directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-HVO3bj"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-HVO3bj"
+      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-cGH2w1"
+      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-cGH2w1"
     cmakeVariables:
       CMAKE_C_FLAGS: ""
       CMAKE_C_FLAGS_DEBUG: "-g"
@@ -1030,17 +1030,17 @@ events:
       variable: "CMAKE_LIB_ICE_HAS_ICECONNECTIONNUMBER"
       cached: true
       stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-HVO3bj'
+        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-cGH2w1'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_67901/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_67901.dir/build.make CMakeFiles/cmTC_67901.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-HVO3bj'
-        Building C object CMakeFiles/cmTC_67901.dir/CheckFunctionExists.c.o
-        /usr/lib/ccache/gcc   -DCHECK_FUNCTION_EXISTS=IceConnectionNumber -o CMakeFiles/cmTC_67901.dir/CheckFunctionExists.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-HVO3bj/CheckFunctionExists.c
-        Linking C executable cmTC_67901
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_67901.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc  -DCHECK_FUNCTION_EXISTS=IceConnectionNumber CMakeFiles/cmTC_67901.dir/CheckFunctionExists.c.o -o cmTC_67901  -lICE 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-HVO3bj'
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_2f298/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_2f298.dir/build.make CMakeFiles/cmTC_2f298.dir/build
+        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-cGH2w1'
+        Building C object CMakeFiles/cmTC_2f298.dir/CheckFunctionExists.c.o
+        /usr/lib/ccache/gcc   -DCHECK_FUNCTION_EXISTS=IceConnectionNumber -o CMakeFiles/cmTC_2f298.dir/CheckFunctionExists.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-cGH2w1/CheckFunctionExists.c
+        Linking C executable cmTC_2f298
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_2f298.dir/link.txt --verbose=1
+        /usr/lib/ccache/gcc  -DCHECK_FUNCTION_EXISTS=IceConnectionNumber CMakeFiles/cmTC_2f298.dir/CheckFunctionExists.c.o -o cmTC_2f298  -lICE 
+        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-cGH2w1'
         
       exitCode: 0
   -
@@ -1059,8 +1059,8 @@ events:
       - "CMakeLists.txt:27 (find_package)"
     description: "The MPI test test_mpi for C in mode normal"
     directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-rNwIsW"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-rNwIsW"
+      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-iFUcR6"
+      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-iFUcR6"
     cmakeVariables:
       CMAKE_C_FLAGS: ""
       CMAKE_C_FLAGS_DEBUG: "-g"
@@ -1070,17 +1070,17 @@ events:
       variable: "MPI_RESULT_C_test_mpi_normal"
       cached: true
       stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-rNwIsW'
+        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-iFUcR6'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_4665a/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_4665a.dir/build.make CMakeFiles/cmTC_4665a.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-rNwIsW'
-        Building C object CMakeFiles/cmTC_4665a.dir/test_mpi.c.o
-        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_4665a.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-rNwIsW/test_mpi.c
-        Linking C executable cmTC_4665a
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_4665a.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_4665a.dir/test_mpi.c.o -o cmTC_4665a  /usr/lib/x86_64-linux-gnu/libmpi.so 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-rNwIsW'
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_ce2ce/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_ce2ce.dir/build.make CMakeFiles/cmTC_ce2ce.dir/build
+        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-iFUcR6'
+        Building C object CMakeFiles/cmTC_ce2ce.dir/test_mpi.c.o
+        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_ce2ce.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-iFUcR6/test_mpi.c
+        Linking C executable cmTC_ce2ce
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_ce2ce.dir/link.txt --verbose=1
+        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_ce2ce.dir/test_mpi.c.o -o cmTC_ce2ce  /usr/lib/x86_64-linux-gnu/libmpi.so 
+        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-iFUcR6'
         
       exitCode: 0
   -
@@ -1099,8 +1099,8 @@ events:
       - "CMakeLists.txt:27 (find_package)"
     description: "The MPI test test_mpi for C in mode normal"
     directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Dozdpo"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Dozdpo"
+      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Zyl8g0"
+      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Zyl8g0"
     cmakeVariables:
       CMAKE_C_FLAGS: ""
       CMAKE_C_FLAGS_DEBUG: "-g"
@@ -1110,17 +1110,17 @@ events:
       variable: "MPI_RESULT_C_test_mpi_normal"
       cached: true
       stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Dozdpo'
+        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Zyl8g0'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_c7865/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_c7865.dir/build.make CMakeFiles/cmTC_c7865.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Dozdpo'
-        Building C object CMakeFiles/cmTC_c7865.dir/test_mpi.c.o
-        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_c7865.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Dozdpo/test_mpi.c
-        Linking C executable cmTC_c7865
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_c7865.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_c7865.dir/test_mpi.c.o -o cmTC_c7865  /usr/lib/x86_64-linux-gnu/libmpi.so 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Dozdpo'
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_a078f/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_a078f.dir/build.make CMakeFiles/cmTC_a078f.dir/build
+        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Zyl8g0'
+        Building C object CMakeFiles/cmTC_a078f.dir/test_mpi.c.o
+        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_a078f.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Zyl8g0/test_mpi.c
+        Linking C executable cmTC_a078f
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_a078f.dir/link.txt --verbose=1
+        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_a078f.dir/test_mpi.c.o -o cmTC_a078f  /usr/lib/x86_64-linux-gnu/libmpi.so 
+        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Zyl8g0'
         
       exitCode: 0
   -
@@ -1139,8 +1139,8 @@ events:
       - "CMakeLists.txt:27 (find_package)"
     description: "The MPI test test_mpi for C in mode normal"
     directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-amQM4D"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-amQM4D"
+      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-dZz3PI"
+      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-dZz3PI"
     cmakeVariables:
       CMAKE_C_FLAGS: ""
       CMAKE_C_FLAGS_DEBUG: "-g"
@@ -1150,17 +1150,17 @@ events:
       variable: "MPI_RESULT_C_test_mpi_normal"
       cached: true
       stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-amQM4D'
+        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-dZz3PI'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_f5fd1/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_f5fd1.dir/build.make CMakeFiles/cmTC_f5fd1.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-amQM4D'
-        Building C object CMakeFiles/cmTC_f5fd1.dir/test_mpi.c.o
-        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_f5fd1.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-amQM4D/test_mpi.c
-        Linking C executable cmTC_f5fd1
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_f5fd1.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_f5fd1.dir/test_mpi.c.o -o cmTC_f5fd1  /usr/lib/x86_64-linux-gnu/libmpi.so 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-amQM4D'
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_a2089/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_a2089.dir/build.make CMakeFiles/cmTC_a2089.dir/build
+        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-dZz3PI'
+        Building C object CMakeFiles/cmTC_a2089.dir/test_mpi.c.o
+        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_a2089.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-dZz3PI/test_mpi.c
+        Linking C executable cmTC_a2089
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_a2089.dir/link.txt --verbose=1
+        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_a2089.dir/test_mpi.c.o -o cmTC_a2089  /usr/lib/x86_64-linux-gnu/libmpi.so 
+        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-dZz3PI'
         
       exitCode: 0
   -
@@ -1179,8 +1179,8 @@ events:
       - "CMakeLists.txt:27 (find_package)"
     description: "The MPI test test_mpi for C in mode normal"
     directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-9H52K2"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-9H52K2"
+      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-msYwWY"
+      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-msYwWY"
     cmakeVariables:
       CMAKE_C_FLAGS: ""
       CMAKE_C_FLAGS_DEBUG: "-g"
@@ -1190,221 +1190,17 @@ events:
       variable: "MPI_RESULT_C_test_mpi_normal"
       cached: true
       stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-9H52K2'
+        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-msYwWY'
         
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_65b05/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_65b05.dir/build.make CMakeFiles/cmTC_65b05.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-9H52K2'
-        Building C object CMakeFiles/cmTC_65b05.dir/test_mpi.c.o
-        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_65b05.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-9H52K2/test_mpi.c
-        Linking C executable cmTC_65b05
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_65b05.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_65b05.dir/test_mpi.c.o -o cmTC_65b05  /usr/lib/x86_64-linux-gnu/libmpi.so 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-9H52K2'
-        
-      exitCode: 0
-...
-
----
-events:
-  -
-    kind: "try_compile-v1"
-    backtrace:
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1278 (try_compile)"
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1322 (_MPI_try_staged_settings)"
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1645 (_MPI_check_lang_works)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/VTK-vtk-module-find-packages.cmake:397 (find_package)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/vtk-config.cmake:150 (include)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:275 (find_package)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:324 (find_VTK)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:567 (find_external_library)"
-      - "/opt/ros/jazzy/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)"
-      - "/opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)"
-      - "CMakeLists.txt:27 (find_package)"
-    description: "The MPI test test_mpi for C in mode normal"
-    directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-flfh2S"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-flfh2S"
-    cmakeVariables:
-      CMAKE_C_FLAGS: ""
-      CMAKE_C_FLAGS_DEBUG: "-g"
-      CMAKE_EXE_LINKER_FLAGS: ""
-      CMAKE_MODULE_PATH: "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/patches/99;/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1;/opt/ros/jazzy/share/fastrtps_cmake_module/cmake/Modules;/opt/ros/jazzy/lib/x86_64-linux-gnu/cmake/iceoryx_hoofs;/opt/ros/jazzy/lib/x86_64-linux-gnu/cmake/iceoryx_posh;/usr/lib/x86_64-linux-gnu/cmake/pcl/Modules"
-    buildResult:
-      variable: "MPI_RESULT_C_test_mpi_normal"
-      cached: true
-      stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-flfh2S'
-        
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_e33bb/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_e33bb.dir/build.make CMakeFiles/cmTC_e33bb.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-flfh2S'
-        Building C object CMakeFiles/cmTC_e33bb.dir/test_mpi.c.o
-        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_e33bb.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-flfh2S/test_mpi.c
-        Linking C executable cmTC_e33bb
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_e33bb.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_e33bb.dir/test_mpi.c.o -o cmTC_e33bb  /usr/lib/x86_64-linux-gnu/libmpi.so 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-flfh2S'
-        
-      exitCode: 0
-  -
-    kind: "try_compile-v1"
-    backtrace:
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1278 (try_compile)"
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1322 (_MPI_try_staged_settings)"
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1645 (_MPI_check_lang_works)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/VTK-vtk-module-find-packages.cmake:397 (find_package)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/vtk-config.cmake:150 (include)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:275 (find_package)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:324 (find_VTK)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:567 (find_external_library)"
-      - "/opt/ros/jazzy/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)"
-      - "/opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)"
-      - "CMakeLists.txt:27 (find_package)"
-    description: "The MPI test test_mpi for C in mode normal"
-    directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-b30Id9"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-b30Id9"
-    cmakeVariables:
-      CMAKE_C_FLAGS: ""
-      CMAKE_C_FLAGS_DEBUG: "-g"
-      CMAKE_EXE_LINKER_FLAGS: ""
-      CMAKE_MODULE_PATH: "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/patches/99;/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1;/opt/ros/jazzy/share/fastrtps_cmake_module/cmake/Modules;/opt/ros/jazzy/lib/x86_64-linux-gnu/cmake/iceoryx_hoofs;/opt/ros/jazzy/lib/x86_64-linux-gnu/cmake/iceoryx_posh;/usr/lib/x86_64-linux-gnu/cmake/pcl/Modules"
-    buildResult:
-      variable: "MPI_RESULT_C_test_mpi_normal"
-      cached: true
-      stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-b30Id9'
-        
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_d7ceb/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_d7ceb.dir/build.make CMakeFiles/cmTC_d7ceb.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-b30Id9'
-        Building C object CMakeFiles/cmTC_d7ceb.dir/test_mpi.c.o
-        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_d7ceb.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-b30Id9/test_mpi.c
-        Linking C executable cmTC_d7ceb
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_d7ceb.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_d7ceb.dir/test_mpi.c.o -o cmTC_d7ceb  /usr/lib/x86_64-linux-gnu/libmpi.so 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-b30Id9'
-        
-      exitCode: 0
-  -
-    kind: "try_compile-v1"
-    backtrace:
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1278 (try_compile)"
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1322 (_MPI_try_staged_settings)"
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1645 (_MPI_check_lang_works)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/VTK-vtk-module-find-packages.cmake:397 (find_package)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/vtk-config.cmake:150 (include)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:275 (find_package)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:324 (find_VTK)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:570 (find_external_library)"
-      - "/opt/ros/jazzy/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)"
-      - "/opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)"
-      - "CMakeLists.txt:27 (find_package)"
-    description: "The MPI test test_mpi for C in mode normal"
-    directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Mh6lbO"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Mh6lbO"
-    cmakeVariables:
-      CMAKE_C_FLAGS: ""
-      CMAKE_C_FLAGS_DEBUG: "-g"
-      CMAKE_EXE_LINKER_FLAGS: ""
-      CMAKE_MODULE_PATH: "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/patches/99;/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1;/opt/ros/jazzy/share/fastrtps_cmake_module/cmake/Modules;/opt/ros/jazzy/lib/x86_64-linux-gnu/cmake/iceoryx_hoofs;/opt/ros/jazzy/lib/x86_64-linux-gnu/cmake/iceoryx_posh;/usr/lib/x86_64-linux-gnu/cmake/pcl/Modules"
-    buildResult:
-      variable: "MPI_RESULT_C_test_mpi_normal"
-      cached: true
-      stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Mh6lbO'
-        
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_8fe38/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_8fe38.dir/build.make CMakeFiles/cmTC_8fe38.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Mh6lbO'
-        Building C object CMakeFiles/cmTC_8fe38.dir/test_mpi.c.o
-        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_8fe38.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Mh6lbO/test_mpi.c
-        Linking C executable cmTC_8fe38
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_8fe38.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_8fe38.dir/test_mpi.c.o -o cmTC_8fe38  /usr/lib/x86_64-linux-gnu/libmpi.so 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-Mh6lbO'
-        
-      exitCode: 0
-  -
-    kind: "try_compile-v1"
-    backtrace:
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1278 (try_compile)"
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1322 (_MPI_try_staged_settings)"
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1645 (_MPI_check_lang_works)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/VTK-vtk-module-find-packages.cmake:397 (find_package)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/vtk-config.cmake:150 (include)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:275 (find_package)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:324 (find_VTK)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:567 (find_external_library)"
-      - "/opt/ros/jazzy/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)"
-      - "/opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)"
-      - "CMakeLists.txt:27 (find_package)"
-    description: "The MPI test test_mpi for C in mode normal"
-    directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-hgSR1P"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-hgSR1P"
-    cmakeVariables:
-      CMAKE_C_FLAGS: ""
-      CMAKE_C_FLAGS_DEBUG: "-g"
-      CMAKE_EXE_LINKER_FLAGS: ""
-      CMAKE_MODULE_PATH: "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/patches/99;/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1;/opt/ros/jazzy/share/fastrtps_cmake_module/cmake/Modules;/opt/ros/jazzy/lib/x86_64-linux-gnu/cmake/iceoryx_hoofs;/opt/ros/jazzy/lib/x86_64-linux-gnu/cmake/iceoryx_posh;/usr/lib/x86_64-linux-gnu/cmake/pcl/Modules"
-    buildResult:
-      variable: "MPI_RESULT_C_test_mpi_normal"
-      cached: true
-      stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-hgSR1P'
-        
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_9ff0a/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_9ff0a.dir/build.make CMakeFiles/cmTC_9ff0a.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-hgSR1P'
-        Building C object CMakeFiles/cmTC_9ff0a.dir/test_mpi.c.o
-        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_9ff0a.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-hgSR1P/test_mpi.c
-        Linking C executable cmTC_9ff0a
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_9ff0a.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_9ff0a.dir/test_mpi.c.o -o cmTC_9ff0a  /usr/lib/x86_64-linux-gnu/libmpi.so 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-hgSR1P'
-        
-      exitCode: 0
-  -
-    kind: "try_compile-v1"
-    backtrace:
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1278 (try_compile)"
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1322 (_MPI_try_staged_settings)"
-      - "/usr/share/cmake-3.28/Modules/FindMPI.cmake:1645 (_MPI_check_lang_works)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/VTK-vtk-module-find-packages.cmake:397 (find_package)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/vtk-config.cmake:150 (include)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:275 (find_package)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:324 (find_VTK)"
-      - "/usr/lib/x86_64-linux-gnu/cmake/pcl/PCLConfig.cmake:567 (find_external_library)"
-      - "/opt/ros/jazzy/share/pcl_conversions/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)"
-      - "/opt/ros/jazzy/share/pcl_conversions/cmake/pcl_conversionsConfig.cmake:41 (include)"
-      - "CMakeLists.txt:27 (find_package)"
-    description: "The MPI test test_mpi for C in mode normal"
-    directories:
-      source: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-t7VdRC"
-      binary: "/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-t7VdRC"
-    cmakeVariables:
-      CMAKE_C_FLAGS: ""
-      CMAKE_C_FLAGS_DEBUG: "-g"
-      CMAKE_EXE_LINKER_FLAGS: ""
-      CMAKE_MODULE_PATH: "/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1/patches/99;/usr/lib/x86_64-linux-gnu/cmake/vtk-9.1;/opt/ros/jazzy/share/fastrtps_cmake_module/cmake/Modules;/opt/ros/jazzy/lib/x86_64-linux-gnu/cmake/iceoryx_hoofs;/opt/ros/jazzy/lib/x86_64-linux-gnu/cmake/iceoryx_posh;/usr/lib/x86_64-linux-gnu/cmake/pcl/Modules"
-    buildResult:
-      variable: "MPI_RESULT_C_test_mpi_normal"
-      cached: true
-      stdout: |
-        Change Dir: '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-t7VdRC'
-        
-        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_204d3/fast
-        /usr/bin/gmake  -f CMakeFiles/cmTC_204d3.dir/build.make CMakeFiles/cmTC_204d3.dir/build
-        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-t7VdRC'
-        Building C object CMakeFiles/cmTC_204d3.dir/test_mpi.c.o
-        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_204d3.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-t7VdRC/test_mpi.c
-        Linking C executable cmTC_204d3
-        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_204d3.dir/link.txt --verbose=1
-        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_204d3.dir/test_mpi.c.o -o cmTC_204d3  /usr/lib/x86_64-linux-gnu/libmpi.so 
-        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-t7VdRC'
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_11c10/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_11c10.dir/build.make CMakeFiles/cmTC_11c10.dir/build
+        gmake[1]: Entering directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-msYwWY'
+        Building C object CMakeFiles/cmTC_11c10.dir/test_mpi.c.o
+        /usr/lib/ccache/gcc  -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi  -o CMakeFiles/cmTC_11c10.dir/test_mpi.c.o -c /home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-msYwWY/test_mpi.c
+        Linking C executable cmTC_11c10
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_11c10.dir/link.txt --verbose=1
+        /usr/lib/ccache/gcc -L/usr/lib/x86_64-linux-gnu/openmpi/lib CMakeFiles/cmTC_11c10.dir/test_mpi.c.o -o cmTC_11c10  /usr/lib/x86_64-linux-gnu/libmpi.so 
+        gmake[1]: Leaving directory '/home/lagaca/MERVE/build/lio_sam/CMakeFiles/CMakeScratch/TryCompile-msYwWY'
         
       exitCode: 0
 ...

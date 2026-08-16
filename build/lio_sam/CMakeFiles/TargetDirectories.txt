@@ -10,7 +10,7 @@
 /home/lagaca/MERVE/build/lio_sam/CMakeFiles/lio_sam__rosidl_typesupport_fastrtps_cpp.dir
 /home/lagaca/MERVE/build/lio_sam/CMakeFiles/lio_sam__rosidl_typesupport_introspection_cpp.dir
 /home/lagaca/MERVE/build/lio_sam/CMakeFiles/lio_sam__rosidl_typesupport_cpp.dir
-/home/lagaca/MERVE/build/lio_sam/CMakeFiles/ament_cmake_python_symlink_lio_sam.dir
+/home/lagaca/MERVE/build/lio_sam/CMakeFiles/ament_cmake_python_copy_lio_sam.dir
 /home/lagaca/MERVE/build/lio_sam/CMakeFiles/ament_cmake_python_build_lio_sam_egg.dir
 /home/lagaca/MERVE/build/lio_sam/CMakeFiles/lio_sam__rosidl_generator_py.dir
 /home/lagaca/MERVE/build/lio_sam/CMakeFiles/lio_sam_s__rosidl_typesupport_fastrtps_c.dir

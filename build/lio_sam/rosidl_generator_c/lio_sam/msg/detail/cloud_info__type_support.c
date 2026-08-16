@@ -4,10 +4,10 @@
 
 #include <string.h>
 
-#include "rosidl_typesupport_interface/macros.h"
 #include "lio_sam/msg/detail/cloud_info__type_support.h"
-#include "lio_sam/msg/detail/cloud_info__struct.h"
+#include "rosidl_typesupport_interface/macros.h"
 #include "lio_sam/msg/detail/cloud_info__functions.h"
+#include "lio_sam/msg/detail/cloud_info__struct.h"
 
 #ifdef __cplusplus
 extern "C"

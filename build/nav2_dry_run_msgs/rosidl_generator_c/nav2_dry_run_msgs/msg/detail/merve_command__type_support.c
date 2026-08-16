@@ -4,9 +4,9 @@
 
 #include <string.h>
 
-#include "nav2_dry_run_msgs/msg/detail/merve_command__type_support.h"
 #include "nav2_dry_run_msgs/msg/detail/merve_command__functions.h"
 #include "rosidl_typesupport_interface/macros.h"
+#include "nav2_dry_run_msgs/msg/detail/merve_command__type_support.h"
 #include "nav2_dry_run_msgs/msg/detail/merve_command__struct.h"
 
 #ifdef __cplusplus

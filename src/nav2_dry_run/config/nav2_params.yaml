@@ -126,7 +126,7 @@ global_costmap:
       global_frame: map
       robot_base_frame: nav2_base_link
       transform_tolerance: 0.3
-      footprint: '[[0.44, 0.61], [0.44, -0.61], [-1.91, -0.61], [-1.91, 0.61]]'
+      footprint: '[[1.25, 0.62], [1.25, -0.62], [-1.25, -0.62], [-1.25, 0.62]]'
       footprint_padding: 0.03
       update_frequency: 2.0
       publish_frequency: 2.0
@@ -175,7 +175,7 @@ local_costmap:
       global_frame: odom
       robot_base_frame: nav2_base_link
       transform_tolerance: 0.3
-      footprint: '[[0.44, 0.61], [0.44, -0.61], [-1.91, -0.61], [-1.91, 0.61]]'
+      footprint: '[[1.25, 0.62], [1.25, -0.62], [-1.25, -0.62], [-1.25, 0.62]]'
       footprint_padding: 0.03
       update_frequency: 5.0
       publish_frequency: 5.0

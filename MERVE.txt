@@ -85,3 +85,7 @@ ros2 run rviz2 rviz2 --ros-args   -r /tf:=/nav2_dry_run/tf   -r /tf_static:=/nav
 
 ros2 run nav2_dry_run auto_avoidance_supervisor --ros-args   --params-file ~/MERVE/src/nav2_dry_run/config/auto_avoidance.yaml   -r /tf:=/nav2_dry_run/tf   -r /tf_static:=/nav2_dry_run/tf_static
 
+extrinsicRot:    [ 0.999998074, -0.000047806,  0.001961868,
+                   -0.000071850,  0.998141120,  0.060945045,
+                   -0.001961135, -0.060945068,  0.998139195 ]
+

@@ -4,10 +4,10 @@
 
 #include <string.h>
 
-#include "nav2_dry_run_msgs/msg/detail/stable_gps_path__struct.h"
-#include "nav2_dry_run_msgs/msg/detail/stable_gps_path__type_support.h"
-#include "rosidl_typesupport_interface/macros.h"
 #include "nav2_dry_run_msgs/msg/detail/stable_gps_path__functions.h"
+#include "nav2_dry_run_msgs/msg/detail/stable_gps_path__struct.h"
+#include "rosidl_typesupport_interface/macros.h"
+#include "nav2_dry_run_msgs/msg/detail/stable_gps_path__type_support.h"
 
 #ifdef __cplusplus
 extern "C"

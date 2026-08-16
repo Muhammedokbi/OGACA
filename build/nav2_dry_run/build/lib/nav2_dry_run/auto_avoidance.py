@@ -8,7 +8,7 @@ from typing import List, Optional, Tuple
 
 import rclpy
 from action_msgs.msg import GoalStatus
-from geometry_msgs.msg import PointStamped, PoseStamped, Twist
+from geometry_msgs.msg import Point, PointStamped, PoseStamped, Twist
 from lifecycle_msgs.msg import State as LifecycleState
 from lifecycle_msgs.srv import GetState
 from nav2_msgs.action import ComputePathToPose, NavigateToPose
@@ -24,11 +24,12 @@ from rclpy.qos import (
     qos_profile_sensor_data,
 )
 from rclpy.time import Time
-from sensor_msgs.msg import LaserScan
+from sensor_msgs.msg import LaserScan, NavSatFix
 from std_msgs.msg import Bool, Float32, String
 from tf2_ros import Buffer, TransformException, TransformListener
+from visualization_msgs.msg import Marker, MarkerArray
 
-from nav2_dry_run_msgs.msg import AckermannNow
+from nav2_dry_run_msgs.msg import AckermannNow, StableGpsPath
 
 from .avoidance_geometry import (
     CollisionPrediction,
@@ -40,6 +41,7 @@ from .avoidance_geometry import (
     relative_to_global,
     yaw_from_quaternion,
 )
+from .gps_convert import enu_offset_to_lla
 
 
 class State(str, Enum):
@@ -61,6 +63,7 @@ class Candidate:
     reverse_length: float
     direction_changes: int
     score: float
+    poses: List[PoseStamped]
 
 
 class AutoAvoidanceSupervisor(Node):
@@ -95,6 +98,12 @@ class AutoAvoidanceSupervisor(Node):
         self.declare_parameter("scan_topic", "/scan")
         self.declare_parameter("odom_topic", "/nav2_dry_run/odometry")
         self.declare_parameter("ackermann_topic", "/ackerman_now")
+        # Escape path GPS anchor (same fix stable_gps_path.py anchors to).
+        self.declare_parameter("gps_topic", "/mavros/global_position/raw/fix")
+        self.declare_parameter(
+            "escape_gps_path_topic", "/nav2_avoidance/escape_gps_path"
+        )
+        self.declare_parameter("gps_max_age_s", 1.0)
         self.declare_parameter("nav2_cmd_topic", "/nav2_dry_run/cmd_vel")
         self.declare_parameter("output_cmd_topic", "/nav2_avoidance/cmd_vel")
         self.declare_parameter("base_frame", "nav2_base_link")
@@ -158,6 +167,10 @@ class AutoAvoidanceSupervisor(Node):
         self.declare_parameter("max_retries", 2)
         self.declare_parameter("retry_goal_extension_m", 2.0)
 
+        self.declare_parameter("escape_steering_topic", "/nav2_avoidance/escape_steering_deg")
+        self.declare_parameter("escape_pursuit_lookahead_m", 2.5)
+        self.declare_parameter("max_escape_steering_deg", 35.0)
+
         # TF fallback for current real vehicle geometry.
         self.declare_parameter("allow_scan_tf_fallback", True)
         self.declare_parameter("fallback_scan_to_base_x", 0.124)
@@ -167,6 +180,13 @@ class AutoAvoidanceSupervisor(Node):
         self.scan_topic = str(self.get_parameter("scan_topic").value)
         self.odom_topic = str(self.get_parameter("odom_topic").value)
         self.ackermann_topic = str(self.get_parameter("ackermann_topic").value)
+        self.gps_topic = str(self.get_parameter("gps_topic").value)
+        self.escape_gps_path_topic = str(
+            self.get_parameter("escape_gps_path_topic").value
+        )
+        self.gps_max_age_s = max(
+            0.1, float(self.get_parameter("gps_max_age_s").value)
+        )
         self.nav2_cmd_topic = str(self.get_parameter("nav2_cmd_topic").value)
         self.output_cmd_topic = str(self.get_parameter("output_cmd_topic").value)
         self.base_frame = str(self.get_parameter("base_frame").value)
@@ -259,6 +279,16 @@ class AutoAvoidanceSupervisor(Node):
             self.get_parameter("retry_goal_extension_m").value
         )
 
+        self.escape_steering_topic = str(
+            self.get_parameter("escape_steering_topic").value
+        )
+        self.escape_pursuit_lookahead = float(
+            self.get_parameter("escape_pursuit_lookahead_m").value
+        )
+        self.max_escape_steering_deg = float(
+            self.get_parameter("max_escape_steering_deg").value
+        )
+
         self.allow_tf_fallback = bool(
             self.get_parameter("allow_scan_tf_fallback").value
         )
@@ -273,6 +303,8 @@ class AutoAvoidanceSupervisor(Node):
         self.latest_scan_rx = None
         self.latest_odom: Optional[Odometry] = None
         self.latest_odom_rx = None
+        self.latest_gps: Optional[NavSatFix] = None
+        self.latest_gps_rx = None
         self.left_angle = 0.0
         self.right_angle = 0.0
         self.latest_steering_rx = None
@@ -291,6 +323,15 @@ class AutoAvoidanceSupervisor(Node):
         self.candidate_distances: List[float] = []
         self.candidate_index = 0
         self.feasible_candidates: List[Candidate] = []
+        # (x, y, feasible) for every candidate escape point tried so far,
+        # drawn on the map via /nav2_avoidance/markers.
+        self.candidate_markers: List[Tuple[float, float, bool]] = []
+        self.selected_marker: Optional[Tuple[float, float, float]] = None
+        # Full chosen escape path (map frame), drawn as a separate yellow
+        # trace and also anchored to the live GPS fix and published on
+        # escape_gps_path_topic.
+        self.escape_path_points: List[Tuple[float, float]] = []
+        self.escape_route_id = 0
         self.current_nav_goal_handle = None
         self.navigate_started_at = None
         self.clear_since = None
@@ -313,6 +354,9 @@ class AutoAvoidanceSupervisor(Node):
         )
         self.create_subscription(
             Odometry, self.odom_topic, self.odom_callback, reliable_qos
+        )
+        self.create_subscription(
+            NavSatFix, self.gps_topic, self.gps_callback, qos_profile_sensor_data
         )
         self.create_subscription(
             AckermannNow,
@@ -354,6 +398,21 @@ class AutoAvoidanceSupervisor(Node):
         )
         self.goal_pub = self.create_publisher(
             PoseStamped, "/nav2_avoidance/goal", 10
+        )
+        self.markers_pub = self.create_publisher(
+            MarkerArray, "/nav2_avoidance/markers", 10
+        )
+        latched_qos = QoSProfile(
+            reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=1,
+        )
+        self.escape_gps_pub = self.create_publisher(
+            StableGpsPath, self.escape_gps_path_topic, latched_qos
+        )
+        self.escape_steering_pub = self.create_publisher(
+            Float32, self.escape_steering_topic, 10
         )
         self.cmd_pub = self.create_publisher(
             Twist, self.output_cmd_topic, 20
@@ -403,6 +462,16 @@ class AutoAvoidanceSupervisor(Node):
     def odom_callback(self, msg: Odometry):
         self.latest_odom = msg
         self.latest_odom_rx = time.monotonic()
+
+    def gps_callback(self, msg: NavSatFix):
+        if msg.status.status < 0 or not (
+            math.isfinite(float(msg.latitude))
+            and math.isfinite(float(msg.longitude))
+            and math.isfinite(float(msg.altitude))
+        ):
+            return
+        self.latest_gps = msg
+        self.latest_gps_rx = time.monotonic()
 
     def ackermann_callback(self, msg: AckermannNow):
         self.right_angle = float(msg.right_wheel_angle)
@@ -627,6 +696,7 @@ class AutoAvoidanceSupervisor(Node):
                 return
 
             self._check_early_completion(now)
+            self._publish_escape_steering()
 
     def _sensor_data_fresh(self):
         now = time.monotonic()
@@ -650,6 +720,7 @@ class AutoAvoidanceSupervisor(Node):
         self.goal_extension = 0.0
         self.trigger_candidate_since = None
         self.clear_since = None
+        self._clear_avoidance_markers()
 
         self.publish_active(True)
         self.publish_stop(True)
@@ -743,6 +814,8 @@ class AutoAvoidanceSupervisor(Node):
             self.get_logger().info(
                 f"ADAY {distance:.1f}m -> planner reddetti"
             )
+            self.candidate_markers.append((gx, gy, False))
+            self._publish_avoidance_markers()
             self._candidate_done()
             return
 
@@ -774,6 +847,8 @@ class AutoAvoidanceSupervisor(Node):
                 f"ADAY {distance:.1f}m -> rota yok "
                 f"(status={wrapped.status}, code={error_code})"
             )
+            self.candidate_markers.append((gx, gy, False))
+            self._publish_avoidance_markers()
             self._candidate_done()
             return
 
@@ -784,6 +859,8 @@ class AutoAvoidanceSupervisor(Node):
             self.get_logger().info(
                 f"ADAY {distance:.1f}m reddedildi: rota {length:.1f}m cok uzun"
             )
+            self.candidate_markers.append((gx, gy, False))
+            self._publish_avoidance_markers()
             self._candidate_done()
             return
 
@@ -792,6 +869,8 @@ class AutoAvoidanceSupervisor(Node):
                 f"ADAY {distance:.1f}m reddedildi: "
                 f"path ratio={length/direct:.2f}"
             )
+            self.candidate_markers.append((gx, gy, False))
+            self._publish_avoidance_markers()
             self._candidate_done()
             return
 
@@ -799,6 +878,8 @@ class AutoAvoidanceSupervisor(Node):
             self.get_logger().info(
                 f"ADAY {distance:.1f}m reddedildi: yon degisimi={changes}"
             )
+            self.candidate_markers.append((gx, gy, False))
+            self._publish_avoidance_markers()
             self._candidate_done()
             return
 
@@ -818,8 +899,12 @@ class AutoAvoidanceSupervisor(Node):
                 reverse_length=reverse_length,
                 direction_changes=changes,
                 score=score,
+                poses=list(poses),
             )
         )
+
+        self.candidate_markers.append((gx, gy, True))
+        self._publish_avoidance_markers()
 
         self.get_logger().info(
             f"ADAY {distance:.1f}m OK | rota={length:.2f}m | "
@@ -846,6 +931,13 @@ class AutoAvoidanceSupervisor(Node):
             f"map=({best.x:.2f},{best.y:.2f}) | "
             f"rota={best.path_length:.2f}m | puan={best.score:.2f}"
         )
+        self.selected_marker = (best.x, best.y, best.yaw)
+        self.escape_path_points = [
+            (float(ps.pose.position.x), float(ps.pose.position.y))
+            for ps in best.poses
+        ]
+        self._publish_avoidance_markers()
+        self._publish_escape_gps_path(best)
         self._send_navigation_goal(best)
 
     def _send_navigation_goal(self, candidate: Candidate):
@@ -998,6 +1090,7 @@ class AutoAvoidanceSupervisor(Node):
         self.publish_zero_cmd()
         self.publish_stop(False)
         self.publish_active(False)
+        self._clear_avoidance_markers()
         self.cooldown_until = time.monotonic() + self.cooldown_s
         self._set_state(State.COOLDOWN)
         self.get_logger().info(f"AVOIDANCE TAMAMLANDI: {reason}")
@@ -1052,6 +1145,191 @@ class AutoAvoidanceSupervisor(Node):
             point.point.y = float(prediction.obstacle_y_m)
             point.point.z = 0.0
             self.collision_point_pub.publish(point)
+
+    def _publish_avoidance_markers(self):
+        array = MarkerArray()
+        now = self.get_clock().now().to_msg()
+
+        for i, (mx, my, feasible) in enumerate(self.candidate_markers):
+            marker = Marker()
+            marker.header.frame_id = self.goal_frame
+            marker.header.stamp = now
+            marker.ns = "nav2_avoidance_candidates"
+            marker.id = i
+            marker.type = Marker.SPHERE
+            marker.action = Marker.ADD
+            marker.pose.position.x = float(mx)
+            marker.pose.position.y = float(my)
+            marker.pose.orientation.w = 1.0
+            marker.scale.x = marker.scale.y = marker.scale.z = 0.35
+            if feasible:
+                marker.color.r, marker.color.g, marker.color.b, marker.color.a = (
+                    0.1, 0.9, 0.2, 0.9,
+                )
+            else:
+                marker.color.r, marker.color.g, marker.color.b, marker.color.a = (
+                    0.9, 0.1, 0.1, 0.6,
+                )
+            marker.lifetime = Duration(seconds=10.0).to_msg()
+            array.markers.append(marker)
+
+        if self.selected_marker is not None:
+            sx, sy, syaw = self.selected_marker
+            marker = Marker()
+            marker.header.frame_id = self.goal_frame
+            marker.header.stamp = now
+            marker.ns = "nav2_avoidance_selected"
+            marker.id = 0
+            marker.type = Marker.ARROW
+            marker.action = Marker.ADD
+            marker.pose.position.x = float(sx)
+            marker.pose.position.y = float(sy)
+            qx, qy, qz, qw = quaternion_from_yaw(syaw)
+            marker.pose.orientation.x = qx
+            marker.pose.orientation.y = qy
+            marker.pose.orientation.z = qz
+            marker.pose.orientation.w = qw
+            marker.scale.x = 1.0
+            marker.scale.y = 0.25
+            marker.scale.z = 0.25
+            marker.color.r, marker.color.g, marker.color.b, marker.color.a = (
+                0.1, 0.4, 1.0, 1.0,
+            )
+            marker.lifetime = Duration(seconds=20.0).to_msg()
+            array.markers.append(marker)
+
+        if self.escape_path_points:
+            line = Marker()
+            line.header.frame_id = self.goal_frame
+            line.header.stamp = now
+            line.ns = "nav2_avoidance_escape_gps"
+            line.id = 0
+            line.type = Marker.LINE_STRIP
+            line.action = Marker.ADD
+            line.scale.x = 0.12
+            line.color.r, line.color.g, line.color.b, line.color.a = (
+                1.0, 0.85, 0.0, 0.95,
+            )
+            line.lifetime = Duration(seconds=20.0).to_msg()
+            line.points = [
+                Point(x=px, y=py, z=0.0) for px, py in self.escape_path_points
+            ]
+            array.markers.append(line)
+
+            dots = Marker()
+            dots.header.frame_id = self.goal_frame
+            dots.header.stamp = now
+            dots.ns = "nav2_avoidance_escape_gps"
+            dots.id = 1
+            dots.type = Marker.SPHERE_LIST
+            dots.action = Marker.ADD
+            dots.scale.x = dots.scale.y = dots.scale.z = 0.22
+            dots.color.r, dots.color.g, dots.color.b, dots.color.a = (
+                1.0, 0.85, 0.0, 1.0,
+            )
+            dots.lifetime = Duration(seconds=20.0).to_msg()
+            dots.points = list(line.points)
+            array.markers.append(dots)
+
+        self.markers_pub.publish(array)
+
+    def _publish_escape_steering(self):
+        if not self.escape_path_points:
+            return
+        pose = self._current_pose()
+        if pose is None:
+            return
+        x, y, yaw = pose
+
+        target = None
+        for px, py in self.escape_path_points:
+            if math.hypot(px - x, py - y) >= self.escape_pursuit_lookahead:
+                target = (px, py)
+                break
+        if target is None:
+            target = self.escape_path_points[-1]
+
+        dx, dy = target[0] - x, target[1] - y
+        lookahead = max(0.5, math.hypot(dx, dy))
+        alpha = normalize_angle(math.atan2(dy, dx) - yaw)
+        delta = math.atan2(2.0 * self.wheelbase * math.sin(alpha), lookahead)
+        delta_deg = max(-self.max_escape_steering_deg,
+                        min(self.max_escape_steering_deg, math.degrees(delta)))
+
+        msg = Float32()
+        msg.data = float(delta_deg)
+        self.escape_steering_pub.publish(msg)
+
+    def _publish_escape_gps_path(self, candidate: "Candidate"):
+        if self.latest_gps is None or self.latest_gps_rx is None:
+            self.get_logger().warn(
+                f"{self.gps_topic} yok - kacis rotasi GPS'e cevrilemedi"
+            )
+            return
+        if time.monotonic() - self.latest_gps_rx > self.gps_max_age_s:
+            self.get_logger().warn(
+                f"{self.gps_topic} bayat - kacis rotasi GPS'e cevrilemedi"
+            )
+            return
+
+        pose = self._current_pose()
+        if pose is None:
+            return
+        rx, ry, _ = pose
+
+        anchor_lla = (
+            float(self.latest_gps.latitude),
+            float(self.latest_gps.longitude),
+            float(self.latest_gps.altitude),
+        )
+
+        now_msg = self.get_clock().now().to_msg()
+        result = StableGpsPath()
+        result.header.stamp = now_msg
+        result.header.frame_id = "wgs84"
+        self.escape_route_id += 1
+        result.route_id = self.escape_route_id
+        result.source_frame = self.goal_frame
+        result.total_length_m = float(candidate.path_length)
+
+        points = []
+        for pose_stamped in candidate.poses:
+            p = pose_stamped.pose.position
+            east = float(p.x) - rx
+            north = float(p.y) - ry
+            lat, lon, alt = enu_offset_to_lla(east, north, 0.0, anchor_lla)
+
+            fix = NavSatFix()
+            fix.header.stamp = now_msg
+            fix.header.frame_id = "wgs84"
+            fix.status.status = self.latest_gps.status.status
+            fix.status.service = self.latest_gps.status.service
+            fix.latitude = lat
+            fix.longitude = lon
+            fix.altitude = alt
+            fix.position_covariance = list(self.latest_gps.position_covariance)
+            fix.position_covariance_type = self.latest_gps.position_covariance_type
+            points.append(fix)
+
+        result.points = points
+        self.escape_gps_pub.publish(result)
+
+        self.get_logger().info(
+            "KACIS GPS ROTASI YAYINLANDI | "
+            f"route_id={result.route_id} | points={len(points)} | "
+            f"topic={self.escape_gps_path_topic}"
+        )
+
+    def _clear_avoidance_markers(self):
+        self.candidate_markers = []
+        self.selected_marker = None
+        self.escape_path_points = []
+        array = MarkerArray()
+        clear_all = Marker()
+        clear_all.header.frame_id = self.goal_frame
+        clear_all.action = Marker.DELETEALL
+        array.markers.append(clear_all)
+        self.markers_pub.publish(array)
 
     def publish_active(self, value):
         msg = Bool()
