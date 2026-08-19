@@ -1,0 +1,67 @@
+running develop
+Removing /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2-dry-run.egg-link (link to .)
+running egg_info
+writing ../../build/nav2_dry_run/nav2_dry_run.egg-info/PKG-INFO
+writing dependency_links to ../../build/nav2_dry_run/nav2_dry_run.egg-info/dependency_links.txt
+writing entry points to ../../build/nav2_dry_run/nav2_dry_run.egg-info/entry_points.txt
+writing requirements to ../../build/nav2_dry_run/nav2_dry_run.egg-info/requires.txt
+writing top-level names to ../../build/nav2_dry_run/nav2_dry_run.egg-info/top_level.txt
+reading manifest file '../../build/nav2_dry_run/nav2_dry_run.egg-info/SOURCES.txt'
+writing manifest file '../../build/nav2_dry_run/nav2_dry_run.egg-info/SOURCES.txt'
+running build
+running build_py
+running install
+running install_lib
+creating /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/forward_only_filter.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/guvenlik_kapisi.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/__init__.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/gps_fix_odom_bridge.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/gps_hedef.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/gps_route_viewer.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/gps_convert.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/mavros_odom_bridge.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/remaining_plan.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/auto_avoidance.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/avoidance_geometry.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/stable_gps_path.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/command_reporter.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/navgoal.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/forward_only_filter.py to forward_only_filter.cpython-312.pyc
+byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/guvenlik_kapisi.py to guvenlik_kapisi.cpython-312.pyc
+byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/__init__.py to __init__.cpython-312.pyc
+byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/gps_fix_odom_bridge.py to gps_fix_odom_bridge.cpython-312.pyc
+byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/gps_hedef.py to gps_hedef.cpython-312.pyc
+byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/gps_route_viewer.py to gps_route_viewer.cpython-312.pyc
+byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/gps_convert.py to gps_convert.cpython-312.pyc
+byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/mavros_odom_bridge.py to mavros_odom_bridge.cpython-312.pyc
+byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/remaining_plan.py to remaining_plan.cpython-312.pyc
+byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/auto_avoidance.py to auto_avoidance.cpython-312.pyc
+byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/avoidance_geometry.py to avoidance_geometry.cpython-312.pyc
+byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/stable_gps_path.py to stable_gps_path.cpython-312.pyc
+byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/command_reporter.py to command_reporter.cpython-312.pyc
+byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/navgoal.py to navgoal.cpython-312.pyc
+running install_data
+copying resource/nav2_dry_run -> /home/lagaca/MERVE/install/nav2_dry_run/share/ament_index/resource_index/packages
+copying package.xml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run
+copying launch/nav2_dry_run.launch.py -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/launch
+copying config/guvenlik.yaml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/config
+copying config/auto_avoidance.yaml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/config
+copying config/nav2_params.yaml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/config
+copying behavior_trees/navigate_to_pose_stable.xml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/behavior_trees
+running install_egg_info
+Copying ../../build/nav2_dry_run/nav2_dry_run.egg-info to /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run-0.5.0-py3.12.egg-info
+running install_scripts
+Installing auto_avoidance_supervisor script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing command_reporter script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing forward_only_filter script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing gps_fix_odom_bridge script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing gps_route_viewer script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing guvenlik_kapisi script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing mavros_odom_bridge script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing navgoal_abs script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing navgoal_gps script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing navgoal_rel script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing remaining_plan_publisher script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing stable_gps_path_publisher script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+writing list of installed files to '/home/lagaca/MERVE/build/nav2_dry_run/install.log'

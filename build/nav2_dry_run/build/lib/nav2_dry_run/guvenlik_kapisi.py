@@ -76,7 +76,7 @@ class GuvenlikKapisi(Node):
         # lidar -> arac govdesi sabit donusum (TF KULLANILMIYOR - kasitli;
         # bu katman TF agaci ayakta olmasa bile calismali). Deger
         # auto_avoidance.yaml fallback_scan_to_base_* ile ayni.
-        self.declare_parameter("scan_to_base_x", 0.124)
+        self.declare_parameter("scan_to_base_x", 0.0)
         self.declare_parameter("scan_to_base_y", 0.0)
         self.declare_parameter("scan_to_base_yaw", 0.0)
 

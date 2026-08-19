@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paho.mqtt.client as mqtt
 
 import surec
-from adimlar import (ADIMLAR, EK_ADIMLAR, EK_GUVENLIK_ADIMLAR, HARITALAR,
+from adimlar import (ADIMLAR, EK_ADIMLAR, HARITALAR,
                      MERVE_DIZIN, TUM_ADIMLAR, adim_bul)
 from harita import Harita
 from telemetri import Telemetri
@@ -182,7 +182,6 @@ class Arayuz:
                                 ("merve", "Nav2 komutu"),
                                 ("direksiyon", "Direksiyon"),
                                 ("kacinma", "Kacinma durumu"),
-                                ("guvenlik", "Ek guvenlik (LiDAR)"),
                                 ("kopru", "Kopru")):
             r = tk.Frame(tel, bg=KART)
             r.pack(fill="x", padx=10, pady=1)
@@ -215,11 +214,6 @@ class Arayuz:
         tk.Label(sag, text="EK ARACLAR (sirali baslatmaya dahil degil)", bg=ARKA,
                  fg=MAVI, font=self.ad_font, anchor="w").pack(fill="x", pady=(10, 0))
         for adim in EK_ADIMLAR:
-            self._adim_satiri(sag, adim)
-
-        tk.Label(sag, text="EK GUVENLIK", bg=ARKA, fg=MAVI, font=self.ad_font,
-                 anchor="w").pack(fill="x", pady=(10, 0))
-        for adim in EK_GUVENLIK_ADIMLAR:
             self._adim_satiri(sag, adim)
 
         # --- konsol ---
@@ -333,13 +327,6 @@ class Arayuz:
         self.yonetici.baslat(adim)
         self.yaz(f"BASLATILDI -> {adim['ad']}")
         self.sec(adim["anahtar"])
-
-        # GPS otonom surus baslayinca surus koprusu de otomatik acilsin.
-        if adim["anahtar"] == "gps":
-            kopru = adim_bul("kopru")
-            if not self.yonetici.calisiyor_mu(kopru["anahtar"]):
-                self.yonetici.baslat(kopru)
-                self.yaz(f"OTOMATIK BASLATILDI -> {kopru['ad']}")
 
     def durdur(self, adim):
         if not self.yonetici.calisiyor_mu(adim["anahtar"]):
@@ -652,23 +639,6 @@ class Arayuz:
             self.alanlar["kacinma"].configure(
                 text="supervizor yok" if d else "-", fg=SOLUK)
 
-        guvenlik = d.get("guvenlik")
-        if guvenlik:
-            durum = guvenlik.get("durum")
-            mesafe = guvenlik.get("mesafe")
-            renk = {"TEMIZ": YESIL, "ENGEL": KIRMIZI,
-                    "VERI_YOK": SARI}.get(durum, YAZI)
-            metin = {"TEMIZ": "yol acik",
-                     "ENGEL": "ENGEL - DURULUYOR",
-                     "VERI_YOK": "LIDAR VERI YOK - dur"}.get(durum, durum or "-")
-            if mesafe is not None:
-                metin += f"  ({mesafe:.2f} m)"
-            self.alanlar["guvenlik"].configure(text=metin, fg=renk)
-        else:
-            self.alanlar["guvenlik"].configure(
-                text="guvenlik_kapisi yok" if d else "-", fg=SOLUK)
-        self.harita.lidar_guncelle(d.get("lidar", []), guvenlik)
-
         if self.tele.hata:
             self.alanlar["kopru"].configure(text=self.tele.hata[:40], fg=KIRMIZI)
         elif self.tele.bagli:
@@ -742,8 +712,7 @@ def main():
     kok = tk.Tk()
     uygulama = Arayuz(kok)
     uygulama.yaz("Arayuz hazir. Adimlar arka planda calisir, terminal acilmaz.")
-    uygulama.yaz("Sira: MAVROS -> RSLidar -> LIO-SAM -> laserscan -> octomap "
-                 "-> Nav2 -> RViz2, sonra GPS.")
+    uygulama.yaz("Sira: MAVROS -> RSLidar (elle) -> Nav2 -> RViz2, sonra GPS.")
     uygulama.harita_sec(HARITALAR[0])
     uygulama.sec("arayuz")
     kok.mainloop()

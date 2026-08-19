@@ -1,0 +1,74 @@
+[0.747s] Invoking command in '/home/lagaca/MERVE/build/nav2_dry_run': AMENT_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:${CMAKE_PREFIX_PATH} DEBUGINFOD_URLS=https://debuginfod.ubuntu.com LD_LIBRARY_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/lagaca/MERVE/build/nav2_dry_run/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --uninstall --editable --build-directory /home/lagaca/MERVE/build/nav2_dry_run/build
+[0.993s] running develop
+[1.136s] /usr/lib/python3/dist-packages/setuptools/command/easy_install.py:363: UserWarning: Unbuilt egg for pytest-repeat [unknown version] (/usr/lib/python3/dist-packages)
+[1.136s]   self.local_index = Environment(self.shadow_path + sys.path)
+[1.165s] Removing /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2-dry-run.egg-link (link to .)
+[1.186s] Invoked command in '/home/lagaca/MERVE/build/nav2_dry_run' returned '0': AMENT_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:${CMAKE_PREFIX_PATH} DEBUGINFOD_URLS=https://debuginfod.ubuntu.com LD_LIBRARY_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/lagaca/MERVE/build/nav2_dry_run/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --uninstall --editable --build-directory /home/lagaca/MERVE/build/nav2_dry_run/build
+[1.188s] Invoking command in '/home/lagaca/MERVE/src/nav2_dry_run': AMENT_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:${CMAKE_PREFIX_PATH} DEBUGINFOD_URLS=https://debuginfod.ubuntu.com LD_LIBRARY_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/lagaca/MERVE/build/nav2_dry_run/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/nav2_dry_run build --build-base /home/lagaca/MERVE/build/nav2_dry_run/build install --record /home/lagaca/MERVE/build/nav2_dry_run/install.log --single-version-externally-managed install_data --force
+[1.400s] running egg_info
+[1.417s] writing ../../build/nav2_dry_run/nav2_dry_run.egg-info/PKG-INFO
+[1.417s] writing dependency_links to ../../build/nav2_dry_run/nav2_dry_run.egg-info/dependency_links.txt
+[1.418s] writing entry points to ../../build/nav2_dry_run/nav2_dry_run.egg-info/entry_points.txt
+[1.418s] writing requirements to ../../build/nav2_dry_run/nav2_dry_run.egg-info/requires.txt
+[1.418s] writing top-level names to ../../build/nav2_dry_run/nav2_dry_run.egg-info/top_level.txt
+[1.452s] reading manifest file '../../build/nav2_dry_run/nav2_dry_run.egg-info/SOURCES.txt'
+[1.453s] writing manifest file '../../build/nav2_dry_run/nav2_dry_run.egg-info/SOURCES.txt'
+[1.453s] running build
+[1.453s] running build_py
+[1.453s] copying nav2_dry_run/gps_hedef.py -> /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run
+[1.454s] running install
+[1.459s] running install_lib
+[1.476s] creating /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.477s] copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/forward_only_filter.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.477s] copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/guvenlik_kapisi.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.477s] copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/__init__.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.477s] copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/gps_fix_odom_bridge.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.477s] copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/gps_hedef.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.477s] copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/gps_route_viewer.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.477s] copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/gps_convert.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.477s] copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/mavros_odom_bridge.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.477s] copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/remaining_plan.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.477s] copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/auto_avoidance.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.477s] copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/avoidance_geometry.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.477s] copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/stable_gps_path.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.477s] copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/command_reporter.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.478s] copying /home/lagaca/MERVE/build/nav2_dry_run/build/lib/nav2_dry_run/navgoal.py -> /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run
+[1.478s] byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/forward_only_filter.py to forward_only_filter.cpython-312.pyc
+[1.478s] byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/guvenlik_kapisi.py to guvenlik_kapisi.cpython-312.pyc
+[1.480s] byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/__init__.py to __init__.cpython-312.pyc
+[1.480s] byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/gps_fix_odom_bridge.py to gps_fix_odom_bridge.cpython-312.pyc
+[1.484s] byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/gps_hedef.py to gps_hedef.cpython-312.pyc
+[1.485s] byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/gps_route_viewer.py to gps_route_viewer.cpython-312.pyc
+[1.486s] byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/gps_convert.py to gps_convert.cpython-312.pyc
+[1.487s] byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/mavros_odom_bridge.py to mavros_odom_bridge.cpython-312.pyc
+[1.488s] byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/remaining_plan.py to remaining_plan.cpython-312.pyc
+[1.489s] byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/auto_avoidance.py to auto_avoidance.cpython-312.pyc
+[1.496s] byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/avoidance_geometry.py to avoidance_geometry.cpython-312.pyc
+[1.498s] byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/stable_gps_path.py to stable_gps_path.cpython-312.pyc
+[1.501s] byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/command_reporter.py to command_reporter.cpython-312.pyc
+[1.502s] byte-compiling /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run/navgoal.py to navgoal.cpython-312.pyc
+[1.504s] running install_data
+[1.504s] copying resource/nav2_dry_run -> /home/lagaca/MERVE/install/nav2_dry_run/share/ament_index/resource_index/packages
+[1.504s] copying package.xml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run
+[1.504s] copying launch/nav2_dry_run.launch.py -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/launch
+[1.504s] copying config/guvenlik.yaml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/config
+[1.504s] copying config/auto_avoidance.yaml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/config
+[1.504s] copying config/nav2_params.yaml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/config
+[1.504s] copying behavior_trees/navigate_to_pose_stable.xml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/behavior_trees
+[1.504s] running install_egg_info
+[1.522s] Copying ../../build/nav2_dry_run/nav2_dry_run.egg-info to /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2_dry_run-0.5.0-py3.12.egg-info
+[1.522s] running install_scripts
+[1.628s] Installing auto_avoidance_supervisor script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.628s] Installing command_reporter script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.629s] Installing forward_only_filter script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.629s] Installing gps_fix_odom_bridge script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.629s] Installing gps_route_viewer script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.629s] Installing guvenlik_kapisi script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.629s] Installing mavros_odom_bridge script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.629s] Installing navgoal_abs script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.629s] Installing navgoal_gps script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.629s] Installing navgoal_rel script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.629s] Installing remaining_plan_publisher script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.629s] Installing stable_gps_path_publisher script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+[1.629s] writing list of installed files to '/home/lagaca/MERVE/build/nav2_dry_run/install.log'
+[1.648s] Invoked command in '/home/lagaca/MERVE/src/nav2_dry_run' returned '0': AMENT_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs:${CMAKE_PREFIX_PATH} DEBUGINFOD_URLS=https://debuginfod.ubuntu.com LD_LIBRARY_PATH=/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/lagaca/MERVE/build/nav2_dry_run/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages:/home/lagaca/MERVE/install/nav2_dry_run_msgs/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/nav2_dry_run build --build-base /home/lagaca/MERVE/build/nav2_dry_run/build install --record /home/lagaca/MERVE/build/nav2_dry_run/install.log --single-version-externally-managed install_data --force

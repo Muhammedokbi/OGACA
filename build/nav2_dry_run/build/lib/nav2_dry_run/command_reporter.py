@@ -20,8 +20,7 @@ class CommandReporter(Node):
       - It NEVER publishes to /cmd_vel.
       - It only observes /nav2_dry_run/cmd_vel.
       - Human-readable text remains on /nav2_dry_run/instruction.
-      - The exact same command interpretation is also published as a
-        structured nav2_dry_run_msgs/MerveCommand message on /merve.
+      - Structured /merve output is disabled; only human-readable reporting remains.
     """
 
     def __init__(self) -> None:
@@ -38,10 +37,6 @@ class CommandReporter(Node):
         self.declare_parameter(
             'instruction_topic',
             '/nav2_dry_run/instruction',
-        )
-        self.declare_parameter(
-            'merve_topic',
-            '/merve',
         )
         self.declare_parameter(
             'plan_topic',
@@ -65,9 +60,6 @@ class CommandReporter(Node):
         )
         instruction_topic = str(
             self.get_parameter('instruction_topic').value
-        )
-        merve_topic = str(
-            self.get_parameter('merve_topic').value
         )
         plan_topic = str(
             self.get_parameter('plan_topic').value
@@ -108,11 +100,6 @@ class CommandReporter(Node):
             instruction_topic,
             10,
         )
-        self.merve_pub = self.create_publisher(
-            MerveCommand,
-            merve_topic,
-            10,
-        )
         self.plan_summary_pub = self.create_publisher(
             String,
             plan_summary_topic,
@@ -147,7 +134,6 @@ class CommandReporter(Node):
             'Nav2 dry-run command reporter started.\n'
             f'  Primary command: {self.input_topic}\n'
             f'  Raw fallback: {self.fallback_input_topic}\n'
-            f'  Structured output: {merve_topic}\n'
             f'  Wheelbase: {self.wheelbase_m:.3f} m\n'
             '  This node does NOT publish Twist commands.'
         )
@@ -202,13 +188,10 @@ class CommandReporter(Node):
                     ],
                     key=lambda t: t.nanoseconds,
                 )
-                age = (
-                    self.get_clock().now() - newest_time
-                ).nanoseconds / 1e9
-                text = (
-                    f'DUR | Son Nav2 komutu {age:.1f} saniye önce geldi; '
-                    'komut zaman aşımına uğradı.'
-                )
+                # No fresh preview command is not a ROS error. Use one
+                # static stop message so the existing de-duplication logic
+                # does not spam the terminal.
+                text = 'DUR | Yeni Nav2 komutu yok; araç duruyor.'
                 state = 'STALE'
             else:
                 text = 'NAV2 KOMUTU BEKLENİYOR | Araç komutu üretilmedi.'
@@ -342,42 +325,9 @@ class CommandReporter(Node):
             summary=text,
         )
 
-    def publish_merve(
-        self,
-        *,
-        state: str,
-        has_command: bool,
-        ackermann_valid: bool,
-        direction: str,
-        speed_mps: float,
-        steering_direction: str,
-        steering_angle_deg: float,
-        yaw_direction: str,
-        yaw_rate_deg_s: float,
-        turn_radius_m: float,
-        linear_x_mps: float,
-        angular_z_radps: float,
-        summary: str,
-    ) -> None:
-        msg = MerveCommand()
-        msg.header.stamp = self.get_clock().now().to_msg()
-        msg.header.frame_id = 'nav2_base_link'
-
-        msg.state = state
-        msg.has_command = bool(has_command)
-        msg.ackermann_valid = bool(ackermann_valid)
-        msg.direction = direction
-        msg.speed_mps = float(speed_mps)
-        msg.steering_direction = steering_direction
-        msg.steering_angle_deg = float(steering_angle_deg)
-        msg.yaw_direction = yaw_direction
-        msg.yaw_rate_deg_s = float(yaw_rate_deg_s)
-        msg.turn_radius_m = float(turn_radius_m)
-        msg.linear_x_mps = float(linear_x_mps)
-        msg.angular_z_radps = float(angular_z_radps)
-        msg.summary = summary
-
-        self.merve_pub.publish(msg)
+    def publish_merve(self, **kwargs) -> None:
+        # /merve structured output intentionally disabled.
+        return
 
     def publish_instruction(self, text: str) -> None:
         msg = String()

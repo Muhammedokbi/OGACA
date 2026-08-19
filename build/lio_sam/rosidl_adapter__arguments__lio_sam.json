@@ -1,7 +1,0 @@
-{
-  "package_name": "lio_sam",
-  "non_idl_tuples": [
-    "/home/lagaca/MERVE/src/LIO-SAM-ROS2:msg/CloudInfo.msg",
-    "/home/lagaca/MERVE/src/LIO-SAM-ROS2:srv/SaveMap.srv"
-  ]
-}

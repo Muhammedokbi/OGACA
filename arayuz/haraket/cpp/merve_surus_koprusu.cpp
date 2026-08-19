@@ -86,6 +86,18 @@ std::string sn_komut(int deger)
   return tampon;
 }
 
+// gps/main.py bu dosyayi calisirken birakir (bkz. GPS_KILIT_DOSYA orada).
+// Ikisi (GPS + kopru) AYNI ANDA MQTT_SURUS_TOPIC'e yazarsa komutlar
+// cakisiyordu (orn. SN0500 ve SN0600 art arda gelip arac kararsiz kaliyordu,
+// hic gitmiyordu) - bu yuzden dosya var oldugu surece kopru HICBIR SEY
+// yayinlamaz, GPS'e tam oncelik verir.
+constexpr const char * GPS_KILIT_DOSYA = "/tmp/merve_gps_otonom.lock";
+
+bool gpsAktifMi()
+{
+  return access(GPS_KILIT_DOSYA, F_OK) == 0;
+}
+
 // ------------------------------------------------------------------ mini MQTT
 // paho kurulu olmadigi icin QoS 0 yayin yapan kucuk bir MQTT 3.1.1 istemcisi.
 class MiniMqtt
@@ -733,6 +745,21 @@ private:
       olayYaz(mqtt_olay);
     }
 
+    // GPS otonom surus (gps/main.py) calisiyorsa kopru MQTT'ye HICBIR SEY
+    // yazmaz - araci tek bir kaynak sursun, ikisi ayni anda yazip
+    // cakismasin (SN0500/SN0600 birbirinin ustune binip arac gitmiyordu).
+    const bool gps_aktif = gpsAktifMi();
+    if (gps_aktif != gps_aktif_onceki_) {
+      gps_aktif_onceki_ = gps_aktif;
+      olayYaz(gps_aktif
+        ? "GPS OTONOM SURUS AKTIF -> kopru SESSIZE ALINDI (MQTT'ye yazmiyor)"
+        : "GPS otonom surus durdu -> kopru tekrar surmeye basliyor");
+    }
+    if (gps_aktif) {
+      aciklama_ = "GPS AKTIF - kopru bekliyor (yazmiyor)";
+      return;
+    }
+
     const auto [kapi_karari, kapi_aciklama] = kapi();
 
     int istenen_on, istenen_hiz;
@@ -904,6 +931,7 @@ private:
   double direksiyon_bitis_ = 0.0;
   bool aktif_mi_ = false;
   double surus_baslangici_ = 0.0;
+  bool gps_aktif_onceki_ = false;
 
   unsigned long sira_ = 0;
   std::string son_satir_, aciklama_ = "baslatiliyor";

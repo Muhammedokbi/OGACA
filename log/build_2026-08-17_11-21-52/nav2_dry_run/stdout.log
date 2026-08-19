@@ -1,0 +1,39 @@
+running develop
+running egg_info
+creating nav2_dry_run.egg-info
+writing nav2_dry_run.egg-info/PKG-INFO
+writing dependency_links to nav2_dry_run.egg-info/dependency_links.txt
+writing entry points to nav2_dry_run.egg-info/entry_points.txt
+writing requirements to nav2_dry_run.egg-info/requires.txt
+writing top-level names to nav2_dry_run.egg-info/top_level.txt
+writing manifest file 'nav2_dry_run.egg-info/SOURCES.txt'
+reading manifest file 'nav2_dry_run.egg-info/SOURCES.txt'
+writing manifest file 'nav2_dry_run.egg-info/SOURCES.txt'
+running build_ext
+Creating /home/lagaca/MERVE/install/nav2_dry_run/lib/python3.12/site-packages/nav2-dry-run.egg-link (link to .)
+Installing auto_avoidance_supervisor script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing command_reporter script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing gps_fix_odom_bridge script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing gps_route_viewer script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing guvenlik_kapisi script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing mavros_odom_bridge script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing navgoal_abs script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing navgoal_rel script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing remaining_plan_publisher script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+Installing stable_gps_path_publisher script to /home/lagaca/MERVE/install/nav2_dry_run/lib/nav2_dry_run
+
+Installed /home/lagaca/MERVE/build/nav2_dry_run
+running symlink_data
+creating /home/lagaca/MERVE/install/nav2_dry_run/share/ament_index
+creating /home/lagaca/MERVE/install/nav2_dry_run/share/ament_index/resource_index
+creating /home/lagaca/MERVE/install/nav2_dry_run/share/ament_index/resource_index/packages
+symbolically linking /home/lagaca/MERVE/build/nav2_dry_run/resource/nav2_dry_run -> /home/lagaca/MERVE/install/nav2_dry_run/share/ament_index/resource_index/packages
+symbolically linking /home/lagaca/MERVE/build/nav2_dry_run/package.xml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run
+creating /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/launch
+symbolically linking /home/lagaca/MERVE/build/nav2_dry_run/launch/nav2_dry_run.launch.py -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/launch
+creating /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/config
+symbolically linking /home/lagaca/MERVE/build/nav2_dry_run/config/guvenlik.yaml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/config
+symbolically linking /home/lagaca/MERVE/build/nav2_dry_run/config/auto_avoidance.yaml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/config
+symbolically linking /home/lagaca/MERVE/build/nav2_dry_run/config/nav2_params.yaml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/config
+creating /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/behavior_trees
+symbolically linking /home/lagaca/MERVE/build/nav2_dry_run/behavior_trees/navigate_to_pose_stable.xml -> /home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/behavior_trees

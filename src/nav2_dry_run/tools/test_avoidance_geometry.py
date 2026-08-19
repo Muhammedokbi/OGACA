@@ -30,7 +30,7 @@ pred = predict_first_collision(
     horizon_m=2.0,
     sample_step_m=0.1,
     front_x_m=0.44,
-    rear_x_m=-1.91,
+    rear_x_m=-2.06,
     half_width_m=0.61,
     padding_m=0.10,
 )
@@ -44,7 +44,7 @@ pred = predict_first_collision(
     horizon_m=2.0,
     sample_step_m=0.1,
     front_x_m=0.44,
-    rear_x_m=-1.91,
+    rear_x_m=-2.06,
     half_width_m=0.61,
     padding_m=0.10,
 )

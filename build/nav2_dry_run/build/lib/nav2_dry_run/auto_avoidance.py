@@ -12,7 +12,7 @@ from geometry_msgs.msg import Point, PointStamped, PoseStamped, Twist
 from lifecycle_msgs.msg import State as LifecycleState
 from lifecycle_msgs.srv import GetState
 from nav2_msgs.action import ComputePathToPose, NavigateToPose
-from nav_msgs.msg import Odometry
+from nav_msgs.msg import Odometry, Path
 from rclpy.action import ActionClient
 from rclpy.duration import Duration
 from rclpy.node import Node
@@ -104,6 +104,16 @@ class AutoAvoidanceSupervisor(Node):
             "escape_gps_path_topic", "/nav2_avoidance/escape_gps_path"
         )
         self.declare_parameter("gps_max_age_s", 1.0)
+        # Raw GPS/old-reference point -> centered nav2_base_link lever arm.
+        self.declare_parameter("gps_to_base_x_m", 0.0)
+        self.declare_parameter("gps_to_base_y_m", 0.0)
+        self.declare_parameter("gps_route_rotation_deg", 0.0)
+        self.declare_parameter("gps_route_mirror_lateral", False)
+        self.declare_parameter("escape_path_left_topic", "/nav2_avoidance/escape_path_left")
+        self.declare_parameter("escape_path_right_topic", "/nav2_avoidance/escape_path_right")
+        self.declare_parameter("escape_gps_path_left_topic", "/nav2_avoidance/escape_gps_path_left")
+        self.declare_parameter("escape_gps_path_right_topic", "/nav2_avoidance/escape_gps_path_right")
+        self.declare_parameter("route_side_deadband_m", 0.08)
         self.declare_parameter("nav2_cmd_topic", "/nav2_dry_run/cmd_vel")
         self.declare_parameter("output_cmd_topic", "/nav2_avoidance/cmd_vel")
         self.declare_parameter("base_frame", "nav2_base_link")
@@ -113,13 +123,13 @@ class AutoAvoidanceSupervisor(Node):
         # Vehicle geometry (matches current Nav2 footprint)
         self.declare_parameter("wheelbase_m", 1.74)
         self.declare_parameter("front_x_m", 0.44)
-        self.declare_parameter("rear_x_m", -1.91)
+        self.declare_parameter("rear_x_m", -2.06)
         self.declare_parameter("half_width_m", 0.61)
 
         # Trigger geometry
-        self.declare_parameter("collision_horizon_m", 2.0)
+        self.declare_parameter("collision_horizon_m", 3.0)
         self.declare_parameter("collision_sample_step_m", 0.10)
-        self.declare_parameter("collision_padding_m", 0.10)
+        self.declare_parameter("collision_padding_m", 0.12)
         self.declare_parameter("self_filter_padding_m", 0.05)
         self.declare_parameter("trigger_confirm_s", 0.20)
 
@@ -144,13 +154,19 @@ class AutoAvoidanceSupervisor(Node):
         self.declare_parameter("goal_min_forward_m", 4.0)
         self.declare_parameter("goal_extra_beyond_obstacle_m", 3.0)
         self.declare_parameter("goal_candidate_step_m", 1.5)
-        self.declare_parameter("goal_candidate_count", 4)
+        self.declare_parameter("goal_candidate_count", 3)
         self.declare_parameter("max_goal_forward_m", 12.0)
+        # Speed mode: candidate distances are already ordered nearest -> farthest.
+        # The first feasible route is normally also the shortest/lowest-cost route,
+        # so do not spend time planning every farther candidate unless requested.
+        self.declare_parameter("fast_first_feasible", True)
 
         # Reject absurd / circling candidate paths.
         self.declare_parameter("max_path_ratio", 3.2)
         self.declare_parameter("max_path_length_m", 30.0)
-        self.declare_parameter("max_direction_changes", 4)
+        self.declare_parameter("max_direction_changes", 0)
+        self.declare_parameter("max_reverse_length_m", 0.02)
+        self.declare_parameter("max_backward_excursion_m", 0.05)
         self.declare_parameter("reverse_length_penalty", 1.5)
         self.declare_parameter("direction_change_penalty", 1.0)
 
@@ -171,9 +187,16 @@ class AutoAvoidanceSupervisor(Node):
         self.declare_parameter("escape_pursuit_lookahead_m", 2.5)
         self.declare_parameter("max_escape_steering_deg", 35.0)
 
+        # Harici (GPS surus scriptinden) reset istegi: kacis rotasini takip
+        # eden taraf rotayi kendi bitirdiginde bu topic'e True yollar. Nav2'nin
+        # kendi tamamlanma tespiti (_check_early_completion) GERCEK hareketle
+        # ayni anda calismayabilir/gecikebilir - bu, durumu HEMEN COOLDOWN'a
+        # zorlar, bir sonraki engel icin nav2 temiz baslasin diye.
+        self.declare_parameter("reset_request_topic", "/nav2_avoidance/reset_request")
+
         # TF fallback for current real vehicle geometry.
         self.declare_parameter("allow_scan_tf_fallback", True)
-        self.declare_parameter("fallback_scan_to_base_x", 0.124)
+        self.declare_parameter("fallback_scan_to_base_x", 0.0)
         self.declare_parameter("fallback_scan_to_base_y", 0.0)
         self.declare_parameter("fallback_scan_to_base_yaw", 0.0)
 
@@ -187,6 +210,16 @@ class AutoAvoidanceSupervisor(Node):
         self.gps_max_age_s = max(
             0.1, float(self.get_parameter("gps_max_age_s").value)
         )
+        self.gps_to_base_x = float(self.get_parameter("gps_to_base_x_m").value)
+        self.gps_to_base_y = float(self.get_parameter("gps_to_base_y_m").value)
+        self.gps_route_rotation_rad = math.radians(float(self.get_parameter("gps_route_rotation_deg").value))
+        self.gps_route_mirror_lateral = bool(self.get_parameter("gps_route_mirror_lateral").value)
+        self.reset_request_topic = str(self.get_parameter("reset_request_topic").value)
+        self.escape_path_left_topic = str(self.get_parameter("escape_path_left_topic").value)
+        self.escape_path_right_topic = str(self.get_parameter("escape_path_right_topic").value)
+        self.escape_gps_path_left_topic = str(self.get_parameter("escape_gps_path_left_topic").value)
+        self.escape_gps_path_right_topic = str(self.get_parameter("escape_gps_path_right_topic").value)
+        self.route_side_deadband = max(0.0, float(self.get_parameter("route_side_deadband_m").value))
         self.nav2_cmd_topic = str(self.get_parameter("nav2_cmd_topic").value)
         self.output_cmd_topic = str(self.get_parameter("output_cmd_topic").value)
         self.base_frame = str(self.get_parameter("base_frame").value)
@@ -248,6 +281,9 @@ class AutoAvoidanceSupervisor(Node):
         self.max_goal_forward = float(
             self.get_parameter("max_goal_forward_m").value
         )
+        self.fast_first_feasible = bool(
+            self.get_parameter("fast_first_feasible").value
+        )
 
         self.max_path_ratio = float(self.get_parameter("max_path_ratio").value)
         self.max_path_length = float(
@@ -255,6 +291,12 @@ class AutoAvoidanceSupervisor(Node):
         )
         self.max_direction_changes = int(
             self.get_parameter("max_direction_changes").value
+        )
+        self.max_reverse_length = max(
+            0.0, float(self.get_parameter("max_reverse_length_m").value)
+        )
+        self.max_backward_excursion = max(
+            0.0, float(self.get_parameter("max_backward_excursion_m").value)
         )
         self.reverse_penalty = float(
             self.get_parameter("reverse_length_penalty").value
@@ -370,6 +412,12 @@ class AutoAvoidanceSupervisor(Node):
             self.nav2_cmd_callback,
             20,
         )
+        self.create_subscription(
+            Bool,
+            self.reset_request_topic,
+            self.reset_request_callback,
+            reliable_qos,
+        )
 
         self.compute_client = ActionClient(
             self, ComputePathToPose, "/compute_path_to_pose"
@@ -410,6 +458,18 @@ class AutoAvoidanceSupervisor(Node):
         )
         self.escape_gps_pub = self.create_publisher(
             StableGpsPath, self.escape_gps_path_topic, latched_qos
+        )
+        self.escape_path_left_pub = self.create_publisher(
+            Path, self.escape_path_left_topic, latched_qos
+        )
+        self.escape_path_right_pub = self.create_publisher(
+            Path, self.escape_path_right_topic, latched_qos
+        )
+        self.escape_gps_left_pub = self.create_publisher(
+            StableGpsPath, self.escape_gps_path_left_topic, latched_qos
+        )
+        self.escape_gps_right_pub = self.create_publisher(
+            StableGpsPath, self.escape_gps_path_right_topic, latched_qos
         )
         self.escape_steering_pub = self.create_publisher(
             Float32, self.escape_steering_topic, 10
@@ -483,6 +543,16 @@ class AutoAvoidanceSupervisor(Node):
         # NavigateToPose is active.
         if self.state == State.NAVIGATING and self.current_nav_goal_handle is not None:
             self.cmd_pub.publish(msg)
+
+    def reset_request_callback(self, msg: Bool):
+        if not msg.data:
+            return
+        if self.state in (State.STOPPING, State.PLANNING, State.NAVIGATING, State.BLOCKED):
+            self.get_logger().info(
+                f"HARICI RESET ISTEGI ({self.state.value} -> COOLDOWN)"
+            )
+            self._cancel_current_navigation()
+            self._complete_avoidance("harici reset istegi (GPS kacis rotasini tamamladi)")
 
     def scan_callback(self, msg: LaserScan):
         points_scan = []
@@ -825,6 +895,25 @@ class AutoAvoidanceSupervisor(Node):
             self._on_compute_result(f, d, x, y, yaw)
         )
 
+    @staticmethod
+    def _path_min_forward_excursion(poses) -> float:
+        if not poses:
+            return 0.0
+        first = poses[0].pose
+        x0 = float(first.position.x)
+        y0 = float(first.position.y)
+        q = first.orientation
+        yaw0 = yaw_from_quaternion(q.x, q.y, q.z, q.w)
+        c = math.cos(yaw0)
+        s = math.sin(yaw0)
+        minimum = 0.0
+        for ps in poses:
+            dx = float(ps.pose.position.x) - x0
+            dy = float(ps.pose.position.y) - y0
+            forward = c * dx + s * dy
+            minimum = min(minimum, forward)
+        return minimum
+
     def _on_compute_result(self, future, distance, gx, gy, gyaw):
         try:
             wrapped = future.result()
@@ -854,6 +943,27 @@ class AutoAvoidanceSupervisor(Node):
 
         length, reverse_length, changes = path_metrics(poses)
         direct = max(0.1, distance)
+        min_forward_excursion = self._path_min_forward_excursion(poses)
+
+        if reverse_length > self.max_reverse_length:
+            self.get_logger().info(
+                f"ADAY {distance:.1f}m reddedildi: geri segment "
+                f"{reverse_length:.2f}m > {self.max_reverse_length:.2f}m"
+            )
+            self.candidate_markers.append((gx, gy, False))
+            self._publish_avoidance_markers()
+            self._candidate_done()
+            return
+
+        if min_forward_excursion < -self.max_backward_excursion:
+            self.get_logger().info(
+                f"ADAY {distance:.1f}m reddedildi: baslangicin arkasina "
+                f"{abs(min_forward_excursion):.2f}m tasiyor"
+            )
+            self.candidate_markers.append((gx, gy, False))
+            self._publish_avoidance_markers()
+            self._candidate_done()
+            return
 
         if length > self.max_path_length:
             self.get_logger().info(
@@ -911,6 +1021,17 @@ class AutoAvoidanceSupervisor(Node):
             f"geri={reverse_length:.2f}m | yon_deg={changes} | "
             f"puan={score:.2f}"
         )
+
+        if self.fast_first_feasible:
+            # Distances are tried from nearest to farthest. In fast mode, once a
+            # valid route exists there is no reason to wait for 2-3 extra Smac
+            # searches. This is especially important when a later candidate is
+            # impossible and would otherwise consume max_planning_time.
+            self.compute_in_flight = False
+            self.candidate_index = len(self.candidate_distances)
+            self._finish_candidate_planning()
+            return
+
         self._candidate_done()
 
     def _candidate_done(self):
@@ -937,7 +1058,8 @@ class AutoAvoidanceSupervisor(Node):
             for ps in best.poses
         ]
         self._publish_avoidance_markers()
-        self._publish_escape_gps_path(best)
+        route_side = self._publish_escape_side_paths(best)
+        self._publish_escape_gps_path(best, route_side)
         self._send_navigation_goal(best)
 
     def _send_navigation_goal(self, candidate: Candidate):
@@ -1260,7 +1382,90 @@ class AutoAvoidanceSupervisor(Node):
         msg.data = float(delta_deg)
         self.escape_steering_pub.publish(msg)
 
-    def _publish_escape_gps_path(self, candidate: "Candidate"):
+    def _classify_escape_route_side(self, candidate: "Candidate") -> str:
+        """Classify the complete selected avoidance route as LEFT or RIGHT.
+
+        The route is measured relative to the vehicle heading at the beginning
+        of the selected path. Positive lateral excursion is left, negative is
+        right. Using the mean signed lateral excursion is robust for an S-shaped
+        avoidance path that eventually returns to the original heading line.
+        """
+        if not candidate.poses:
+            return "STRAIGHT"
+
+        first = candidate.poses[0].pose
+        x0 = float(first.position.x)
+        y0 = float(first.position.y)
+        q = first.orientation
+        yaw0 = yaw_from_quaternion(q.x, q.y, q.z, q.w)
+
+        # Some planners may leave the first pose orientation unset. Fall back
+        # to the first non-zero path segment.
+        if abs(q.x) + abs(q.y) + abs(q.z) + abs(q.w) < 1e-9:
+            for ps in candidate.poses[1:]:
+                dx = float(ps.pose.position.x) - x0
+                dy = float(ps.pose.position.y) - y0
+                if math.hypot(dx, dy) > 1e-3:
+                    yaw0 = math.atan2(dy, dx)
+                    break
+
+        s = math.sin(yaw0)
+        c = math.cos(yaw0)
+        lateral = []
+        for ps in candidate.poses:
+            dx = float(ps.pose.position.x) - x0
+            dy = float(ps.pose.position.y) - y0
+            lateral.append(-s * dx + c * dy)
+
+        mean_lat = sum(lateral) / max(1, len(lateral))
+        if mean_lat > self.route_side_deadband:
+            return "LEFT"
+        if mean_lat < -self.route_side_deadband:
+            return "RIGHT"
+
+        # If the mean is close to zero, use the largest excursion as tie-break.
+        if lateral:
+            peak = max(lateral, key=lambda v: abs(v))
+            if peak > self.route_side_deadband:
+                return "LEFT"
+            if peak < -self.route_side_deadband:
+                return "RIGHT"
+        return "STRAIGHT"
+
+    def _publish_escape_side_paths(self, candidate: "Candidate") -> str:
+        side = self._classify_escape_route_side(candidate)
+        now_msg = self.get_clock().now().to_msg()
+
+        selected = Path()
+        selected.header.frame_id = self.goal_frame
+        selected.header.stamp = now_msg
+        selected.poses = list(candidate.poses)
+        for ps in selected.poses:
+            ps.header.frame_id = self.goal_frame
+            ps.header.stamp = now_msg
+
+        empty = Path()
+        empty.header.frame_id = self.goal_frame
+        empty.header.stamp = now_msg
+
+        if side == "LEFT":
+            self.escape_path_left_pub.publish(selected)
+            self.escape_path_right_pub.publish(empty)
+        elif side == "RIGHT":
+            self.escape_path_right_pub.publish(selected)
+            self.escape_path_left_pub.publish(empty)
+        else:
+            # A practically straight route belongs to neither side.
+            self.escape_path_left_pub.publish(empty)
+            self.escape_path_right_pub.publish(empty)
+
+        self.get_logger().info(
+            f"KACIS ROTA YONU: {side} | "
+            f"left={self.escape_path_left_topic} | right={self.escape_path_right_topic}"
+        )
+        return side
+
+    def _publish_escape_gps_path(self, candidate: "Candidate", route_side: str = "STRAIGHT"):
         if self.latest_gps is None or self.latest_gps_rx is None:
             self.get_logger().warn(
                 f"{self.gps_topic} yok - kacis rotasi GPS'e cevrilemedi"
@@ -1275,12 +1480,24 @@ class AutoAvoidanceSupervisor(Node):
         pose = self._current_pose()
         if pose is None:
             return
-        rx, ry, _ = pose
+        rx, ry, ryaw = pose
 
-        anchor_lla = (
-            float(self.latest_gps.latitude),
-            float(self.latest_gps.longitude),
-            float(self.latest_gps.altitude),
+        # /raw/fix is at the old GPS/base reference point while the Nav2 path
+        # is referenced to the new centered nav2_base_link. Move the GPS anchor
+        # by the same body-frame lever arm before applying plan deltas.
+        c = math.cos(ryaw)
+        ss = math.sin(ryaw)
+        base_east = self.gps_to_base_x * c - self.gps_to_base_y * ss
+        base_north = self.gps_to_base_x * ss + self.gps_to_base_y * c
+        anchor_lla = enu_offset_to_lla(
+            base_east,
+            base_north,
+            0.0,
+            (
+                float(self.latest_gps.latitude),
+                float(self.latest_gps.longitude),
+                float(self.latest_gps.altitude),
+            ),
         )
 
         now_msg = self.get_clock().now().to_msg()
@@ -1295,8 +1512,12 @@ class AutoAvoidanceSupervisor(Node):
         points = []
         for pose_stamped in candidate.poses:
             p = pose_stamped.pose.position
-            east = float(p.x) - rx
-            north = float(p.y) - ry
+            map_dx = float(p.x) - rx
+            map_dy = float(p.y) - ry
+            # map/odom are ENU in this package (+X East, +Y North).
+            # Use the Nav2 map delta directly for WGS84 conversion.
+            east = map_dx
+            north = map_dy
             lat, lon, alt = enu_offset_to_lla(east, north, 0.0, anchor_lla)
 
             fix = NavSatFix()
@@ -1313,6 +1534,10 @@ class AutoAvoidanceSupervisor(Node):
 
         result.points = points
         self.escape_gps_pub.publish(result)
+        if route_side == "LEFT":
+            self.escape_gps_left_pub.publish(result)
+        elif route_side == "RIGHT":
+            self.escape_gps_right_pub.publish(result)
 
         self.get_logger().info(
             "KACIS GPS ROTASI YAYINLANDI | "
@@ -1387,8 +1612,15 @@ def main(args=None):
     except KeyboardInterrupt:
         pass
     finally:
-        node.publish_zero_cmd()
-        node.publish_stop(True)
+        # SIGINT may invalidate the ROS context before this finally block runs.
+        # Publishing after that raises RCLError and produced a misleading crash
+        # during an otherwise normal Ctrl-C shutdown.
+        if rclpy.ok():
+            try:
+                node.publish_zero_cmd()
+                node.publish_stop(True)
+            except Exception:
+                pass
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()

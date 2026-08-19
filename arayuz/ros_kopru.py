@@ -17,17 +17,15 @@ import sys
 import time
 from collections import deque
 
-import numpy as np
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import (DurabilityPolicy, HistoryPolicy, QoSProfile,
                        ReliabilityPolicy)
 
-from geometry_msgs.msg import PointStamped, TwistStamped
+from geometry_msgs.msg import TwistStamped
 from nav_msgs.msg import Odometry
-from sensor_msgs.msg import Imu, NavSatFix, PointCloud2
-from sensor_msgs_py import point_cloud2
-from std_msgs.msg import Float32, String
+from sensor_msgs.msg import Imu, NavSatFix
+from std_msgs.msg import String
 
 try:
     from mavros_msgs.msg import GPSRAW
@@ -55,29 +53,9 @@ KACINMA_TOPIC = "/nav2_avoidance/state"
 STABLE_GPS_TOPIC = "/nav2_dry_run/stable_gps_path"
 ESCAPE_GPS_TOPIC = "/nav2_avoidance/escape_gps_path"
 
-# EK GUVENLIK: guvenlik_kapisi.py'nin bagimsiz LiDAR hard-stop katmani.
-GUVENLIK_DURUM_TOPIC = "/guvenlik/durum"
-GUVENLIK_MESAFE_TOPIC = "/guvenlik/mesafe"
-GUVENLIK_NOKTA_TOPIC = "/guvenlik/nokta"
-
-# rslidar_sdk'nin HAM ciktisi - guvenlik_kapisi.py ile AYNI kaynak. LIO-SAM/
-# pointcloud_to_laserscan calismasa bile (sadece rslidar_sdk acik olsa bile)
-# gorsellestirme calisir.
-CLOUD_TOPIC = "/rslidar_points"
-
-# guvenlik_kapisi.yaml ile ayni sabit donusum + yukseklik bandi: nokta
-# bulutunu arac govdesi (on=+x, sol=+y) cercevesine tasir, zemin/tavani eler.
-SCAN_TO_BASE_X = 0.124
-SCAN_TO_BASE_Y = 0.0
-LIDAR_MIN_YUKSEKLIK = -0.4
-LIDAR_MAX_YUKSEKLIK = 0.3
-
-LIDAR_MAX_NOKTA = 240    # arayuze gonderilecek en fazla nokta bulutu noktasi
-
 YAYIN_ARALIGI = 0.3      # saniye; arayuze kac saniyede bir satir gonderilir
 HZ_PENCERESI = 3.0       # saniye; Hz bu pencereden hesaplanir
 BAYAT = 2.0              # saniye; bu sureden eski veri "yok" sayilir
-GUVENLIK_BAYAT = 1.0     # saniye; ek guvenlik/lidar verisi icin (daha yuksek hizli)
 
 
 def quat_to_pusula(x, y, z, w):
@@ -160,24 +138,11 @@ class Kopru(Node):
         self.escape_gps = []
         self.escape_gps_id = None
 
-        # Ek guvenlik (guvenlik_kapisi.py) + LiDAR nokta bulutu gorsellestirme
-        self.guvenlik_durum = None
-        self.guvenlik_t = 0.0
-        self.guvenlik_mesafe = None
-        self.guvenlik_nokta = None       # (x, y) arac govdesi cercevesinde
-        self.guvenlik_nokta_t = 0.0
-        self.scan_noktalari = []         # [[x, y], ...] arac govdesi cercevesinde
-        self.scan_t = 0.0
-
         self.create_subscription(Imu, IMU_TOPIC, self._imu, qos)
         self.create_subscription(NavSatFix, FIX_TOPIC, self._fix, qos)
         self.create_subscription(TwistStamped, VEL_TOPIC, self._vel, qos)
         self.create_subscription(Odometry, ODOM_TOPIC, self._odom, qos)
         self.create_subscription(String, KACINMA_TOPIC, self._kacinma, qos)
-        self.create_subscription(String, GUVENLIK_DURUM_TOPIC, self._guvenlik_durum, qos)
-        self.create_subscription(Float32, GUVENLIK_MESAFE_TOPIC, self._guvenlik_mesafe, qos)
-        self.create_subscription(PointStamped, GUVENLIK_NOKTA_TOPIC, self._guvenlik_nokta, qos)
-        self.create_subscription(PointCloud2, CLOUD_TOPIC, self._bulut, qos)
         if GPSRAW is not None:
             self.create_subscription(GPSRAW, GPSRAW_TOPIC, self._gpsraw, qos)
         if MerveCommand is not None:
@@ -249,40 +214,6 @@ class Kopru(Node):
         self.kacinma = m.data
         self.kacinma_t = time.monotonic()
 
-    def _guvenlik_durum(self, m):
-        self.guvenlik_durum = m.data
-        self.guvenlik_t = time.monotonic()
-
-    def _guvenlik_mesafe(self, m):
-        self.guvenlik_mesafe = float(m.data)
-
-    def _guvenlik_nokta(self, m):
-        self.guvenlik_nokta = (round(m.point.x, 2), round(m.point.y, 2))
-        self.guvenlik_nokta_t = time.monotonic()
-
-    def _bulut(self, m):
-        try:
-            pts = point_cloud2.read_points_numpy(
-                m, field_names=("x", "y", "z"), skip_nans=True
-            )
-        except Exception:
-            return
-
-        noktalar = []
-        if pts.size:
-            x_l, y_l, z_l = pts[:, 0], pts[:, 1], pts[:, 2]
-            maske = (z_l >= LIDAR_MIN_YUKSEKLIK) & (z_l <= LIDAR_MAX_YUKSEKLIK)
-            x = SCAN_TO_BASE_X + x_l[maske]
-            y = SCAN_TO_BASE_Y + y_l[maske]
-            if x.size > LIDAR_MAX_NOKTA:
-                adim = max(1, x.size // LIDAR_MAX_NOKTA)
-                x = x[::adim]
-                y = y[::adim]
-            noktalar = [[round(float(a), 2), round(float(b), 2)] for a, b in zip(x, y)]
-
-        self.scan_noktalari = noktalar
-        self.scan_t = time.monotonic()
-
     # ------------------------------------------------------------- cikti
     def _yaz(self):
         gps_taze = self.fix_hz.son_veri_yasi < BAYAT
@@ -313,18 +244,6 @@ class Kopru(Node):
                         if (self.kacinma is not None
                             and time.monotonic() - self.kacinma_t < 5.0)
                         else None),
-            "guvenlik": ({
-                "durum": self.guvenlik_durum,
-                "mesafe": (round(self.guvenlik_mesafe, 2)
-                           if self.guvenlik_mesafe is not None
-                           and self.guvenlik_mesafe >= 0.0 else None),
-                "nokta": (self.guvenlik_nokta
-                          if time.monotonic() - self.guvenlik_nokta_t < GUVENLIK_BAYAT
-                          else None),
-            } if (self.guvenlik_durum is not None
-                  and time.monotonic() - self.guvenlik_t < GUVENLIK_BAYAT) else None),
-            "lidar": (self.scan_noktalari
-                      if time.monotonic() - self.scan_t < GUVENLIK_BAYAT else []),
         }
         sys.stdout.write(json.dumps(veri) + "\n")
         sys.stdout.flush()

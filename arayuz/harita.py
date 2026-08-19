@@ -21,19 +21,6 @@ KENAR = 14          # piksel bosluk
 IZ_SINIRI = 600     # ekranda tutulan gecmis konum sayisi
 UZAK_ESIK_M = 2000  # konum rotadan bu kadar uzaksa harita esnetilmez
 
-# --- EK GUVENLIK / LiDAR gorsellestirme ---------------------------------
-# guvenlik_kapisi.yaml ile ayni arac geometrisi (genislik 1.22 m, 2 m esik).
-LIDAR_ON_X = 0.44
-LIDAR_YARI_GENISLIK = 0.61
-LIDAR_UFUK = 2.0
-LIDAR_OLCEK = 16.0   # arac ikonu etrafindaki yerel gorunumde piksel/metre
-
-KIRMIZI = "#f85149"
-SARI = "#d29922"
-YESIL = "#3fb950"
-LIDAR_NOKTA_RENK = "#4a90d9"
-DUNYA_YARICAP_M = 111320.0  # 1 derece enlem ~ metre (kaba)
-
 
 def csv_oku(yol):
     """(lat, lon) listesi. Iki formati da destekler (bkz. gps/main.py)."""
@@ -70,8 +57,6 @@ class Harita(tk.Canvas):
         self.rota = []
         self.pist = []
         self.sinirlar = None
-        self.lidar_noktalari = []    # [(x, y), ...] arac govdesi cercevesinde
-        self.guvenlik = None         # {"durum", "mesafe", "nokta"} ya da None
         self.stable_gps = []         # Nav2'nin verdigi GPS rotasi [(lat, lon), ...]
         self.stable_gps_id = None
         self.escape_gps = []         # Nav2'nin engelden kacis GPS rotasi
@@ -150,17 +135,6 @@ class Harita(tk.Canvas):
             self.iz.append((lat, lon))
             if len(self.iz) > IZ_SINIRI:
                 self.iz.pop(0)
-        self.ciz()
-
-    def lidar_guncelle(self, noktalar, guvenlik):
-        """LiDAR nokta bulutu + ek guvenlik durumu (ros_kopru.py'den).
-
-        noktalar: [(x, y), ...] arac govdesi cercevesinde (x=on, y=sol), metre.
-        guvenlik: {"durum": "TEMIZ"|"ENGEL"|"VERI_YOK", "mesafe": m|None,
-                   "nokta": (x, y)|None} ya da veri yoksa None.
-        """
-        self.lidar_noktalari = noktalar or []
-        self.guvenlik = guvenlik
         self.ciz()
 
     def nav2_gps_guncelle(self, stable_noktalar, stable_id, escape_noktalar, escape_id):
@@ -304,103 +278,8 @@ class Harita(tk.Canvas):
                              text="konum yok", fill="#d29922",
                              font=("DejaVu Sans", 8))
 
-        # EK GUVENLIK: aracin onundeki LiDAR nokta bulutu (yerel, arac
-        # ikonuna gore) + engelin gercek GPS noktasi/kapali bolgesi
-        self._lidar_ciz()
-        self._engel_bolge_ciz()
-
         # olcek cubugu (yaklasik 10 m)
         self._olcek_ciz()
-
-    def _ekseneler(self, r):
-        """heading r (radyan) icin ekrandaki ileri/sol birim vektorleri.
-
-        Heading 0 = kuzey = ekranda yukari (bkz. arac oku cizimi)."""
-        return (math.sin(r), -math.cos(r)), (-math.cos(r), -math.sin(r))
-
-    def _lidar_ciz(self):
-        """Aracin (ve onun 2 m'lik guvenlik koridorunun) yerel LiDAR gorunumu.
-
-        Haritanin genel olcegi (rota km mertebesinde olabilir) 2 m'lik
-        detaylari gostermeye uygun degil; bu yuzden arac ikonunun ustune
-        sabit piksel/metre olcekli, heading'e gore donen ayri bir gorunum
-        cizilir - "onumuz" tam da aracin gosterildigi yerde gorunur."""
-        if self.disarda or self.konum is None:
-            return
-        merkez = self._xy(*self.konum)
-        if not merkez:
-            return
-        vx, vy = merkez
-        r = math.radians(self.yon) if self.yon is not None else 0.0
-        (fx, fy), (lx, ly) = self._ekseneler(r)
-
-        def ekrana(x_ileri, y_sol):
-            return (vx + LIDAR_OLCEK * (x_ileri * fx + y_sol * lx),
-                    vy + LIDAR_OLCEK * (x_ileri * fy + y_sol * ly))
-
-        durum = self.guvenlik.get("durum") if self.guvenlik else None
-        koridor_renk = {"ENGEL": KIRMIZI, "VERI_YOK": SARI}.get(durum, "#3f6b52")
-
-        kose = [ekrana(LIDAR_ON_X, LIDAR_YARI_GENISLIK),
-                ekrana(LIDAR_ON_X + LIDAR_UFUK, LIDAR_YARI_GENISLIK),
-                ekrana(LIDAR_ON_X + LIDAR_UFUK, -LIDAR_YARI_GENISLIK),
-                ekrana(LIDAR_ON_X, -LIDAR_YARI_GENISLIK)]
-        self.create_polygon([c for p in kose for c in p],
-                            outline=koridor_renk, fill="", width=2, dash=(3, 2))
-
-        for x, y in self.lidar_noktalari:
-            px, py = ekrana(x, y)
-            icerde = (LIDAR_ON_X <= x <= LIDAR_ON_X + LIDAR_UFUK
-                      and abs(y) <= LIDAR_YARI_GENISLIK)
-            yaricap = 2.0 if icerde else 1.3
-            self.create_oval(px - yaricap, py - yaricap, px + yaricap, py + yaricap,
-                             fill=(KIRMIZI if icerde else LIDAR_NOKTA_RENK), outline="")
-
-        if durum == "ENGEL":
-            self.create_text(vx, vy - 34, text="ENGEL! DURULUYOR", fill=KIRMIZI,
-                             font=("DejaVu Sans", 8, "bold"))
-        elif durum == "VERI_YOK":
-            self.create_text(vx, vy - 34, text="LIDAR VERI YOK - guvenli tarafta dur",
-                             fill=SARI, font=("DejaVu Sans", 8, "bold"))
-
-    def _gps_konum(self, lat0, lon0, r, x_ileri, y_sol):
-        """(x_ileri, y_sol) arac-govdesi ofsetini (r=heading rad, pusula
-        acisi: 0=kuzey) gercek (lat, lon)'a cevirir."""
-        dogu = x_ileri * math.sin(r) - y_sol * math.cos(r)
-        kuzey = x_ileri * math.cos(r) + y_sol * math.sin(r)
-        dlat = kuzey / DUNYA_YARICAP_M
-        dlon = dogu / (DUNYA_YARICAP_M * math.cos(math.radians(lat0)))
-        return lat0 + dlat, lon0 + dlon
-
-    def _engel_bolge_ciz(self):
-        """Guvenlik katmaninin gordugu en yakin engeli gercek GPS konumunda
-        isaretler: kirmizi nokta + engelin 2 m gerisinden 2 m onune, 0.5 m
-        solundan 0.5 m sagina kadar (heading eksenine hizali) kapali bolge."""
-        if (self.disarda or self.konum is None or self.yon is None
-                or not self.guvenlik or self.guvenlik.get("durum") != "ENGEL"):
-            return
-        nokta = self.guvenlik.get("nokta")
-        if nokta is None:
-            return
-
-        lat0, lon0 = self.konum
-        r = math.radians(self.yon)
-        x_obs, y_obs = nokta
-
-        engel_xy = self._xy(*self._gps_konum(lat0, lon0, r, x_obs, y_obs))
-        if engel_xy:
-            ex, ey = engel_xy
-            self.create_oval(ex - 4, ey - 4, ex + 4, ey + 4,
-                             fill=KIRMIZI, outline="#ffffff", width=1)
-
-        koseler = []
-        for dx, dy in ((-2.0, 0.5), (2.0, 0.5), (2.0, -0.5), (-2.0, -0.5)):
-            p = self._xy(*self._gps_konum(lat0, lon0, r, x_obs + dx, y_obs + dy))
-            if p is None:
-                return
-            koseler.append(p)
-        self.create_polygon([c for p in koseler for c in p],
-                            fill=KIRMIZI, outline=KIRMIZI, stipple="gray25", width=1)
 
     def _olcek_ciz(self):
         if not self.sinirlar:

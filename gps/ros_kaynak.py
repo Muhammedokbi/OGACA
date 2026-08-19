@@ -53,6 +53,11 @@ try:
 except Exception:
     MessageInterval = None
 
+try:
+    from nav2_dry_run_msgs.msg import StableGpsPath
+except Exception:
+    StableGpsPath = None
+
 ODOM_TOPIC = "/lio_sam/mapping/odometry"
 FIX_TOPIC = "/mavros/global_position/raw/fix"
 VEL_TOPIC = "/mavros/global_position/raw/gps_vel"
@@ -60,13 +65,26 @@ GPSRAW_TOPIC = "/mavros/gpsstatus/gps1/raw"
 PUSULA_TOPIC = "/mavros/global_position/compass_hdg"   # manyetik pusula (sadece karsilastirma icin)
 INTERVAL_SRV = "/mavros/set_message_interval"
 
-# nav2_dry_run/auto_avoidance_supervisor - engel kacinma durumu.
-# Bu ikisi gelmiyorsa (supervizor calismiyor) engel_aktif hep False doner,
-# yani GPS otonom surus supervizorsuz da normal calismaya devam eder.
+# auto_avoidance_supervisor'un PLANNING durumunda kendi hesapladigi kacis
+# rotasi (compute_path_to_pose ile TEK SEFERLIK, uzak bir Nav2 hedefine
+# ihtiyaci YOK - /scan'de engel gorunce KENDILIGINDEN hesaplanir). Latched;
+# sadece route_id degisince yeniden gelir.
+ESCAPE_GPS_TOPIC = "/nav2_avoidance/escape_gps_path"
+
+# auto_avoidance_supervisor'un /scan tabanli ANLIK engel durumu. SADECE
+# "su an gercekten bir engel var mi" diye BAKMAK icin kullanilir - DUR
+# KOMUTU URETMEK ICIN DEGIL (o eski tasarim sahada nav2'yi resetleyen bir
+# dur-spam dongusune sebep olmustu). Engel yokken (NORMAL/COOLDOWN/bos)
+# escape_gps_path HICBIR ZAMAN alinmaz, GPS hep orijinal rotada kalir.
 AVOIDANCE_STATE_TOPIC = "/nav2_avoidance/state"
-AVOIDANCE_STOP_TOPIC = "/nav2_avoidance/stop_request"
-AVOIDANCE_STALE_S = 2.0         # bu sureden eski durum/engel sinyali yok sayilir
-AVOIDANCE_SEYIR_DURUMLARI = ("NORMAL", "COOLDOWN")
+AVOIDANCE_STALE_S = 2.0
+
+# GPS kacis rotasini kendi bitirince auto_avoidance_supervisor'a "bitti"
+# demek icin: onun kendi tamamlanma tespiti gecikebiliyor/kacirabiliyor,
+# bu topic durumu HEMEN COOLDOWN'a zorlar - bir sonraki engel icin nav2
+# temiz baslasin diye.
+RESET_REQUEST_TOPIC = "/nav2_avoidance/reset_request"
+AVOIDANCE_SEYIR_DURUMLARI = ("", "NORMAL", "COOLDOWN")
 
 # Ucus kontrolcusu GPS'i varsayilan olarak ~1-2 Hz yayinliyor; 0.8 m/s'de bu
 # her 40-80 cm'de bir guncelleme demek ve direksiyon icin yavas. Baslangicta
@@ -138,11 +156,14 @@ class RosKaynak:
         self.vel_mesaj_sayisi = 0
         self._son_gps_t = 0.0          # tuketilen son fix'in zamani (yeni mi kontrolu)
 
-        # --- nav2 engel kacinma durumu ---
+        # --- auto_avoidance_supervisor'un kacis rotasi (PLANNING durumunda) ---
+        self._escape_route_id = None
+        self._escape_points = []
+
+        # --- auto_avoidance_supervisor'un anlik /scan durumu (sadece bilgi) ---
         self._avoidance_state = ""
         self._avoidance_state_t = 0.0
-        self._avoidance_stop = False
-        self._avoidance_stop_t = 0.0
+        self._reset_pub = None
 
         self._node = None
         self._thread = None
@@ -169,6 +190,14 @@ class RosKaynak:
         if GPSRAW is not None:
             self._node.create_subscription(GPSRAW, GPSRAW_TOPIC, self._gpsraw_geldi, qos)
 
+        if StableGpsPath is not None:
+            # auto_avoidance_supervisor bunu latched (TRANSIENT_LOCAL) yayinliyor.
+            escape_qos = QoSProfile(reliability=ReliabilityPolicy.RELIABLE,
+                                    durability=DurabilityPolicy.TRANSIENT_LOCAL,
+                                    history=HistoryPolicy.KEEP_LAST, depth=1)
+            self._node.create_subscription(
+                StableGpsPath, ESCAPE_GPS_TOPIC, self._escape_gps_geldi, escape_qos)
+
         # auto_avoidance_supervisor varsayilan (RELIABLE) QoS ile yayinliyor.
         avoidance_qos = QoSProfile(reliability=ReliabilityPolicy.RELIABLE,
                                    history=HistoryPolicy.KEEP_LAST,
@@ -176,8 +205,8 @@ class RosKaynak:
                                    durability=DurabilityPolicy.VOLATILE)
         self._node.create_subscription(
             String, AVOIDANCE_STATE_TOPIC, self._avoidance_state_geldi, avoidance_qos)
-        self._node.create_subscription(
-            Bool, AVOIDANCE_STOP_TOPIC, self._avoidance_stop_geldi, avoidance_qos)
+        self._reset_pub = self._node.create_publisher(
+            Bool, RESET_REQUEST_TOPIC, avoidance_qos)
 
         # DIKKAT - SIRA ONEMLI:
         # Yayin hizi istegi, spin thread'i BASLAMADAN once ve ana thread'de
@@ -317,15 +346,15 @@ class RosKaynak:
             elif m.fix_type == 5:
                 self._sigma = min(self._sigma, 0.40)
 
+    def _escape_gps_geldi(self, m):
+        with self._lock:
+            self._escape_route_id = m.route_id
+            self._escape_points = [(p.latitude, p.longitude) for p in m.points]
+
     def _avoidance_state_geldi(self, m):
         with self._lock:
             self._avoidance_state = m.data
             self._avoidance_state_t = time.monotonic()
-
-    def _avoidance_stop_geldi(self, m):
-        with self._lock:
-            self._avoidance_stop = bool(m.data)
-            self._avoidance_stop_t = time.monotonic()
 
     # ------------------------------------------------------------------- API
     @property
@@ -368,19 +397,34 @@ class RosKaynak:
             return self._fix_type
 
     @property
-    def engel_aktif(self):
-        """auto_avoidance_supervisor engel icin devrede mi?
-
-        supervizor hic calismiyorsa (mesaj gelmemis/bayat) her zaman False
-        doner - GPS otonom surus supervizorsuz de normal calismaya devam eder.
-        """
+    def escape_gps_path(self):
+        """auto_avoidance_supervisor'un son hesapladigi kacis rotasi:
+        (route_id, [(lat, lon), ...]). Hic gelmediyse (None, [])."""
         with self._lock:
-            now = time.monotonic()
-            if now - self._avoidance_stop_t <= AVOIDANCE_STALE_S and self._avoidance_stop:
-                return True
-            if now - self._avoidance_state_t <= AVOIDANCE_STALE_S:
-                return self._avoidance_state not in AVOIDANCE_SEYIR_DURUMLARI
-            return False
+            return self._escape_route_id, list(self._escape_points)
+
+    @property
+    def engel_var_mi(self):
+        """auto_avoidance_supervisor su an bir engel icin devrede mi (/scan
+        tabanli, ANLIK)? Mesaj hic gelmediyse/bayatsa (supervizor calismiyor)
+        False doner - GPS bu katman olmadan hep orijinal rotada kalir."""
+        with self._lock:
+            if time.monotonic() - self._avoidance_state_t > AVOIDANCE_STALE_S:
+                return False
+            return self._avoidance_state not in AVOIDANCE_SEYIR_DURUMLARI
+
+    def nav2_reset_gonder(self):
+        """auto_avoidance_supervisor'a "kacis rotasini bitirdim" der.
+
+        Onun kendi tamamlanma tespiti (ilerleme + yon + on taraf temiz
+        kontrolu) gercek hareketle senkron olmayabilir/gecikebilir; bu,
+        durumu HEMEN COOLDOWN'a zorlar ki bir sonraki engel icin nav2 temiz
+        baslasin."""
+        if self._reset_pub is None:
+            return
+        msg = Bool()
+        msg.data = True
+        self._reset_pub.publish(msg)
 
     @property
     def manyetik_pusula(self):

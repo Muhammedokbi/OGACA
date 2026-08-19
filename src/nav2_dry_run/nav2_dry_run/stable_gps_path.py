@@ -73,10 +73,10 @@ class StableGpsPathPublisher(Node):
         )
 
         # Stability tuning.
-        self.declare_parameter('stable_wait_s', 2.0)
-        self.declare_parameter('shape_tolerance_m', 0.25)
-        self.declare_parameter('endpoint_tolerance_m', 0.25)
-        self.declare_parameter('length_tolerance_m', 0.50)
+        self.declare_parameter('stable_wait_s', 0.40)
+        self.declare_parameter('shape_tolerance_m', 0.35)
+        self.declare_parameter('endpoint_tolerance_m', 0.35)
+        self.declare_parameter('length_tolerance_m', 0.75)
         self.declare_parameter('comparison_samples', 50)
         self.declare_parameter('min_plan_points', 2)
         self.declare_parameter('check_rate_hz', 10.0)
@@ -85,6 +85,11 @@ class StableGpsPathPublisher(Node):
         self.declare_parameter('gps_max_age_s', 1.0)
         self.declare_parameter('odom_max_age_s', 1.0)
         self.declare_parameter('tf_timeout_s', 0.15)
+        # Raw GPS/old-reference point -> centered nav2_base_link lever arm.
+        self.declare_parameter('gps_to_base_x_m', 0.0)
+        self.declare_parameter('gps_to_base_y_m', 0.0)
+        self.declare_parameter('gps_route_rotation_deg', 0.0)
+        self.declare_parameter('gps_route_mirror_lateral', False)
 
         # Nav2 plans are normally planar. Keep GPS altitude at the current GNSS
         # altitude by default instead of mixing map/base Z into a road route.
@@ -135,6 +140,14 @@ class StableGpsPathPublisher(Node):
         self.tf_timeout_s = max(
             0.01,
             float(self.get_parameter('tf_timeout_s').value),
+        )
+        self.gps_to_base_x = float(self.get_parameter('gps_to_base_x_m').value)
+        self.gps_to_base_y = float(self.get_parameter('gps_to_base_y_m').value)
+        self.gps_route_rotation_rad = math.radians(
+            float(self.get_parameter('gps_route_rotation_deg').value)
+        )
+        self.gps_route_mirror_lateral = bool(
+            self.get_parameter('gps_route_mirror_lateral').value
         )
         self.use_path_z_for_altitude = bool(
             self.get_parameter('use_path_z_for_altitude').value
@@ -365,6 +378,15 @@ class StableGpsPathPublisher(Node):
 
         return self._transform_point(point, transform)
 
+    @staticmethod
+    def _yaw_from_odom(odom: Odometry) -> float:
+        q = odom.pose.pose.orientation
+        # Planar quaternion -> yaw.
+        return math.atan2(
+            2.0 * (q.w * q.z + q.x * q.y),
+            1.0 - 2.0 * (q.y * q.y + q.z * q.z),
+        )
+
     def _convert_plan_to_gps(
         self,
         plan: Path,
@@ -382,10 +404,26 @@ class StableGpsPathPublisher(Node):
         result.source_frame = plan.header.frame_id or 'map'
         result.total_length_m = self._path_length(plan)
 
-        anchor_lla = (
+        raw_anchor_lla = (
             float(gps_anchor.latitude),
             float(gps_anchor.longitude),
             float(gps_anchor.altitude),
+        )
+
+        # The GNSS fix is at the old reference point; the plan/odometry anchor
+        # is the new centered nav2_base_link. Convert the live GPS anchor to the
+        # centered base position first so WGS84 route coordinates stay aligned.
+        assert self.latest_odom is not None
+        yaw = self._yaw_from_odom(self.latest_odom)
+        c = math.cos(yaw)
+        ss = math.sin(yaw)
+        base_east = self.gps_to_base_x * c - self.gps_to_base_y * ss
+        base_north = self.gps_to_base_x * ss + self.gps_to_base_y * c
+        anchor_lla = self._enu_offset_to_lla(
+            base_east,
+            base_north,
+            0.0,
+            raw_anchor_lla,
         )
 
         rx, ry, rz = robot_anchor
@@ -393,8 +431,14 @@ class StableGpsPathPublisher(Node):
         points: List[NavSatFix] = []
         for pose_stamped in plan.poses:
             p = pose_stamped.pose.position
-            east = float(p.x) - rx
-            north = float(p.y) - ry
+            map_dx = float(p.x) - rx
+            map_dy = float(p.y) - ry
+
+            # gps_fix_odom_bridge defines map/odom as ENU:
+            # +X = East, +Y = North, with map->odom identity.
+            # Therefore no guessed rotation or reflection belongs here.
+            east = map_dx
+            north = map_dy
             up = (float(p.z) - rz) if self.use_path_z_for_altitude else 0.0
 
             lat, lon, alt = self._enu_offset_to_lla(
