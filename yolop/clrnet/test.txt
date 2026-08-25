@@ -1,0 +1,21 @@
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test0.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test1.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test2.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test3.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test4.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test5.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test6.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test7.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test8.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test9.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test10.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test11.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test12.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test13.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test14.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test15.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test16.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test17.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test18.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+python infer_single_image.py configs/clrnet/clr_resnet18_llamas.py     --img test19.jpg     --load_from llamas_r18.pth     --savedir ./vis     --gpus 0
+

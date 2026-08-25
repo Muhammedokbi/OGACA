@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Yerel model ve medya dosyaları
+*.pt
+*.pth
+*.mp4
+*.avi
+
+# Deney/çıkarım çıktıları
+runs/
+vis/
+vis_results/
+work_dirs/
+

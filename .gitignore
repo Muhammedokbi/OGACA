@@ -1,0 +1,13 @@
+# yolop/ ve yolop/clrnet/ - ayri git depolariyken .git klasorleri silinip
+# MERVE'ye katildi (bkz. "hepsini tek sayfada yayinla" istegi). Egitim
+# ciktilari/veri setleri (yeniden uretilebilir, kaynak kod DEGIL) burada
+# takip edilmiyor - yoksa MERVE reposu ~1.2GB gereksiz buyurdu.
+yolop/data/
+yolop/runs/
+yolop/clrnet/work_dirs/
+yolop/clrnet/build/
+yolop/clrnet/.eggs/
+yolop/clrnet/*.egg-info/
+
+__pycache__/
+*.pyc

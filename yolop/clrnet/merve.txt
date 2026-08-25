@@ -1,0 +1,7 @@
+python lane_video_inference.py configs/clrnet/clr_resnet18_llamas.py \
+    --load_from llamas_r18.pth \
+    --video merve.mp4 \
+    --output cikti_video.mp4 \
+    --gpu 0 \
+    --conf_threshold 0.05 \
+    --debug 2>&1 | head -100
