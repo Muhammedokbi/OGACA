@@ -1,1 +1,1 @@
-/home/lagaca/MERVE/build/nav2_dry_run/launch/nav2_dry_run.launch.py
+/home/lagaca/Videos/MERVE/build/nav2_dry_run/launch/nav2_dry_run.launch.py

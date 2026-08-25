@@ -1,13 +1,6 @@
 package.xml
 setup.cfg
 setup.py
-../../build/nav2_dry_run/nav2_dry_run.egg-info/PKG-INFO
-../../build/nav2_dry_run/nav2_dry_run.egg-info/SOURCES.txt
-../../build/nav2_dry_run/nav2_dry_run.egg-info/dependency_links.txt
-../../build/nav2_dry_run/nav2_dry_run.egg-info/entry_points.txt
-../../build/nav2_dry_run/nav2_dry_run.egg-info/requires.txt
-../../build/nav2_dry_run/nav2_dry_run.egg-info/top_level.txt
-../../build/nav2_dry_run/nav2_dry_run.egg-info/zip-safe
 behavior_trees/navigate_to_pose_stable.xml
 config/auto_avoidance.yaml
 config/guvenlik.yaml

@@ -1,9 +1,9 @@
 file(REMOVE_RECURSE
-  "/home/lagaca/MERVE/build/rslidar_msg/rosidl_generator_rs/rslidar_msg/rust/Cargo.toml"
-  "/home/lagaca/MERVE/build/rslidar_msg/rosidl_generator_rs/rslidar_msg/rust/build.rs"
-  "/home/lagaca/MERVE/build/rslidar_msg/rosidl_generator_rs/rslidar_msg/rust/src/lib.rs"
-  "/home/lagaca/MERVE/build/rslidar_msg/rosidl_generator_rs/rslidar_msg/rust/src/msg.rs"
-  "/home/lagaca/MERVE/build/rslidar_msg/rosidl_generator_rs/rslidar_msg/rust/src/msg/rmw.rs"
+  "/home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_generator_rs/rslidar_msg/rust/Cargo.toml"
+  "/home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_generator_rs/rslidar_msg/rust/build.rs"
+  "/home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_generator_rs/rslidar_msg/rust/src/lib.rs"
+  "/home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_generator_rs/rslidar_msg/rust/src/msg.rs"
+  "/home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_generator_rs/rslidar_msg/rust/src/msg/rmw.rs"
   "CMakeFiles/rslidar_msg__rs"
 )
 

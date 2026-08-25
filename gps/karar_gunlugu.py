@@ -18,6 +18,7 @@ import time
 _KOLONLAR = [
     "timestamp_ms", "lat", "lon", "heading", "hiz",
     "hedef_idx", "xte", "yon_kaynak", "gps_pwm", "mod", "nihai_SN",
+    "rota_duz", "serit_offset", "serit_guven", "serit_agirlik",
 ]
 
 _kuyruk = queue.Queue()
@@ -59,18 +60,24 @@ def baslat():
 
 
 def yaz(timestamp_ms, lat, lon, heading, hiz, hedef_idx, xte, yon_kaynak,
-        gps_pwm, mod, nihai_SN):
+        gps_pwm, mod, nihai_SN, rota_duz=None, serit_offset=None,
+        serit_guven=None, serit_agirlik=None):
     """Bir karar satırını kuyruğa ekler (non-blocking, ana döngüyü beklemez).
 
     yon_kaynak: yönün nereden geldiği (LIO+ofset / GPS-COG / son-bilinen ...).
                 Hata ayıklamada en kritik sütun: yön bozuksa önce buraya bakılır.
     mod       : ana kartın bildirdiği mod. "manuel" ise gönderdiğimiz komutlar
                 HİÇ UYGULANMAMIŞ demektir.
+    rota_duz/serit_*: serit-ZED karisim durumu (main.py'nin rota_duz_mu() +
+                serit_durum.son_durum() sonucu). Bunlar olmadan "arac seritten
+                cikarken vizyon devredeydi mi, ne kadar guveniyordu" sorusuna
+                loglardan CEVAP VERILEMIYORDU - bu sutunlar tam da bunun icin.
     """
     if not _calisiyor:
         return
     _kuyruk.put([timestamp_ms, lat, lon, heading, hiz, hedef_idx, xte,
-                 yon_kaynak, gps_pwm, mod, nihai_SN])
+                 yon_kaynak, gps_pwm, mod, nihai_SN, rota_duz, serit_offset,
+                 serit_guven, serit_agirlik])
 
 
 def kapat():

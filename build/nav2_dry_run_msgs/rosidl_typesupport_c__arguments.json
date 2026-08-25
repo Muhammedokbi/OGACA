@@ -1,11 +1,11 @@
 {
   "package_name": "nav2_dry_run_msgs",
-  "output_dir": "/home/lagaca/MERVE/build/nav2_dry_run_msgs/rosidl_typesupport_c/nav2_dry_run_msgs",
+  "output_dir": "/home/lagaca/Videos/MERVE/build/nav2_dry_run_msgs/rosidl_typesupport_c/nav2_dry_run_msgs",
   "template_dir": "/opt/ros/jazzy/share/rosidl_typesupport_c/resource",
   "idl_tuples": [
-    "/home/lagaca/MERVE/build/nav2_dry_run_msgs/rosidl_adapter/nav2_dry_run_msgs:msg/AckermannNow.idl",
-    "/home/lagaca/MERVE/build/nav2_dry_run_msgs/rosidl_adapter/nav2_dry_run_msgs:msg/MerveCommand.idl",
-    "/home/lagaca/MERVE/build/nav2_dry_run_msgs/rosidl_adapter/nav2_dry_run_msgs:msg/StableGpsPath.idl"
+    "/home/lagaca/Videos/MERVE/build/nav2_dry_run_msgs/rosidl_adapter/nav2_dry_run_msgs:msg/AckermannNow.idl",
+    "/home/lagaca/Videos/MERVE/build/nav2_dry_run_msgs/rosidl_adapter/nav2_dry_run_msgs:msg/MerveCommand.idl",
+    "/home/lagaca/Videos/MERVE/build/nav2_dry_run_msgs/rosidl_adapter/nav2_dry_run_msgs:msg/StableGpsPath.idl"
   ],
   "ros_interface_dependencies": [
     "std_msgs:/opt/ros/jazzy/share/std_msgs/msg/Bool.idl",
@@ -110,9 +110,9 @@
     "/opt/ros/jazzy/share/rosidl_typesupport_c/resource/idl__type_support.cpp.em",
     "/opt/ros/jazzy/share/rosidl_typesupport_c/resource/msg__type_support.cpp.em",
     "/opt/ros/jazzy/share/rosidl_typesupport_c/resource/srv__type_support.cpp.em",
-    "/home/lagaca/MERVE/build/nav2_dry_run_msgs/rosidl_adapter/nav2_dry_run_msgs/msg/AckermannNow.idl",
-    "/home/lagaca/MERVE/build/nav2_dry_run_msgs/rosidl_adapter/nav2_dry_run_msgs/msg/MerveCommand.idl",
-    "/home/lagaca/MERVE/build/nav2_dry_run_msgs/rosidl_adapter/nav2_dry_run_msgs/msg/StableGpsPath.idl",
+    "/home/lagaca/Videos/MERVE/build/nav2_dry_run_msgs/rosidl_adapter/nav2_dry_run_msgs/msg/AckermannNow.idl",
+    "/home/lagaca/Videos/MERVE/build/nav2_dry_run_msgs/rosidl_adapter/nav2_dry_run_msgs/msg/MerveCommand.idl",
+    "/home/lagaca/Videos/MERVE/build/nav2_dry_run_msgs/rosidl_adapter/nav2_dry_run_msgs/msg/StableGpsPath.idl",
     "/opt/ros/jazzy/share/std_msgs/msg/Bool.idl",
     "/opt/ros/jazzy/share/std_msgs/msg/Byte.idl",
     "/opt/ros/jazzy/share/std_msgs/msg/ByteMultiArray.idl",

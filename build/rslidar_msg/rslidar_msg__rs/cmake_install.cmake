@@ -1,8 +1,8 @@
-# Install script for directory: /home/lagaca/MERVE/build/rslidar_msg/rslidar_msg__rs
+# Install script for directory: /home/lagaca/Videos/MERVE/build/rslidar_msg/rslidar_msg__rs
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
-  set(CMAKE_INSTALL_PREFIX "/home/lagaca/MERVE/install/rslidar_msg")
+  set(CMAKE_INSTALL_PREFIX "/home/lagaca/Videos/MERVE/install/rslidar_msg")
 endif()
 string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 

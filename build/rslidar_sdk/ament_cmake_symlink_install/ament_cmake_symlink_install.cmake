@@ -23,7 +23,7 @@ function(ament_cmake_symlink_install_directory cmake_current_source_dir)
 
   # make destination absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/home/lagaca/MERVE/install/rslidar_sdk/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/home/lagaca/Videos/MERVE/install/rslidar_sdk/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -128,7 +128,7 @@ function(ament_cmake_symlink_install_files cmake_current_source_dir)
 
   # make destination an absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/home/lagaca/MERVE/install/rslidar_sdk/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/home/lagaca/Videos/MERVE/install/rslidar_sdk/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -186,7 +186,7 @@ function(ament_cmake_symlink_install_programs cmake_current_source_dir)
 
   # make destination an absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/home/lagaca/MERVE/install/rslidar_sdk/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/home/lagaca/Videos/MERVE/install/rslidar_sdk/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -256,7 +256,7 @@ function(ament_cmake_symlink_install_targets)
 
     # make destination an absolute path and ensure that it exists
     if(NOT IS_ABSOLUTE "${destination}")
-      set(destination "/home/lagaca/MERVE/install/rslidar_sdk/${destination}")
+      set(destination "/home/lagaca/Videos/MERVE/install/rslidar_sdk/${destination}")
     endif()
     if(NOT EXISTS "${destination}")
       file(MAKE_DIRECTORY "${destination}")
@@ -316,49 +316,49 @@ message(STATUS "Execute custom install script")
 # begin of custom install code
 
 # install("TARGETS" "rslidar_sdk_node" "DESTINATION" "lib/rslidar_sdk")
-include("/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_symlink_install_targets_0_${CMAKE_INSTALL_CONFIG_NAME}.cmake")
+include("/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_symlink_install_targets_0_${CMAKE_INSTALL_CONFIG_NAME}.cmake")
 
 # install(DIRECTORY "launch" "rviz" "DESTINATION" "share/rslidar_sdk")
-ament_cmake_symlink_install_directory("/home/lagaca/MERVE/src/rslidar_sdk" DIRECTORY "launch" "rviz" "DESTINATION" "share/rslidar_sdk")
+ament_cmake_symlink_install_directory("/home/lagaca/Videos/MERVE/src/rslidar_sdk" DIRECTORY "launch" "rviz" "DESTINATION" "share/rslidar_sdk")
 
-# install(FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/rslidar_sdk" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
-ament_cmake_symlink_install_files("/home/lagaca/MERVE/src/rslidar_sdk" FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/rslidar_sdk" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
+# install(FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/rslidar_sdk" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
+ament_cmake_symlink_install_files("/home/lagaca/Videos/MERVE/src/rslidar_sdk" FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/rslidar_sdk" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
 
-# install(FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/rslidar_sdk" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
-ament_cmake_symlink_install_files("/home/lagaca/MERVE/src/rslidar_sdk" FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/rslidar_sdk" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
+# install(FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/rslidar_sdk" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
+ament_cmake_symlink_install_files("/home/lagaca/Videos/MERVE/src/rslidar_sdk" FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/rslidar_sdk" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
 
 # install(FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/rslidar_sdk/environment")
-ament_cmake_symlink_install_files("/home/lagaca/MERVE/src/rslidar_sdk" FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/rslidar_sdk/environment")
+ament_cmake_symlink_install_files("/home/lagaca/Videos/MERVE/src/rslidar_sdk" FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/rslidar_sdk/environment")
 
-# install(FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/rslidar_sdk/environment")
-ament_cmake_symlink_install_files("/home/lagaca/MERVE/src/rslidar_sdk" FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/rslidar_sdk/environment")
+# install(FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/rslidar_sdk/environment")
+ament_cmake_symlink_install_files("/home/lagaca/Videos/MERVE/src/rslidar_sdk" FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/rslidar_sdk/environment")
 
 # install(FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/rslidar_sdk/environment")
-ament_cmake_symlink_install_files("/home/lagaca/MERVE/src/rslidar_sdk" FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/rslidar_sdk/environment")
+ament_cmake_symlink_install_files("/home/lagaca/Videos/MERVE/src/rslidar_sdk" FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/rslidar_sdk/environment")
 
-# install(FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/rslidar_sdk/environment")
-ament_cmake_symlink_install_files("/home/lagaca/MERVE/src/rslidar_sdk" FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/rslidar_sdk/environment")
+# install(FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/rslidar_sdk/environment")
+ament_cmake_symlink_install_files("/home/lagaca/Videos/MERVE/src/rslidar_sdk" FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/rslidar_sdk/environment")
 
-# install(FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/rslidar_sdk")
-ament_cmake_symlink_install_files("/home/lagaca/MERVE/src/rslidar_sdk" FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/rslidar_sdk")
+# install(FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/rslidar_sdk")
+ament_cmake_symlink_install_files("/home/lagaca/Videos/MERVE/src/rslidar_sdk" FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/rslidar_sdk")
 
-# install(FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/rslidar_sdk")
-ament_cmake_symlink_install_files("/home/lagaca/MERVE/src/rslidar_sdk" FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/rslidar_sdk")
+# install(FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/rslidar_sdk")
+ament_cmake_symlink_install_files("/home/lagaca/Videos/MERVE/src/rslidar_sdk" FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/rslidar_sdk")
 
-# install(FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/rslidar_sdk")
-ament_cmake_symlink_install_files("/home/lagaca/MERVE/src/rslidar_sdk" FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/rslidar_sdk")
+# install(FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/rslidar_sdk")
+ament_cmake_symlink_install_files("/home/lagaca/Videos/MERVE/src/rslidar_sdk" FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/rslidar_sdk")
 
-# install(FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/rslidar_sdk")
-ament_cmake_symlink_install_files("/home/lagaca/MERVE/src/rslidar_sdk" FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/rslidar_sdk")
+# install(FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/rslidar_sdk")
+ament_cmake_symlink_install_files("/home/lagaca/Videos/MERVE/src/rslidar_sdk" FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/rslidar_sdk")
 
-# install(FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/rslidar_sdk")
-ament_cmake_symlink_install_files("/home/lagaca/MERVE/src/rslidar_sdk" FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/rslidar_sdk")
+# install(FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/rslidar_sdk")
+ament_cmake_symlink_install_files("/home/lagaca/Videos/MERVE/src/rslidar_sdk" FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/rslidar_sdk")
 
-# install(FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_index/share/ament_index/resource_index/packages/rslidar_sdk" "DESTINATION" "share/ament_index/resource_index/packages")
-ament_cmake_symlink_install_files("/home/lagaca/MERVE/src/rslidar_sdk" FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_index/share/ament_index/resource_index/packages/rslidar_sdk" "DESTINATION" "share/ament_index/resource_index/packages")
+# install(FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_index/share/ament_index/resource_index/packages/rslidar_sdk" "DESTINATION" "share/ament_index/resource_index/packages")
+ament_cmake_symlink_install_files("/home/lagaca/Videos/MERVE/src/rslidar_sdk" FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_index/share/ament_index/resource_index/packages/rslidar_sdk" "DESTINATION" "share/ament_index/resource_index/packages")
 
-# install(FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_core/rslidar_sdkConfig.cmake" "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_core/rslidar_sdkConfig-version.cmake" "DESTINATION" "share/rslidar_sdk/cmake")
-ament_cmake_symlink_install_files("/home/lagaca/MERVE/src/rslidar_sdk" FILES "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_core/rslidar_sdkConfig.cmake" "/home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_core/rslidar_sdkConfig-version.cmake" "DESTINATION" "share/rslidar_sdk/cmake")
+# install(FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_core/rslidar_sdkConfig.cmake" "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_core/rslidar_sdkConfig-version.cmake" "DESTINATION" "share/rslidar_sdk/cmake")
+ament_cmake_symlink_install_files("/home/lagaca/Videos/MERVE/src/rslidar_sdk" FILES "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_core/rslidar_sdkConfig.cmake" "/home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_core/rslidar_sdkConfig-version.cmake" "DESTINATION" "share/rslidar_sdk/cmake")
 
-# install(FILES "/home/lagaca/MERVE/src/rslidar_sdk/package.xml" "DESTINATION" "share/rslidar_sdk")
-ament_cmake_symlink_install_files("/home/lagaca/MERVE/src/rslidar_sdk" FILES "/home/lagaca/MERVE/src/rslidar_sdk/package.xml" "DESTINATION" "share/rslidar_sdk")
+# install(FILES "/home/lagaca/Videos/MERVE/src/rslidar_sdk/package.xml" "DESTINATION" "share/rslidar_sdk")
+ament_cmake_symlink_install_files("/home/lagaca/Videos/MERVE/src/rslidar_sdk" FILES "/home/lagaca/Videos/MERVE/src/rslidar_sdk/package.xml" "DESTINATION" "share/rslidar_sdk")

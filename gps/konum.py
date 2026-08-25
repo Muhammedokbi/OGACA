@@ -16,8 +16,8 @@ Iki fark (ikisi de bilerek):
     MIN_ARALIK_M'den fazla ilerleyince yeni nokta yazilir.
 
 KULLANIM:
-    python3 konum.py                  # gps_log.csv sonuna ekler
-    python3 konum.py yeni_rota.csv    # baska dosyaya yazar
+    python3 konum.py                  # gps_log1.csv, gps_log2.csv, ... (her calistirmada yeni dosya)
+    python3 konum.py rota.csv         # rota1.csv, rota2.csv, ...
     Ctrl+C ile bitir.
 """
 
@@ -41,9 +41,17 @@ def haversine(lat1, lon1, lat2, lon2):
     return 2 * R * math.asin(math.sqrt(a))
 
 
+def yeni_dosya_adi(taban):
+    kok, uzanti = os.path.splitext(taban)
+    i = 1
+    while os.path.isfile(f"{kok}{i}{uzanti}"):
+        i += 1
+    return f"{kok}{i}{uzanti}"
+
+
 def main():
-    csv_filename = sys.argv[1] if len(sys.argv) > 1 else 'gps_log.csv'
-    dosya_vardi = os.path.isfile(csv_filename)
+    taban = sys.argv[1] if len(sys.argv) > 1 else 'gps_log.csv'
+    csv_filename = yeni_dosya_adi(taban)
 
     print(f"[INFO] ROS kaynagi baslatiliyor... (cikis dosyasi: {csv_filename})")
     rk = RosKaynak(node_adi="rota_kaydedici").baslat()
@@ -58,10 +66,9 @@ def main():
     print("[INFO] Kayit basladi. Araci sur. Bitirmek icin Ctrl+C.")
     print(f"[INFO] Ayni noktada beklerken satir yazilmaz (min {MIN_ARALIK_M} m aralik).\n")
 
-    log_file = open(csv_filename, 'a', newline='')
+    log_file = open(csv_filename, 'w', newline='')
     csv_writer = csv.writer(log_file)
-    if not dosya_vardi:
-        csv_writer.writerow(['timestamp', 'lat', 'lon', 'alt_m', 'heading'])
+    csv_writer.writerow(['timestamp', 'lat', 'lon', 'alt_m', 'heading'])
 
     son_lat = son_lon = None
     sayi = 0

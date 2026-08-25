@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/lagaca/MERVE/src/rslidar_sdk
+CMAKE_SOURCE_DIR = /home/lagaca/Videos/MERVE/src/rslidar_sdk
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/lagaca/MERVE/build/rslidar_sdk
+CMAKE_BINARY_DIR = /home/lagaca/Videos/MERVE/build/rslidar_sdk
 
 # Utility rule file for rslidar_sdk_uninstall.
 
@@ -67,7 +67,7 @@ include CMakeFiles/rslidar_sdk_uninstall.dir/compiler_depend.make
 include CMakeFiles/rslidar_sdk_uninstall.dir/progress.make
 
 CMakeFiles/rslidar_sdk_uninstall:
-	/usr/bin/cmake -P /home/lagaca/MERVE/build/rslidar_sdk/ament_cmake_uninstall_target/ament_cmake_uninstall_target.cmake
+	/usr/bin/cmake -P /home/lagaca/Videos/MERVE/build/rslidar_sdk/ament_cmake_uninstall_target/ament_cmake_uninstall_target.cmake
 
 rslidar_sdk_uninstall: CMakeFiles/rslidar_sdk_uninstall
 rslidar_sdk_uninstall: CMakeFiles/rslidar_sdk_uninstall.dir/build.make
@@ -82,6 +82,6 @@ CMakeFiles/rslidar_sdk_uninstall.dir/clean:
 .PHONY : CMakeFiles/rslidar_sdk_uninstall.dir/clean
 
 CMakeFiles/rslidar_sdk_uninstall.dir/depend:
-	cd /home/lagaca/MERVE/build/rslidar_sdk && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/lagaca/MERVE/src/rslidar_sdk /home/lagaca/MERVE/src/rslidar_sdk /home/lagaca/MERVE/build/rslidar_sdk /home/lagaca/MERVE/build/rslidar_sdk /home/lagaca/MERVE/build/rslidar_sdk/CMakeFiles/rslidar_sdk_uninstall.dir/DependInfo.cmake "--color=$(COLOR)"
+	cd /home/lagaca/Videos/MERVE/build/rslidar_sdk && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/lagaca/Videos/MERVE/src/rslidar_sdk /home/lagaca/Videos/MERVE/src/rslidar_sdk /home/lagaca/Videos/MERVE/build/rslidar_sdk /home/lagaca/Videos/MERVE/build/rslidar_sdk /home/lagaca/Videos/MERVE/build/rslidar_sdk/CMakeFiles/rslidar_sdk_uninstall.dir/DependInfo.cmake "--color=$(COLOR)"
 .PHONY : CMakeFiles/rslidar_sdk_uninstall.dir/depend
 

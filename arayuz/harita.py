@@ -11,15 +11,36 @@ import os
 import time
 import tkinter as tk
 
-from adimlar import HARITALAR
+from adimlar import GPS_DIZIN, HARITALAR
 
 LOGLAR_DIZIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loglar")
 STABLE_GPS_CSV = os.path.join(LOGLAR_DIZIN, "nav2_stable_gps.csv")
 ESCAPE_GPS_CSV = os.path.join(LOGLAR_DIZIN, "nav2_escape_gps.csv")
+# ONCEDEN sabit "~/MERVE/..." idi - ayni repo'nun ~/MERVE ve ~/Videos/MERVE
+# gibi birden fazla kopyasi oldugunda YANLIS kopyayi okuyup/yazabiliyordu
+# (bkz. adimlar.py'deki ayni sorunun GPS_DIZIN ile cozumu). Artik hangi
+# kopyadan calistirilirsa o kopyanin gps/ klasoru kullanilir.
+# gps/ dizininde - gps/main.py da AYNI dosyayi okuyup o noktalarda bekliyor.
+BEKLEME_CSV = os.path.join(GPS_DIZIN, "bekleme_noktalari.csv")
+# rota olusturucu: kayitli tur/park CSV'lerinin havuzu
+ROTA_HAVUZU_DIZIN = os.path.join(GPS_DIZIN, "pist içi")
+GPS_LOG_CSV = os.path.join(GPS_DIZIN, "gps_log.csv")
 
 KENAR = 14          # piksel bosluk
 IZ_SINIRI = 600     # ekranda tutulan gecmis konum sayisi
 UZAK_ESIK_M = 2000  # konum rotadan bu kadar uzaksa harita esnetilmez
+HARITA_DONUS_DERECE = 130.0  # CANLI KONUM gorunumu bu kadar (saat yonunde) dondurulur
+
+
+def _ayrac_algila(yol):
+    """gps/main.py'deki ayni isimli fonksiyonla ayni sebep: dosya bazen
+    virgul yerine TAB ile ayrilmis geliyor, otomatik tespit ediyoruz."""
+    try:
+        with open(yol, newline="") as f:
+            ilk_satir = f.readline()
+    except FileNotFoundError:
+        return ","
+    return "\t" if ilk_satir.count("\t") > ilk_satir.count(",") else ","
 
 
 def csv_oku(yol):
@@ -27,7 +48,7 @@ def csv_oku(yol):
     noktalar = []
     try:
         with open(yol, newline="") as f:
-            okuyucu = csv.reader(f)
+            okuyucu = csv.reader(f, delimiter=_ayrac_algila(yol))
             next(okuyucu, None)          # baslik
             for satir in okuyucu:
                 try:
@@ -61,8 +82,75 @@ class Harita(tk.Canvas):
         self.stable_gps_id = None
         self.escape_gps = []         # Nav2'nin engelden kacis GPS rotasi
         self.escape_gps_id = None
+        self.bekleme_noktalari = []  # [(lat, lon, saniye), ...] haritada isaretlenir
+        self._secim_callback = None  # None degilse: sonraki tikta rotadan en yakin nokta secilir
+        self._bekleme_secim_callback = None  # None degilse: sonraki tikta EN YAKIN bekleme noktasi secilir
+        # rota olusturucu (kayitli --rota--*.csv turlarindan tiklayarak rota kurma)
+        self.rota_olustur_aktif = False
+        self.rota_olustur_dosyalar = {}     # dosya adi -> [(lat, lon), ...]
+        self.rota_olustur_secili = []       # olusturulan rota [(lat, lon), ...] tiklama sirasinda
         self.harita_yukle(HARITALAR[0])
         self.bind("<Configure>", lambda e: self.ciz())
+        self.bind("<Button-1>", self._tiklandi)
+
+    def secim_baslat(self, callback):
+        """Sonraki harita tikinda rotadan EN YAKIN noktayi bulup
+        callback(lat, lon) ile bildirir. Bekleme noktasi eklemek icin."""
+        self._secim_callback = callback
+
+    def bekleme_secim_baslat(self, callback):
+        """Sonraki harita tikinda MEVCUT bekleme noktalarindan EN YAKINI
+        bulup callback(indeks) ile bildirir. Silmek icin."""
+        self._bekleme_secim_callback = callback
+
+    def _tiklandi(self, olay):
+        if self.rota_olustur_aktif:
+            # rota olusturucu: tiklanan en yakin kayitli noktayi rotaya ekler
+            # (sira: kullanicinin tikladigi sira - basit, dallanma yok)
+            en_yakin_nokta, en_yakin_uzaklik = None, float("inf")
+            for noktalar in self.rota_olustur_dosyalar.values():
+                for plat, plon in noktalar:
+                    nokta = self._xy(plat, plon)
+                    if nokta is None:
+                        continue
+                    uzaklik = math.hypot(nokta[0] - olay.x, nokta[1] - olay.y)
+                    if uzaklik < en_yakin_uzaklik:
+                        en_yakin_uzaklik, en_yakin_nokta = uzaklik, (plat, plon)
+            if en_yakin_nokta is not None:
+                if not self.rota_olustur_secili or self.rota_olustur_secili[-1] != en_yakin_nokta:
+                    self.rota_olustur_secili.append(en_yakin_nokta)
+                    self.ciz()
+        elif self._secim_callback is not None:
+            if not self.rota:
+                self._secim_callback = None
+                return
+            en_yakin, en_yakin_uzaklik = None, float("inf")
+            for lat, lon in self.rota:
+                nokta = self._xy(lat, lon)
+                if nokta is None:
+                    continue
+                uzaklik = math.hypot(nokta[0] - olay.x, nokta[1] - olay.y)
+                if uzaklik < en_yakin_uzaklik:
+                    en_yakin_uzaklik = uzaklik
+                    en_yakin = (lat, lon)
+            geri_cagri = self._secim_callback
+            self._secim_callback = None
+            if en_yakin is not None:
+                geri_cagri(*en_yakin)
+        elif self._bekleme_secim_callback is not None:
+            en_yakin_i, en_yakin_uzaklik = None, float("inf")
+            for i, (lat, lon, _) in enumerate(self.bekleme_noktalari):
+                nokta = self._xy(lat, lon)
+                if nokta is None:
+                    continue
+                uzaklik = math.hypot(nokta[0] - olay.x, nokta[1] - olay.y)
+                if uzaklik < en_yakin_uzaklik:
+                    en_yakin_uzaklik = uzaklik
+                    en_yakin_i = i
+            geri_cagri = self._bekleme_secim_callback
+            self._bekleme_secim_callback = None
+            if en_yakin_i is not None and en_yakin_uzaklik < 20:  # piksel tolerans
+                geri_cagri(en_yakin_i)
 
     # -------------------------------------------------------------- harita
     def harita_yukle(self, harita):
@@ -73,8 +161,131 @@ class Harita(tk.Canvas):
         self.iz.clear()              # eski pistin izi yeni haritada anlamsiz
         self.disarda = False
         self.sinirlar = self._sinir_hesapla()
+        self.bekleme_noktalari = self._bekleme_noktalarini_oku()
         self.ciz()
         return len(self.rota)
+
+    # ------------------------------------------------------ bekleme noktalari
+    @staticmethod
+    def _bekleme_noktalarini_oku():
+        noktalar = []
+        try:
+            with open(BEKLEME_CSV, newline="") as f:
+                okuyucu = csv.reader(f)
+                next(okuyucu, None)
+                for satir in okuyucu:
+                    try:
+                        noktalar.append(
+                            (float(satir[0]), float(satir[1]), float(satir[2])))
+                    except (ValueError, IndexError):
+                        continue
+        except FileNotFoundError:
+            pass
+        return noktalar
+
+    def bekleme_noktasi_ekle(self, lat, lon, saniye):
+        self.bekleme_noktalari.append((lat, lon, saniye))
+        yeni_dosya = not os.path.isfile(BEKLEME_CSV)
+        os.makedirs(os.path.dirname(BEKLEME_CSV), exist_ok=True)
+        with open(BEKLEME_CSV, "a", newline="") as f:
+            yazici = csv.writer(f)
+            if yeni_dosya:
+                yazici.writerow(["lat", "lon", "saniye"])
+            yazici.writerow([lat, lon, saniye])
+        self.ciz()
+
+    def bekleme_noktasi_sil(self, indeks):
+        if not (0 <= indeks < len(self.bekleme_noktalari)):
+            return
+        silinen = self.bekleme_noktalari.pop(indeks)
+        os.makedirs(os.path.dirname(BEKLEME_CSV), exist_ok=True)
+        with open(BEKLEME_CSV, "w", newline="") as f:
+            yazici = csv.writer(f)
+            yazici.writerow(["lat", "lon", "saniye"])
+            for lat, lon, saniye in self.bekleme_noktalari:
+                yazici.writerow([lat, lon, saniye])
+        self.ciz()
+        return silinen
+
+    # -------------------------------------------------------- rota olusturucu
+    @staticmethod
+    def _rota_havuzunu_oku():
+        dosyalar = {}
+        if not os.path.isdir(ROTA_HAVUZU_DIZIN):
+            return dosyalar
+        for ad in sorted(os.listdir(ROTA_HAVUZU_DIZIN)):
+            if not (ad.startswith("--rota--") and ad.endswith(".csv")):
+                continue
+            if ad.startswith("--rota--birlesik"):
+                continue
+            noktalar = csv_oku(os.path.join(ROTA_HAVUZU_DIZIN, ad))
+            if noktalar:
+                dosyalar[ad] = noktalar
+        return dosyalar
+
+    @staticmethod
+    def _metre_uzaklik(lat1, lon1, lat2, lon2):
+        R = 6371000.0
+        p1, p2 = math.radians(lat1), math.radians(lat2)
+        dphi = math.radians(lat2 - lat1)
+        dl = math.radians(lon2 - lon1)
+        a = (math.sin(dphi / 2) ** 2
+             + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2)
+        return 2 * R * math.asin(math.sqrt(a))
+
+    def rota_olustur_baslat(self, lat=None, lon=None):
+        """Rota olusturmayi baslatir: kayitli --rota-- havuzunu yukler ve
+        haritada gosterir. lat/lon verilmisse (canli konum varsa) ilk nokta
+        olarak otomatik eklenir; sonraki her nokta kullanicinin haritada
+        tikladigi EN YAKIN kayitli nokta olur (bkz. _tiklandi) - sira
+        tamamen kullanicinin tikladigi siradir. Basarisizsa False doner
+        (kayitli hicbir nokta yok)."""
+        self.rota_olustur_dosyalar = self._rota_havuzunu_oku()
+        self.rota_olustur_secili = []
+        if not self.rota_olustur_dosyalar:
+            self.rota_olustur_aktif = False
+            return False
+        for dosya_noktalari in self.rota_olustur_dosyalar.values():
+            for plat, plon in dosya_noktalari:
+                if self.sinirlar is None:
+                    self.sinirlar = (plat, plat, plon, plon)
+                else:
+                    lat_min, lat_max, lon_min, lon_max = self.sinirlar
+                    self.sinirlar = (min(lat_min, plat), max(lat_max, plat),
+                                     min(lon_min, plon), max(lon_max, plon))
+        self.rota_olustur_aktif = True
+
+        if lat is not None and lon is not None:
+            en_yakin_nokta, en_yakin_uzaklik = None, float("inf")
+            for noktalar in self.rota_olustur_dosyalar.values():
+                for plat, plon in noktalar:
+                    u = self._metre_uzaklik(lat, lon, plat, plon)
+                    if u < en_yakin_uzaklik:
+                        en_yakin_uzaklik, en_yakin_nokta = u, (plat, plon)
+            if en_yakin_nokta is not None:
+                self.rota_olustur_secili.append(en_yakin_nokta)
+        self.ciz()
+        return True
+
+    def rota_olustur_geri_al(self):
+        """Son eklenen noktayi rotadan cikarir."""
+        if self.rota_olustur_secili:
+            self.rota_olustur_secili.pop()
+            self.ciz()
+
+    def rota_olustur_bitir(self):
+        """Olusturmayi bitirir, secilen (lat, lon) listesini dondurur."""
+        self.rota_olustur_aktif = False
+        sonuc = list(self.rota_olustur_secili)
+        self.rota_olustur_secili = []
+        self.ciz()
+        return sonuc
+
+    def rota_olustur_iptal(self):
+        self.rota_olustur_aktif = False
+        self.rota_olustur_secili = []
+        self.rota_olustur_dosyalar = {}
+        self.ciz()
 
     # ----------------------------------------------------------- projeksiyon
     def _sinir_hesapla(self):
@@ -101,6 +312,15 @@ class Harita(tk.Canvas):
         off_y = (y - span_y * olcek) / 2.0
         px = off_x + (lon - lon_min) * math.cos(orta) * olcek
         py = off_y + (lat_max - lat) * olcek
+
+        if HARITA_DONUS_DERECE:
+            cx, cy = g / 2.0, y / 2.0
+            dx, dy = px - cx, py - cy
+            rad = math.radians(HARITA_DONUS_DERECE)
+            c, s = math.cos(rad), math.sin(rad)
+            px = cx + dx * c - dy * s
+            py = cy + dx * s + dy * c
+
         return px, py
 
     # --------------------------------------------------------------- guncelle
@@ -219,6 +439,17 @@ class Harita(tk.Canvas):
             self.create_oval(x - 1.5, y - 1.5, x + 1.5, y + 1.5,
                              fill="#c9a227", outline="")
 
+        # bekleme noktalari (mor halka + saniye etiketi)
+        for lat, lon, saniye in self.bekleme_noktalari:
+            nokta = self._xy(lat, lon)
+            if not nokta:
+                continue
+            x, y = nokta
+            self.create_oval(x - 5, y - 5, x + 5, y + 5,
+                             outline="#bc6ff1", width=2)
+            self.create_text(x + 8, y - 8, text=f"{saniye:g}s", fill="#bc6ff1",
+                             anchor="w", font=("DejaVu Sans", 7, "bold"))
+
         # Nav2'nin verdigi GPS rotasi (turkuaz)
         onceki = None
         for lat, lon in self.stable_gps:
@@ -251,6 +482,30 @@ class Harita(tk.Canvas):
                 self.create_line(onceki[0], onceki[1], nokta[0], nokta[1],
                                  fill="#388bfd", width=2)
             onceki = nokta
+
+        # rota olusturucu: kayitli havuz (soluk) + tiklanarak secilen rota (yesil)
+        if self.rota_olustur_aktif:
+            for noktalar in self.rota_olustur_dosyalar.values():
+                for lat, lon in noktalar:
+                    nokta = self._xy(lat, lon)
+                    if nokta:
+                        x, y = nokta
+                        self.create_oval(x - 2, y - 2, x + 2, y + 2,
+                                         fill="#5b7fa6", outline="")
+            onceki = None
+            for sira, (lat, lon) in enumerate(self.rota_olustur_secili, start=1):
+                nokta = self._xy(lat, lon)
+                if not nokta:
+                    continue
+                x, y = nokta
+                if onceki:
+                    self.create_line(onceki[0], onceki[1], x, y,
+                                     fill="#2ecc71", width=3)
+                self.create_oval(x - 4, y - 4, x + 4, y + 4,
+                                 fill="#2ecc71", outline="#fff")
+                self.create_text(x + 7, y - 9, text=str(sira), fill="#2ecc71",
+                                 anchor="w", font=("DejaVu Sans", 8, "bold"))
+                onceki = (x, y)
 
         # harita adi
         if self.harita:

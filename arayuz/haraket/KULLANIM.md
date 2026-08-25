@@ -59,7 +59,7 @@ Terminal açık kalır, hiç kapanmaz. `Ctrl+C` çıkışında `SN0500` dur komu
 
 | Sıra | Durum | Davranış |
 |---|---|---|
-| 1 | Açılış | Önce direksiyonu ortalar (`SN0100`), **araç durur** |
+| 1 | Açılış | Önce direksiyonu ortalar (`SN1301`), **araç durur** |
 | 2 | Direksiyon oturunca | Düz **İLERİ** seyre başlar (`SN0600`, pwm 100) |
 | 3 | `/merve` geçerli komut üretince | Komutu uygular (manevra) |
 | 4 | `/merve` sessiz / `WAITING` | Düz ileri devam |
@@ -126,12 +126,14 @@ pkill -f auto_avoidance_supervisor       # hepsini kapat, sonra tek kopya başla
 |---|---|---|
 | `direction: İLERİ`, `speed_mps` | `500 + pwm` (500 = dur, tavan 755) | 0.50 m/s → `SN0610` |
 | `direction: GERİ`, `speed_mps` | `800 + pwm` (800 = dur, tavan 950) | 0.50 m/s → `SN0890` |
-| `steering_angle_deg` (+ = SOLA) | `0..200`, 100 = orta, 0 = sol | SAĞA 35.0° → `SN0188` |
-| arka direksiyon | sabit `301` (orta, tek Ackermann) | `SN0301` |
+| `steering_angle_deg` (+ = SOLA) | double ackerman: `1201 + birim`, birim `0..200`, 100 = orta, 0 = sol (ön ve arka birlikte, ayna simetrik döner) | SAĞA 35.0° → `SN1389` |
 | `state != ACTIVE`, `ackermann_valid: false` | dur | `SN0500` |
 
+Ön direksiyon artık tek başına gönderilmiyor; `.ino`'daki `1201-1401` aralığı
+tek komutla hem ön hem arkayı (aynalı) sürüyor — bu, sabit `301` (tek
+Ackermann) arka komutunun yerini aldı ve daha dar dönüş yarıçapı veriyor.
 Tek bir `SN` komutu tek alan taşıdığı için komutlar sırayla yollanır
-(hız → ön direksiyon → hız → arka direksiyon, 10 Hz). Ana karttaki 500 ms
+(hız → direksiyon, 10 Hz, her biri 5 Hz'de tazelenir). Ana karttaki 500 ms
 zaman aşımı (`ESP_NOW_KOMUT_ZAMAN_ASIMI_MS`) her komutla sıfırlanır; zaman aşımı
 olsa `car_off()` direksiyon hedefini de ortaya çekerdi, o yüzden direksiyon
 beklerken bile komut akışı kesilmiyor.
@@ -149,5 +151,4 @@ beklerken bile komut akışı kesilmiyor.
   durmasın istersen `200` yap.
 - **`--max-direksiyon 40`**: `.ino` içindeki `map(direksiyon, 0, 200, -40, 40)`
   sınırı. Nav2 bazen 46°–55° istiyor, bunlar 40°'ye kırpılıyor.
-- **`--arka-direksiyon 301`**: arka direksiyon komutu (201–401, 300 = tam orta).
 - **`--geri-kapali`**: manevrada geri gitmesin.

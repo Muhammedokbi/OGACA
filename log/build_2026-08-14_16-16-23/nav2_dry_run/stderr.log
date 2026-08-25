@@ -1,3 +1,0 @@
-/usr/lib/python3/dist-packages/setuptools/command/easy_install.py:363: UserWarning: Unbuilt egg for pytest-repeat [unknown version] (/usr/lib/python3/dist-packages)
-  self.local_index = Environment(self.shadow_path + sys.path)
-error: [Errno 2] No such file or directory: '/home/lagaca/MERVE/install/nav2_dry_run/share/nav2_dry_run/config/guvenlik.yaml'

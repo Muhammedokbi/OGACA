@@ -25,26 +25,44 @@ planner_server:
       plugin: nav2_smac_planner::SmacPlannerHybrid
       downsample_costmap: false
       angle_quantization_bins: 48
-      # Keskin donuslere karsi: donus yaricapi buyutuldu (araclin gercek
+      # Keskin donuslere karsi: donus yaricapi buyutulmustu (araclin gercek
       # minimumundan MUTLAKA daha genis, sadece plani yumusatir) + duz
       # gitmeyi tercih eden ceza + son bir yumusatma gecisi eklendi.
-      # NOT: kacis mesafesi kisaltilinca (310cm'de geri girme) 3.2m bu kisa
-      # mesafede rota BULUNAMAMASINA (BLOCKED) sebep olabilirdi, 2.5'e cekildi.
-      minimum_turning_radius: 2.5
-      motion_model_for_search: DUBIN
+      # 3.1 -> 2.5'e cekilmisti ama direksiyon sinirini tamamen kaldirip
+      # engelin hemen arkasindan yakin gecebilmesi icin 1.8'e dusuruldu.
+      # DIKKAT: bu deger aracin GERCEK mekanik minimum donus yaricapindan
+      # kucuk olabilir - eger sahada direksiyon bu kadar kirilamiyorsa
+      # (rota takip hatasi/salinma olursa) gercek minimumu soyleyin, tam o
+      # degere sabitlenir.
+      minimum_turning_radius: 1.8
+      # DUBIN (sadece ileri, geri manevra yasak) sahada TUM adaylarda
+      # (9.5-14.5m, iki farkli engelde, hepsi) "no valid path found"
+      # veriyordu - hedef her zaman TETIKLENME ANINDAKI DUZ yonde secildigi
+      # icin (auto_avoidance.py), engelin tam onunden gecen bir cizgiye denk
+      # geliyor ve Dubin'in tek yonlu kavisleri bunu cozemiyor. REEDS_SHEPP
+      # (geri manevraya izin verir) daha once calisiyordu - geri donuldu.
+      motion_model_for_search: REEDS_SHEPP
       allow_unknown: true
       max_planning_time: 0.8
       tolerance: 0.2
       analytic_expansion_max_length: 18.0
-      non_straight_penalty: 1.8
+      # 1.0/1.5 idi (keskin/dar donus icin dusurulmustu) ama bu kez
+      # planlayici donmeyi "ucuzlastirdigi" icin gereginden fazla genis/
+      # uzun kavis cizip cok sollamaya basladi. Ortasi bulundu.
+      non_straight_penalty: 1.4
       cost_penalty: 4.0
-      rotation_penalty: 5.0
-      reverse_penalty: 2.0
+      rotation_penalty: 3.0
+      reverse_penalty: 20.0
       smooth_path: true
       smoother:
         max_iterations: 1000
-        w_smooth: 0.3
-        w_data: 0.2
+        # w_smooth > w_data idi - duzlestirme, arama sirasinda guvenli
+        # (engelden pay birakan) ham yoldan koseleri "kesip" engele
+        # yaklastirabiliyordu ("rota engele deginmeden gecsin" istegi).
+        # w_data > w_smooth yapilarak yol orijinal (guvenli) noktalara
+        # daha sadik kalir.
+        w_smooth: 0.2
+        w_data: 0.4
         tolerance: 1.0e-10
 controller_server:
   ros__parameters:
@@ -165,13 +183,21 @@ global_costmap:
         plugin: nav2_costmap_2d::InflationLayer
         enabled: true
         # Hedef: aracin GOVDESI engelden 20-25cm uzakta gecsin (arac merkezi
-        # DEGIL). inflation_radius arac merkezinden olculur, bu yuzden
-        # yari genislik + footprint_padding (0.62+0.15=0.77m) eklendi:
-        # 0.77 + ~1.25 (hedef 1-1.5m klirens ortalamasi) = 2.0m. Kacis rotasini
-        # hesaplayan planner_server GLOBAL costmap'i kullanir (local_costmap
-        # sadece Nav2'nin kendi controller'i icin, gps/main.py onu kullanmiyor).
+        # DEGIL). Kacis rotasini hesaplayan planner_server GLOBAL costmap'i
+        # kullanir (local_costmap sadece Nav2'nin kendi controller'i icin).
+        # 2.6'ya cikarilmisti (footprint circumscribed radius ~2.34m'nin
+        # USTUNE - altinda kalinca Nav2'nin SE2 hizli-carpisma-kontrolu
+        # kapanip CPU tukeniyor, smoother_server heartbeat kacirip Nav2
+        # cokuyordu). Ama 2.6 bu kez TERSI sorunu yaratti: planner_server
+        # yakindaki her engelde genis bir alani tikayip TUM aday hedefler
+        # icin "no valid path found" verip BLOCKED'a dusuyordu (nav2.log,
+        # 2026-08-23). 2.0'a geri donuldu ama bu da AYNI cokme hatasini
+        # tekrar tekrar uretti (nav2.log, 2026-08-23 09:xx - smoother_server
+        # heartbeat kaybi, tum yigin dusuyor). 2.4'e cikarildi: 2.34 sinirinin
+        # ustunde (cokme onlenir) ama 2.6'dan dusuk (BLOCKED riski azalir) -
+        # iki bug'dan da kacinan ara deger olarak sahada test ediliyor.
         cost_scaling_factor: 3.0
-        inflation_radius: 2.0
+        inflation_radius: 2.4
       rolling_window: true
       width: 36
       height: 36
@@ -188,6 +214,12 @@ local_costmap:
       update_frequency: 10.0
       publish_frequency: 5.0
       rolling_window: true
+      # global_costmap'te false, burada hic ayarlanmamisti (varsayilan
+      # true) - taranmamis/temizlenmemis her hucre GRI (bilinmiyor)
+      # kaliyordu, RViz'de aracin altinda BEYAZ (serbest) alan gorunmuyordu.
+      # global ile ayni: gozlemlenmemis alan varsayilan olarak SERBEST
+      # sayilir, sadece gercekten engel gorulen hucreler isaretlenir.
+      track_unknown_space: false
       width: 20
       height: 20
       resolution: 0.1
@@ -220,12 +252,12 @@ local_costmap:
         # global_costmap ile HIZALI tutulur (asil kacis mesafesini o belirler,
         # bkz. yukarisindaki not).
         cost_scaling_factor: 3.0
-        inflation_radius: 2.0
+        inflation_radius: 2.4
 velocity_smoother:
   ros__parameters:
     use_sim_time: false
     smoothing_frequency: 20.0
-    scale_velocities: false
+    scale_velocities: true
     feedback: OPEN_LOOP
     enable_stamped_cmd_vel: false
     stamp_smoothed_velocity_with_smoothing_time: false

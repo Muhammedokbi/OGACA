@@ -1,2 +1,0 @@
-Invoking command in '/home/lagaca/MERVE/build/lio_sam': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/lio_sam -- -j20 -l20
-Invoked command in '/home/lagaca/MERVE/build/lio_sam' returned '2': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/lagaca/MERVE/install/nav2_dry_run:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/MERVE/build/lio_sam -- -j20 -l20

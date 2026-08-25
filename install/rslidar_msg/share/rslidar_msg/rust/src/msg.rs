@@ -1,1 +1,1 @@
-/home/lagaca/MERVE/build/rslidar_msg/rosidl_generator_rs/rslidar_msg/rust/src/msg.rs
+/home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_generator_rs/rslidar_msg/rust/src/msg.rs

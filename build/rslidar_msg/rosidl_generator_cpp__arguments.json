@@ -1,9 +1,9 @@
 {
   "package_name": "rslidar_msg",
-  "output_dir": "/home/lagaca/MERVE/build/rslidar_msg/rosidl_generator_cpp/rslidar_msg",
+  "output_dir": "/home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_generator_cpp/rslidar_msg",
   "template_dir": "/opt/ros/jazzy/share/rosidl_generator_cpp/cmake/../resource",
   "idl_tuples": [
-    "/home/lagaca/MERVE/build/rslidar_msg/rosidl_adapter/rslidar_msg:msg/RslidarPacket.idl"
+    "/home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_adapter/rslidar_msg:msg/RslidarPacket.idl"
   ],
   "ros_interface_dependencies": [
     "builtin_interfaces:/opt/ros/jazzy/share/builtin_interfaces/msg/Duration.idl",
@@ -59,7 +59,7 @@
     "/opt/ros/jazzy/share/rosidl_generator_cpp/cmake/../resource/srv__struct.hpp.em",
     "/opt/ros/jazzy/share/rosidl_generator_cpp/cmake/../resource/srv__traits.hpp.em",
     "/opt/ros/jazzy/share/rosidl_generator_cpp/cmake/../resource/srv__type_support.hpp.em",
-    "/home/lagaca/MERVE/build/rslidar_msg/rosidl_adapter/rslidar_msg/msg/RslidarPacket.idl",
+    "/home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_adapter/rslidar_msg/msg/RslidarPacket.idl",
     "/opt/ros/jazzy/share/builtin_interfaces/msg/Duration.idl",
     "/opt/ros/jazzy/share/builtin_interfaces/msg/Time.idl",
     "/opt/ros/jazzy/share/std_msgs/msg/Bool.idl",
@@ -94,6 +94,6 @@
     "/opt/ros/jazzy/share/std_msgs/msg/UInt8MultiArray.idl"
   ],
   "type_description_tuples": [
-    "msg/RslidarPacket.idl:/home/lagaca/MERVE/build/rslidar_msg/rosidl_generator_type_description/rslidar_msg/msg/RslidarPacket.json"
+    "msg/RslidarPacket.idl:/home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_generator_type_description/rslidar_msg/msg/RslidarPacket.json"
   ]
 }

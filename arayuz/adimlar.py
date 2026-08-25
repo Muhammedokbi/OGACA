@@ -5,20 +5,35 @@ Komut degisirse SADECE bu dosyayi duzenle; arayuz otomatik guncellenir.
 """
 
 import os
+from pathlib import Path
 
-MERVE_DIZIN = os.path.expanduser("~/MERVE")
+# Sabit "~/MERVE" yerine bu dosyanin GERCEKTE bulundugu konumdan hesaplanir
+# (arayuz/adimlar.py -> ust klasor = proje koku). Boylece ayni repo'nun
+# ~/MERVE ve ~/Videos/MERVE gibi birden fazla kopyasi olsa bile, arayuz
+# HANGI kopyadan calistirilirsa o kopyanin gps/ klasorunu kullanir.
+MERVE_DIZIN = str(Path(__file__).resolve().parent.parent)
 GPS_DIZIN = os.path.join(MERVE_DIZIN, "gps")
+TABELA_ZED_DIZIN = os.path.join(MERVE_DIZIN, "zed-tabela")
 
 # MERVE.txt "ORTAM HAZIRLAMA" blogu - her terminalde ilk bu calisir
-ORTAM = f"""source /opt/ros/jazzy/setup.bash
+#
+# .venv burada ACIKCA PATH'e ekleniyor: adimlar bash -c ile YENI bir alt
+# surec olarak baslatiliyor (bkz. surec.py), bu yuzden arayuz.py'nin
+# kendisi .venv icinden calistirilmis olsa bile alt surec BUNU MIRAS
+# ALMAYABILIR (ornegin arayuz farkli bir terminal/oturumdan baslatildiysa).
+# Bu satir olmazsa "python3" sisteme dusup ultralytics/pyzed/opencv gibi
+# sadece .venv'e kurulu paketleri bulamaz.
+# NOT: normal "source .venv/bin/activate" KULLANILMIYOR - bu venv'de
+# (kopyalama/senkronizasyon sirasinda) activate betigi eksik; PATH'i
+# elle basa eklemek aktivasyonla ayni isi gorur ve activate dosyasina
+# ihtiyac duymaz.
+ORTAM = f"""export PATH="{MERVE_DIZIN}/.venv/bin:$PATH"
+export VIRTUAL_ENV="{MERVE_DIZIN}/.venv"
+source /opt/ros/jazzy/setup.bash
 source {MERVE_DIZIN}/install/setup.bash
 export ROS_DOMAIN_ID=0
 unset ROS_LOCALHOST_ONLY
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST"""
-
-# MAVROS ve RSLidar artik arayuzden degil, elle ayri terminallerde acilyor:
-#   ros2 launch mavros apm.launch fcu_url:=/dev/serial/by-id/usb-Hex_ProfiCNC_CubeBlack_22004D001551393435393230-if00:921600
-#   ros2 launch rslidar_sdk start.py
 
 # Her adim:
 #   anahtar : surec takibi icin benzersiz etiket
@@ -30,28 +45,31 @@ export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST"""
 #   elle    : True ise otomatik sirada kullanicidan onay istenir
 #   hazir_metin : ciktida bu yazi gorulunce adim hazir sayilir (None olabilir)
 #   not     : arayuzde gosterilen uyari
-# MAVROS ve RSLidar arayuzden BASLATILMIYOR - elle, ayri terminallerde
-# acilmalari gerekiyor. Telemetri paneli (IMU Hz, GPS fix...) bunlara ROS
-# topic'leri uzerinden bagimsiz baglanir (bkz. ros_kopru.py/telemetri.py),
-# hangi terminalden acildiklarinin onemi yok - o yuzden bu adimlar kaldirilsa
-# bile arayuz onlarin verisini gostermeye devam eder.
 ADIMLAR = [
     {
+        "anahtar": "rslidar",
+        "ad": "1. RSLidar SDK (lidar)",
+        "komut": "ros2 launch rslidar_sdk start.py",
+        "dizin": None,
+        "topic": "/rslidar_points",
+        "sure": 30,
+        "elle": False,
+        "not": "",
+    },
+    {
         "anahtar": "nav2",
-        "ad": "1. Nav2 dry run (navigasyon)",
+        "ad": "2. Nav2 dry run (navigasyon)",
         "komut": "ros2 launch nav2_dry_run nav2_dry_run.launch.py",
         "dizin": None,
         "topic": None,
         "sure": 90,
-        "elle": True,
+        "elle": False,
         "hazir_metin": "Managed nodes are active",
-        "not": ("LIO-SAM kullanilmiyor; ham RSLidar bulutundan dogrudan /scan "
-                "uretir. Once MAVROS + RSLidar elle acilmis olmali. 'Managed "
-                "nodes are active' yazisi ciktida gorulene kadar beklenir."),
+        "not": "",
     },
     {
         "anahtar": "rviz",
-        "ad": "2. RViz2 (gorsellestirme)",
+        "ad": "3. RViz2 (gorsellestirme)",
         "komut": ("ros2 run rviz2 rviz2 --ros-args "
                   "-r /tf:=/nav2_gps/tf "
                   "-r /tf_static:=/nav2_gps/tf_static"),
@@ -63,8 +81,20 @@ ADIMLAR = [
     },
 ]
 
-# Sirali baslatmaya dahil DEGIL; arayuzden elle calistirilan ekler
+# Sirali baslatmaya dahil DEGIL; arayuz acilir acilmaz (mavros) ya da
+# elle (engel_zed, gps) calistirilan ekler
 EK_ADIMLAR = [
+    {
+        "anahtar": "mavros",
+        "ad": "MAVROS (ucus kontrolcusu baglantisi)",
+        "komut": ("ros2 launch mavros apm.launch "
+                  "fcu_url:=/dev/serial/by-id/usb-Hex_ProfiCNC_CubeBlack_22004D001551393435393230-if00"),
+        "dizin": None,
+        "topic": "/mavros/imu/data",
+        "sure": 30,
+        "elle": False,
+        "not": "",
+    },
     {
         "anahtar": "gps",
         "ad": "GPS otonom surus (gps/main.py)",
@@ -73,15 +103,43 @@ EK_ADIMLAR = [
         "topic": None,
         "sure": 0,
         "elle": False,
-        "not": ("Once MAVROS + RSLidar (elle acilmis) + LIO-SAM (artik sirali "
-                "listede degil, elle acilmali) calisiyor olmali. Arac hedefe "
-                "BAKACAK sekilde park edilmeli. Surus koprusu ARTIK "
-                "KULLANILMIYOR - direksiyon/hiz komutlarini MQTT'ye "
-                "dogrudan bu betik yolluyor (normal rota + engel gorununce "
-                "auto_avoidance_supervisor'un kendiliginden hesapladigi "
-                "kacis rotasi dahil - Nav2'ye ayrica hedef gondermeye "
-                "GEREK YOK). "
-                "Pencerede bir tusa basinca hareket baslar, ESC durdurur."),
+        "not": "",
+    },
+    {
+        "anahtar": "engel_zed",
+        "ad": "Engel ZED gozlemcisi (gps/engel_zed_gozlemci.py)",
+        "komut": "python3 engel_zed_gozlemci.py",
+        "dizin": GPS_DIZIN,
+        "topic": None,
+        "sure": 0,
+        "elle": False,
+        "not": "",
+    },
+    {
+        # Eskiden "serit_zed" (serit_zed_gozlemci.py, gps/) idi - artik
+        # kullanilmiyor, yerine tabela ZED gozlemcisi (zed-tabela/
+        # zed_tabela.py) geldi.
+        "anahtar": "tabela_zed",
+        "ad": "Tabela ZED gozlemcisi (zed-tabela/zed_tabela.py)",
+        "komut": "python3 zed_tabela.py",
+        "dizin": TABELA_ZED_DIZIN,
+        "topic": None,
+        "sure": 0,
+        "elle": False,
+        "not": "",
+    },
+    {
+        # zed_tabela.py'nin yazdigi tabela_durum.txt'yi izler, yasak/mecburi-
+        # yon tabelasi gorulunce gps_log.csv'yi alternatif rotayla degistirir
+        # (gps/main.py da bu degisikligi ANINDA fark edip yeniden yukler).
+        "anahtar": "tabela_rota",
+        "ad": "Tabela->Rota degistirici (gps/tabela_rota_degistirici.py)",
+        "komut": "python3 tabela_rota_degistirici.py",
+        "dizin": GPS_DIZIN,
+        "topic": None,
+        "sure": 0,
+        "elle": False,
+        "not": "Eslemeler TAHMINI - pistte dogrula (bkz. dosyanin ust yorumu)",
     },
 ]
 

@@ -1,8 +1,8 @@
 CMakeFiles/rslidar_sdk_node.dir/src/manager/node_manager.cpp.o: \
- /home/lagaca/MERVE/src/rslidar_sdk/src/manager/node_manager.cpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/manager/node_manager.cpp \
  /usr/include/stdc-predef.h \
- /home/lagaca/MERVE/src/rslidar_sdk/src/manager/node_manager.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/utility/yaml_reader.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/manager/node_manager.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/utility/yaml_reader.hpp \
  /usr/include/yaml-cpp/yaml.h /usr/include/yaml-cpp/parser.h \
  /usr/include/c++/13/ios /usr/include/c++/13/bits/requires_hosted.h \
  /usr/include/x86_64-linux-gnu/c++/13/bits/c++config.h \
@@ -257,38 +257,38 @@ CMakeFiles/rslidar_sdk_node.dir/src/manager/node_manager.cpp.o: \
  /usr/include/c++/13/bits/indirect_array.h \
  /usr/include/yaml-cpp/node/detail/impl.h \
  /usr/include/yaml-cpp/node/parse.h /usr/include/yaml-cpp/node/emit.h \
- /home/lagaca/MERVE/src/rslidar_sdk/src/utility/common.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/common/rs_log.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/utility/common.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/common/rs_log.hpp \
  /usr/include/c++/13/iostream \
- /home/lagaca/MERVE/src/rslidar_sdk/src/source/source.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/msg/rs_msg/lidar_point_cloud_msg.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/msg/point_cloud_msg.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/msg/packet.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/source/source.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/msg/rs_msg/lidar_point_cloud_msg.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/msg/point_cloud_msg.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/msg/packet.hpp \
  /usr/include/c++/13/cstdint \
- /home/lagaca/MERVE/src/rslidar_sdk/src/source/source_driver.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/api/lidar_driver.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/lidar_driver_impl.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/driver_param.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/msg/imu_data_msg.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/source/source_driver.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/api/lidar_driver.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/lidar_driver_impl.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/driver_param.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/msg/imu_data_msg.hpp \
  /usr/include/c++/13/cstring /usr/include/string.h /usr/include/strings.h \
  /usr/include/x86_64-linux-gnu/bits/strings_fortified.h \
  /usr/include/x86_64-linux-gnu/bits/string_fortified.h \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/common/error_code.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/common/error_code.hpp \
  /usr/include/c++/13/ctime \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/macro/version.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/utility/sync_queue.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/macro/version.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/utility/sync_queue.hpp \
  /usr/include/c++/13/thread /usr/include/c++/13/bits/std_thread.h \
  /usr/include/c++/13/bits/this_thread_sleep.h \
  /usr/include/c++/13/bits/chrono.h /usr/include/c++/13/ratio \
  /usr/include/c++/13/bits/parse_numbers.h \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/utility/buffer.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input_factory.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/utility/buffer.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input_factory.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input.hpp \
  /usr/include/c++/13/functional /usr/include/c++/13/bits/std_function.h \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input_raw.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input_raw_jumbo.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input_sock.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/unix/input_sock_select.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input_raw.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input_raw_jumbo.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input_sock.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/unix/input_sock_select.hpp \
  /usr/include/unistd.h /usr/include/x86_64-linux-gnu/bits/posix_opt.h \
  /usr/include/x86_64-linux-gnu/bits/environments.h \
  /usr/include/x86_64-linux-gnu/bits/confname.h \
@@ -321,8 +321,8 @@ CMakeFiles/rslidar_sdk_node.dir/src/manager/node_manager.cpp.o: \
  /usr/include/x86_64-linux-gnu/bits/types/struct_osockaddr.h \
  /usr/include/x86_64-linux-gnu/bits/socket2.h \
  /usr/include/x86_64-linux-gnu/bits/in.h \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input_sock_jumbo.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input_pcap.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input_sock_jumbo.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input_pcap.hpp \
  /usr/include/pcap.h /usr/include/pcap/pcap.h \
  /usr/include/pcap/funcattrs.h /usr/include/pcap/compiler-tests.h \
  /usr/include/pcap/pcap-inttypes.h /usr/include/inttypes.h \
@@ -332,24 +332,24 @@ CMakeFiles/rslidar_sdk_node.dir/src/manager/node_manager.cpp.o: \
  /usr/include/x86_64-linux-gnu/bits/types/__sigval_t.h \
  /usr/include/x86_64-linux-gnu/bits/netdb.h /usr/include/pcap/bpf.h \
  /usr/include/pcap/dlt.h \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input_pcap_jumbo.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/jumbo.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/utility/dbg.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_factory.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/member_checker.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/trigon.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/common/rs_common.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/input_pcap_jumbo.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/input/jumbo.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/utility/dbg.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_factory.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/member_checker.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/trigon.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/common/rs_common.hpp \
  /usr/include/c++/13/math.h \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/section.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/basic_attr.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/section.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/basic_attr.hpp \
  /usr/include/c++/13/fstream /usr/include/c++/13/bits/codecvt.h \
  /usr/include/x86_64-linux-gnu/c++/13/bits/basic_file.h \
  /usr/include/x86_64-linux-gnu/c++/13/bits/c++io.h \
  /usr/include/c++/13/bits/fstream.tcc /usr/include/c++/13/chrono \
  /usr/include/c++/13/mutex /usr/include/c++/13/bits/std_mutex.h \
  /usr/include/c++/13/bits/unique_lock.h \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/split_strategy.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/split_strategy.hpp \
  /usr/include/c++/13/iomanip /usr/include/c++/13/locale \
  /usr/include/c++/13/bits/locale_facets_nonio.h \
  /usr/include/x86_64-linux-gnu/c++/13/bits/time_members.h \
@@ -357,31 +357,31 @@ CMakeFiles/rslidar_sdk_node.dir/src/manager/node_manager.cpp.o: \
  /usr/include/libintl.h /usr/include/c++/13/bits/locale_facets_nonio.tcc \
  /usr/include/c++/13/bits/locale_conv.h \
  /usr/include/c++/13/bits/quoted_string.h \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RS16.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_mech.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/block_iterator.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/chan_angles.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RS32.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSBP.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSAIRY.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSFAIRY.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSAIRYLITE_ETH.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSHELIOS.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSHELIOS_16P.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RS128.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RS80.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RS48.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSP48.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSP128.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSP80.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSM1.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSM2.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSM3.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSE1.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSM1_Jumbo.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSMX.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSEMX.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/source/source_pointcloud_ros.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RS16.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_mech.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/block_iterator.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/chan_angles.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RS32.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSBP.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSAIRY.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSFAIRY.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSAIRYLITE_ETH.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSHELIOS.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSHELIOS_16P.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RS128.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RS80.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RS48.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSP48.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSP128.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSP80.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSM1.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSM2.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSM3.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSE1.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSM1_Jumbo.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSMX.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/driver/decoder/decoder_RSEMX.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/source/source_pointcloud_ros.hpp \
  /opt/ros/jazzy/include/rclcpp/rclcpp/rclcpp.hpp \
  /usr/include/c++/13/csignal /usr/include/signal.h \
  /usr/include/x86_64-linux-gnu/bits/signum-generic.h \
@@ -839,10 +839,10 @@ CMakeFiles/rslidar_sdk_node.dir/src/manager/node_manager.cpp.o: \
  /opt/ros/jazzy/include/sensor_msgs/sensor_msgs/msg/rosidl_generator_cpp__visibility_control.hpp \
  /usr/include/c++/13/cstdarg \
  /opt/ros/jazzy/include/sensor_msgs/sensor_msgs/impl/point_cloud2_iterator.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/source/source_packet_ros.hpp \
- /home/lagaca/MERVE/build/rslidar_msg/rosidl_generator_cpp/rslidar_msg/msg/rslidar_packet.hpp \
- /home/lagaca/MERVE/build/rslidar_msg/rosidl_generator_cpp/rslidar_msg/msg/detail/rslidar_packet__struct.hpp \
- /home/lagaca/MERVE/build/rslidar_msg/rosidl_generator_cpp/rslidar_msg/msg/detail/rslidar_packet__builder.hpp \
- /home/lagaca/MERVE/build/rslidar_msg/rosidl_generator_cpp/rslidar_msg/msg/detail/rslidar_packet__traits.hpp \
- /home/lagaca/MERVE/build/rslidar_msg/rosidl_generator_cpp/rslidar_msg/msg/detail/rslidar_packet__type_support.hpp \
- /home/lagaca/MERVE/build/rslidar_msg/rosidl_generator_cpp/rslidar_msg/msg/rosidl_generator_cpp__visibility_control.hpp
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/source/source_packet_ros.hpp \
+ /home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_generator_cpp/rslidar_msg/msg/rslidar_packet.hpp \
+ /home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_generator_cpp/rslidar_msg/msg/detail/rslidar_packet__struct.hpp \
+ /home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_generator_cpp/rslidar_msg/msg/detail/rslidar_packet__builder.hpp \
+ /home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_generator_cpp/rslidar_msg/msg/detail/rslidar_packet__traits.hpp \
+ /home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_generator_cpp/rslidar_msg/msg/detail/rslidar_packet__type_support.hpp \
+ /home/lagaca/Videos/MERVE/build/rslidar_msg/rosidl_generator_cpp/rslidar_msg/msg/rosidl_generator_cpp__visibility_control.hpp

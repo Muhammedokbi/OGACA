@@ -9,7 +9,9 @@ class ForwardOnlyFilter(Node):
         super().__init__("nav2_forward_only_filter")
         self.declare_parameter("input_topic", "/nav2_dry_run/cmd_vel_unfiltered")
         self.declare_parameter("output_topic", "/nav2_dry_run/cmd_vel_raw")
-        self.declare_parameter("minimum_turning_radius_m", 2.15)
+        # planner_server'daki minimum_turning_radius (nav2_params.yaml) ile
+        # HIZALI tutulmali - bkz. launch dosyasindaki ayni parametrenin notu.
+        self.declare_parameter("minimum_turning_radius_m", 1.8)
 
         self.input_topic = str(self.get_parameter("input_topic").value)
         self.output_topic = str(self.get_parameter("output_topic").value)

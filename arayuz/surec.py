@@ -15,7 +15,7 @@ import threading
 import time
 from collections import deque
 
-from adimlar import ORTAM
+from adimlar import MERVE_DIZIN, ORTAM
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 LOG_DIZIN = os.path.join(BURASI, "loglar")
@@ -81,7 +81,7 @@ def _betik(adim):
     gider ve cikis kodu gercek koddur. Bilesik komutlarda (`;`, `&&`, `|`)
     exec kalan kismi yutacagi icin kullanilmaz.
     """
-    dizin = adim.get("dizin") or os.path.expanduser("~/MERVE")
+    dizin = adim.get("dizin") or MERVE_DIZIN
     komut = adim["komut"]
     on_ek = "" if any(k in komut for k in (";", "&&", "||", "|", "\n")) else "exec "
     return (
@@ -271,6 +271,12 @@ class Yonetici:
             # "ayri" adimlar (QGIS gibi) arayuz kapansa da yasar -> boru yok
             s = Surec(adim, boru=not adim.get("ayri", False))
             self.surecler[adim["anahtar"]] = s
+        else:
+            # Ayni anahtarla FARKLI bir komut gelmis olabilir (orn. "Teknik
+            # Kontrol" ayni "gps" anahtarini farkli bir rota dosyasiyla
+            # baslatiyor) - guncellenmezse Surec hep ILK olusturuldugu
+            # komutu calistirmaya devam ederdi.
+            s.adim = adim
         return s
 
     def baslat(self, adim):
@@ -310,7 +316,7 @@ def terminal_ac(adim):
     Normal akista kullanilmaz; sadece 'Bos ROS terminali' gibi kullanicinin
     kendi elle komut yazmak istedigi durumlar icin.
     """
-    dizin = adim.get("dizin") or os.path.expanduser("~/MERVE")
+    dizin = adim.get("dizin") or MERVE_DIZIN
     betik = (
         f"cd {dizin}\n"
         f"{ORTAM}\n"

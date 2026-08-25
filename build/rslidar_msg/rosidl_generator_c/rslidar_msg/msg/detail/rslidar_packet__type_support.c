@@ -4,8 +4,8 @@
 
 #include <string.h>
 
-#include "rosidl_typesupport_interface/macros.h"
 #include "rslidar_msg/msg/detail/rslidar_packet__type_support.h"
+#include "rosidl_typesupport_interface/macros.h"
 #include "rslidar_msg/msg/detail/rslidar_packet__functions.h"
 #include "rslidar_msg/msg/detail/rslidar_packet__struct.h"
 

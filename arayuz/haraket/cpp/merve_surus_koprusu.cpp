@@ -11,11 +11,13 @@
 //      yol alindiysa durup cevrilir.
 //
 // Gomulu komut formati (Robotaksi_2025_mDNS_11x1.ino basligindan):
-//       0 -  200  on direksiyon   (100 = orta, 0 = sol, 200 = sag)
-//     201 -  401  arka direksiyon (300 = orta)
 //     500 -  755  ileri hiz       (500 = dur, +1..255 pwm)
 //     800 -  950  geri hiz        (800 = dur, +1..150 pwm)
-// Komutlar "SN" + 4 hane olarak yayinlanir: SN0500, SN0600, SN0100 ...
+//    1201 - 1401  double ackerman (on + arka BIRLIKTE, ayna simetrik):
+//                 komut-1201 = on birim (0..200, 100=orta); arka bunun
+//                 aynasi olarak firmware icinde otomatik hesaplanir.
+//                 Tek Ackermann'a gore daha dar donus yaricapi verir.
+// Komutlar "SN" + 4 hane olarak yayinlanir: SN0500, SN0600, SN1301 ...
 //
 // Ana kart son komuttan 500 ms gecerse durur (ESP_NOW_KOMUT_ZAMAN_ASIMI_MS),
 // bu yuzden direksiyon beklerken bile komut akisi kesilmez.
@@ -54,6 +56,10 @@ namespace
 constexpr int ON_DIREKSIYON_MIN = 0;
 constexpr int ON_DIREKSIYON_ORTA = 100;
 constexpr int ON_DIREKSIYON_MAX = 200;
+
+// double ackerman modu: on birimi (0..200) + bu taban = gomulu karta gonderilen
+// gercek SN komutu (1201..1401). Firmware on'un aynasini arkaya otomatik uygular.
+constexpr int DOUBLE_ACKERMAN_TABAN = 1201;
 
 constexpr int ILERI_TABAN = 500;      // 500 = dur, 500+pwm = ileri
 constexpr int ILERI_PWM_TAVAN = 255;  // komut 755
@@ -294,7 +300,6 @@ struct Ayarlar
 
   double hz = 10.0;
   int ileri_pwm = 100;             // SN0600
-  int arka_direksiyon = 301;
 
   double max_hiz = 0.5;
   double max_direksiyon = 40.0;
@@ -351,8 +356,7 @@ bool ayarlari_oku(int argc, char ** argv, Ayarlar & a, std::vector<std::string> 
       }
     } else if (k == "--kapi-yok") {a.kapi_modu = "yok";} else if (k == "--hz") {
       a.hz = std::stod(deger(i));
-    } else if (k == "--ileri-pwm") {a.ileri_pwm = std::stoi(deger(i));} else if (k == "--arka-direksiyon") {
-      a.arka_direksiyon = std::stoi(deger(i));
+    } else if (k == "--ileri-pwm") {a.ileri_pwm = std::stoi(deger(i));
     } else if (k == "--max-hiz") {a.max_hiz = std::stod(deger(i));} else if (k == "--max-direksiyon") {
       a.max_direksiyon = std::stod(deger(i));
     } else if (k == "--ileri-pwm-min") {a.ileri_pwm_min = std::stoi(deger(i));} else if (k == "--ileri-pwm-max") {
@@ -383,7 +387,7 @@ bool ayarlari_oku(int argc, char ** argv, Ayarlar & a, std::vector<std::string> 
         "  --min-surus-sure S    durmadan once en az bu kadar sur (3.0)\n"
         "  --direksiyon-ters     direksiyon yonunu ters cevir\n"
         "  --geri-kapali         GERI komutlarini uygulama\n"
-        "  --broker IP --port N --arka-direksiyon N --max-hiz M ...\n");
+        "  --broker IP --port N --max-hiz M ...\n");
       std::exit(0);
     } else if (k == "--ros-args") {
       for (; i < argc; ++i) {
@@ -437,7 +441,7 @@ public:
   {
     for (int i = 0; i < 5; ++i) {
       yolla(ILERI_TABAN, "hiz");
-      yolla(ON_DIREKSIYON_ORTA, "on");
+      yolla(direksiyonSN(ON_DIREKSIYON_ORTA), "on");
       std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
     mqtt_.kapat();
@@ -501,12 +505,19 @@ private:
 
   void acilisKomutlari()
   {
-    yolla(ON_DIREKSIYON_ORTA, "on");
-    yolla(ayar_.arka_direksiyon, "arka");
+    yolla(direksiyonSN(ON_DIREKSIYON_ORTA), "on");
     yolla(ILERI_TABAN, "hiz");
   }
 
   // ------------------------------------------------------------- donusumler
+  // on birim (0..200, 100=orta) -> gomulu karta gonderilen double ackerman
+  // SN komutu (1201..1401). Firmware arka direksiyonu bunun aynasi olarak
+  // otomatik hesaplar (bkz. dosya basindaki komut formati notu).
+  static int direksiyonSN(int on_birim)
+  {
+    return on_birim + DOUBLE_ACKERMAN_TABAN;
+  }
+
   int direksiyonKomutu(double aci_deg) const
   {
     const double aci = kirp(aci_deg, -ayar_.max_direksiyon, ayar_.max_direksiyon);
@@ -708,7 +719,7 @@ private:
       char tampon[160];
       std::snprintf(
         tampon, sizeof(tampon), "DIREKSIYON: hedef %s (%d -> %d, ~%.1f sn) - arac duruyor",
-        sn_komut(istenen_on).c_str(), baslangic, istenen_on, sure);
+        sn_komut(direksiyonSN(istenen_on)).c_str(), baslangic, istenen_on, sure);
       olayYaz(tampon);
       return true;
     }
@@ -723,7 +734,7 @@ private:
         uygulanan_var_ = true;
         faz_ = "SURUS";
         olayYaz(
-          "DIREKSIYON TAMAM (" + sn_komut(hedef_on_) + ", " +
+          "DIREKSIYON TAMAM (" + sn_komut(direksiyonSN(hedef_on_)) + ", " +
           (oturdu ? "/ackerman_now" : "sure doldu") + ") - hareket serbest");
         return false;
       }
@@ -819,20 +830,13 @@ private:
   }
 
   // Tek SN komutu tek alan tasidigi icin komutlar sirayla yollanir:
-  // hiz, on direksiyon, hiz, arka direksiyon -> 10 Hz'de hiz 5 Hz tazelenir.
+  // hiz, direksiyon (double ackerman, on+arka birlikte) -> 10 Hz'de her biri 5 Hz tazelenir.
   void siraliYolla(int on_komut, int hiz_komut)
   {
-    switch (sira_ % 4) {
-      case 0:
-      case 2:
-        yolla(hiz_komut, "hiz");
-        break;
-      case 1:
-        yolla(on_komut, "on");
-        break;
-      default:
-        yolla(ayar_.arka_direksiyon, "arka");
-        break;
+    if (sira_ % 2 == 0) {
+      yolla(hiz_komut, "hiz");
+    } else {
+      yolla(direksiyonSN(on_komut), "on");
     }
     ++sira_;
   }
@@ -857,11 +861,10 @@ private:
     char satir[640];
     std::snprintf(
       satir, sizeof(satir),
-      "[%-10s] %-24s engel:%-12s guvenlik:%-6s %-8s | on=%s arka=%s hiz=%s | %s",
+      "[%-10s] %-24s engel:%-12s guvenlik:%-6s %-8s | direksiyon=%s hiz=%s | %s",
       faz_.c_str(), merve_metni,
       kapi_durumu_.empty() ? "-" : kapi_durumu_.c_str(), guvenlik_metni, mqtt_durum,
       son_komutlar_["on"].empty() ? "------" : son_komutlar_["on"].c_str(),
-      son_komutlar_["arka"].empty() ? "------" : son_komutlar_["arka"].c_str(),
       son_komutlar_["hiz"].empty() ? "------" : son_komutlar_["hiz"].c_str(),
       aciklama_.c_str());
 
@@ -935,7 +938,7 @@ private:
 
   unsigned long sira_ = 0;
   std::string son_satir_, aciklama_ = "baslatiliyor";
-  std::map<std::string, std::string> son_komutlar_{{"on", ""}, {"arka", ""}, {"hiz", ""}};
+  std::map<std::string, std::string> son_komutlar_{{"on", ""}, {"hiz", ""}};
   bool yayinci_uyarisi_ = false;
 };
 
@@ -972,9 +975,10 @@ int main(int argc, char ** argv)
     sn_komut(ILERI_TABAN + ayar.ileri_pwm).c_str(), ayar.ileri_pwm);
   std::printf("  Manevra hizi   : %.2f m/s -> ileri pwm %d / geri pwm %d\n",
     ayar.max_hiz, ayar.ileri_pwm_max, ayar.geri_pwm_max);
-  std::printf("  Direksiyon     : +-%.0f deg -> komut 0..200, esik %d birim%s\n",
-    ayar.max_direksiyon, ayar.direksiyon_esik, ayar.direksiyon_ters ? "  (TERS)" : "");
-  std::printf("  Arka direksiyon: %s\n", sn_komut(ayar.arka_direksiyon).c_str());
+  std::printf("  Direksiyon     : +-%.0f deg -> double ackerman %s..%s, esik %d birim%s\n",
+    ayar.max_direksiyon, sn_komut(DOUBLE_ACKERMAN_TABAN).c_str(),
+    sn_komut(DOUBLE_ACKERMAN_TABAN + ON_DIREKSIYON_MAX).c_str(),
+    ayar.direksiyon_esik, ayar.direksiyon_ters ? "  (TERS)" : "");
   std::printf("  Duzen          : kalkistan once direksiyon; giderken en az %.1f sn "
     "yol alinmadan durulmaz\n", ayar.min_surus_sure);
   std::printf("  Cikis: Ctrl+C  (cikarken SN0500 dur komutu gonderilir)\n");

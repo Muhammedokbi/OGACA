@@ -5,10 +5,10 @@ import statistics
 from typing import Optional, Tuple
 
 import rclpy
-from geometry_msgs.msg import TransformStamped, TwistStamped
+from geometry_msgs.msg import PoseStamped, TransformStamped, TwistStamped
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import ReliabilityPolicy, QoSProfile, qos_profile_sensor_data
 from sensor_msgs.msg import NavSatFix
 from std_msgs.msg import Float64, String
 from mavros_msgs.msg import GPSRAW
@@ -75,10 +75,35 @@ class GpsFixOdomBridge(Node):
         self.declare_parameter('fix_topic', '/mavros/global_position/raw/fix')
         self.declare_parameter('heading_topic', '/mavros/global_position/compass_hdg')
         self.declare_parameter('heading_source', 'compass')
+        # 'mavros_ekf': ArduPilot'un kendi EKF'i (pusula+jiroskop+GPS
+        # fuzyonu) ile surekli guncellenen yon - GPS-COG'un aksine arac
+        # DURURKEN bile calisir, tek seferlik ham pusula okumasindan cok
+        # daha guvenilir (sicrama/gurultu EKF icinde filtreleniyor).
+        # gps_cog'un "arac hareket etmeden yon donmez" kisitlamasi (bench
+        # testinde/dururken kacis rotasinin yanlis yone cizilmesine sebep
+        # oluyordu) burada yok.
+        self.declare_parameter('local_position_topic', '/mavros/local_position/pose')
         # gps/main.py: heading comes ONLY from GPS course-over-ground
         # (Doppler, atan2(east, north)) above this speed; below it the
         # vehicle does not rotate in place and the last heading is kept.
         self.declare_parameter('cog_min_speed_mps', 0.4)
+        # gps/main.py: Nav2 kacis rotasi takip edilirken (yavas, donuslu
+        # manevra) 0.4 esigi COK yuksek kaliyordu - COG surekli gecersiz
+        # sayilip yon "son bilinen"de donup kaliyordu (nav2/RViz'de aracin
+        # titremesi/ters durmasi VE bu yuzden bayat yonle planlanan kacis
+        # rotasinin yanlis tarafa cizilmesi buradan geliyordu). main.py
+        # kendi surus dongusunde manevra sirasinda bu esigi 0.10'a,
+        # yumusatmayi da 0.3'e cekiyor (COG_MIN_SPEED_KACINMA/
+        # HEADING_ALPHA_KACINMA) - burasi da /nav2_avoidance/state
+        # NAVIGATING oldugunda AYNI degerlere gecer.
+        self.declare_parameter('avoidance_state_topic', '/nav2_avoidance/state')
+        self.declare_parameter('cog_min_speed_mps_avoidance', 0.10)
+        # 0.3 idi -> engele yakinken heading hala fazla yumusatiliyor
+        # (gecikmeli), bu da kacis manevrasinin gercek yonelimin gerisinde
+        # kalmasina sebep oluyordu. Filtrelemeyi azaltmak (gain'i buyutmek)
+        # icin 0.5'e cikarildi - heading olcumune daha hizli tepki verir,
+        # ama daha gurultulu olabilir (GPS/compass sicrama).
+        self.declare_parameter('heading_filter_gain_avoidance', 0.5)
         self.declare_parameter('gps1_raw_topic', '/mavros/gpsstatus/gps1/raw')
         self.declare_parameter('gps2_raw_topic', '/mavros/gpsstatus/gps2/raw')
         self.declare_parameter('gps1_is_right', True)
@@ -117,8 +142,17 @@ class GpsFixOdomBridge(Node):
 
         self.fix_topic = str(self.get_parameter('fix_topic').value)
         self.heading_topic = str(self.get_parameter('heading_topic').value)
+        self.local_position_topic = str(self.get_parameter('local_position_topic').value)
         self.heading_source = str(self.get_parameter('heading_source').value).strip().lower()
         self.cog_min_speed_mps = max(0.05, float(self.get_parameter('cog_min_speed_mps').value))
+        self.avoidance_state_topic = str(self.get_parameter('avoidance_state_topic').value)
+        self.cog_min_speed_mps_avoidance = max(
+            0.02, float(self.get_parameter('cog_min_speed_mps_avoidance').value)
+        )
+        self.heading_filter_gain_avoidance = min(
+            1.0, max(0.01, float(self.get_parameter('heading_filter_gain_avoidance').value))
+        )
+        self.avoidance_active = False
         self.gps1_raw_topic = str(self.get_parameter('gps1_raw_topic').value)
         self.gps2_raw_topic = str(self.get_parameter('gps2_raw_topic').value)
         self.gps1_is_right = bool(self.get_parameter('gps1_is_right').value)
@@ -188,8 +222,15 @@ class GpsFixOdomBridge(Node):
         self.odom_pub = self.create_publisher(Odometry, self.output_topic, 20)
         self.tf_broadcaster = TransformBroadcaster(self)
 
+        self.create_subscription(
+            String, self.avoidance_state_topic, self.avoidance_state_cb,
+            QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE),
+        )
         self.create_subscription(NavSatFix, self.fix_topic, self.fix_cb, qos_profile_sensor_data)
         self.create_subscription(Float64, self.heading_topic, self.heading_cb, qos_profile_sensor_data)
+        self.create_subscription(
+            PoseStamped, self.local_position_topic, self.local_pose_cb, qos_profile_sensor_data
+        )
         self.create_subscription(GPSRAW, self.gps1_raw_topic, self.gps1_raw_cb, qos_profile_sensor_data)
         self.create_subscription(GPSRAW, self.gps2_raw_topic, self.gps2_raw_cb, qos_profile_sensor_data)
         self.create_subscription(TwistStamped, self.velocity_topic, self.velocity_cb, qos_profile_sensor_data)
@@ -207,6 +248,8 @@ class GpsFixOdomBridge(Node):
             f'    compass  : {self.heading_topic}\n'
             f'    gps_cog  : {self.velocity_topic} (min {self.cog_min_speed_mps:.2f} m/s, '
             'gps/main.py-style COG, compass used only as one-time seed)\n'
+            f'    mavros_ekf: {self.local_position_topic} (ArduPilot EKF, surekli '
+            'guncellenir, arac dururken de calisir)\n'
             f'  dual GPS lateral mount: GPS1 is RIGHT={self.gps1_is_right}, GPS2 is LEFT\n'
             f'            {self.gps1_raw_topic} + {self.gps2_raw_topic}\n'
             f'  gps vel  : {self.velocity_topic}\n'
@@ -214,9 +257,7 @@ class GpsFixOdomBridge(Node):
             f'  TF rate  : {self.publish_rate_hz:.1f} Hz\n'
             f'  origin settle: {self.origin_settle_s:.1f}s / {self.origin_min_samples} samples\n'
             f'  GPS/old-base -> nav2_base_link: x={self.fix_to_base_x:+.3f} m, '
-            f'y={self.fix_to_base_y:+.3f} m\n'
-            '  /mavros/imu/* subscriptions: NONE\n'
-            '  /mavros/local_position/* subscriptions: NONE'
+            f'y={self.fix_to_base_y:+.3f} m'
         )
 
     def heading_to_ros_yaw(self, heading_deg: float) -> float:
@@ -246,6 +287,22 @@ class GpsFixOdomBridge(Node):
         src = String()
         src.data = source
         self.heading_source_pub.publish(src)
+
+    def local_pose_cb(self, msg: PoseStamped):
+        if self.heading_source != 'mavros_ekf':
+            return
+        q = msg.pose.orientation
+        # /mavros/local_position/pose zaten ROS ENU'da (MAVROS FCU'nun NED
+        # ciktisini kendi iceride ENU'ya cevirir) - heading_to_ros_yaw'daki
+        # pusula-aciklik donusumune GEREK YOK, dogrudan quaternion'dan yaw.
+        yaw = math.atan2(
+            2.0 * (q.w * q.z + q.x * q.y),
+            1.0 - 2.0 * (q.y * q.y + q.z * q.z),
+        )
+        yaw = normalize_angle(yaw + self.yaw_offset)
+        if not math.isfinite(yaw):
+            return
+        self._apply_heading_measurement(yaw, 'mavros_ekf')
 
     def heading_cb(self, msg: Float64):
         value = float(msg.data)
@@ -469,6 +526,9 @@ class GpsFixOdomBridge(Node):
             throttle_duration_sec=1.0,
         )
 
+    def avoidance_state_cb(self, msg: String):
+        self.avoidance_active = (str(msg.data) == 'NAVIGATING')
+
     def velocity_cb(self, msg: TwistStamped):
         self.velocity = msg
         self.velocity_rx_time = self.get_clock().now()
@@ -481,15 +541,30 @@ class GpsFixOdomBridge(Node):
         # in place on its own and the last known heading is kept - do not
         # publish a spurious 180-degree-flip heading from Doppler noise at
         # near-zero speed.
+        # While a Nav2 avoidance maneuver is NAVIGATING, main.py already
+        # lowers this threshold (COG_MIN_SPEED_KACINMA) because the slow,
+        # turning escape speed rarely reaches 0.4 m/s - mirrored here so
+        # Nav2's own picture of the vehicle doesn't freeze/plan from a
+        # stale heading during the exact maneuver it just triggered.
+        min_speed = (
+            self.cog_min_speed_mps_avoidance if self.avoidance_active
+            else self.cog_min_speed_mps
+        )
+
         ve = float(msg.twist.linear.x)
         vn = float(msg.twist.linear.y)
         if not (math.isfinite(ve) and math.isfinite(vn)):
             return
-        if math.hypot(ve, vn) < self.cog_min_speed_mps:
+        if math.hypot(ve, vn) < min_speed:
             return
 
         cog_yaw = math.atan2(vn, ve)
+
+        previous_gain = self.heading_gain
+        if self.avoidance_active:
+            self.heading_gain = self.heading_filter_gain_avoidance
         self._apply_heading_measurement(cog_yaw, 'gps_cog')
+        self.heading_gain = previous_gain
 
     def fix_cb(self, msg: NavSatFix):
         if msg.status.status < 0:
@@ -570,9 +645,21 @@ class GpsFixOdomBridge(Node):
 
         if self.origin_lla is None or self.state_x is None or self.state_y is None:
             return
+        # Onceden filtered_yaw hazir olana kadar odometri HIC yayinlanmiyordu.
+        # Bu, yon kaynagi (RTK olmayan dual-GPS baseline surekli reddediliyor,
+        # pusula zaten devre disi) hic kilitlenmezse pozisyon hazir olsa BILE
+        # odometrinin sonsuza kadar susmasina sebep oluyordu ->
+        # auto_avoidance_supervisor sensor_data_fresh kontrolunde takilip
+        # engel algilama/durma HIC calismiyordu (sahada engele carpildi).
+        # Guvenlik kritik olan engelden durma, hassas yon bilgisine muhtac
+        # OLMAMALI: yon yoksa 0.0 (belirsiz) ile devam edilir, sadece uyari
+        # yazilir - odometri/TF akmaya devam eder.
         if self.filtered_yaw is None:
-            self.get_logger().info('Waiting for heading...', throttle_duration_sec=2.0)
-            return
+            self.get_logger().warn(
+                'Yon henuz yok; odometri yon=0.0 (belirsiz) ile yayinlaniyor '
+                '(pozisyon gecerli, sadece yon eksik).',
+                throttle_duration_sec=2.0,
+            )
 
         # Predict smoothly between relatively slow GPS fixes. raw/gps_vel is
         # treated as earth-fixed ENU: x=east, y=north.
@@ -594,7 +681,7 @@ class GpsFixOdomBridge(Node):
         if heading_age > self.heading_timeout_s:
             self.get_logger().warn(f'Heading stale ({heading_age:.2f}s); holding last heading.', throttle_duration_sec=2.0)
 
-        yaw = self.filtered_yaw
+        yaw = self.filtered_yaw if self.filtered_yaw is not None else 0.0
         qx, qy, qz, qw = yaw_to_quaternion(yaw)
 
         # state_x/state_y track the raw GPS reference point. Apply only a
@@ -635,7 +722,12 @@ class GpsFixOdomBridge(Node):
             odom.pose.covariance[6] = cov[3]
             odom.pose.covariance[7] = cov[4]
             odom.pose.covariance[14] = cov[8]
-        odom.pose.covariance[35] = math.radians(3.0) ** 2
+        # Yon hic olusmadiysa (yaw=0.0 varsayimi) buyuk belirsizlik bildir;
+        # bir yon kaynagi kilitlenince normal 3 derecelik varyansa doner.
+        odom.pose.covariance[35] = (
+            math.radians(3.0) ** 2 if self.filtered_yaw is not None
+            else math.radians(180.0) ** 2
+        )
 
         if self.velocity_is_fresh(now):
             ve = float(self.velocity.twist.linear.x)

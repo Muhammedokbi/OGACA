@@ -1,4 +1,4 @@
-# Install script for directory: /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver
+# Install script for directory: /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

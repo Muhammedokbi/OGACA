@@ -1,1 +1,1 @@
-/home/lagaca/MERVE/src/nav2_dry_run_msgs/msg/StableGpsPath.msg
+/home/lagaca/Videos/MERVE/src/nav2_dry_run_msgs/msg/StableGpsPath.msg

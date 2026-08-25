@@ -1,0 +1,219 @@
+[0.005s] Invoking command in '/home/lagaca/Videos/MERVE/build/rslidar_msg': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/lagaca/Videos/MERVE/src/rslidar_msg -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/lagaca/Videos/MERVE/install/rslidar_msg
+[0.063s] -- The C compiler identification is GNU 13.3.0
+[0.112s] -- The CXX compiler identification is GNU 13.3.0
+[0.132s] -- Detecting C compiler ABI info
+[0.207s] -- Detecting C compiler ABI info - done
+[0.213s] -- Check for working C compiler: /usr/lib/ccache/gcc - skipped
+[0.213s] -- Detecting C compile features
+[0.213s] -- Detecting C compile features - done
+[0.224s] -- Detecting CXX compiler ABI info
+[0.303s] -- Detecting CXX compiler ABI info - done
+[0.310s] -- Check for working CXX compiler: /usr/lib/ccache/g++ - skipped
+[0.310s] -- Detecting CXX compile features
+[0.311s] -- Detecting CXX compile features - done
+[0.314s] -- Found ament_cmake: 2.5.6 (/opt/ros/jazzy/share/ament_cmake/cmake)
+[0.439s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+[0.498s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[0.529s] -- Found std_msgs: 5.3.8 (/opt/ros/jazzy/share/std_msgs/cmake)
+[0.567s] -- Found rosidl_generator_c: 4.6.9 (/opt/ros/jazzy/share/rosidl_generator_c/cmake)
+[0.579s] -- Found rosidl_generator_cpp: 4.6.9 (/opt/ros/jazzy/share/rosidl_generator_cpp/cmake)
+[0.594s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[0.611s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[0.641s] -- Found rclcpp: 28.1.21 (/opt/ros/jazzy/share/rclcpp/cmake)
+[0.711s] -- Found rmw_implementation_cmake: 7.3.3 (/opt/ros/jazzy/share/rmw_implementation_cmake/cmake)
+[0.714s] -- Found rmw_cyclonedds_cpp: 2.2.3 (/opt/ros/jazzy/share/rmw_cyclonedds_cpp/cmake)
+[0.745s] -- Using RMW implementation 'rmw_cyclonedds_cpp' as default
+[0.811s] -- Found rosidl_default_generators: 1.6.1 (/opt/ros/jazzy/share/rosidl_default_generators/cmake)
+[0.831s] -- Found rosidl_adapter: 4.6.9 (/opt/ros/jazzy/share/rosidl_adapter/cmake)
+[1.350s] -- Found ament_cmake_ros: 0.12.1 (/opt/ros/jazzy/share/ament_cmake_ros/cmake)
+[2.019s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[2.280s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[2.293s] -- Found python_cmake_module: 0.11.1 (/opt/ros/jazzy/share/python_cmake_module/cmake)
+[2.403s] -- Found PythonExtra: /usr/bin/python3  
+[2.945s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter Development NumPy Development.Module Development.Embed 
+[3.058s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+[3.062s] -- Found ament_lint_auto: 0.17.5 (/opt/ros/jazzy/share/ament_lint_auto/cmake)
+[3.108s] -- Added test 'copyright' to check source files copyright and LICENSE
+[3.116s] -- Added test 'lint_cmake' to check CMake code style
+[3.120s] -- Added test 'xmllint' to check XML markup files
+[3.124s] -- Configuring done (3.1s)
+[3.150s] -- Generating done (0.0s)
+[3.160s] -- Build files have been written to: /home/lagaca/Videos/MERVE/build/rslidar_msg
+[3.172s] Invoked command in '/home/lagaca/Videos/MERVE/build/rslidar_msg' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/lagaca/Videos/MERVE/src/rslidar_msg -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/lagaca/Videos/MERVE/install/rslidar_msg
+[3.173s] Invoking command in '/home/lagaca/Videos/MERVE/build/rslidar_msg': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/Videos/MERVE/build/rslidar_msg -- -j20 -l20
+[3.224s] [  2%] Generating Rust code for ROS interfaces
+[3.224s] [  5%] Generating type hashes for ROS interfaces
+[3.235s] [  5%] Built target ament_cmake_python_symlink_rslidar_msg
+[3.440s] [  5%] Built target rslidar_msg__rosidl_generator_type_description
+[3.455s] [  8%] Generating C code for ROS interfaces
+[3.466s] [ 11%] Generating C++ code for ROS interfaces
+[3.477s] running egg_info
+[3.477s] creating rslidar_msg.egg-info
+[3.478s] [ 11%] Built target rslidar_msg__rs
+[3.499s] writing rslidar_msg.egg-info/PKG-INFO
+[3.500s] writing dependency_links to rslidar_msg.egg-info/dependency_links.txt
+[3.500s] writing top-level names to rslidar_msg.egg-info/top_level.txt
+[3.500s] writing manifest file 'rslidar_msg.egg-info/SOURCES.txt'
+[3.567s] reading manifest file 'rslidar_msg.egg-info/SOURCES.txt'
+[3.567s] writing manifest file 'rslidar_msg.egg-info/SOURCES.txt'
+[3.604s] [ 11%] Built target ament_cmake_python_build_rslidar_msg_egg
+[3.720s] [ 11%] Built target rslidar_msg__cpp
+[3.773s] [ 14%] Building C object CMakeFiles/rslidar_msg__rosidl_generator_c.dir/rosidl_generator_c/rslidar_msg/msg/detail/rslidar_packet__description.c.o
+[3.776s] [ 20%] Building C object CMakeFiles/rslidar_msg__rosidl_generator_c.dir/rosidl_generator_c/rslidar_msg/msg/detail/rslidar_packet__functions.c.o
+[3.776s] [ 20%] Building C object CMakeFiles/rslidar_msg__rosidl_generator_c.dir/rosidl_generator_c/rslidar_msg/msg/detail/rslidar_packet__type_support.c.o
+[3.879s] [ 22%] Linking C shared library librslidar_msg__rosidl_generator_c.so
+[3.922s] [ 22%] Built target rslidar_msg__rosidl_generator_c
+[3.932s] [ 28%] Generating C++ introspection for ROS interfaces
+[3.933s] [ 28%] Generating C introspection for ROS interfaces
+[3.936s] [ 37%] Generating C type support dispatch for ROS interfaces
+[3.936s] [ 37%] Generating C++ type support for eProsima Fast-RTPS
+[3.936s] [ 37%] Generating C type support for eProsima Fast-RTPS
+[3.936s] [ 40%] Generating C++ type support dispatch for ROS interfaces
+[4.225s] [ 42%] Building CXX object CMakeFiles/rslidar_msg__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/rslidar_msg/msg/detail/rslidar_packet__type_support.cpp.o
+[4.245s] [ 45%] Building C object CMakeFiles/rslidar_msg__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/rslidar_msg/msg/detail/rslidar_packet__type_support.c.o
+[4.269s] [ 48%] Building CXX object CMakeFiles/rslidar_msg__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/rslidar_msg/msg/detail/dds_fastrtps/rslidar_packet__type_support.cpp.o
+[4.272s] [ 51%] Building CXX object CMakeFiles/rslidar_msg__rosidl_typesupport_c.dir/rosidl_typesupport_c/rslidar_msg/msg/rslidar_packet__type_support.cpp.o
+[4.299s] [ 54%] Building CXX object CMakeFiles/rslidar_msg__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/rslidar_msg/msg/rslidar_packet__type_support.cpp.o
+[4.302s] [ 57%] Linking C shared library librslidar_msg__rosidl_typesupport_introspection_c.so
+[4.303s] [ 60%] Building CXX object CMakeFiles/rslidar_msg__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/rslidar_msg/msg/detail/rslidar_packet__type_support_c.cpp.o
+[4.347s] [ 60%] Built target rslidar_msg__rosidl_typesupport_introspection_c
+[4.361s] [ 62%] Linking CXX shared library librslidar_msg__rosidl_typesupport_c.so
+[4.422s] [ 62%] Built target rslidar_msg__rosidl_typesupport_c
+[4.820s] [ 65%] Linking CXX shared library librslidar_msg__rosidl_typesupport_cpp.so
+[4.886s] [ 65%] Built target rslidar_msg__rosidl_typesupport_cpp
+[4.948s] [ 68%] Linking CXX shared library librslidar_msg__rosidl_typesupport_introspection_cpp.so
+[4.972s] [ 71%] Linking CXX shared library librslidar_msg__rosidl_typesupport_fastrtps_c.so
+[5.060s] [ 71%] Built target rslidar_msg__rosidl_typesupport_fastrtps_c
+[5.077s] [ 71%] Built target rslidar_msg__rosidl_typesupport_introspection_cpp
+[5.299s] [ 74%] Linking CXX shared library librslidar_msg__rosidl_typesupport_fastrtps_cpp.so
+[5.410s] [ 74%] Built target rslidar_msg__rosidl_typesupport_fastrtps_cpp
+[5.440s] [ 74%] Built target rslidar_msg
+[5.469s] [ 77%] Generating Python code for ROS interfaces
+[5.811s] [ 77%] Built target rslidar_msg__py
+[5.837s] [ 80%] Building C object CMakeFiles/rslidar_msg__rosidl_generator_py.dir/rosidl_generator_py/rslidar_msg/msg/_rslidar_packet_s.c.o
+[6.061s] [ 82%] Linking C shared library librslidar_msg__rosidl_generator_py.so
+[6.105s] [ 82%] Built target rslidar_msg__rosidl_generator_py
+[6.125s] [ 85%] Building C object CMakeFiles/rslidar_msg_s__rosidl_typesupport_fastrtps_c.dir/rosidl_generator_py/rslidar_msg/_rslidar_msg_s.ep.rosidl_typesupport_fastrtps_c.c.o
+[6.126s] [ 88%] Building C object CMakeFiles/rslidar_msg_s__rosidl_typesupport_c.dir/rosidl_generator_py/rslidar_msg/_rslidar_msg_s.ep.rosidl_typesupport_c.c.o
+[6.127s] [ 91%] Building C object CMakeFiles/rslidar_msg_s__rosidl_typesupport_introspection_c.dir/rosidl_generator_py/rslidar_msg/_rslidar_msg_s.ep.rosidl_typesupport_introspection_c.c.o
+[6.283s] [ 94%] Linking C shared module rosidl_generator_py/rslidar_msg/rslidar_msg_s__rosidl_typesupport_c.so
+[6.288s] [ 97%] Linking C shared module rosidl_generator_py/rslidar_msg/rslidar_msg_s__rosidl_typesupport_introspection_c.so
+[6.302s] [100%] Linking C shared module rosidl_generator_py/rslidar_msg/rslidar_msg_s__rosidl_typesupport_fastrtps_c.so
+[6.323s] [100%] Built target rslidar_msg_s__rosidl_typesupport_c
+[6.323s] [100%] Built target rslidar_msg_s__rosidl_typesupport_introspection_c
+[6.340s] [100%] Built target rslidar_msg_s__rosidl_typesupport_fastrtps_c
+[6.352s] Invoked command in '/home/lagaca/Videos/MERVE/build/rslidar_msg' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/lagaca/Videos/MERVE/build/rslidar_msg -- -j20 -l20
+[6.364s] Invoking command in '/home/lagaca/Videos/MERVE/build/rslidar_msg': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/lagaca/Videos/MERVE/build/rslidar_msg
+[6.372s] -- Install configuration: ""
+[6.373s] -- Execute custom install script
+[6.373s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/ament_index/resource_index/rosidl_interfaces/rslidar_msg
+[6.383s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/msg/RslidarPacket.json
+[6.392s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__functions.h
+[6.403s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__struct.h
+[6.412s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__type_support.h
+[6.420s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/rosidl_generator_c__visibility_control.h
+[6.430s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/rslidar_packet.h
+[6.439s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/environment/library_path.sh
+[6.449s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/environment/library_path.dsv
+[6.458s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__rosidl_typesupport_fastrtps_c.h
+[6.467s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/rosidl_typesupport_fastrtps_c__visibility_control.h
+[6.475s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__builder.hpp
+[6.485s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__struct.hpp
+[6.491s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__traits.hpp
+[6.498s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__type_support.hpp
+[6.508s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/rosidl_generator_cpp__visibility_control.hpp
+[6.516s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/rslidar_packet.hpp
+[6.527s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__rosidl_typesupport_fastrtps_cpp.hpp
+[6.535s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h
+[6.544s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__rosidl_typesupport_introspection_c.h
+[6.554s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/rosidl_typesupport_introspection_c__visibility_control.h
+[6.563s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/include/rslidar_msg/rslidar_msg/msg/detail/rslidar_packet__rosidl_typesupport_introspection_cpp.hpp
+[6.573s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/environment/pythonpath.sh
+[6.581s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/environment/pythonpath.dsv
+[6.591s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg-0.0.0-py3.12.egg-info/PKG-INFO
+[6.600s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg-0.0.0-py3.12.egg-info/SOURCES.txt
+[6.609s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg-0.0.0-py3.12.egg-info/dependency_links.txt
+[6.618s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg-0.0.0-py3.12.egg-info/top_level.txt
+[6.628s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/__init__.py
+[6.637s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/_rslidar_msg_s.ep.rosidl_typesupport_c.c
+[6.646s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/_rslidar_msg_s.ep.rosidl_typesupport_fastrtps_c.c
+[6.654s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/_rslidar_msg_s.ep.rosidl_typesupport_introspection_c.c
+[6.662s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/msg/__init__.py
+[6.673s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/msg/_rslidar_packet.py
+[6.680s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/msg/_rslidar_packet_s.c
+[6.688s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/rslidar_msg_s__rosidl_typesupport_c.so
+[6.695s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/rslidar_msg_s__rosidl_typesupport_fastrtps_c.so
+[6.702s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/rslidar_msg_s__rosidl_typesupport_introspection_c.so
+[6.708s] -- Up-to-date symlink: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/rslidar_msg_s__rosidl_typesupport_fastrtps_c.so
+[6.708s] -- Up-to-date symlink: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/rslidar_msg_s__rosidl_typesupport_introspection_c.so
+[6.708s] -- Up-to-date symlink: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/rslidar_msg_s__rosidl_typesupport_c.so
+[6.709s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/ament_index/resource_index/rust_packages/rslidar_msg
+[6.716s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/rust/Cargo.toml
+[6.723s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/rust/build.rs
+[6.733s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/rust/src/lib.rs
+[6.743s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/rust/src/msg.rs
+[6.752s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/rust/src/msg/rmw.rs
+[6.761s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/msg/RslidarPacket.idl
+[6.773s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/msg/RslidarPacket.msg
+[6.780s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/ament_index/resource_index/package_run_dependencies/rslidar_msg
+[6.788s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/ament_index/resource_index/parent_prefix_path/rslidar_msg
+[6.799s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/environment/ament_prefix_path.sh
+[6.810s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/environment/ament_prefix_path.dsv
+[6.820s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/environment/path.sh
+[6.830s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/environment/path.dsv
+[6.839s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/local_setup.bash
+[6.850s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/local_setup.sh
+[6.856s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/local_setup.zsh
+[6.863s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/local_setup.dsv
+[6.871s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/package.dsv
+[6.881s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/ament_index/resource_index/packages/rslidar_msg
+[6.892s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rosidl_cmake-extras.cmake
+[6.901s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/ament_cmake_export_dependencies-extras.cmake
+[6.910s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/ament_cmake_export_include_directories-extras.cmake
+[6.919s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/ament_cmake_export_libraries-extras.cmake
+[6.931s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/ament_cmake_export_targets-extras.cmake
+[6.942s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rosidl_cmake_export_typesupport_targets-extras.cmake
+[6.951s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rosidl_cmake_export_typesupport_libraries-extras.cmake
+[6.959s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rosidl_cmake_aggregate_target-extras.cmake
+[6.966s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msgConfig.cmake
+[6.972s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msgConfig-version.cmake
+[6.979s] -- Symlinking: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/package.xml
+[6.985s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_generator_c.so
+[6.986s] -- Set non-toolchain portion of runtime path of "/home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_generator_c.so" to ""
+[6.986s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_fastrtps_c.so
+[6.986s] -- Set non-toolchain portion of runtime path of "/home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_fastrtps_c.so" to ""
+[6.986s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_fastrtps_cpp.so
+[6.986s] -- Set non-toolchain portion of runtime path of "/home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_fastrtps_cpp.so" to ""
+[6.986s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_introspection_c.so
+[6.986s] -- Set non-toolchain portion of runtime path of "/home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_introspection_c.so" to ""
+[6.986s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_c.so
+[6.986s] -- Set non-toolchain portion of runtime path of "/home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_c.so" to ""
+[6.986s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_introspection_cpp.so
+[6.986s] -- Set non-toolchain portion of runtime path of "/home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_introspection_cpp.so" to ""
+[6.986s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_cpp.so
+[6.987s] -- Set non-toolchain portion of runtime path of "/home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_typesupport_cpp.so" to ""
+[7.014s] Listing '/home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg'...
+[7.014s] Compiling '/home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/__init__.py'...
+[7.014s] Listing '/home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/msg'...
+[7.014s] Compiling '/home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/msg/__init__.py'...
+[7.014s] Compiling '/home/lagaca/Videos/MERVE/install/rslidar_msg/lib/python3.12/site-packages/rslidar_msg/msg/_rslidar_packet.py'...
+[7.018s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_generator_py.so
+[7.018s] -- Set non-toolchain portion of runtime path of "/home/lagaca/Videos/MERVE/install/rslidar_msg/lib/librslidar_msg__rosidl_generator_py.so" to ""
+[7.018s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_generator_cExport.cmake
+[7.019s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_generator_cExport-noconfig.cmake
+[7.019s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_typesupport_fastrtps_cExport.cmake
+[7.019s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_typesupport_fastrtps_cExport-noconfig.cmake
+[7.019s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_generator_cppExport.cmake
+[7.019s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_typesupport_fastrtps_cppExport.cmake
+[7.019s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_typesupport_fastrtps_cppExport-noconfig.cmake
+[7.019s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_introspection_cExport.cmake
+[7.019s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_introspection_cExport-noconfig.cmake
+[7.019s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_cExport.cmake
+[7.019s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_cExport-noconfig.cmake
+[7.019s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_introspection_cppExport.cmake
+[7.020s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_introspection_cppExport-noconfig.cmake
+[7.020s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_cppExport.cmake
+[7.020s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/rslidar_msg__rosidl_typesupport_cppExport-noconfig.cmake
+[7.020s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_generator_pyExport.cmake
+[7.020s] -- Installing: /home/lagaca/Videos/MERVE/install/rslidar_msg/share/rslidar_msg/cmake/export_rslidar_msg__rosidl_generator_pyExport-noconfig.cmake
+[7.021s] Invoked command in '/home/lagaca/Videos/MERVE/build/rslidar_msg' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/lagaca/Videos/MERVE/build/rslidar_msg

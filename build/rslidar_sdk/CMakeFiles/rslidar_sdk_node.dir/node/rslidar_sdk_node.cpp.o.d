@@ -1,8 +1,8 @@
 CMakeFiles/rslidar_sdk_node.dir/node/rslidar_sdk_node.cpp.o: \
- /home/lagaca/MERVE/src/rslidar_sdk/node/rslidar_sdk_node.cpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/node/rslidar_sdk_node.cpp \
  /usr/include/stdc-predef.h \
- /home/lagaca/MERVE/src/rslidar_sdk/src/manager/node_manager.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/utility/yaml_reader.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/manager/node_manager.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/utility/yaml_reader.hpp \
  /usr/include/yaml-cpp/yaml.h /usr/include/yaml-cpp/parser.h \
  /usr/include/c++/13/ios /usr/include/c++/13/bits/requires_hosted.h \
  /usr/include/x86_64-linux-gnu/c++/13/bits/c++config.h \
@@ -257,15 +257,15 @@ CMakeFiles/rslidar_sdk_node.dir/node/rslidar_sdk_node.cpp.o: \
  /usr/include/c++/13/bits/indirect_array.h \
  /usr/include/yaml-cpp/node/detail/impl.h \
  /usr/include/yaml-cpp/node/parse.h /usr/include/yaml-cpp/node/emit.h \
- /home/lagaca/MERVE/src/rslidar_sdk/src/utility/common.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/common/rs_log.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/utility/common.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/common/rs_log.hpp \
  /usr/include/c++/13/iostream \
- /home/lagaca/MERVE/src/rslidar_sdk/src/source/source.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/msg/rs_msg/lidar_point_cloud_msg.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/msg/point_cloud_msg.hpp \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/msg/packet.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/source/source.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/msg/rs_msg/lidar_point_cloud_msg.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/msg/point_cloud_msg.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/msg/packet.hpp \
  /usr/include/c++/13/cstdint \
- /home/lagaca/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/macro/version.hpp \
+ /home/lagaca/Videos/MERVE/src/rslidar_sdk/src/rs_driver/src/rs_driver/macro/version.hpp \
  /usr/include/signal.h \
  /usr/include/x86_64-linux-gnu/bits/signum-generic.h \
  /usr/include/x86_64-linux-gnu/bits/signum-arch.h \

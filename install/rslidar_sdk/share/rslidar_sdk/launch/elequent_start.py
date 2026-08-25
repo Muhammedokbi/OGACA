@@ -1,1 +1,1 @@
-/home/lagaca/MERVE/src/rslidar_sdk/launch/elequent_start.py
+/home/lagaca/Videos/MERVE/src/rslidar_sdk/launch/elequent_start.py

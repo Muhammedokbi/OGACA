@@ -1,6 +1,0 @@
-/home/lagaca/MERVE/build/merve_surus_koprusu/CMakeFiles/uninstall.dir
-/home/lagaca/MERVE/build/merve_surus_koprusu/CMakeFiles/merve_surus_koprusu_uninstall.dir
-/home/lagaca/MERVE/build/merve_surus_koprusu/CMakeFiles/merve_surus_koprusu.dir
-/home/lagaca/MERVE/build/merve_surus_koprusu/CMakeFiles/test.dir
-/home/lagaca/MERVE/build/merve_surus_koprusu/CMakeFiles/edit_cache.dir
-/home/lagaca/MERVE/build/merve_surus_koprusu/CMakeFiles/rebuild_cache.dir

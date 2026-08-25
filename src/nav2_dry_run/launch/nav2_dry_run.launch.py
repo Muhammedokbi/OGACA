@@ -96,7 +96,15 @@ def generate_launch_description():
         DeclareLaunchArgument(
             "auto_avoidance",
             default_value="true",
-            description="Start automatic scan-triggered Nav2 avoidance supervisor",
+            description=(
+                "Start automatic /scan-triggered Nav2 avoidance supervisor "
+                "(LiDAR-based curved escape route) for obstacles the ZED "
+                "does NOT see up close. Whenever the ZED gate in main.py "
+                "fires (nav2_kapat), the whole nav2_dry_run process - "
+                "including this supervisor - is killed, so no curving "
+                "maneuver can run while ZED sees an obstacle; the vehicle "
+                "just stops."
+            ),
         ),
 
         DeclareLaunchArgument(
@@ -252,11 +260,39 @@ def generate_launch_description():
             parameters=[{
                 "fix_topic": "/mavros/global_position/raw/fix",
                 "heading_topic": "/mavros/global_position/compass_hdg",
-                # gps/main.py-style: heading comes ONLY from GPS COG
-                # (Doppler gps_vel), compass/dual-GPS fusion removed. Matches
-                # the field-tested heading logic used by gps/main.py.
+                # gps_cog (GPS COG) donusu, arac dururken (bench testinde
+                # veya cok yavas kacis manevralarinda) HIC guncellenmiyordu -
+                # yon "son bilinen" donuk deger olarak kaliyordu, bu da kacis
+                # rotasinin GERCEK yonle uyusmayip TERS/YANLIS tarafa
+                # cizilmesine sebep oluyordu (sahada dogrulandi). ArduPilot'un
+                # kendi EKF'i (mavros_ekf) denendi ama manyetik pusula zaten
+                # devre disi oldugundan (donuk monteli + gurultulu) ArduPilot'un
+                # dahili yaw kaynagi da guvenilmez cikti: nav2_base_link yonu
+                # gercek kuzeyle uyusmuyordu, bu da kacis rotasinin (LiDAR
+                # noktalari harita cercevesine yanlis yonle yerlesiyor) GPS'e
+                # cevrilince SEKLI BOZUK/DONMUS cikmasina sebep oluyordu
+                # (sahada dogrulandi). dual_gps_debug (bizim KENDI cift-GPS
+                # moving-baseline hesabimiz) denendi ama RTK-FIXED olmayan
+                # fix'lerde baseline (~0.5-1.5m) GPS gurultusunun (metrelerce)
+                # altinda kalıyor, cogu ciftte "Dual GPS baseline rejected"
+                # ile reddediliyordu. filtered_yaw HICBIR ZAMAN olusmuyordu
+                # (pusula da devre disi) -> publish_tick() odometriyi HIC
+                # yayinlamiyordu -> auto_avoidance_supervisor sensor_data_fresh
+                # kontrolunde sonsuza kadar takiliyordu -> engel algilama/kacis
+                # HIC TETIKLENMEDI, arac sahada engele CARPTI. gps_cog RTK'ya
+                # bagimli degil (sadece GPS Doppler hiz vektoru), arac bir kere
+                # >=cog_min_speed_mps hizina ulasinca filtered_yaw kalici olarak
+                # kilitlenir ve odometri hep akar - dusuk hizda yon donuk kalsa
+                # bile (bilinen, ayri bir tradeoff) engel algilama BLOKE OLMAZ.
                 "heading_source": "gps_cog",
+                "local_position_topic": "/mavros/local_position/pose",
                 "cog_min_speed_mps": 0.4,
+                # gps/main.py'deki COG_MIN_SPEED_KACINMA/HEADING_ALPHA_KACINMA
+                # ile ayni: /nav2_avoidance/state NAVIGATING oldugunda (yavas
+                # kacinma manevrasi) bu esiklere gecilir.
+                "avoidance_state_topic": "/nav2_avoidance/state",
+                "cog_min_speed_mps_avoidance": 0.10,
+                "heading_filter_gain_avoidance": 0.5,
                 "gps1_raw_topic": "/mavros/gpsstatus/gps1/raw",
                 "gps2_raw_topic": "/mavros/gpsstatus/gps2/raw",
                 "gps1_is_right": True,
@@ -412,7 +448,11 @@ def generate_launch_description():
             parameters=[{
                 "input_topic": unfiltered_preview_topic,
                 "output_topic": raw_preview_topic,
-                "minimum_turning_radius_m": 2.15,
+                # planner_server'daki minimum_turning_radius (nav2_params.yaml)
+                # ile HIZALI tutulmali - farkli olursa planner daha keskin bir
+                # rota cizer ama bu filtre gercek acisal hizi daha genis bir
+                # yaricapa geri kirpar, planlanan kavis hic uygulanamaz.
+                "minimum_turning_radius_m": 1.8,
             }],
         ),
 
@@ -545,6 +585,14 @@ def generate_launch_description():
                 "use_sim_time": use_sim_time,
                 "autostart": autostart,
                 "node_names": lifecycle_nodes,
+                # Varsayilan (4.0 sn) bu makinede (ayni anda YOLOPv2/serit-ZED
+                # ~200% CPU, mavros, engel-ZED, rviz vb. calisirken) CPU sirasi
+                # bulamayan bir dugumun nabzini kacirmasina ve
+                # lifecycle_manager'in TUM yigini SEBEPSIZ YERE kapatmasina yol
+                # aciyordu (sirayla smoother_server, controller_server...).
+                # Daha toleranslı bir esik gercek bir dugum coktugunde hala
+                # yakalar, sadece geçici CPU sikismasinda yanlis alarm vermez.
+                "bond_timeout": 15.0,
             }],
         ),
     ])

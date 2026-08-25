@@ -1,1 +1,1 @@
-/home/lagaca/MERVE/build/rslidar_msg/ament_cmake_core/rslidar_msgConfig-version.cmake
+/home/lagaca/Videos/MERVE/build/rslidar_msg/ament_cmake_core/rslidar_msgConfig-version.cmake

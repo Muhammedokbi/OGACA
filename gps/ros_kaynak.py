@@ -40,7 +40,7 @@ from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy, DurabilityPo
 
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import NavSatFix
-from geometry_msgs.msg import TwistStamped
+from geometry_msgs.msg import TwistStamped, PoseStamped
 from std_msgs.msg import Bool, Float64, String
 
 try:
@@ -59,6 +59,10 @@ except Exception:
     StableGpsPath = None
 
 ODOM_TOPIC = "/lio_sam/mapping/odometry"
+# ArduPilot EKF (IMU+kompas+GPS fuzyonu), kuzeye gore, arac dururken/yavasken
+# de gecerli - COG (GPS Doppler) hiz esiginin altina dusunce donus sirasinda
+# yon "son bilinen"de donup kaliyordu, bu kaynak onun yerine kullanilir.
+EKF_POSE_TOPIC = "/mavros/local_position/pose"
 FIX_TOPIC = "/mavros/global_position/raw/fix"
 VEL_TOPIC = "/mavros/global_position/raw/gps_vel"
 GPSRAW_TOPIC = "/mavros/gpsstatus/gps1/raw"
@@ -137,6 +141,8 @@ class RosKaynak:
         self._yon = None
         self._yon_t = 0.0
         self._pos = (0.0, 0.0)
+        self._ekf_yon = None
+        self._ekf_yon_t = 0.0
         self.anormal_t = 0.0
         self.restart_sayisi = 0
         self.sicrama_sayisi = 0
@@ -184,6 +190,7 @@ class RosKaynak:
                          durability=DurabilityPolicy.VOLATILE)
 
         self._node.create_subscription(Odometry, ODOM_TOPIC, self._odom_geldi, qos)
+        self._node.create_subscription(PoseStamped, EKF_POSE_TOPIC, self._ekf_pose_geldi, qos)
         self._node.create_subscription(NavSatFix, FIX_TOPIC, self._fix_geldi, qos)
         self._node.create_subscription(TwistStamped, VEL_TOPIC, self._vel_geldi, qos)
         self._node.create_subscription(Float64, PUSULA_TOPIC, self._pusula_geldi, qos)
@@ -308,6 +315,13 @@ class RosKaynak:
             self._pos = (p.x, p.y)
             self.yon_mesaj_sayisi += 1
 
+    def _ekf_pose_geldi(self, m):
+        o = m.pose.orientation
+        yeni = quat_to_pusula(o.x, o.y, o.z, o.w)
+        with self._lock:
+            self._ekf_yon = yeni
+            self._ekf_yon_t = time.monotonic()
+
     def _fix_geldi(self, m):
         with self._lock:
             # status: -1 fix yok, 0 fix var, 1 SBAS, 2 GBAS
@@ -364,6 +378,15 @@ class RosKaynak:
             if self._yon is None:
                 return (None, float('inf'))
             return (self._yon, time.monotonic() - self._yon_t)
+
+    @property
+    def ekf_yon(self):
+        """(derece, yas_saniye) - ArduPilot EKF yonu (/mavros/local_position/pose).
+        Kuzeye gore, dururken/yavasken de gecerli. Mesaj yoksa (None, inf)."""
+        with self._lock:
+            if self._ekf_yon is None:
+                return (None, float('inf'))
+            return (self._ekf_yon, time.monotonic() - self._ekf_yon_t)
 
     @property
     def lio_konum(self):
