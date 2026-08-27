@@ -11,3 +11,11 @@ yolop/clrnet/*.egg-info/
 
 __pycache__/
 *.pyc
+
+# Python virtualenv - reproducible via requirements, indirinebilir/kurulabilir,
+# .venv icinde CUDA/torch DLL'leri GitHub'in 2GB push limitini asiyordu.
+.venv/
+
+# HuggingFace model agirliklari - HuggingFace'ten yeniden indirilebilir,
+# tek dosya GitHub'in 2GB LFS dosya limitini asiyordu (2.9GB).
+qwen/model/model.safetensors
