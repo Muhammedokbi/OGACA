@@ -47,6 +47,52 @@ reposuna kopyalayıp push etmek yeterli.
 |---|---|
 | ![RViz](docs/img/rviz-engelden-kacinma.png) | ![Rota editörü](docs/img/rota-editoru.png) |
 
+## Çalıştırma
+
+En kolayı: tüm adımları sırayla başlatan GUI'yi aç.
+
+```bash
+python3 arayuz/arayuz.py
+# veya
+arayuz/baslat.sh
+```
+
+Her adımı elle, ayrı terminallerde çalıştırmak isterseniz — **her terminalde
+önce ortam hazırlanmalı**:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/MERVE/install/setup.bash
+
+export ROS_DOMAIN_ID=0
+unset ROS_LOCALHOST_ONLY
+export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+```
+
+Sonra sırayla:
+
+```bash
+# 1) MAVROS (uçuş kontrolcüsü köprüsü — GPS/IMU için zorunlu)
+ros2 launch mavros apm.launch fcu_url:=/dev/serial/by-id/usb-Hex_ProfiCNC_CubeBlack_22004D001551393435393230-if00
+
+# 2) RoboSense LiDAR sürücüsü
+ros2 launch rslidar_sdk start.py
+
+# 3) Nav2 (engelden kaçınma)
+ros2 launch nav2_dry_run nav2_dry_run.launch.py
+
+# 4) RViz (görselleştirme)
+ros2 run rviz2 rviz2 --ros-args \
+  -r /tf:=/nav2_gps/tf \
+  -r /tf_static:=/nav2_gps/tf_static
+
+# 5) GPS rota görüntüleyici
+ros2 run nav2_dry_run gps_route_viewer
+```
+
+Tam liste ve sıra `MERVE.txt` dosyasında; komut değişirse SADECE
+`arayuz/adimlar.py` düzenlenir, GUI otomatik günceli kullanır.
+
 ## Kurulum
 
 Yeni bir bilgisayara taşımak için Docker kullanılıyor — ROS2 Jazzy, ZED
