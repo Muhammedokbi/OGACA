@@ -19,7 +19,7 @@ rotasinin ("arkadaki" noktalar) tamamini kapsar.
 
 Kullanim:
     ros2 run nav2_dry_run navgoal_gps LAT LON
-    ros2 run nav2_dry_run navgoal_gps --csv /home/lagaca/MERVE/gps/gps_log.csv
+    ros2 run nav2_dry_run navgoal_gps --csv /home/lagaca/OGACA/gps/gps_log.csv
 """
 
 import argparse

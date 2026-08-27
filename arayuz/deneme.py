@@ -39,7 +39,7 @@ SOLUK_RENK = "#9a9a9a"
 class DenemeArayuzu:
     def __init__(self, kok):
         self.kok = kok
-        self.kok.title("MERVE - Deneme (hiz / on-arka direksiyon)")
+        self.kok.title("OGACA - Deneme (hiz / on-arka direksiyon)")
         self.kok.configure(bg=ARKA_RENK)
         self.kok.protocol("WM_DELETE_WINDOW", self.kapat)
 

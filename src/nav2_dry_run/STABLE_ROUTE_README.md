@@ -25,13 +25,13 @@ No changes were made to:
 - RPP settings
 - obstacle / inflation layers
 - automatic goal selection
-- `/merve`
+- `/ogaca`
 - real vehicle actuation isolation
 
 Build:
 
 ```bash
-cd ~/MERVE
+cd ~/OGACA
 source /opt/ros/jazzy/setup.bash
 rm -rf build/nav2_dry_run install/nav2_dry_run
 colcon build --packages-select nav2_dry_run_msgs nav2_dry_run --symlink-install

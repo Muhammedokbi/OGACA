@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""MERVE baslatma arayuzu.
+"""OGACA baslatma arayuzu.
 
-- MERVE.txt'teki adimlari DOGRU SIRAYLA, ARKA PLANDA (gizli) baslatir.
+- OGACA.txt'teki adimlari DOGRU SIRAYLA, ARKA PLANDA (gizli) baslatir.
   Terminal penceresi acilmaz; her adimin ciktisi arayuzden izlenir
   (adima tikla -> alttaki konsolda canli cikti).
 - Sol panelde: canli GPS haritasi (rota + pist + anlik konum) ve telemetri;
   IMU Hz surekli olculur.
 
-Calistirma:  ~/MERVE/arayuz/baslat.sh
+Calistirma:  ~/OGACA/arayuz/baslat.sh
 """
 
 import atexit
@@ -32,7 +32,7 @@ from PIL import Image, ImageTk
 
 import surec
 from adimlar import (ADIMLAR, EK_ADIMLAR, GPS_DIZIN, HARITALAR,
-                     MERVE_DIZIN, TUM_ADIMLAR, adim_bul, harita_bul)
+                     OGACA_DIZIN, TUM_ADIMLAR, adim_bul, harita_bul)
 from harita import AKSIYON_KISA_AD, Harita
 from telemetri import Telemetri
 
@@ -74,7 +74,7 @@ TABELA_ZED_GORUNTU_BAYAT_S = 3.0
 # qwen/izleyici.py'nin her saniye ekledigi GOLGE karar kaydi (bkz. o dosyanin
 # basindaki aciklama - araca HICBIR SEY GONDERMEZ, sadece gozlem/egitim
 # icin loglar). Buradaki panel sadece en son satiri gosterir.
-QWEN_KARAR_DOSYASI = os.path.join(MERVE_DIZIN, "qwen", "karar_loglari.jsonl")
+QWEN_KARAR_DOSYASI = os.path.join(OGACA_DIZIN, "qwen", "karar_loglari.jsonl")
 QWEN_KARAR_BAYAT_S = 5.0
 
 # gps/main.py'nin ayri "Arac ve Rota" penceresinden (BASLAMAK ICIN TUSA BAS/
@@ -104,7 +104,7 @@ MAVI = "#388bfd"
 
 # Telefon 1..PARK_SAYISI arasi bir rakam gonderince SON DURAK (park yeri)
 # degisir (bkz. Arayuz._hedef_degistir) - kac tane gercek park rotasi VARSA
-# (gps/pist içi/--rota--parkN1.csv) o kadar olmali, sadece bunu degistirmek
+# (gps/rotalar/--rota--parkN1.csv) o kadar olmali, sadece bunu degistirmek
 # yeterli.
 PARK_SAYISI = 6
 
@@ -149,7 +149,7 @@ def _rota_en_yakin_index(rota, konum):
 class Arayuz:
     def __init__(self, kok):
         self.kok = kok
-        self.kok.title("MERVE - Baslatma Arayuzu")
+        self.kok.title("OGACA - Baslatma Arayuzu")
         self.kok.configure(bg=ARKA)
         self.kok.geometry("1360x820")
         self.kok.minsize(1100, 700)
@@ -221,7 +221,7 @@ class Arayuz:
         cerceve = tk.Frame(self.kok, bg=ARKA)
         cerceve.pack(fill="x", padx=14, pady=(10, 0))
 
-        tk.Label(cerceve, text="MERVE Baslatma Arayuzu", bg=ARKA, fg=YAZI,
+        tk.Label(cerceve, text="OGACA Baslatma Arayuzu", bg=ARKA, fg=YAZI,
                  font=self.baslik_font).pack(side="left")
 
         tk.Button(cerceve, text="TUMUNU DURDUR", command=self.tumunu_durdur,
@@ -298,7 +298,7 @@ class Arayuz:
                                 ("yon", "Yon (LIO)"),
                                 ("cog", "Gidis yonu (COG)"),
                                 ("lio_hz", "LIO-SAM Hz"),
-                                ("merve", "Nav2 komutu"),
+                                ("ogaca", "Nav2 komutu"),
                                 ("direksiyon", "Direksiyon"),
                                 ("kacinma", "Kacinma durumu"),
                                 ("kopru", "Kopru"),
@@ -904,11 +904,11 @@ class Arayuz:
 
     @staticmethod
     def _park_dosya_yolu(rakam):
-        # park11 yerine sadece "park1.csv" olarak kayitli - gps/pist içi/
+        # park11 yerine sadece "park1.csv" olarak kayitli - gps/rotalar/
         # klasorundeki dosya adlandirma tutarsizligi (bkz. o klasordeki
         # digerleri: park21, park31, ... park91).
         dosya_adi = "park1.csv" if rakam == 1 else f"park{rakam}1.csv"
-        return os.path.join(GPS_DIZIN, "pist içi", f"--rota--{dosya_adi}"), dosya_adi
+        return os.path.join(GPS_DIZIN, "rotalar", f"--rota--{dosya_adi}"), dosya_adi
 
     def _varsayilan_rota_uygula(self, dosya_adi):
         """Arayuz ACILISTA cagirir (main()) - gps_log.csv'yi DOGRUDAN
@@ -1460,10 +1460,10 @@ class Arayuz:
             text=f"{cog:.1f}°" if cog is not None else "durgun / yok",
             fg=YAZI if cog is not None else SOLUK)
 
-        # --- Nav2 surus komutu (/merve) ve engelden kacinma ---
-        m = d.get("merve")
+        # --- Nav2 surus komutu (/ogaca) ve engelden kacinma ---
+        m = d.get("ogaca")
         if m:
-            self.alanlar["merve"].configure(
+            self.alanlar["ogaca"].configure(
                 text=f"{m['durum']} {m['yon']} {m['hiz']:.2f} m/s",
                 fg=YESIL if m["durum"] == "ACTIVE" else SARI)
             self.alanlar["direksiyon"].configure(
@@ -1471,8 +1471,8 @@ class Arayuz:
                      + ("" if m["gecerli"] else "  (ackermann X)"),
                 fg=YAZI if m["gecerli"] else KIRMIZI)
         else:
-            self.alanlar["merve"].configure(
-                text="/merve yok" if d else "-", fg=SOLUK)
+            self.alanlar["ogaca"].configure(
+                text="/ogaca yok" if d else "-", fg=SOLUK)
             self.alanlar["direksiyon"].configure(text="-", fg=SOLUK)
 
         kacinma = d.get("kacinma")
@@ -1573,7 +1573,7 @@ def main():
     # degistirilir - bkz. Arayuz._varsayilan_rota_uygula (hala mevcut,
     # istenirse tekrar cagrilabilir).
     uygulama.baslat(adim_bul("engel_zed"))
-    # tabela_zed (zed-tabela/zed_tabela.py) burada OTOMATIK baslatilmiyor:
+    # tabela_zed (tabela_algilama/zed_tabela.py) burada OTOMATIK baslatilmiyor:
     # ayri bir "tabela tespit PC"sinde, kendi ZED kamerasiyla calisip
     # sonuclari TCP ile buraya (engel_zed_gozlemci.py/TabelaDinleyici,
     # port 5003) gonderecek sekilde tasarlandi. Bu makinede engel_zed ile

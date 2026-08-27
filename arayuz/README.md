@@ -1,13 +1,13 @@
-# MERVE Arayuz
+# OGACA Arayuz
 
-MERVE.txt'teki adimlari dogru sirayla **arka planda** baslatan, canli GPS
+OGACA.txt'teki adimlari dogru sirayla **arka planda** baslatan, canli GPS
 haritasi + telemetri gosteren ve engelden kacinma / surus koprusunu yoneten
 arayuz.
 
 ```bash
-~/MERVE/arayuz/baslat.sh
+~/OGACA/arayuz/baslat.sh
 # veya
-python3 ~/MERVE/arayuz/arayuz.py
+python3 ~/OGACA/arayuz/arayuz.py
 ```
 
 Arayuzu acmadan once ROS'u source etmene gerek yok; ortam hazirligi her
@@ -15,7 +15,7 @@ alt surecin icinde otomatik calisir:
 
 ```
 source /opt/ros/jazzy/setup.bash
-source ~/MERVE/install/setup.bash
+source ~/OGACA/install/setup.bash
 export ROS_DOMAIN_ID=0
 unset ROS_LOCALHOST_ONLY
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
@@ -61,7 +61,7 @@ ya da cokmus olsa bile) devrede kalir.
 - Arac genisligi kadar (1.22 m, `half_width_m: 0.61`) bir koridor icinde
   **2 m** (`horizon_m`) icinde nokta gorursen `/guvenlik/dur = true` yayinlar.
 - `/scan` bayatlarsa (0.5 sn) da GUVENLI TARAF secilir: dur.
-- `merve_surus_koprusu` bunu `--kapi-modu` ayarindan **BAGIMSIZ** ve
+- `ogaca_surus_koprusu` bunu `--kapi-modu` ayarindan **BAGIMSIZ** ve
   **kosulsuz** olarak uygular (`yok` modunda bile). Topic hic gelmemisse
   de arac hareket etmez. Devre disi birakmak icin (ONERILMEZ):
   `--guvenlik-kapali`.
@@ -96,7 +96,7 @@ Sol paneldeki **Ek guvenlik (LiDAR)** satiri durumu gosterir: `yol acik` /
   Yesil >= 80, sari >= 20, kirmizi 0.
 - Konum, GPS fix tipi (RTK fixed/float, uydu sayisi, +-sigma), GPS Hz, hiz,
   yon (LIO-SAM), gidis yonu (COG), LIO-SAM Hz.
-- **Nav2 komutu** (`/merve`), **Direksiyon** ve **Kacinma durumu**
+- **Nav2 komutu** (`/ogaca`), **Direksiyon** ve **Kacinma durumu**
   (`/nav2_avoidance/state`) — surus koprusunun okudugu verilerin aynisi.
 - **Harita secimi**: haritanin altindaki **GEBZE / ZONGULDAK / KAYIT**
   dugmeleri duran haritayi degistirir (QGIS acilmaz):
@@ -104,7 +104,7 @@ Sol paneldeki **Ek guvenlik (LiDAR)** satiri durumu gosterir: `yol acik` /
   | Dugme | Dosya |
   |---|---|
   | GEBZE | `gps/gebze.csv` |
-  | ZONGULDAK | `gps/zonguldak.csv` (ya da `zongudak.csv`) |
+  | ZONGULDAK | `gps/rotalar/--rota--zongudak.csv` |
   | KAYIT | `gps/gps_log.csv` — `gps/main.py`'nin takip ettigi rota, arka planda Zonguldak pisti |
 
   Harita degisince iz sifirlanir. Anlik konum secili haritanin 2 km'den
@@ -128,7 +128,7 @@ kucuk bir rclpy dugumu, satir satir JSON basar; arayuz onu okur. Kopru olurse
 | 4 | pointcloud_to_laserscan | `/scan` |
 | 5 | octomap_server | ciktida **"Publishing latched"** yazisi |
 | 6 | Nav2 dry run | ciktida **"Managed nodes are active"** yazisi |
-| 7 | RViz2 | — (`-d ~/MERVE/nav2.rviz` ile acilir) |
+| 7 | RViz2 | — (`-d ~/OGACA/nav2.rviz` ile acilir) |
 
 **SIRAYLA BASLAT** her adimi baslatip hazir isaretini bekler; imu/gps/lio
 icin kopru Hz'ini, nav2/octomap icin cikti metnini, digerleri icin once
@@ -145,15 +145,15 @@ olurse sorar; devam/iptal sende.
 | Adim | Ne yapar |
 |---|---|
 | **GPS otonom surus** (`gps/main.py`) | Rota takibi. Once 1-3 calismali; arac hedefe **bakacak** sekilde park edilmeli. Pencerede tusa basinca kalkar, ESC durdurur |
-| **Surus koprusu - KURU** | `haraket/cpp` koprusu, `--kuru`: `/merve` komutlarini okur, MQTT'ye **basmaz**. Once bununla dogrula |
+| **Surus koprusu - KURU** | `haraket/cpp` koprusu, `--kuru`: `/ogaca` komutlarini okur, MQTT'ye **basmaz**. Once bununla dogrula |
 | **Surus koprusu - GERCEK** | Ayni kopru, MQTT `/oGaca/surus` -> servo kart -> ESP-NOW -> ana kart. Baslatmadan once onay sorar |
 | **auto_avoidance_supervisor** | **Normalde gerekmez** — `nav2_dry_run.launch.py` supervizoru zaten baslatiyor. Ikinci kopya durumlari karistirir |
 
 Surus koprusu su zinciri kurar (ayrinti: `haraket/KULLANIM.md`):
 
 ```
-Nav2 -> /nav2_dry_run/cmd_vel -> command_reporter -> /merve ─┐
-auto_avoidance -> /nav2_avoidance/state ─────────────────────┼-> merve_surus_koprusu
+Nav2 -> /nav2_dry_run/cmd_vel -> command_reporter -> /ogaca ─┐
+auto_avoidance -> /nav2_avoidance/state ─────────────────────┼-> ogaca_surus_koprusu
                                                              │      ↓
                                            MQTT /oGaca/surus -> servo kart -> ana kart
 ```

@@ -27,8 +27,8 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 BURASI = Path(__file__).resolve().parent
-MERVE_DIZIN = BURASI.parent
-GPS_LOGS = MERVE_DIZIN / "gps" / "logs"
+OGACA_DIZIN = BURASI.parent
+GPS_LOGS = OGACA_DIZIN / "gps" / "logs"
 TABELA_DURUM_DOSYASI = GPS_LOGS / "tabela_durum.txt"
 
 TEMEL_MODEL = BURASI / "model"          # indirilen Qwen2.5-1.5B-Instruct
@@ -38,7 +38,7 @@ KARAR_LOG_DOSYASI = BURASI / "karar_loglari.jsonl"
 KARAR_ARALIGI_S = 1.0
 
 SISTEM_PROMPT = (
-    "Sen MERVE adli otonom bir aracin surus karari danismanisin. Sana aracin "
+    "Sen OGACA adli otonom bir aracin surus karari danismanisin. Sana aracin "
     "o anki GPS/hiz/rota durumu ve gordugu tabela verilecek. TEK SATIRDA, "
     "kisa bir KARAR (DUR / ILERI / YAVASLA / SOLA_DON / SAGA_DON) ve ':' "
     "sonrasi bir cumlelik kisa gerekce yaz. Baska hicbir sey yazma. Bu senin "

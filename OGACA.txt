@@ -1,7 +1,7 @@
 ORTAM HAZIRALMA{
 
     source /opt/ros/jazzy/setup.bash
-    source ~/MERVE/install/setup.bash
+    source ~/OGACA/install/setup.bash
 
     export ROS_DOMAIN_ID=0
     unset ROS_LOCALHOST_ONLY

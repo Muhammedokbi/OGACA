@@ -15,15 +15,15 @@ Hicbir sey GERCEK main.py/port 5008'e dokunmaz - kendi TEST portunda
 (15008) calisir. gps_log.csv'ye YAZMAZ (sadece OKUR).
 
 Calistirma:
-    cd /home/lagaca/Videos/MERVE && python3 simulasyon_test.py
+    cd /home/lagaca/Videos/OGACA && python3 simulasyon_test.py
 """
 import os
 import sys
 import time
 
-MERVE_DIZIN = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(MERVE_DIZIN, "zed-tabela"))
-sys.path.insert(0, os.path.join(MERVE_DIZIN, "gps"))
+OGACA_DIZIN = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(OGACA_DIZIN, "tabela_algilama"))
+sys.path.insert(0, os.path.join(OGACA_DIZIN, "gps"))
 
 import numpy as np
 
@@ -121,7 +121,7 @@ def bolum_2_yaya_gecidi(sunucu, birlestirici):
 
 def bolum_3_rota_degistirme():
     print("\n=== 3) TABELA -> ROTA DEGISTIRME (gercek pist verisi, rotanin ORTASINDA) ===")
-    sys.path.insert(0, os.path.join(MERVE_DIZIN, "gps"))
+    sys.path.insert(0, os.path.join(OGACA_DIZIN, "gps"))
     import importlib
     trd = importlib.import_module("tabela_rota_degistirici")
 

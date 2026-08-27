@@ -67,11 +67,11 @@ def rota_hud_yaz(frame):
     except Exception:
         pass
 
-# Bu dosya var oldugu ve icindeki PID yasadigi surece merve_surus_koprusu
+# Bu dosya var oldugu ve icindeki PID yasadigi surece ogaca_surus_koprusu
 # (C++ Nav2 koprusu) ayni MQTT_SURUS_TOPIC'e YAZMAZ. Ikisi ayni anda
 # calisirsa (GPS + kopru) komutlar cakisiyordu (500 vs 675); bu kilit GPS'e
 # oncelik veriyor.
-GPS_KILIT_DOSYA = "/tmp/merve_gps_otonom.lock"
+GPS_KILIT_DOSYA = "/tmp/ogaca_gps_otonom.lock"
 
 # engel_zed_gozlemci.py'nin SUREKLI mesafe kontrolunun (ENGEL_MESAFE_ESIGI_M,
 # oradaki MESAFE_SEBEP = "mesafe<{esik}m") DUR sebebi bu onekle baslar.
@@ -625,7 +625,7 @@ def main():
     # Arayuzden ("Bekleme noktasi ekle") eklenen [(lat, lon, saniye), ...]
     # ROUTE_CSV/PIST_CSV gibi duz dosya adi - calisma dizini zaten gps/
     # (adimlar.py GPS_DIZIN'i "dizin" olarak veriyor), boylece hangi
-    # kopyadan (~/MERVE, ~/Videos/MERVE...) calistirilirsa o kopyanin
+    # kopyadan (~/OGACA, ~/Videos/OGACA...) calistirilirsa o kopyanin
     # dosyasi kullanilir.
     BEKLEME_CSV = "bekleme_noktalari.csv"
     bekleme_noktalari = read_bekleme_noktalari(BEKLEME_CSV)
@@ -922,7 +922,7 @@ def main():
     pub_thread = threading.Thread(target=publisher_loop, daemon=True)
     pub_thread.start()
     print("[INFO] Baslatildi, arac hareket ediyor (komut yayini 10 Hz). "
-          "merve_surus_koprusu MQTT'ye yazmayi durduracak.")
+          "ogaca_surus_koprusu MQTT'ye yazmayi durduracak.")
 
     try:
         last_wp_i = len(waypoints) - 1

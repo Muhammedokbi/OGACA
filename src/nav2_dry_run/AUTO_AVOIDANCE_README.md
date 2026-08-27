@@ -56,7 +56,7 @@ ros2 topic pub /ackerman_now nav2_dry_run_msgs/msg/AckermannNow \
 
 ## Build
 
-Place BOTH packages in `~/MERVE/src/`:
+Place BOTH packages in `~/OGACA/src/`:
 
 - `nav2_dry_run`
 - `nav2_dry_run_msgs`
@@ -64,7 +64,7 @@ Place BOTH packages in `~/MERVE/src/`:
 Then:
 
 ```bash
-cd ~/MERVE
+cd ~/OGACA
 source /opt/ros/jazzy/setup.bash
 colcon build --packages-select nav2_dry_run_msgs nav2_dry_run --symlink-install
 source install/setup.bash
@@ -74,7 +74,7 @@ Start the existing launch normally:
 
 ```bash
 ros2 launch nav2_dry_run nav2_dry_run.launch.py \
-  params_file:=/home/lagaca/MERVE/src/nav2_dry_run/config/nav2_params.yaml \
+  params_file:=/home/lagaca/OGACA/src/nav2_dry_run/config/nav2_params.yaml \
   auto_avoidance:=true
 ```
 
@@ -82,7 +82,7 @@ Disable only the automatic supervisor if needed:
 
 ```bash
 ros2 launch nav2_dry_run nav2_dry_run.launch.py \
-  params_file:=/home/lagaca/MERVE/src/nav2_dry_run/config/nav2_params.yaml \
+  params_file:=/home/lagaca/OGACA/src/nav2_dry_run/config/nav2_params.yaml \
   auto_avoidance:=false
 ```
 

@@ -81,7 +81,7 @@ class BluetoothSunucusu:
                 bus.get_object("org.bluez", "/org/bluez"),
                 "org.bluez.ProfileManager1")
             yonetici.RegisterProfile(PROFIL_YOLU, SPP_UUID, {
-                "Name": "MERVE Uzaktan",
+                "Name": "OGACA Uzaktan",
                 "Role": "server",
                 "Channel": dbus.UInt16(1),
                 "RequireAuthentication": False,

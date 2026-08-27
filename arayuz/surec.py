@@ -15,7 +15,7 @@ import threading
 import time
 from collections import deque
 
-from adimlar import MERVE_DIZIN, ORTAM
+from adimlar import OGACA_DIZIN, ORTAM
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 LOG_DIZIN = os.path.join(BURASI, "loglar")
@@ -81,7 +81,7 @@ def _betik(adim):
     gider ve cikis kodu gercek koddur. Bilesik komutlarda (`;`, `&&`, `|`)
     exec kalan kismi yutacagi icin kullanilmaz.
     """
-    dizin = adim.get("dizin") or MERVE_DIZIN
+    dizin = adim.get("dizin") or OGACA_DIZIN
     komut = adim["komut"]
     on_ek = "" if any(k in komut for k in (";", "&&", "||", "|", "\n")) else "exec "
     return (
@@ -316,7 +316,7 @@ def terminal_ac(adim):
     Normal akista kullanilmaz; sadece 'Bos ROS terminali' gibi kullanicinin
     kendi elle komut yazmak istedigi durumlar icin.
     """
-    dizin = adim.get("dizin") or MERVE_DIZIN
+    dizin = adim.get("dizin") or OGACA_DIZIN
     betik = (
         f"cd {dizin}\n"
         f"{ORTAM}\n"

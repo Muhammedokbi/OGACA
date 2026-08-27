@@ -10,7 +10,7 @@ NASIL CALISIR:
        a. su anki gps_log.csv'de aracin bulundugu noktaya EN YAKIN index
           bulunur, oradaki DONUS ACISI hesaplanir (o an rota neye
           calisiyordu - saga mi sola mi donuyordu).
-       b. gps/pist içi/'deki TUM --rota-- dosyalari taranir: aracin
+       b. gps/rotalar/'deki TUM --rota-- dosyalari taranir: aracin
           konumuna YETERINCE yakin (MAKS_YAKINLIK_M) VE tabelanin
           YASAKLADIGI/ZORUNLU KILDIGI donus yonune UYAN (bkz.
           SIGN_KISITLAMA) ilk uygun alternatif SECILIR - yani "sagi_birlesik.csv
@@ -44,7 +44,7 @@ BURASI = os.path.dirname(os.path.abspath(__file__))
 LOGLAR = os.path.join(BURASI, "logs")
 TABELA_DURUM_DOSYASI = os.path.join(LOGLAR, "tabela_durum.txt")
 GPS_LOG_CSV = os.path.join(BURASI, "gps_log.csv")
-ROTA_HAVUZU_DIZIN = os.path.join(BURASI, "pist içi")
+ROTA_HAVUZU_DIZIN = os.path.join(BURASI, "rotalar")
 
 KONTROL_ARALIGI_S = 0.5
 TETIKLEME_MESAFE_M = 15.0    # tabela metnindeki mesafe bundan yakinsa tetikle

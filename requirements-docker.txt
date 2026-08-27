@@ -1,4 +1,4 @@
-# MERVE Docker image icin birlesik Python bagimlilik seti.
+# OGACA Docker image icin birlesik Python bagimlilik seti.
 # yolop/requirements.txt (torch==1.7.0) ve yolop/clrnet/requirements.txt
 # (torch==1.8.0 + mmcv==1.2.5) BILEREK kullanilmiyor - bu pin'ler bayat,
 # host'ta gercekten calisan ortami yansitmiyor (bkz. torch 2.x + cu12x).

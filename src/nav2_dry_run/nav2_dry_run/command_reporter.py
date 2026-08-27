@@ -9,7 +9,7 @@ from nav_msgs.msg import Path
 from rclpy.node import Node
 from std_msgs.msg import String
 
-from nav2_dry_run_msgs.msg import MerveCommand
+from nav2_dry_run_msgs.msg import OgacaCommand
 
 
 class CommandReporter(Node):
@@ -20,7 +20,7 @@ class CommandReporter(Node):
       - It NEVER publishes to /cmd_vel.
       - It only observes /nav2_dry_run/cmd_vel.
       - Human-readable text remains on /nav2_dry_run/instruction.
-      - Structured /merve output is disabled; only human-readable reporting remains.
+      - Structured /ogaca output is disabled; only human-readable reporting remains.
     """
 
     def __init__(self) -> None:
@@ -197,7 +197,7 @@ class CommandReporter(Node):
                 text = 'NAV2 KOMUTU BEKLENİYOR | Araç komutu üretilmedi.'
                 state = 'WAITING'
             self.publish_instruction(text)
-            self.publish_merve(
+            self.publish_ogaca(
                 state=state,
                 has_command=False,
                 ackermann_valid=True,
@@ -223,7 +223,7 @@ class CommandReporter(Node):
         if v_zero and w_zero:
             text = 'DUR | Hız: 0.00 m/s | Direksiyon: 0.0°'
             self.publish_instruction(text)
-            self.publish_merve(
+            self.publish_ogaca(
                 state='STOPPED',
                 has_command=True,
                 ackermann_valid=True,
@@ -248,7 +248,7 @@ class CommandReporter(Node):
                 'Araç yerinde dönememeli.'
             )
             self.publish_instruction(text)
-            self.publish_merve(
+            self.publish_ogaca(
                 state='INVALID_ACKERMANN',
                 has_command=True,
                 ackermann_valid=False,
@@ -274,7 +274,7 @@ class CommandReporter(Node):
                 'Direksiyon: 0.0° | Dönüş yarıçapı: sonsuz'
             )
             self.publish_instruction(text)
-            self.publish_merve(
+            self.publish_ogaca(
                 state='ACTIVE',
                 has_command=True,
                 ackermann_valid=True,
@@ -309,7 +309,7 @@ class CommandReporter(Node):
         )
 
         self.publish_instruction(text)
-        self.publish_merve(
+        self.publish_ogaca(
             state='ACTIVE',
             has_command=True,
             ackermann_valid=True,
@@ -325,8 +325,8 @@ class CommandReporter(Node):
             summary=text,
         )
 
-    def publish_merve(self, **kwargs) -> None:
-        # /merve structured output intentionally disabled.
+    def publish_ogaca(self, **kwargs) -> None:
+        # /ogaca structured output intentionally disabled.
         return
 
     def publish_instruction(self, text: str) -> None:

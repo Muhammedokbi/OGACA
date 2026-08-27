@@ -33,10 +33,10 @@ except Exception:
     GPSRAW = None
 
 try:
-    # Nav2'nin surus komutu (haraket/cpp/merve_surus_koprusu bunu okuyor)
-    from nav2_dry_run_msgs.msg import MerveCommand
+    # Nav2'nin surus komutu (haraket/cpp/ogaca_surus_koprusu bunu okuyor)
+    from nav2_dry_run_msgs.msg import OgacaCommand
 except Exception:
-    MerveCommand = None
+    OgacaCommand = None
 
 try:
     from nav2_dry_run_msgs.msg import StableGpsPath
@@ -48,7 +48,7 @@ FIX_TOPIC = "/mavros/global_position/raw/fix"
 VEL_TOPIC = "/mavros/global_position/raw/gps_vel"
 ODOM_TOPIC = "/lio_sam/mapping/odometry"
 GPSRAW_TOPIC = "/mavros/gpsstatus/gps1/raw"
-MERVE_TOPIC = "/merve"
+OGACA_TOPIC = "/ogaca"
 KACINMA_TOPIC = "/nav2_avoidance/state"
 STABLE_GPS_TOPIC = "/nav2_dry_run/stable_gps_path"
 ESCAPE_GPS_TOPIC = "/nav2_avoidance/escape_gps_path"
@@ -102,7 +102,7 @@ class HzSayaci:
 
 class Kopru(Node):
     def __init__(self):
-        super().__init__("merve_arayuz_koprusu")
+        super().__init__("ogaca_arayuz_koprusu")
 
         # DIKKAT: mavros ve LIO-SAM BEST_EFFORT yayinliyor. Varsayilan RELIABLE
         # abonelikle "incompatible QoS" olur ve TEK MESAJ BILE GELMEZ.
@@ -126,8 +126,8 @@ class Kopru(Node):
         self.uydu = None
 
         # Nav2 surus komutu + engelden kacinma durumu
-        self.merve_hz = HzSayaci()
-        self.merve = None
+        self.ogaca_hz = HzSayaci()
+        self.ogaca = None
         self.kacinma = None
         self.kacinma_t = 0.0
 
@@ -145,8 +145,8 @@ class Kopru(Node):
         self.create_subscription(String, KACINMA_TOPIC, self._kacinma, qos)
         if GPSRAW is not None:
             self.create_subscription(GPSRAW, GPSRAW_TOPIC, self._gpsraw, qos)
-        if MerveCommand is not None:
-            self.create_subscription(MerveCommand, MERVE_TOPIC, self._merve, qos)
+        if OgacaCommand is not None:
+            self.create_subscription(OgacaCommand, OGACA_TOPIC, self._ogaca, qos)
         if StableGpsPath is not None:
             latched_qos = QoSProfile(reliability=ReliabilityPolicy.RELIABLE,
                                      durability=DurabilityPolicy.TRANSIENT_LOCAL,
@@ -186,9 +186,9 @@ class Kopru(Node):
         self.fix_type = int(m.fix_type)
         self.uydu = int(getattr(m, "satellites_visible", 0))
 
-    def _merve(self, m):
-        self.merve_hz.vur()
-        self.merve = {
+    def _ogaca(self, m):
+        self.ogaca_hz.vur()
+        self.ogaca = {
             "durum": m.state,
             "yon": m.direction,
             "hiz": round(float(m.speed_mps), 2),
@@ -234,8 +234,8 @@ class Kopru(Node):
                     else None),
             "fix_type": self.fix_type,
             "uydu": self.uydu,
-            "merve": self.merve if self.merve_hz.son_veri_yasi < BAYAT else None,
-            "merve_hz": round(self.merve_hz.hz, 1),
+            "ogaca": self.ogaca if self.ogaca_hz.son_veri_yasi < BAYAT else None,
+            "ogaca_hz": round(self.ogaca_hz.hz, 1),
             "stable_gps": self.stable_gps,
             "stable_gps_id": self.stable_gps_id,
             "escape_gps": self.escape_gps,

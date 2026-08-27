@@ -1,21 +1,21 @@
-"""MERVE baslatma adimlari.
+"""OGACA baslatma adimlari.
 
-Buradaki sira ve komutlar MERVE.txt dosyasindan alinmistir.
+Buradaki sira ve komutlar OGACA.txt dosyasindan alinmistir.
 Komut degisirse SADECE bu dosyayi duzenle; arayuz otomatik guncellenir.
 """
 
 import os
 from pathlib import Path
 
-# Sabit "~/MERVE" yerine bu dosyanin GERCEKTE bulundugu konumdan hesaplanir
+# Sabit "~/OGACA" yerine bu dosyanin GERCEKTE bulundugu konumdan hesaplanir
 # (arayuz/adimlar.py -> ust klasor = proje koku). Boylece ayni repo'nun
-# ~/MERVE ve ~/Videos/MERVE gibi birden fazla kopyasi olsa bile, arayuz
+# ~/OGACA ve ~/Videos/OGACA gibi birden fazla kopyasi olsa bile, arayuz
 # HANGI kopyadan calistirilirsa o kopyanin gps/ klasorunu kullanir.
-MERVE_DIZIN = str(Path(__file__).resolve().parent.parent)
-GPS_DIZIN = os.path.join(MERVE_DIZIN, "gps")
-TABELA_ZED_DIZIN = os.path.join(MERVE_DIZIN, "zed-tabela")
+OGACA_DIZIN = str(Path(__file__).resolve().parent.parent)
+GPS_DIZIN = os.path.join(OGACA_DIZIN, "gps")
+TABELA_ZED_DIZIN = os.path.join(OGACA_DIZIN, "tabela_algilama")
 
-# MERVE.txt "ORTAM HAZIRLAMA" blogu - her terminalde ilk bu calisir
+# OGACA.txt "ORTAM HAZIRLAMA" blogu - her terminalde ilk bu calisir
 #
 # .venv burada ACIKCA PATH'e ekleniyor: adimlar bash -c ile YENI bir alt
 # surec olarak baslatiliyor (bkz. surec.py), bu yuzden arayuz.py'nin
@@ -27,10 +27,10 @@ TABELA_ZED_DIZIN = os.path.join(MERVE_DIZIN, "zed-tabela")
 # (kopyalama/senkronizasyon sirasinda) activate betigi eksik; PATH'i
 # elle basa eklemek aktivasyonla ayni isi gorur ve activate dosyasina
 # ihtiyac duymaz.
-ORTAM = f"""export PATH="{MERVE_DIZIN}/.venv/bin:$PATH"
-export VIRTUAL_ENV="{MERVE_DIZIN}/.venv"
+ORTAM = f"""export PATH="{OGACA_DIZIN}/.venv/bin:$PATH"
+export VIRTUAL_ENV="{OGACA_DIZIN}/.venv"
 source /opt/ros/jazzy/setup.bash
-source {MERVE_DIZIN}/install/setup.bash
+source {OGACA_DIZIN}/install/setup.bash
 export ROS_DOMAIN_ID=0
 unset ROS_LOCALHOST_ONLY
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST"""
@@ -39,7 +39,7 @@ export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST"""
 #   anahtar : surec takibi icin benzersiz etiket
 #   ad      : arayuzde gorunen isim
 #   komut   : terminalde calisacak komut
-#   dizin   : calisma dizini (None ise ~/MERVE)
+#   dizin   : calisma dizini (None ise ~/OGACA)
 #   topic   : adim hazir mi diye bakilacak ROS topic'i (None ise beklenmez)
 #   sure    : topic beklemede zaman asimi (saniye)
 #   elle    : True ise otomatik sirada kullanicidan onay istenir
@@ -117,10 +117,10 @@ EK_ADIMLAR = [
     },
     {
         # Eskiden "serit_zed" (serit_zed_gozlemci.py, gps/) idi - artik
-        # kullanilmiyor, yerine tabela ZED gozlemcisi (zed-tabela/
+        # kullanilmiyor, yerine tabela ZED gozlemcisi (tabela_algilama/
         # zed_tabela.py) geldi.
         "anahtar": "tabela_zed",
-        "ad": "Tabela ZED gozlemcisi (zed-tabela/zed_tabela.py)",
+        "ad": "Tabela ZED gozlemcisi (tabela_algilama/zed_tabela.py)",
         "komut": "python3 zed_tabela.py",
         "dizin": TABELA_ZED_DIZIN,
         "topic": None,

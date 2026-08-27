@@ -8,7 +8,7 @@ find_package(sensor_msgs REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/AckermannNow.msg"
-  "msg/MerveCommand.msg"
+  "msg/OgacaCommand.msg"
   "msg/StableGpsPath.msg"
   DEPENDENCIES std_msgs sensor_msgs
 )

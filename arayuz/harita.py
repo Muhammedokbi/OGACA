@@ -16,7 +16,7 @@ from adimlar import GPS_DIZIN, HARITALAR
 LOGLAR_DIZIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loglar")
 STABLE_GPS_CSV = os.path.join(LOGLAR_DIZIN, "nav2_stable_gps.csv")
 ESCAPE_GPS_CSV = os.path.join(LOGLAR_DIZIN, "nav2_escape_gps.csv")
-# ONCEDEN sabit "~/MERVE/..." idi - ayni repo'nun ~/MERVE ve ~/Videos/MERVE
+# ONCEDEN sabit "~/OGACA/..." idi - ayni repo'nun ~/OGACA ve ~/Videos/OGACA
 # gibi birden fazla kopyasi oldugunda YANLIS kopyayi okuyup/yazabiliyordu
 # (bkz. adimlar.py'deki ayni sorunun GPS_DIZIN ile cozumu). Artik hangi
 # kopyadan calistirilirsa o kopyanin gps/ klasoru kullanilir.
@@ -40,7 +40,7 @@ AKSIYON_KISA_AD = {
     "lidar_ac": "LIDAR AC",
 }
 # rota olusturucu: kayitli tur/park CSV'lerinin havuzu
-ROTA_HAVUZU_DIZIN = os.path.join(GPS_DIZIN, "pist içi")
+ROTA_HAVUZU_DIZIN = os.path.join(GPS_DIZIN, "rotalar")
 GPS_LOG_CSV = os.path.join(GPS_DIZIN, "gps_log.csv")
 
 KENAR = 14          # piksel bosluk

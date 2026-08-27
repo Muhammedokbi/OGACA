@@ -21,9 +21,9 @@ Path display topic to:
 
 Keep `/plan` only if you also want to inspect the planner's original full plan.
 
-## /merve
+## /ogaca
 
-`/merve` prefers the final smoothed Nav2 command:
+`/ogaca` prefers the final smoothed Nav2 command:
   `/nav2_dry_run/cmd_vel`
 
 If that stream is temporarily unavailable, it falls back to:
@@ -33,10 +33,10 @@ The reporter publishes at 10 Hz.
 
 ## Build
 
-Put both packages in `~/MERVE/src` and rebuild:
+Put both packages in `~/OGACA/src` and rebuild:
 
 ```bash
-cd ~/MERVE
+cd ~/OGACA
 source /opt/ros/jazzy/setup.bash
 
 rm -rf build/nav2_dry_run install/nav2_dry_run
@@ -46,7 +46,7 @@ colcon build \
   --packages-select nav2_dry_run_msgs nav2_dry_run \
   --symlink-install
 
-source ~/MERVE/install/setup.bash
+source ~/OGACA/install/setup.bash
 ```
 
 Launch exactly as before.
@@ -56,7 +56,7 @@ Launch exactly as before.
 ```bash
 ros2 topic hz /nav2_dry_run/cmd_vel_raw
 ros2 topic hz /nav2_dry_run/cmd_vel
-ros2 topic hz /merve
+ros2 topic hz /ogaca
 ros2 topic echo /nav2_dry_run/plan_remaining
 ros2 service call /is_path_valid nav2_msgs/srv/IsPathValid "{path: {}}"
 ```

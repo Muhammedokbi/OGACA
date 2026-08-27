@@ -1,11 +1,11 @@
-// merve_surus_koprusu.cpp
+// ogaca_surus_koprusu.cpp
 //
-// /merve -> MQTT (/oGaca/surus) surus koprusu (C++ surumu).
+// /ogaca -> MQTT (/oGaca/surus) surus koprusu (C++ surumu).
 //
 // Terminal gibi acilir ve hic kapanmaz. Calisma duzeni:
 //   1. Acilista once direksiyonu ortalar, direksiyon oturana kadar arac durur.
 //   2. Ortalandiktan sonra DUZ ILERI gider (SN0600).
-//   3. /merve gecerli Nav2 komutu uretince onu uygular.
+//   3. /ogaca gecerli Nav2 komutu uretince onu uygular.
 //   4. Kalkistan once direksiyon gonderilir; giderken direksiyon durmadan
 //      takip edilir, sadece buyuk aci degisiminde ve en az --min-surus-sure
 //      yol alindiysa durup cevrilir.
@@ -47,7 +47,7 @@
 #include "std_msgs/msg/string.hpp"
 
 #include "nav2_dry_run_msgs/msg/ackermann_now.hpp"
-#include "nav2_dry_run_msgs/msg/merve_command.hpp"
+#include "nav2_dry_run_msgs/msg/ogaca_command.hpp"
 
 namespace
 {
@@ -66,7 +66,7 @@ constexpr int ILERI_PWM_TAVAN = 255;  // komut 755
 constexpr int GERI_TABAN = 800;       // 800 = dur, 800+pwm = geri
 constexpr int GERI_PWM_TAVAN = 150;   // komut 950
 
-// /merve yon alanlari UTF-8 geliyor
+// /ogaca yon alanlari UTF-8 geliyor
 const std::string YON_ILERI = "İLERİ";
 const std::string YON_GERI = "GERİ";
 
@@ -97,7 +97,7 @@ std::string sn_komut(int deger)
 // cakisiyordu (orn. SN0500 ve SN0600 art arda gelip arac kararsiz kaliyordu,
 // hic gitmiyordu) - bu yuzden dosya var oldugu surece kopru HICBIR SEY
 // yayinlamaz, GPS'e tam oncelik verir.
-constexpr const char * GPS_KILIT_DOSYA = "/tmp/merve_gps_otonom.lock";
+constexpr const char * GPS_KILIT_DOSYA = "/tmp/ogaca_gps_otonom.lock";
 
 bool gpsAktifMi()
 {
@@ -281,20 +281,20 @@ struct Ayarlar
   std::string broker = "192.168.3.100";
   int port = 1883;
   std::string surus_topic = "/oGaca/surus";
-  std::string merve_topic = "/merve";
+  std::string ogaca_topic = "/ogaca";
   std::string kapi_topic = "/nav2_avoidance/state";
   std::string dur_topic = "/nav2_avoidance/stop_request";
   std::string ackermann_topic = "/ackerman_now";
 
   // EK GUVENLIK: guvenlik_kapisi.py'den gelen bagimsiz LiDAR dur karari.
-  // --kapi-modu ne olursa olsun (supervizor/merve/yok) KOSULSUZ uygulanir.
+  // --kapi-modu ne olursa olsun (supervizor/ogaca/yok) KOSULSUZ uygulanir.
   std::string guvenlik_topic = "/guvenlik/dur";
   bool guvenlik_kapali = false;      // true ise bu katman devre disi (dikkat)
   double guvenlik_zaman_asimi = 1.0; // topic bu kadar sessiz kalirsa da DUR
 
-  // supervizor | merve | yok
-  // "merve" modunda stop_request/engel durumu HIC kontrol edilmez; Nav2
-  // henuz aktif /merve komutu uretmeden once (STOPPING/PLANNING penceresi)
+  // supervizor | ogaca | yok
+  // "ogaca" modunda stop_request/engel durumu HIC kontrol edilmez; Nav2
+  // henuz aktif /ogaca komutu uretmeden once (STOPPING/PLANNING penceresi)
   // arac duz ileri gitmeye devam eder. Varsayilan bu yuzden "supervizor".
   std::string kapi_modu = "supervizor";
 
@@ -308,7 +308,7 @@ struct Ayarlar
   int geri_pwm_min = 30;
   int geri_pwm_max = 90;
   double hiz_olu_bant = 0.02;
-  double merve_zaman_asimi = 0.8;
+  double ogaca_zaman_asimi = 0.8;
 
   int direksiyon_esik = 45;        // ~18 derece
   double min_surus_sure = 3.0;
@@ -340,8 +340,8 @@ bool ayarlari_oku(int argc, char ** argv, Ayarlar & a, std::vector<std::string> 
     const std::string k = argv[i];
     if (k == "--broker") {a.broker = deger(i);} else if (k == "--port") {
       a.port = std::stoi(deger(i));
-    } else if (k == "--surus-topic") {a.surus_topic = deger(i);} else if (k == "--merve-topic") {
-      a.merve_topic = deger(i);
+    } else if (k == "--surus-topic") {a.surus_topic = deger(i);} else if (k == "--ogaca-topic") {
+      a.ogaca_topic = deger(i);
     } else if (k == "--kapi-topic") {a.kapi_topic = deger(i);} else if (k == "--dur-topic") {
       a.dur_topic = deger(i);
     } else if (k == "--ackermann-topic") {a.ackermann_topic = deger(i);} else if (k == "--guvenlik-topic") {
@@ -350,8 +350,8 @@ bool ayarlari_oku(int argc, char ** argv, Ayarlar & a, std::vector<std::string> 
       a.guvenlik_zaman_asimi = std::stod(deger(i));
     } else if (k == "--kapi-modu") {
       a.kapi_modu = deger(i);
-      if (a.kapi_modu != "supervizor" && a.kapi_modu != "merve" && a.kapi_modu != "yok") {
-        std::fprintf(stderr, "HATA: --kapi-modu supervizor|merve|yok olmali\n");
+      if (a.kapi_modu != "supervizor" && a.kapi_modu != "ogaca" && a.kapi_modu != "yok") {
+        std::fprintf(stderr, "HATA: --kapi-modu supervizor|ogaca|yok olmali\n");
         return false;
       }
     } else if (k == "--kapi-yok") {a.kapi_modu = "yok";} else if (k == "--hz") {
@@ -363,8 +363,8 @@ bool ayarlari_oku(int argc, char ** argv, Ayarlar & a, std::vector<std::string> 
       a.ileri_pwm_max = std::stoi(deger(i));
     } else if (k == "--geri-pwm-min") {a.geri_pwm_min = std::stoi(deger(i));} else if (k == "--geri-pwm-max") {
       a.geri_pwm_max = std::stoi(deger(i));
-    } else if (k == "--hiz-olu-bant") {a.hiz_olu_bant = std::stod(deger(i));} else if (k == "--merve-zaman-asimi") {
-      a.merve_zaman_asimi = std::stod(deger(i));
+    } else if (k == "--hiz-olu-bant") {a.hiz_olu_bant = std::stod(deger(i));} else if (k == "--ogaca-zaman-asimi") {
+      a.ogaca_zaman_asimi = std::stod(deger(i));
     } else if (k == "--direksiyon-esik") {a.direksiyon_esik = std::stoi(deger(i));} else if (k == "--min-surus-sure") {
       a.min_surus_sure = std::stod(deger(i));
     } else if (k == "--direksiyon-hizi") {a.direksiyon_hizi = std::stod(deger(i));} else if (k == "--direksiyon-min-sure") {
@@ -377,8 +377,8 @@ bool ayarlari_oku(int argc, char ** argv, Ayarlar & a, std::vector<std::string> 
       a.geri_izin = false;
     } else if (k == "--kuru") {a.kuru = true;} else if (k == "-h" || k == "--help") {
       std::printf(
-        "Kullanim: merve_surus_koprusu [secenekler] [--ros-args ...]\n"
-        "  --kapi-modu supervizor|merve|yok  (varsayilan: supervizor)\n"
+        "Kullanim: ogaca_surus_koprusu [secenekler] [--ros-args ...]\n"
+        "  --kapi-modu supervizor|ogaca|yok  (varsayilan: supervizor)\n"
         "  --guvenlik-kapali      EK GUVENLIK katmanini kapat (DIKKAT, onerilmez)\n"
         "  --guvenlik-topic T     /guvenlik/dur (varsayilan)\n"
         "  --kuru                MQTT'ye basma, sadece ekrana yaz\n"
@@ -406,13 +406,13 @@ class SurusKoprusu : public rclcpp::Node
 {
 public:
   explicit SurusKoprusu(const Ayarlar & ayar)
-  : Node("merve_surus_koprusu"), ayar_(ayar),
-    mqtt_(ayar.broker, ayar.port, "merve_surus_koprusu")
+  : Node("ogaca_surus_koprusu"), ayar_(ayar),
+    mqtt_(ayar.broker, ayar.port, "ogaca_surus_koprusu")
   {
     using std::placeholders::_1;
 
-    merve_abone_ = create_subscription<nav2_dry_run_msgs::msg::MerveCommand>(
-      ayar_.merve_topic, 20, std::bind(&SurusKoprusu::merveGeldi, this, _1));
+    ogaca_abone_ = create_subscription<nav2_dry_run_msgs::msg::OgacaCommand>(
+      ayar_.ogaca_topic, 20, std::bind(&SurusKoprusu::ogacaGeldi, this, _1));
     kapi_abone_ = create_subscription<std_msgs::msg::String>(
       ayar_.kapi_topic, 10, std::bind(&SurusKoprusu::kapiGeldi, this, _1));
     dur_abone_ = create_subscription<std_msgs::msg::Bool>(
@@ -451,10 +451,10 @@ public:
 
 private:
   // ------------------------------------------------------------- abonelikler
-  void merveGeldi(const nav2_dry_run_msgs::msg::MerveCommand::SharedPtr msg)
+  void ogacaGeldi(const nav2_dry_run_msgs::msg::OgacaCommand::SharedPtr msg)
   {
-    merve_ = msg;
-    merve_zamani_ = simdi();
+    ogaca_ = msg;
+    ogaca_zamani_ = simdi();
   }
 
   void kapiGeldi(const std_msgs::msg::String::SharedPtr msg)
@@ -558,7 +558,7 @@ private:
     return {taban + pwm, pwm};
   }
 
-  // --------------------------------------------------------------- /merve
+  // --------------------------------------------------------------- /ogaca
   struct Hedef
   {
     int on;
@@ -566,38 +566,38 @@ private:
     std::string aciklama;
   };
 
-  bool merveTaze() const
+  bool ogacaTaze() const
   {
-    return merve_ && (simdi() - merve_zamani_) <= ayar_.merve_zaman_asimi &&
-           merve_->state == "ACTIVE" && merve_->has_command;
+    return ogaca_ && (simdi() - ogaca_zamani_) <= ayar_.ogaca_zaman_asimi &&
+           ogaca_->state == "ACTIVE" && ogaca_->has_command;
   }
 
-  Hedef merveHedefi() const
+  Hedef ogacaHedefi() const
   {
-    if (!merve_) {
-      return {ON_DIREKSIYON_ORTA, ILERI_TABAN, "/merve bekleniyor"};
+    if (!ogaca_) {
+      return {ON_DIREKSIYON_ORTA, ILERI_TABAN, "/ogaca bekleniyor"};
     }
-    const double yas = simdi() - merve_zamani_;
-    if (yas > ayar_.merve_zaman_asimi) {
+    const double yas = simdi() - ogaca_zamani_;
+    if (yas > ayar_.ogaca_zaman_asimi) {
       char tampon[64];
-      std::snprintf(tampon, sizeof(tampon), "/merve %.1f sn sessiz", yas);
+      std::snprintf(tampon, sizeof(tampon), "/ogaca %.1f sn sessiz", yas);
       return {ON_DIREKSIYON_ORTA, ILERI_TABAN, tampon};
     }
-    if (merve_->state != "ACTIVE" || !merve_->has_command) {
-      return {ON_DIREKSIYON_ORTA, ILERI_TABAN, "Nav2 durumu: " + merve_->state};
+    if (ogaca_->state != "ACTIVE" || !ogaca_->has_command) {
+      return {ON_DIREKSIYON_ORTA, ILERI_TABAN, "Nav2 durumu: " + ogaca_->state};
     }
-    if (!merve_->ackermann_valid) {
+    if (!ogaca_->ackermann_valid) {
       return {ON_DIREKSIYON_ORTA, ILERI_TABAN, "Ackermann disi istek (yerinde donme)"};
     }
-    if (merve_->direction == YON_GERI && !ayar_.geri_izin) {
+    if (ogaca_->direction == YON_GERI && !ayar_.geri_izin) {
       return {ON_DIREKSIYON_ORTA, ILERI_TABAN, "GERI komut geldi (--geri-kapali)"};
     }
-    if (merve_->direction != YON_ILERI && merve_->direction != YON_GERI) {
-      return {ON_DIREKSIYON_ORTA, ILERI_TABAN, "Yon: " + merve_->direction};
+    if (ogaca_->direction != YON_ILERI && ogaca_->direction != YON_GERI) {
+      return {ON_DIREKSIYON_ORTA, ILERI_TABAN, "Yon: " + ogaca_->direction};
     }
 
-    const int on = direksiyonKomutu(merve_->steering_angle_deg);
-    const auto [hiz_komut, pwm] = hizKomutu(merve_->direction, merve_->speed_mps);
+    const int on = direksiyonKomutu(ogaca_->steering_angle_deg);
+    const auto [hiz_komut, pwm] = hizKomutu(ogaca_->direction, ogaca_->speed_mps);
     if (pwm == 0) {
       return {on, ILERI_TABAN, "Hiz olu bant altinda"};
     }
@@ -605,8 +605,8 @@ private:
     char tampon[192];
     std::snprintf(
       tampon, sizeof(tampon), "%s %.2f m/s | direksiyon %s %.1fdeg",
-      merve_->direction.c_str(), merve_->speed_mps,
-      merve_->steering_direction.c_str(), std::fabs(merve_->steering_angle_deg));
+      ogaca_->direction.c_str(), ogaca_->speed_mps,
+      ogaca_->steering_direction.c_str(), std::fabs(ogaca_->steering_angle_deg));
     return {on, hiz_komut, tampon};
   }
 
@@ -619,11 +619,11 @@ private:
       return {Kapi::ILERI, "kapi devre disi (--kapi-modu yok)"};
     }
 
-    if (ayar_.kapi_modu == "merve") {
-      if (merveTaze()) {
-        return {Kapi::MANEVRA, "merve modu: Nav2 komutu var"};
+    if (ayar_.kapi_modu == "ogaca") {
+      if (ogacaTaze()) {
+        return {Kapi::MANEVRA, "ogaca modu: Nav2 komutu var"};
       }
-      return {Kapi::ILERI, "merve modu: Nav2 komutu yok -> duz ileri"};
+      return {Kapi::ILERI, "ogaca modu: Nav2 komutu yok -> duz ileri"};
     }
 
     if (kapi_durumu_.empty()) {
@@ -661,7 +661,7 @@ private:
 
   // ------------------------------------------------------- ek guvenlik
   // Bagimsiz LiDAR hard-stop katmani. --kapi-modu ne olursa olsun (supervizor
-  // / merve / yok) KOSULSUZ uygulanir; kapi() sonucunun UZERINE yazar.
+  // / ogaca / yok) KOSULSUZ uygulanir; kapi() sonucunun UZERINE yazar.
   // Topic hic gelmediyse ya da bayatladiysa da GUVENLI TARAF secilir (dur).
   std::pair<bool, std::string> ekGuvenlik() const
   {
@@ -780,7 +780,7 @@ private:
       istenen_hiz = ILERI_TABAN + ayar_.ileri_pwm;
       aciklama = "ILERI seyir pwm " + std::to_string(ayar_.ileri_pwm) + " | " + kapi_aciklama;
     } else if (kapi_karari == Kapi::MANEVRA) {
-      const Hedef h = merveHedefi();
+      const Hedef h = ogacaHedefi();
       istenen_on = h.on;
       istenen_hiz = h.hiz;
       aciklama = "MANEVRA | " + h.aciklama;
@@ -844,13 +844,13 @@ private:
   // ---------------------------------------------------------------- ekran
   void ekranYaz()
   {
-    char merve_metni[64];
-    if (merve_) {
+    char ogaca_metni[64];
+    if (ogaca_) {
       std::snprintf(
-        merve_metni, sizeof(merve_metni), "/merve:%s(%.1fs)",
-        merve_->state.c_str(), simdi() - merve_zamani_);
+        ogaca_metni, sizeof(ogaca_metni), "/ogaca:%s(%.1fs)",
+        ogaca_->state.c_str(), simdi() - ogaca_zamani_);
     } else {
-      std::snprintf(merve_metni, sizeof(merve_metni), "/merve:yok");
+      std::snprintf(ogaca_metni, sizeof(ogaca_metni), "/ogaca:yok");
     }
 
     const char * mqtt_durum = ayar_.kuru ? "KURU" : (mqtt_.bagli() ? "MQTT-OK" : "MQTT-YOK");
@@ -862,7 +862,7 @@ private:
     std::snprintf(
       satir, sizeof(satir),
       "[%-10s] %-24s engel:%-12s guvenlik:%-6s %-8s | direksiyon=%s hiz=%s | %s",
-      faz_.c_str(), merve_metni,
+      faz_.c_str(), ogaca_metni,
       kapi_durumu_.empty() ? "-" : kapi_durumu_.c_str(), guvenlik_metni, mqtt_durum,
       son_komutlar_["on"].empty() ? "------" : son_komutlar_["on"].c_str(),
       son_komutlar_["hiz"].empty() ? "------" : son_komutlar_["hiz"].c_str(),
@@ -906,15 +906,15 @@ private:
   Ayarlar ayar_;
   MiniMqtt mqtt_;
 
-  rclcpp::Subscription<nav2_dry_run_msgs::msg::MerveCommand>::SharedPtr merve_abone_;
+  rclcpp::Subscription<nav2_dry_run_msgs::msg::OgacaCommand>::SharedPtr ogaca_abone_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr kapi_abone_;
   rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr dur_abone_;
   rclcpp::Subscription<nav2_dry_run_msgs::msg::AckermannNow>::SharedPtr ackermann_abone_;
   rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr guvenlik_abone_;
   rclcpp::TimerBase::SharedPtr dongu_zamanlayici_, ekran_zamanlayici_, yayinci_zamanlayici_;
 
-  nav2_dry_run_msgs::msg::MerveCommand::SharedPtr merve_;
-  double merve_zamani_ = 0.0;
+  nav2_dry_run_msgs::msg::OgacaCommand::SharedPtr ogaca_;
+  double ogaca_zamani_ = 0.0;
   nav2_dry_run_msgs::msg::AckermannNow::SharedPtr ackermann_;
   double ackermann_zamani_ = 0.0;
 
@@ -953,15 +953,15 @@ int main(int argc, char ** argv)
   }
 
   std::printf("%s\n", std::string(78, '=').c_str());
-  std::printf(" MERVE SURUS KOPRUSU (C++)  |  /merve  ->  MQTT /oGaca/surus  ->  arac\n");
+  std::printf(" OGACA SURUS KOPRUSU (C++)  |  /ogaca  ->  MQTT /oGaca/surus  ->  arac\n");
   std::printf("%s\n", std::string(78, '=').c_str());
   std::printf("  Broker         : %s:%d%s\n", ayar.broker.c_str(), ayar.port,
     ayar.kuru ? "   [KURU CALISMA]" : "");
-  std::printf("  Komut kaynagi  : %s\n", ayar.merve_topic.c_str());
+  std::printf("  Komut kaynagi  : %s\n", ayar.ogaca_topic.c_str());
   if (ayar.kapi_modu == "supervizor") {
     std::printf("  Engel kapisi   : %s\n", ayar.kapi_topic.c_str());
-  } else if (ayar.kapi_modu == "merve") {
-    std::printf("  Engel kapisi   : %s (supervizor yok sayiliyor)\n", ayar.merve_topic.c_str());
+  } else if (ayar.kapi_modu == "ogaca") {
+    std::printf("  Engel kapisi   : %s (supervizor yok sayiliyor)\n", ayar.ogaca_topic.c_str());
   } else {
     std::printf("  Engel kapisi   : YOK - her zaman duz ileri (DIKKAT)\n");
   }

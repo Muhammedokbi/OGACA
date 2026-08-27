@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MERVE konteynerini gercek donanimla (ZED kamera, LiDAR, MAVROS seri
+# OGACA konteynerini gercek donanimla (ZED kamera, LiDAR, MAVROS seri
 # cihazi) ve X11 GUI ile calistirir.
 #
 # On kosullar (host'ta, tek seferlik): NVIDIA surucusu, NVIDIA Container
@@ -7,10 +7,10 @@
 # gibi hicbir sey host'a kurulmaz - hepsi image icinde.
 set -euo pipefail
 
-IMAGE="${MERVE_IMAGE:-merve:latest}"
-QWEN_DIR="${MERVE_QWEN_DIR:-$HOME/merve-models/qwen}"
-LOG_DIR="${MERVE_LOG_DIR:-$HOME/merve-data/loglar}"
-GPS_DIR="${MERVE_GPS_DIR:-$HOME/merve-data/gps-csv}"
+IMAGE="${OGACA_IMAGE:-ogaca:latest}"
+QWEN_DIR="${OGACA_QWEN_DIR:-$HOME/ogaca-models/qwen}"
+LOG_DIR="${OGACA_LOG_DIR:-$HOME/ogaca-data/loglar}"
+GPS_DIR="${OGACA_GPS_DIR:-$HOME/ogaca-data/gps-csv}"
 
 mkdir -p "$QWEN_DIR" "$LOG_DIR" "$GPS_DIR"
 
@@ -22,7 +22,7 @@ docker run -it --rm \
   --gpus all \
   -e DISPLAY="${DISPLAY:-:0}" \
   -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
-  -v "$QWEN_DIR:/opt/merve/qwen/model" \
-  -v "$LOG_DIR:/opt/merve/arayuz/loglar" \
-  -v "$GPS_DIR:/opt/merve/gps" \
+  -v "$QWEN_DIR:/opt/ogaca/qwen/model" \
+  -v "$LOG_DIR:/opt/ogaca/arayuz/loglar" \
+  -v "$GPS_DIR:/opt/ogaca/gps" \
   "$IMAGE" "$@"

@@ -32,7 +32,7 @@ This avoids depending on a separately stored startup GPS origin.
 ## Build
 
 ```bash
-cd ~/MERVE
+cd ~/OGACA
 source /opt/ros/jazzy/setup.bash
 
 rm -rf build/nav2_dry_run install/nav2_dry_run

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# MERVE - tek image, tam yigin (ROS2 Jazzy + Nav2 + LIO-SAM + RoboSense LiDAR
+# OGACA - tek image, tam yigin (ROS2 Jazzy + Nav2 + LIO-SAM + RoboSense LiDAR
 # + ZED SDK/CUDA + CLRNet/YOLOP + Qwen 4-bit + Tkinter GUI arayuz).
 #
 # Katmanlar bilerek AGIRDAN HAFIFE siralanmistir: repo kaynak kodu degistikce
@@ -115,43 +115,43 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 #    Not: repodaki build/ ve install/ KASITLI olarak kopyalanmiyor
 #    (.dockerignore) - workspace src/'ten sifirdan derlenir.
 # ---------------------------------------------------------------------------
-WORKDIR /opt/merve
-COPY src/ /opt/merve/src/
+WORKDIR /opt/ogaca
+COPY src/ /opt/ogaca/src/
 
 # LIO-SAM-ROS2 submodule'u bu repo kopyasinda diskte yok (.gitmodules'ta
 # tanimli ama checkout edilmemis) - build sirasinda dogrudan klonlaniyor.
-RUN if [ ! -f /opt/merve/src/LIO-SAM-ROS2/package.xml ]; then \
-        rm -rf /opt/merve/src/LIO-SAM-ROS2 && \
-        git clone https://github.com/Muhammedokbi/LIO-SAM-ROS2.git /opt/merve/src/LIO-SAM-ROS2; \
+RUN if [ ! -f /opt/ogaca/src/LIO-SAM-ROS2/package.xml ]; then \
+        rm -rf /opt/ogaca/src/LIO-SAM-ROS2 && \
+        git clone https://github.com/Muhammedokbi/LIO-SAM-ROS2.git /opt/ogaca/src/LIO-SAM-ROS2; \
     fi
 
 RUN source /opt/ros/jazzy/setup.bash \
-    && rosdep install --from-paths /opt/merve/src --ignore-src -r -y
+    && rosdep install --from-paths /opt/ogaca/src --ignore-src -r -y
 
 RUN source /opt/ros/jazzy/setup.bash \
-    && colcon build --symlink-install --base-paths /opt/merve
+    && colcon build --symlink-install --base-paths /opt/ogaca
 
 # ---------------------------------------------------------------------------
 # 8) Python venv (--system-site-packages: apt'tan gelen tkinter'i miras alsin)
 # ---------------------------------------------------------------------------
-COPY requirements-docker.txt /opt/merve/requirements-docker.txt
-RUN python3 -m venv --system-site-packages /opt/merve/.venv \
-    && /opt/merve/.venv/bin/pip install --no-cache-dir --upgrade pip \
-    && /opt/merve/.venv/bin/pip install --no-cache-dir \
+COPY requirements-docker.txt /opt/ogaca/requirements-docker.txt
+RUN python3 -m venv --system-site-packages /opt/ogaca/.venv \
+    && /opt/ogaca/.venv/bin/pip install --no-cache-dir --upgrade pip \
+    && /opt/ogaca/.venv/bin/pip install --no-cache-dir \
         torch torchvision --index-url https://download.pytorch.org/whl/cu128 \
-    && /opt/merve/.venv/bin/pip install --no-cache-dir -r /opt/merve/requirements-docker.txt
+    && /opt/ogaca/.venv/bin/pip install --no-cache-dir -r /opt/ogaca/requirements-docker.txt
 
 # ZED SDK python bindingi (pyzed) - SDK zaten base image'da /usr/local/zed
 # altinda kurulu, sadece venv icine binding kuruluyor.
-RUN /opt/merve/.venv/bin/python3 /usr/local/zed/get_python_api.py || \
-    (find / -maxdepth 4 -iname "get_python_api.py" 2>/dev/null | head -1 | xargs -r /opt/merve/.venv/bin/python3)
+RUN /opt/ogaca/.venv/bin/python3 /usr/local/zed/get_python_api.py || \
+    (find / -maxdepth 4 -iname "get_python_api.py" 2>/dev/null | head -1 | xargs -r /opt/ogaca/.venv/bin/python3)
 
 # ---------------------------------------------------------------------------
-# 9) Projenin geri kalani (arayuz/, gps/, yolop/, qwen/, zed-tabela/, ...)
+# 9) Projenin geri kalani (arayuz/, gps/, yolop/, qwen/, tabela_algilama/, ...)
 #    Bilerek EN SONA yakin - uygulama kodu degistikce yukaridaki pahali
 #    katmanlar cache'ten gelmeye devam etsin.
 # ---------------------------------------------------------------------------
-COPY . /opt/merve/
+COPY . /opt/ogaca/
 
 # ---------------------------------------------------------------------------
 # 10) CLRNet CUDA extension - EN RISKLI ADIM.
@@ -164,14 +164,14 @@ COPY . /opt/merve/
 # yolop/clrnet/ops/csrc/ icindeki kaynaklari yamalayip image'i tekrar
 # build etmek yeterli, bastan baslamaya gerek yok.
 # ---------------------------------------------------------------------------
-RUN source /opt/merve/.venv/bin/activate \
-    && cd /opt/merve/yolop/clrnet \
+RUN source /opt/ogaca/.venv/bin/activate \
+    && cd /opt/ogaca/yolop/clrnet \
     && pip install --no-cache-dir -e .
 
 # ---------------------------------------------------------------------------
 # 11) Giris noktasi
 # ---------------------------------------------------------------------------
 COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh /opt/merve/arayuz/baslat.sh 2>/dev/null || chmod +x /entrypoint.sh
+RUN chmod +x /entrypoint.sh /opt/ogaca/arayuz/baslat.sh 2>/dev/null || chmod +x /entrypoint.sh
 
 ENTRYPOINT ["/entrypoint.sh"]

@@ -1,12 +1,12 @@
-# /merve → araç sürüş köprüsü (C++)
+# /ogaca → araç sürüş köprüsü (C++)
 # ~/haraket/cpp/derle_ve_calistir.sh
 
-`cpp/merve_surus_koprusu.cpp`, `ros2 topic echo /merve` çıktısının aynısını
+`cpp/ogaca_surus_koprusu.cpp`, `ros2 topic echo /ogaca` çıktısının aynısını
 dinler, gömülü koddaki komut formatına çevirir ve MQTT ile araca gönderir.
 
 ```
-Nav2 → /nav2_dry_run/cmd_vel → command_reporter → /merve ─┐
-auto_avoidance → /nav2_avoidance/state ───────────────────┼→ merve_surus_koprusu
+Nav2 → /nav2_dry_run/cmd_vel → command_reporter → /ogaca ─┐
+auto_avoidance → /nav2_avoidance/state ───────────────────┼→ ogaca_surus_koprusu
 guvenlik_kapisi → /guvenlik/dur (KOŞULSUZ, EK GÜVENLİK) ──┤      ↓
                                                           │      ↓
                                         MQTT /oGaca/surus → servo kart → ESP-NOW → ana kart
@@ -25,7 +25,7 @@ yansımalarını elemek için bir yükseklik bandında (-0.4..0.3 m), 2 m içind
 nokta görürse `/guvenlik/dur = true` yayınlar; bulut bayatlarsa da güvenli
 tarafta kalıp dur der.
 
-`merve_surus_koprusu` bunu **her `--kapi-modu` için koşulsuz** uygular
+`ogaca_surus_koprusu` bunu **her `--kapi-modu` için koşulsuz** uygular
 (`kapi()` sonucunun üstüne yazar). `/guvenlik/dur` hiç gelmemişse de araç
 hareket etmez — bu, `nav2_dry_run.launch.py`'nin `guvenlik_kapisi` düğümünü
 Nav2 ile birlikte otomatik başlattığı anlamına gelir; elle başlatmaya
@@ -45,12 +45,12 @@ Elle derlemek istersen:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-source ~/MERVE/install/setup.bash
+source ~/OGACA/install/setup.bash
 export ROS_DOMAIN_ID=0
 unset ROS_LOCALHOST_ONLY
 
 cd ~/haraket/cpp && cmake -B build -S . && cmake --build build -j4
-./build/merve_surus_koprusu --help
+./build/ogaca_surus_koprusu --help
 ```
 
 Terminal açık kalır, hiç kapanmaz. `Ctrl+C` çıkışında `SN0500` dur komutu gider.
@@ -61,8 +61,8 @@ Terminal açık kalır, hiç kapanmaz. `Ctrl+C` çıkışında `SN0500` dur komu
 |---|---|---|
 | 1 | Açılış | Önce direksiyonu ortalar (`SN1301`), **araç durur** |
 | 2 | Direksiyon oturunca | Düz **İLERİ** seyre başlar (`SN0600`, pwm 100) |
-| 3 | `/merve` geçerli komut üretince | Komutu uygular (manevra) |
-| 4 | `/merve` sessiz / `WAITING` | Düz ileri devam |
+| 3 | `/ogaca` geçerli komut üretince | Komutu uygular (manevra) |
+| 4 | `/ogaca` sessiz / `WAITING` | Düz ileri devam |
 | 5 | Kalkıştan önce | **Önce direksiyon** gönderilir, araç durur; oturunca hız verilir |
 | 6 | Giderken | Direksiyon **durmadan** takip edilir; ancak ≥18° değişim gelirse *ve* en az `--min-surus-sure` (3 sn) yol alınmışsa durup çevirir |
 
@@ -78,11 +78,11 @@ topic'i **yayınlayan yok**, o yüzden süre tahmini kullanılıyor
 
 | Mod | Davranış |
 |---|---|
-| `--kapi-modu merve` | **Varsayılan.** Süpervizörü yok sayar; `/merve` komut üretince onu uygular, üretmiyorsa düz ileri. Engel kaçınması Nav2'nin kendi costmap'ine kalır |
+| `--kapi-modu ogaca` | **Varsayılan.** Süpervizörü yok sayar; `/ogaca` komut üretince onu uygular, üretmiyorsa düz ileri. Engel kaçınması Nav2'nin kendi costmap'ine kalır |
 | `--kapi-modu supervizor` | `/nav2_avoidance/state` kapısı. En güvenlisi ama süpervizör `BLOCKED`'a takılırsa araç hiç hareket etmez |
 | `--kapi-modu yok` | Her zaman düz ileri, hiçbir kapı yok (dikkat) |
 
-`supervizor` modunda `NORMAL`/`COOLDOWN` → düz ileri, `NAVIGATING` → `/merve`,
+`supervizor` modunda `NORMAL`/`COOLDOWN` → düz ileri, `NAVIGATING` → `/ogaca`,
 `STOPPING`/`PLANNING`/`BLOCKED` veya `stop_request` → dur. Son
 `--kapi-stabil` (1.5 sn) içindeki durumların hepsi temiz değilse ileri gidilmez;
 bu, birden fazla süpervizör çalıştığında aracın fırlamasını engeller.
@@ -102,7 +102,7 @@ durumunda hemen `return` ediyor; bu durumdan çıkan başka yol yok. Süpervizö
 yeniden başlatılmadan bir daha kaçmayı denemez.
 
 **Süpervizör tek olmalı.** `nav2_dry_run.launch.py` zaten süpervizörü
-başlatıyor; `MERVE.txt`'deki `ros2 run ... auto_avoidance_supervisor` satırı
+başlatıyor; `OGACA.txt`'deki `ros2 run ... auto_avoidance_supervisor` satırı
 ikinci bir kopya açar ve durumlar birbirine karışır:
 
 ```bash
@@ -122,7 +122,7 @@ pkill -f auto_avoidance_supervisor       # hepsini kapat, sonra tek kopya başla
 
 ## Komut dönüşümü
 
-| `/merve` alanı | Gömülü komut | Örnek |
+| `/ogaca` alanı | Gömülü komut | Örnek |
 |---|---|---|
 | `direction: İLERİ`, `speed_mps` | `500 + pwm` (500 = dur, tavan 755) | 0.50 m/s → `SN0610` |
 | `direction: GERİ`, `speed_mps` | `800 + pwm` (800 = dur, tavan 950) | 0.50 m/s → `SN0890` |
