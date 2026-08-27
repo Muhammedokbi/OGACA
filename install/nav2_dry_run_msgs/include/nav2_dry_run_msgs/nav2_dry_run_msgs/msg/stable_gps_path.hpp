@@ -1,1 +1,0 @@
-/home/lagaca/Videos/MERVE/build/nav2_dry_run_msgs/rosidl_generator_cpp/nav2_dry_run_msgs/msg/stable_gps_path.hpp

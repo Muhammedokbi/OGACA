@@ -1,1 +1,0 @@
-ament_cmake_symlink_install_targets("TARGET_FILES" "/home/lagaca/Videos/MERVE/build/nav2_dry_run_msgs/rosidl_generator_py/nav2_dry_run_msgs/nav2_dry_run_msgs_s__rosidl_typesupport_fastrtps_c.so" "TARGETS" "nav2_dry_run_msgs_s__rosidl_typesupport_fastrtps_c" "DESTINATION" "lib/python3.12/site-packages/nav2_dry_run_msgs")
