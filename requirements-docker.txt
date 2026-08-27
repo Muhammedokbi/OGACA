@@ -1,0 +1,34 @@
+# MERVE Docker image icin birlesik Python bagimlilik seti.
+# yolop/requirements.txt (torch==1.7.0) ve yolop/clrnet/requirements.txt
+# (torch==1.8.0 + mmcv==1.2.5) BILEREK kullanilmiyor - bu pin'ler bayat,
+# host'ta gercekten calisan ortami yansitmiyor (bkz. torch 2.x + cu12x).
+# torch/torchvision --index-url ile Dockerfile'da kuruluyor (bu dosyada degil),
+# cunku CUDA surumune gore index URL secilmesi gerekiyor.
+
+numpy
+opencv-python
+Pillow
+
+# ZED SDK python bindingi (pyzed) Dockerfile icinde get_python_api.py ile
+# ayrica kurulur - burada listelenmez.
+
+# GPS / arayuz / MQTT koprusu
+paho-mqtt
+pymavlink
+pyserial
+
+# Qwen (4-bit LLM) - bitsandbytes ve peft host'ta bile eksikti, Qwen adimini
+# calisir hale getirmek icin ekleniyor.
+transformers
+accelerate
+bitsandbytes
+peft
+
+# CLRNet/YOLOP tarafinda torch disindaki genel bagimliliklar
+matplotlib
+scipy
+PyYAML
+requests
+tqdm
+pandas
+Shapely
