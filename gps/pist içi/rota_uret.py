@@ -42,12 +42,22 @@ import os
 DIZIN = os.path.dirname(os.path.abspath(__file__))
 
 
+def _ayrac_algila(yol):
+    """gps/main.py ve arayuz/harita.py'deki ayni isimli fonksiyonla AYNI
+    sebep: bazi CSV'ler (ornegin QGIS'ten disari aktarilanlar) virgul
+    yerine TAB ile ayrilmis geliyor - "--rota--fullsaidan (Copy).csv"
+    boyleydi, otomatik tespit ediyoruz."""
+    with open(yol, newline="", encoding="utf-8") as f:
+        ilk_satir = f.readline()
+    return "\t" if ilk_satir.count("\t") > ilk_satir.count(",") else ","
+
+
 def _lat_lon_csv_oku(yol):
     """"lat,lon" ya da "latitude,longitude" basligini kabul eden esnek
     okuyucu -> [[lat, lon], ...]"""
     noktalar = []
     with open(yol, newline="", encoding="utf-8") as f:
-        okuyucu = csv.DictReader(f)
+        okuyucu = csv.DictReader(f, delimiter=_ayrac_algila(yol))
         alanlar = {(a or "").strip().lower(): a for a in (okuyucu.fieldnames or [])}
         lat_alan = alanlar.get("lat") or alanlar.get("latitude")
         lon_alan = alanlar.get("lon") or alanlar.get("longitude")

@@ -18,7 +18,9 @@ Durdurmak icin: Ctrl+C
 """
 import glob
 import http.server
+import json
 import os
+import re
 import socketserver
 import threading
 import time
@@ -28,6 +30,11 @@ import rota_uret
 DIZIN = os.path.dirname(os.path.abspath(__file__))
 PORT = 8010
 POLL_S = 1.0
+
+# track_editor.src.js'deki "Kaydet" butonu buraya POST atar - SADECE
+# "--rota--....csv" adiyla eslesen (mevcut) dosyalara, dizin disina TASMADAN
+# (path traversal) yazilmasina izin verilir.
+GECERLI_DOSYA_ADI = re.compile(r"^--rota--[^/\\]+\.csv$")
 
 
 def _csv_imzasi():
@@ -67,6 +74,49 @@ class _Handler(http.server.SimpleHTTPRequestHandler):
         # degisiklik algilama fetch'i bayat veriyi karsilastirir.
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
+
+    def _json_yanit(self, kod, veri):
+        gövde = json.dumps(veri, ensure_ascii=False).encode("utf-8")
+        self.send_response(kod)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(gövde)))
+        self.end_headers()
+        self.wfile.write(gövde)
+
+    def do_POST(self):
+        if self.path != "/kaydet":
+            self._json_yanit(404, {"hata": "bilinmeyen uc nokta"})
+            return
+        try:
+            uzunluk = int(self.headers.get("Content-Length", "0"))
+            veri = json.loads(self.rfile.read(uzunluk).decode("utf-8"))
+            dosya_adi = veri["dosya"]
+            noktalar = veri["noktalar"]
+        except (ValueError, KeyError, json.JSONDecodeError):
+            self._json_yanit(400, {"hata": "gecersiz istek govdesi"})
+            return
+
+        if not GECERLI_DOSYA_ADI.match(dosya_adi):
+            self._json_yanit(400, {"hata": "gecersiz dosya adi"})
+            return
+        yol = os.path.join(DIZIN, dosya_adi)
+        if not os.path.isfile(yol):
+            self._json_yanit(404, {"hata": "dosya mevcut degil (yeni dosya olusturulmaz)"})
+            return
+
+        try:
+            gecici = yol + ".tmp"
+            with open(gecici, "w", newline="", encoding="utf-8") as f:
+                f.write("latitude,longitude\n")
+                for lat, lon in noktalar:
+                    f.write(f"{float(lat):.8f},{float(lon):.8f}\n")
+            os.replace(gecici, yol)
+        except (OSError, TypeError, ValueError) as exc:
+            self._json_yanit(500, {"hata": f"yazilamadi: {exc}"})
+            return
+
+        print(f"[KAYDET] {dosya_adi} -> {len(noktalar)} nokta")
+        self._json_yanit(200, {"tamam": True, "nokta_sayisi": len(noktalar)})
 
 
 def main():

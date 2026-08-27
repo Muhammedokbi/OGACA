@@ -33,7 +33,7 @@ from PIL import Image, ImageTk
 import surec
 from adimlar import (ADIMLAR, EK_ADIMLAR, GPS_DIZIN, HARITALAR,
                      MERVE_DIZIN, TUM_ADIMLAR, adim_bul, harita_bul)
-from harita import Harita
+from harita import AKSIYON_KISA_AD, Harita
 from telemetri import Telemetri
 
 try:
@@ -107,6 +107,11 @@ MAVI = "#388bfd"
 # (gps/pist içi/--rota--parkN1.csv) o kadar olmali, sadece bunu degistirmek
 # yeterli.
 PARK_SAYISI = 6
+
+# Arayuz her ACILISTA gps_log.csv'yi bu dosyanin icerigiyle SIFIRLAR (telefon
+# henuz bir sey gondermemis olsa bile bilinen/istenen bir varsayilan rotayla
+# baslansin diye) - bkz. Arayuz._varsayilan_rota_uygula, main().
+VARSAYILAN_ROTA_DOSYASI = "İlkGun.csv"
 
 # Sirali baslatmada topic beklerken kopruden okunabilen olculer
 KOPRU_HZ = {
@@ -329,6 +334,15 @@ class Arayuz:
                   bg="#333", fg=YAZI, relief="flat", padx=8,
                   font=self.kucuk_font).pack(side="left", padx=(0, 6))
         tk.Button(alt, text="CSV yukle", command=self._csv_yukle,
+                  bg="#333", fg=YAZI, relief="flat", padx=8,
+                  font=self.kucuk_font).pack(side="left")
+
+        alt2 = tk.Frame(sol, bg=ARKA)
+        alt2.pack(fill="x", pady=(4, 0))
+        tk.Button(alt2, text="Aksiyon noktasi ekle", command=self._aksiyon_noktasi_baslat,
+                  bg="#333", fg=YAZI, relief="flat", padx=8,
+                  font=self.kucuk_font).pack(side="left", padx=(0, 6))
+        tk.Button(alt2, text="Aksiyon noktasi sil", command=self._aksiyon_noktasi_sil_baslat,
                   bg="#333", fg=YAZI, relief="flat", padx=8,
                   font=self.kucuk_font).pack(side="left")
 
@@ -888,6 +902,43 @@ class Arayuz:
 
         self.yaz(f"Telefon: bilinmeyen komut yoksayildi ({komut!r})")
 
+    @staticmethod
+    def _park_dosya_yolu(rakam):
+        # park11 yerine sadece "park1.csv" olarak kayitli - gps/pist içi/
+        # klasorundeki dosya adlandirma tutarsizligi (bkz. o klasordeki
+        # digerleri: park21, park31, ... park91).
+        dosya_adi = "park1.csv" if rakam == 1 else f"park{rakam}1.csv"
+        return os.path.join(GPS_DIZIN, "pist içi", f"--rota--{dosya_adi}"), dosya_adi
+
+    def _varsayilan_rota_uygula(self, dosya_adi):
+        """Arayuz ACILISTA cagirir (main()) - gps_log.csv'yi DOGRUDAN
+        gps/{dosya_adi}'nin TAMAMIYLA degistirir (kopyalar), boylece telefon
+        hic komut gondermese bile bilinen/istenen bir rotayla baslanir.
+        main.py CALISIYORSA bunu ANINDA fark edip yeniden yukler (bkz.
+        main.py'deki ROUTE_CSV mtime kontrolu)."""
+        yol = os.path.join(GPS_DIZIN, dosya_adi)
+        if not os.path.isfile(yol):
+            self.yaz(f"UYARI: varsayilan rota dosyasi bulunamadi ({yol})")
+            return
+        try:
+            rota = _rota_csv_oku(yol)
+        except (OSError, KeyError, ValueError) as e:
+            self.yaz(f"UYARI: varsayilan rota ({dosya_adi}) okunamadi: {e}")
+            return
+        if len(rota) < 2:
+            self.yaz(f"UYARI: varsayilan rota ({dosya_adi}) cok kisa, atlaniyor.")
+            return
+
+        gps_log = os.path.join(GPS_DIZIN, "gps_log.csv")
+        gecici = gps_log + ".tmp"
+        with open(gecici, "w", newline="", encoding="utf-8") as f:
+            yazici = csv.writer(f)
+            yazici.writerow(["lat", "lon"])
+            yazici.writerows(rota)
+        os.replace(gecici, gps_log)
+        self.yaz(f"Varsayilan rota uygulandi -> gps_log.csv = {dosya_adi} "
+                 f"({len(rota)} nokta).")
+
     def _hedef_degistir(self, rakam):
         """Telefondan 1..PARK_SAYISI gelince SON DURAGI (park yerini) degistirir:
         gps_log.csv'yi, aracin CANLI konumundan (self.tele - ros_kopru.py)
@@ -896,11 +947,7 @@ class Arayuz:
         ROUTE_CSV mtime kontrolu - tabela_rota_degistirici.py ile AYNI
         mekanizma). Arka plan thread'inden cagirilir, dosya I/O icin
         uygun."""
-        # park11 yerine sadece "park1.csv" olarak kayitli - gps/pist içi/
-        # klasorundeki dosya adlandirma tutarsizligi (bkz. o klasordeki
-        # digerleri: park21, park31, ... park91).
-        dosya_adi = "park1.csv" if rakam == 1 else f"park{rakam}1.csv"
-        yol = os.path.join(GPS_DIZIN, "pist içi", f"--rota--{dosya_adi}")
+        yol, dosya_adi = self._park_dosya_yolu(rakam)
         if not os.path.isfile(yol):
             self.yaz(f"UYARI: hedef {rakam} icin rota dosyasi bulunamadi ({yol})")
             return
@@ -1055,6 +1102,70 @@ class Arayuz:
             pencere.destroy()
 
         buyuk_harita.bekleme_secim_baslat(secildi)
+
+    def _aksiyon_turu_sec(self):
+        """Hangi aksiyon eklenecek? Ozel (Toplevel+pack) bir secim penceresi
+        bu ortamda ICERIGI CIZMEDEN bombos aciliyordu (bazi pencere
+        yoneticilerinde bilinen bir Tk sorunu) - bunun yerine HER YERDE
+        calistigi zaten kanitlanmis messagebox.askyesno ile 2 soru
+        soruyoruz (ENGEL mi/LIDAR mi, KAPAT mi/AC mi)."""
+        engel_mi = messagebox.askyesno(
+            "Aksiyon turu",
+            "ENGEL (ZED-engel) ile mi ilgili?\n\n"
+            "Evet = ENGEL\nHayır = LIDAR (rslidar)",
+            parent=self.kok)
+        taban = "engel" if engel_mi else "lidar"
+
+        kapat_mi = messagebox.askyesno(
+            "Aksiyon turu",
+            f"{taban.upper()} bu noktada KAPATILSIN mı?\n\n"
+            "Evet = KAPAT\nHayır = AÇ",
+            parent=self.kok)
+        return f"{taban}_{'kapat' if kapat_mi else 'ac'}"
+
+    def _aksiyon_noktasi_baslat(self):
+        pencere, buyuk_harita = self._tam_ekran_harita(
+            "Rotada bir noktaya tikla  (ESC: iptal)")
+
+        def secildi(lat, lon):
+            pencere.destroy()
+            # Onceki (tam ekran harita) pencere YENI YOK EDILDIKTEN HEMEN
+            # SONRA, ayni olay isleyicisi icinde baska bir Toplevel acmak
+            # bazi pencere yoneticilerinde ICERIGI CIZILMEMIS (bombos) bir
+            # pencereyle sonuclaniyordu - kisa bir after() ile bir sonraki
+            # olay dongusune erteleyip Tk'nin destroy'u tam islemesine izin
+            # veriyoruz.
+            self.kok.after(50, lambda: self._aksiyon_noktasi_secildi(lat, lon))
+
+        buyuk_harita.secim_baslat(secildi)
+
+    def _aksiyon_noktasi_secildi(self, lat, lon):
+        tur = self._aksiyon_turu_sec()
+        if tur is None:
+            self.yaz("Aksiyon noktasi eklenmedi (iptal edildi).")
+            return
+        self.harita.aksiyon_noktasi_ekle(lat, lon, tur)
+        self.yaz(f"Aksiyon noktasi eklendi: ({lat:.7f}, {lon:.7f}) -> "
+                 f"{AKSIYON_KISA_AD.get(tur, tur)}.")
+
+    def _aksiyon_noktasi_sil_baslat(self):
+        pencere, buyuk_harita = self._tam_ekran_harita(
+            "Silinecek aksiyon noktasina tikla  (ESC: iptal)")
+
+        def secildi(indeks):
+            lat, lon, tur = buyuk_harita.aksiyon_noktalari[indeks]
+            if messagebox.askyesno(
+                    "Aksiyon noktasini sil",
+                    f"({lat:.7f}, {lon:.7f}) -> {AKSIYON_KISA_AD.get(tur, tur)} silinsin mi?",
+                    parent=pencere):
+                buyuk_harita.aksiyon_noktasi_sil(indeks)
+                self.harita.harita_yukle(self.harita.harita)  # ana paneli tazele
+                self.yaz(f"Aksiyon noktasi silindi: ({lat:.7f}, {lon:.7f}).")
+            else:
+                self.yaz("Silme iptal edildi.")
+            pencere.destroy()
+
+        buyuk_harita.aksiyon_secim_baslat(secildi)
 
     def _rota_olustur_baslat(self):
         pencere, buyuk_harita = self._tam_ekran_harita(
@@ -1455,6 +1566,12 @@ def main():
     uygulama.yaz("Arayuz hazir. Adimlar arka planda calisir, terminal acilmaz.")
     uygulama.yaz("MAVROS artik otomatik baslamiyor - EK ARACLAR altindan elle baslat.")
     uygulama.harita_sec(harita_bul("kayit"))
+    # Otomatik rota yukleme KAPATILDI - arayuz her acildiginda gps_log.csv'yi
+    # sessizce degistirip elle yuklenen rotalarin (ornegin bir --rota--
+    # dosyasindan kopyalanan) UZERINE YAZIYORDU, kafa karistirdi. gps_log.csv
+    # artik SADECE elle (Rota olustur / EK ARACLAR / track_editor Kaydet)
+    # degistirilir - bkz. Arayuz._varsayilan_rota_uygula (hala mevcut,
+    # istenirse tekrar cagrilabilir).
     uygulama.baslat(adim_bul("engel_zed"))
     # tabela_zed (zed-tabela/zed_tabela.py) burada OTOMATIK baslatilmiyor:
     # ayri bir "tabela tespit PC"sinde, kendi ZED kamerasiyla calisip

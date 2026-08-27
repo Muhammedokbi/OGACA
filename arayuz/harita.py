@@ -22,6 +22,23 @@ ESCAPE_GPS_CSV = os.path.join(LOGLAR_DIZIN, "nav2_escape_gps.csv")
 # kopyadan calistirilirsa o kopyanin gps/ klasoru kullanilir.
 # gps/ dizininde - gps/main.py da AYNI dosyayi okuyup o noktalarda bekliyor.
 BEKLEME_CSV = os.path.join(GPS_DIZIN, "bekleme_noktalari.csv")
+# "engel_kapat"/"engel_ac"/"lidar_kapat"/"lidar_ac" turunde noktalar -
+# bekleme_noktalari ile AYNI desen, tek fark saniye yerine bir "tur" metni
+# tasimasi. gps/main.py bu noktalari okuyup gectiginde ZED-engel/rslidar'i
+# ACIP/KAPATIR (bkz. main.py read_aksiyon_noktalari).
+AKSIYON_CSV = os.path.join(GPS_DIZIN, "aksiyon_noktalari.csv")
+AKSIYON_RENK = {
+    "engel_kapat": "#ff4d4d",
+    "engel_ac": "#4dff88",
+    "lidar_kapat": "#ffb84d",
+    "lidar_ac": "#4dd2ff",
+}
+AKSIYON_KISA_AD = {
+    "engel_kapat": "ENGEL KAPAT",
+    "engel_ac": "ENGEL AC",
+    "lidar_kapat": "LIDAR KAPAT",
+    "lidar_ac": "LIDAR AC",
+}
 # rota olusturucu: kayitli tur/park CSV'lerinin havuzu
 ROTA_HAVUZU_DIZIN = os.path.join(GPS_DIZIN, "pist içi")
 GPS_LOG_CSV = os.path.join(GPS_DIZIN, "gps_log.csv")
@@ -83,8 +100,10 @@ class Harita(tk.Canvas):
         self.escape_gps = []         # Nav2'nin engelden kacis GPS rotasi
         self.escape_gps_id = None
         self.bekleme_noktalari = []  # [(lat, lon, saniye), ...] haritada isaretlenir
+        self.aksiyon_noktalari = []  # [(lat, lon, tur), ...] - bkz. AKSIYON_RENK
         self._secim_callback = None  # None degilse: sonraki tikta rotadan en yakin nokta secilir
         self._bekleme_secim_callback = None  # None degilse: sonraki tikta EN YAKIN bekleme noktasi secilir
+        self._aksiyon_secim_callback = None  # None degilse: sonraki tikta EN YAKIN aksiyon noktasi secilir
         # rota olusturucu (kayitli --rota--*.csv turlarindan tiklayarak rota kurma)
         self.rota_olustur_aktif = False
         self.rota_olustur_dosyalar = {}     # dosya adi -> [(lat, lon), ...]
@@ -102,6 +121,11 @@ class Harita(tk.Canvas):
         """Sonraki harita tikinda MEVCUT bekleme noktalarindan EN YAKINI
         bulup callback(indeks) ile bildirir. Silmek icin."""
         self._bekleme_secim_callback = callback
+
+    def aksiyon_secim_baslat(self, callback):
+        """Sonraki harita tikinda MEVCUT aksiyon noktalarindan EN YAKINI
+        bulup callback(indeks) ile bildirir. Silmek icin."""
+        self._aksiyon_secim_callback = callback
 
     def _tiklandi(self, olay):
         if self.rota_olustur_aktif:
@@ -151,6 +175,20 @@ class Harita(tk.Canvas):
             self._bekleme_secim_callback = None
             if en_yakin_i is not None and en_yakin_uzaklik < 20:  # piksel tolerans
                 geri_cagri(en_yakin_i)
+        elif self._aksiyon_secim_callback is not None:
+            en_yakin_i, en_yakin_uzaklik = None, float("inf")
+            for i, (lat, lon, _) in enumerate(self.aksiyon_noktalari):
+                nokta = self._xy(lat, lon)
+                if nokta is None:
+                    continue
+                uzaklik = math.hypot(nokta[0] - olay.x, nokta[1] - olay.y)
+                if uzaklik < en_yakin_uzaklik:
+                    en_yakin_uzaklik = uzaklik
+                    en_yakin_i = i
+            geri_cagri = self._aksiyon_secim_callback
+            self._aksiyon_secim_callback = None
+            if en_yakin_i is not None and en_yakin_uzaklik < 20:  # piksel tolerans
+                geri_cagri(en_yakin_i)
 
     # -------------------------------------------------------------- harita
     def harita_yukle(self, harita):
@@ -162,6 +200,7 @@ class Harita(tk.Canvas):
         self.disarda = False
         self.sinirlar = self._sinir_hesapla()
         self.bekleme_noktalari = self._bekleme_noktalarini_oku()
+        self.aksiyon_noktalari = self._aksiyon_noktalarini_oku()
         self.ciz()
         return len(self.rota)
 
@@ -204,6 +243,50 @@ class Harita(tk.Canvas):
             yazici.writerow(["lat", "lon", "saniye"])
             for lat, lon, saniye in self.bekleme_noktalari:
                 yazici.writerow([lat, lon, saniye])
+        self.ciz()
+        return silinen
+
+    # ------------------------------------------------------ aksiyon noktalari
+    # (ZED-engel / rslidar KAPAT-AC noktalari - bekleme_noktalari ile AYNI
+    # desen, bkz. AKSIYON_RENK/AKSIYON_KISA_AD ve gps/main.py'deki tuketici.)
+    @staticmethod
+    def _aksiyon_noktalarini_oku():
+        noktalar = []
+        try:
+            with open(AKSIYON_CSV, newline="") as f:
+                okuyucu = csv.reader(f)
+                next(okuyucu, None)
+                for satir in okuyucu:
+                    try:
+                        noktalar.append(
+                            (float(satir[0]), float(satir[1]), satir[2].strip()))
+                    except (ValueError, IndexError):
+                        continue
+        except FileNotFoundError:
+            pass
+        return noktalar
+
+    def aksiyon_noktasi_ekle(self, lat, lon, tur):
+        self.aksiyon_noktalari.append((lat, lon, tur))
+        yeni_dosya = not os.path.isfile(AKSIYON_CSV)
+        os.makedirs(os.path.dirname(AKSIYON_CSV), exist_ok=True)
+        with open(AKSIYON_CSV, "a", newline="") as f:
+            yazici = csv.writer(f)
+            if yeni_dosya:
+                yazici.writerow(["lat", "lon", "tur"])
+            yazici.writerow([lat, lon, tur])
+        self.ciz()
+
+    def aksiyon_noktasi_sil(self, indeks):
+        if not (0 <= indeks < len(self.aksiyon_noktalari)):
+            return
+        silinen = self.aksiyon_noktalari.pop(indeks)
+        os.makedirs(os.path.dirname(AKSIYON_CSV), exist_ok=True)
+        with open(AKSIYON_CSV, "w", newline="") as f:
+            yazici = csv.writer(f)
+            yazici.writerow(["lat", "lon", "tur"])
+            for lat, lon, tur in self.aksiyon_noktalari:
+                yazici.writerow([lat, lon, tur])
         self.ciz()
         return silinen
 
@@ -449,6 +532,18 @@ class Harita(tk.Canvas):
                              outline="#bc6ff1", width=2)
             self.create_text(x + 8, y - 8, text=f"{saniye:g}s", fill="#bc6ff1",
                              anchor="w", font=("DejaVu Sans", 7, "bold"))
+
+        # aksiyon noktalari (ZED-engel/rslidar KAPAT-AC - kare + kisa etiket)
+        for lat, lon, tur in self.aksiyon_noktalari:
+            nokta = self._xy(lat, lon)
+            if not nokta:
+                continue
+            x, y = nokta
+            renk = AKSIYON_RENK.get(tur, "#ffffff")
+            self.create_rectangle(x - 5, y - 5, x + 5, y + 5,
+                                  outline=renk, width=2)
+            self.create_text(x + 8, y + 8, text=AKSIYON_KISA_AD.get(tur, tur),
+                             fill=renk, anchor="w", font=("DejaVu Sans", 7, "bold"))
 
         # Nav2'nin verdigi GPS rotasi (turkuaz)
         onceki = None

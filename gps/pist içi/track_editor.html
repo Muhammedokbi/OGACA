@@ -16,11 +16,14 @@
     <button id="exportBtn">Rotayı CSV İndir</button>
     <button id="duzCizgiBtn">Düz Aralık Ekle</button>
     <button id="kutuBtn">Kutu Orta Noktası Ekle</button>
+    <button id="deleteBtn">Nokta Sil</button>
+    <button id="deleteSelectedBtn">Seçilenleri Sil (0)</button>
+    <button id="addFromRouteBtn">Rotadan Nokta Ekle</button>
     <button id="offsideBtn">Ofsayt Çizgisi Çiz</button>
     <button id="undoOffsideBtn">Son Çizgiyi Sil</button>
     <button id="clearOffsideBtn">Çizgileri Temizle</button>
     <button id="exportOffsideBtn">Çizgiyi CSV İndir</button>
-    <label class="hint">Parkur kilitli, düzenlenemez · Rota Çiz açıkken boş yere tıkla: turuncu nokta ekle · Düz Aralık Ekle açıkken 2 nokta tıkla: aradaki düz çizgi konum.py yoğunluğunda (0.5m) noktalarla dolar · Kutu Orta Noktası Ekle açıkken şeridi saracak 4 köşeyi SIRAYLA tıkla: içindeki parkur noktalarının ortalaması (kavisliyse eğri olarak) Rota Çiz'e eklenir · Ofsayt Çizgisi Çiz açıkken 2 nokta tıkla: kırmızı çizgi eklenir · Sürükle: kamerayı döndür · Sağ tık sürükle: kaydır · Tekerlek: yakınlaştır</label>
+    <label class="hint">Parkur kilitli, düzenlenemez · Rota Çiz açıkken boş yere tıkla: turuncu nokta ekle · Düz Aralık Ekle açıkken 2 nokta tıkla: aradaki düz çizgi konum.py yoğunluğunda (0.5m) noktalarla dolar · Kutu Orta Noktası Ekle açıkken şeridi saracak 4 köşeyi SIRAYLA tıkla: içindeki parkur noktalarının ortalaması (kavisliyse eğri olarak) Rota Çiz'e eklenir · Nokta Sil açıkken turuncu rotadaki noktalara tıkla (kırmızı olur, tekrar tıkla vazgeç), Seçilenleri Sil ile hepsini kaldır · Rotadan Nokta Ekle açıkken görünür bir --rota-- rengindeki noktalara tıkla: o nokta turuncu rotanın sonuna eklenir · Ofsayt Çizgisi Çiz açıkken 2 nokta tıkla: kırmızı çizgi eklenir · Sürükle: kamerayı döndür · Sağ tık sürükle: kaydır · Tekerlek: yakınlaştır</label>
   </div>
 
   <div id="scene-container"></div>
@@ -53,6 +56,16 @@
     <select id="comboSelect"></select>
     <div id="pointList"></div>
     <div id="pointInfo"></div>
+  </div>
+
+  <!-- Hicbir cizim/silme modu ACIK DEGILKEN, herhangi bir rotadaki (turuncu
+       cizilen YA DA yandaki listeden yuklu --rota-- dosyalarindan biri)
+       noktaya tiklayinca burada bilgisi + "Bu Noktayi Sil" cikar. -->
+  <div id="genelNoktaPanel" style="display:none">
+    <div id="genelNoktaBaslik"></div>
+    <div id="genelNoktaKoordlar"></div>
+    <button id="genelNoktaKopyalaBtn">Koordinatı Kopyala</button>
+    <button id="genelNoktaSilBtn">Bu Noktayı Sil</button>
   </div>
 
   <script src="track_data.js"></script>

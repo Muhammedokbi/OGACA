@@ -124,28 +124,59 @@ scene.add(trackMesh);
 pointCountEl.textContent = `${points.length} nokta (kilitli)`;
 
 // ---- --rota-- dosyaları: parkuru referans alan, opak (şeffaf olmayan) rotalar ----
+// routeMeshes[i]/routeColors[i]/routeCountEls[i], routeEntries[i][1] (pts) ile
+// AYNI index'i paylaşır - bir noktayı silince o rotanın mesh'i YENIDEN
+// KURULUP (InstancedMesh sayisi sabit oldugu icin) diziye TEKRAR yazilir;
+// checkbox/"Rotadan Nokta Ekle" gibi her yer routeMeshes[i] UZERINDEN
+// erisir, kapali degiskene degil - boylece yeniden kurulan mesh'i de gorur.
 const routesList = document.getElementById('routesList');
 const routeEntries = Object.entries(window.routeFiles || {});
 const routeMeshes = [];
+const routeColors = [];
+const routeCountEls = [];
 
 function colorForRoute(i, total) {
   const hue = (i * 360 / Math.max(total, 1)) / 360;
   return new THREE.Color().setHSL(hue, 0.85, 0.6);
 }
 
-routeEntries.forEach(([name, pts], i) => {
-  const color = colorForRoute(i, routeEntries.length);
+function buildRouteMesh(pts, color) {
   const geometry = new THREE.SphereGeometry(pointRadius * 1.3, 10, 8);
   const material = new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.05 });
   const count = Math.max(pts.length, 1);
-  const routeMesh = new THREE.InstancedMesh(geometry, material, count);
+  const mesh = new THREE.InstancedMesh(geometry, material, count);
   const m = new THREE.Matrix4();
   pts.forEach(([lat, lon], j) => {
     const { x, z } = project(lat, lon);
     m.makeTranslation(x, 0, z);
-    routeMesh.setMatrixAt(j, m);
+    mesh.setMatrixAt(j, m);
   });
-  routeMesh.instanceMatrix.needsUpdate = true;
+  mesh.instanceMatrix.needsUpdate = true;
+  return mesh;
+}
+
+// Bir rotadan nokta SILINDIKTEN sonra cagrilir: eski mesh'i sahneden
+// kaldirip atar, guncel routeEntries[i][1] ile YENIDEN kurar (InstancedMesh
+// nokta sayisi olusturulduktan sonra degistirilemiyor).
+function rebuildRouteAt(i) {
+  const eskiMesh = routeMeshes[i];
+  const gorunurdu = eskiMesh.visible;
+  scene.remove(eskiMesh);
+  eskiMesh.geometry.dispose();
+  eskiMesh.material.dispose();
+
+  const [, pts] = routeEntries[i];
+  const yeniMesh = buildRouteMesh(pts, routeColors[i]);
+  yeniMesh.visible = gorunurdu;
+  scene.add(yeniMesh);
+  routeMeshes[i] = yeniMesh;
+  routeCountEls[i].textContent = pts.length;
+}
+
+routeEntries.forEach(([name, pts], i) => {
+  const color = colorForRoute(i, routeEntries.length);
+  routeColors.push(color);
+  const routeMesh = buildRouteMesh(pts, color);
   routeMesh.visible = false;
   scene.add(routeMesh);
   routeMeshes.push(routeMesh);
@@ -158,7 +189,7 @@ routeEntries.forEach(([name, pts], i) => {
   const checkbox = document.createElement('input');
   checkbox.type = 'checkbox';
   checkbox.addEventListener('change', () => {
-    routeMesh.visible = checkbox.checked;
+    routeMeshes[i].visible = checkbox.checked;
   });
   const label = document.createElement('span');
   label.className = 'rname';
@@ -166,8 +197,39 @@ routeEntries.forEach(([name, pts], i) => {
   const count_ = document.createElement('span');
   count_.className = 'rcount';
   count_.textContent = pts.length;
+  routeCountEls.push(count_);
 
-  row.append(checkbox, swatch, label, count_);
+  // "Rotadan Nokta Ekle"/"Nokta Sil" bu rotayi TARAYICI BELLEGINDE
+  // degistiriyor - diske hic yazmiyordu ("degisiklikler kayboluyor" sikayeti
+  // buydu). Kaydet, guncel routeEntries[i][1]'i sunucu.py'ye POST edip
+  // GERCEK --rota--<name>.csv dosyasinin uzerine yazar (sunucu.py sadece
+  // ONCEDEN VAR olan --rota-- dosyalarina izin verir, yeni dosya olusturmaz).
+  const kaydetBtn = document.createElement('button');
+  kaydetBtn.type = 'button';
+  kaydetBtn.className = 'rsave';
+  kaydetBtn.textContent = 'Kaydet';
+  kaydetBtn.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    const [, guncelPts] = routeEntries[i];
+    kaydetBtn.disabled = true;
+    kaydetBtn.textContent = '...';
+    fetch('/kaydet', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dosya: `--rota--${name}.csv`, noktalar: guncelPts }),
+    })
+      .then(r => r.json().then(veri => ({ ok: r.ok, veri })))
+      .then(({ ok, veri }) => {
+        kaydetBtn.textContent = ok ? 'Kaydedildi ✓' : `Hata: ${veri.hata || '?'}`;
+        setTimeout(() => { kaydetBtn.textContent = 'Kaydet'; kaydetBtn.disabled = false; }, ok ? 1200 : 3000);
+      })
+      .catch(err => {
+        kaydetBtn.textContent = 'Sunucuya ulaşılamadı';
+        setTimeout(() => { kaydetBtn.textContent = 'Kaydet'; kaydetBtn.disabled = false; }, 3000);
+      });
+  });
+
+  row.append(checkbox, swatch, label, count_, kaydetBtn);
   routesList.appendChild(row);
 });
 
@@ -408,6 +470,11 @@ let drawMesh = null;
 let drawLine = null;
 let drawMode = false;
 
+// Nokta Sil: turuncu rotadaki noktalari (tek tek veya coklu) secip
+// kaldirmak icin - selectedForDelete drawnPoints icindeki index'leri tutar.
+const SELECTED_RED = new THREE.Color(0xff3b3b);
+const selectedForDelete = new Set();
+
 function rebuildDrawnRoute() {
   if (drawMesh) {
     scene.remove(drawMesh);
@@ -432,9 +499,12 @@ function rebuildDrawnRoute() {
     const { x, z } = project(p.lat, p.lon);
     m.makeTranslation(x, 0, z);
     drawMesh.setMatrixAt(i, m);
+    // Nokta Sil modunda secilenler kirmizi gosterilsin diye nokta-basina renk.
+    drawMesh.setColorAt(i, selectedForDelete.has(i) ? SELECTED_RED : ORANGE);
     positions.push(x, pointRadius * 0.1, z);
   });
   drawMesh.instanceMatrix.needsUpdate = true;
+  if (drawMesh.instanceColor) drawMesh.instanceColor.needsUpdate = true;
   scene.add(drawMesh);
 
   if (drawnPoints.length > 1) {
@@ -468,18 +538,26 @@ drawBtn.addEventListener('click', () => {
     kutuBtn.classList.remove('active');
     kutuKoseler.length = 0;
     kutuPendingGuncelle();
+    deleteMode = false;
+    deleteBtn.classList.remove('active');
+    addFromRouteMode = false;
+    addFromRouteBtn.classList.remove('active');
   }
   renderer.domElement.style.cursor = drawMode ? 'crosshair' : 'grab';
 });
 
 document.getElementById('undoDrawBtn').addEventListener('click', () => {
   drawnPoints.pop();
+  selectedForDelete.clear();
+  deleteSelectedCountGuncelle();
   rebuildDrawnRoute();
   updateDrawCount();
 });
 
 document.getElementById('clearDrawBtn').addEventListener('click', () => {
   drawnPoints.length = 0;
+  selectedForDelete.clear();
+  deleteSelectedCountGuncelle();
   rebuildDrawnRoute();
   updateDrawCount();
 });
@@ -548,6 +626,8 @@ duzCizgiBtn.addEventListener('click', () => {
     offsideMode = false; offsideBtn.classList.remove('active');
     kutuMode = false; kutuBtn.classList.remove('active');
     kutuKoseler.length = 0; kutuPendingGuncelle();
+    deleteMode = false; deleteBtn.classList.remove('active');
+    addFromRouteMode = false; addFromRouteBtn.classList.remove('active');
   }
   renderer.domElement.style.cursor = duzCizgiMode ? 'crosshair' : 'grab';
 });
@@ -720,6 +800,8 @@ kutuBtn.addEventListener('click', () => {
     offsideMode = false; offsideBtn.classList.remove('active');
     duzCizgiMode = false; duzCizgiBtn.classList.remove('active');
     duzCizgiPending = null; duzCizgiPendingGuncelle();
+    deleteMode = false; deleteBtn.classList.remove('active');
+    addFromRouteMode = false; addFromRouteBtn.classList.remove('active');
   }
   renderer.domElement.style.cursor = kutuMode ? 'crosshair' : 'grab';
 });
@@ -789,6 +871,10 @@ offsideBtn.addEventListener('click', () => {
     kutuBtn.classList.remove('active');
     kutuKoseler.length = 0;
     kutuPendingGuncelle();
+    deleteMode = false;
+    deleteBtn.classList.remove('active');
+    addFromRouteMode = false;
+    addFromRouteBtn.classList.remove('active');
   }
   renderer.domElement.style.cursor = offsideMode ? 'crosshair' : 'grab';
 });
@@ -825,6 +911,67 @@ document.getElementById('exportOffsideBtn').addEventListener('click', () => {
   URL.revokeObjectURL(url);
 });
 
+// ---- Nokta Sil: turuncu (Rota Çiz) rotasindaki noktalara TIKLAYARAK
+// secip (kirmiziya boyanir), "Seçilenleri Sil" ile HEPSINI BIRDEN
+// kaldirmak icin. Tek nokta secip silmek de (1 secip butona basmak) ayni
+// mekanizma - ayri bir "tek sil" modu YOK, ikisi de bu akistan gecer. ----
+let deleteMode = false;
+const deleteBtn = document.getElementById('deleteBtn');
+const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+
+function deleteSelectedCountGuncelle() {
+  deleteSelectedBtn.textContent = `Seçilenleri Sil (${selectedForDelete.size})`;
+}
+
+deleteBtn.addEventListener('click', () => {
+  deleteMode = !deleteMode;
+  deleteBtn.classList.toggle('active', deleteMode);
+  if (deleteMode) {
+    drawMode = false; drawBtn.classList.remove('active');
+    offsideMode = false; offsideBtn.classList.remove('active');
+    duzCizgiMode = false; duzCizgiBtn.classList.remove('active');
+    duzCizgiPending = null; duzCizgiPendingGuncelle();
+    kutuMode = false; kutuBtn.classList.remove('active');
+    kutuKoseler.length = 0; kutuPendingGuncelle();
+    addFromRouteMode = false; addFromRouteBtn.classList.remove('active');
+  }
+  renderer.domElement.style.cursor = deleteMode ? 'crosshair' : 'grab';
+});
+
+deleteSelectedBtn.addEventListener('click', () => {
+  if (!selectedForDelete.size) return;
+  const kalanlar = drawnPoints.filter((_, i) => !selectedForDelete.has(i));
+  drawnPoints.length = 0;
+  drawnPoints.push(...kalanlar);
+  selectedForDelete.clear();
+  deleteSelectedCountGuncelle();
+  rebuildDrawnRoute();
+});
+
+deleteSelectedCountGuncelle();
+
+// ---- Rotadan Nokta Ekle: gorunur bir --rota-- dosyasinin (renkli,
+// KILITLI referans) noktalarina tiklayarak o noktayi turuncu rotanin
+// SONUNA ekler - baska bir rotadan bu rotaya, tek tek veya art arda
+// coklu, nokta tasimanin yolu. ----
+let addFromRouteMode = false;
+const addFromRouteBtn = document.getElementById('addFromRouteBtn');
+
+addFromRouteBtn.addEventListener('click', () => {
+  addFromRouteMode = !addFromRouteMode;
+  addFromRouteBtn.classList.toggle('active', addFromRouteMode);
+  if (addFromRouteMode) {
+    drawMode = false; drawBtn.classList.remove('active');
+    offsideMode = false; offsideBtn.classList.remove('active');
+    duzCizgiMode = false; duzCizgiBtn.classList.remove('active');
+    duzCizgiPending = null; duzCizgiPendingGuncelle();
+    kutuMode = false; kutuBtn.classList.remove('active');
+    kutuKoseler.length = 0; kutuPendingGuncelle();
+    deleteMode = false; deleteBtn.classList.remove('active');
+  }
+  renderer.domElement.style.cursor = addFromRouteMode ? 'crosshair' : 'grab';
+});
+
 // ---- fare etkileşimi: sadece Rota Çiz modunda, boş yere tıklayınca nokta ekle ----
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
@@ -838,6 +985,75 @@ function setPointerFromEvent(e) {
   pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 }
 
+// ---- Genel Nokta Bilgisi: HICBIR cizim/silme/ekleme modu ACIK DEGILKEN
+// (varsayilan durum), turuncu cizilen rotadaki YA DA yandaki listeden
+// yuklu (gorunur) herhangi bir --rota-- dosyasindaki bir noktaya tiklayinca
+// koordinatlarini gosterir ve "Bu Noktayı Sil" ile DOGRUDAN o rotadan
+// kaldirmayi saglar (turuncu rotaysa drawnPoints'ten, yuklu bir --rota--
+// dosyasiysa o dosyanin bellekteki noktalarindan - "Rotayı CSV İndir" /
+// "Rotalar" panelindeki sayaç ANINDA guncellenir). ----
+const genelNoktaPanel = document.getElementById('genelNoktaPanel');
+const genelNoktaBaslikEl = document.getElementById('genelNoktaBaslik');
+const genelNoktaKoordlarEl = document.getElementById('genelNoktaKoordlar');
+const genelNoktaKopyalaBtn = document.getElementById('genelNoktaKopyalaBtn');
+const genelNoktaSilBtn = document.getElementById('genelNoktaSilBtn');
+
+function genelNoktaPanelGizle() {
+  genelNoktaPanel.style.display = 'none';
+}
+
+function genelNoktaPanelGoster(baslik, lat, lon, silCallback) {
+  genelNoktaBaslikEl.textContent = baslik;
+  genelNoktaKoordlarEl.textContent = `lat: ${lat.toFixed(8)} · lon: ${lon.toFixed(8)}`;
+  genelNoktaKopyalaBtn.onclick = () => {
+    navigator.clipboard.writeText(`${lat},${lon}`).then(() => {
+      genelNoktaKopyalaBtn.textContent = 'Kopyalandı ✓';
+      setTimeout(() => { genelNoktaKopyalaBtn.textContent = 'Koordinatı Kopyala'; }, 1200);
+    });
+  };
+  genelNoktaSilBtn.onclick = () => {
+    silCallback();
+    genelNoktaPanelGizle();
+  };
+  genelNoktaPanel.style.display = 'block';
+}
+
+function genelNoktaTiklamasiDene() {
+  const hedefler = [];
+  if (drawMesh) hedefler.push(drawMesh);
+  routeMeshes.forEach(m => { if (m.visible) hedefler.push(m); });
+  if (!hedefler.length) return false;
+
+  const isabet = raycaster.intersectObjects(hedefler);
+  if (!isabet.length || isabet[0].instanceId == null) return false;
+
+  const mesh = isabet[0].object;
+  const idx = isabet[0].instanceId;
+
+  if (mesh === drawMesh) {
+    const p = drawnPoints[idx];
+    if (!p) return false;
+    genelNoktaPanelGoster('Rota Çiz noktası', p.lat, p.lon, () => {
+      drawnPoints.splice(idx, 1);
+      selectedForDelete.clear();
+      deleteSelectedCountGuncelle();
+      rebuildDrawnRoute();
+    });
+    return true;
+  }
+
+  const meshIdx = routeMeshes.indexOf(mesh);
+  if (meshIdx === -1) return false;
+  const [routeName, pts] = routeEntries[meshIdx];
+  const p = pts[idx];
+  if (!p) return false;
+  genelNoktaPanelGoster(routeName, p[0], p[1], () => {
+    pts.splice(idx, 1);
+    rebuildRouteAt(meshIdx);
+  });
+  return true;
+}
+
 renderer.domElement.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
   downPos = { x: e.clientX, y: e.clientY };
@@ -848,10 +1064,45 @@ window.addEventListener('pointerup', (e) => {
   const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
   downPos = null;
   if (moved >= 4) return;
-  if (!drawMode && !offsideMode && !duzCizgiMode && !kutuMode) return;
+
+  if (!drawMode && !offsideMode && !duzCizgiMode && !kutuMode && !deleteMode && !addFromRouteMode) {
+    // Varsayilan durum: cizim/silme/ekleme modu yok - tiklanan nokta varsa
+    // bilgi panelini goster, yoksa (bos yer/kamera surukleme) paneli gizle.
+    setPointerFromEvent(e);
+    raycaster.setFromCamera(pointer, camera);
+    if (!genelNoktaTiklamasiDene()) genelNoktaPanelGizle();
+    return;
+  }
+  genelNoktaPanelGizle();
 
   setPointerFromEvent(e);
   raycaster.setFromCamera(pointer, camera);
+
+  // Nokta Sil / Rotadan Nokta Ekle: zemine degil, NOKTALARA (InstancedMesh)
+  // tiklaniyor - digerleri gibi bos yer tiklamasi degil.
+  if (deleteMode) {
+    if (!drawMesh) return;
+    const isabet = raycaster.intersectObject(drawMesh);
+    if (!isabet.length || isabet[0].instanceId == null) return;
+    const idx = isabet[0].instanceId;
+    if (selectedForDelete.has(idx)) selectedForDelete.delete(idx);
+    else selectedForDelete.add(idx);
+    deleteSelectedCountGuncelle();
+    rebuildDrawnRoute();
+    return;
+  }
+  if (addFromRouteMode) {
+    const gorunurMesh = routeMeshes.filter(m => m.visible);
+    const isabet = raycaster.intersectObjects(gorunurMesh);
+    if (!isabet.length || isabet[0].instanceId == null) return;
+    const meshIdx = routeMeshes.indexOf(isabet[0].object);
+    const [, pts] = routeEntries[meshIdx];
+    const [lat, lon] = pts[isabet[0].instanceId];
+    drawnPoints.push({ lat, lon });
+    rebuildDrawnRoute();
+    return;
+  }
+
   if (!raycaster.ray.intersectPlane(groundPlane, hitPoint)) return;
   const ll = unproject(hitPoint.x, hitPoint.z);
 

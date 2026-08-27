@@ -26,6 +26,14 @@ MODEL_PATH = Path(__file__).parent / "tabela_model.pt"
 IMGSZ = 960
 CONF = 0.5
 
+# Robotta 2 AYRI fiziksel ZED-M var - engel_zed.py'nin kendi VARSAYILAN_SERI_NO'su
+# (14913510) ile AYNI degil. Seri no VERMEDEN sl.Camera().open() cagirmak SDK'nin
+# eline gecen HERHANGI BIR kamerayi acmasina (bazen digerinin - engel_zed'in -
+# kullandigi kamerayi almaya calisip CAKISMASINA) sebep oluyordu ("tabela zedi
+# calismiyor" sikayeti buydu). engel_zed.py'nin serial_number ile ac desenini
+# burada da uyguluyoruz.
+TABELA_ZED_SERI_NO = 10026347
+
 # --- Goruntu paylasimi (arayuz.py'ye gomulu panel icin) ---
 # ESKIDEN cv2.imshow ile AYRI BIR PENCERE aciyordu - artik engel_zed_
 # gozlemci.py'nin GORUNTU_DOSYASI yontemiyle AYNI sekilde calisiyor: her
@@ -88,7 +96,11 @@ GONDERIM_DENEME_ARALIGI = 0.3  # denemeler arasi bekleme (sn)
 ACK_BEKLE_SURESI = 1.0         # her denemede ACK icin bekleme suresi (sn)
 
 # --- TCP ayarlari (client modu) ---
-TCP_AKTIF = True
+# KAPALI: ayri bir uzak "tabela tespit PC"si mimarisi kullanilmiyor - her sey
+# bu makinede, dosya bazli (tabela_durum.txt -> gps_log.csv) calisiyor.
+# Acik kalirsa hicbir sey dinlemedigi icin surekli "[TCP] baglanamadi"
+# gurultusu uretiyordu.
+TCP_AKTIF = False
 TCP_HEDEF_IP = "192.168.3.100"     # arkadasinin makinesi
 TCP_HEDEF_PORT = 5003              # DIKKAT: onun dinledigi portu netlestir
 TCP_YENIDEN_BAGLAN = 3.0           # kopunca kac saniyede bir denesin
@@ -141,6 +153,11 @@ TABELA_GORUNUR_AD = {
 # tespitleri de eliyordu. CLAHE kontrast duzeltmesi hala aktif.
 CLAHE_KULLAN = True
 CLAHE_CLIP = 2.5
+# MODUL SEVIYESINDE (calistir() icinde DEGIL) - kontrast_duzelt() ayri bir
+# fonksiyon oldugu icin buna GLOBAL olarak erisiyor. calistir()'in icine
+# tasinirsa (daha once oldugu gibi) "NameError: name 'clahe' is not defined"
+# hatasi verir - sahada bu hatayla karsilasildi, boyle duzeltildi.
+clahe = cv2.createCLAHE(clipLimit=CLAHE_CLIP, tileGridSize=(8, 8))
 
 # --- LLM dogrulama ayarlari ---
 # YOLO bir tabela algiladiginda, gondermeden once kirpilmis goruntuyu
@@ -392,11 +409,20 @@ def calistir():
     init = sl.InitParameters()
     init.camera_resolution = sl.RESOLUTION.HD720
     init.camera_fps = 30
-    init.depth_mode = sl.DEPTH_MODE.NEURAL
+    # NEURAL ilk acilista TensorRT motorunu kurana kadar DAKIKALARCA takilir
+    # (sahada "cok gec aciliyor" sikayeti buydu). gps/engel_zed.py de AYNI
+    # sebeple ULTRA kullaniyor (aninda acilir, motor gerektirmez) - burada
+    # derinlik sadece esik-tabanli mesafe/gecis kontrolu icin kullanildigindan
+    # (mesafe_olc, yaya crossing kontrolu) NEURAL'in ekstra hassasiyeti
+    # gerekmiyor.
+    init.depth_mode = sl.DEPTH_MODE.ULTRA
     init.coordinate_units = sl.UNIT.METER
+    if TABELA_ZED_SERI_NO:
+        init.input.set_from_serial_number(TABELA_ZED_SERI_NO)
 
     if zed.open(init) != sl.ERROR_CODE.SUCCESS:
-        print("ZED acilamadi. Kablo ve izinleri kontrol et.")
+        print(f"ZED (S/N {TABELA_ZED_SERI_NO}) acilamadi. Kablo/izinleri ve "
+              "dogru kameranin baglanip baglanmadigini kontrol et.")
         exit(1)
 
     os.makedirs(os.path.dirname(GORUNTU_DOSYASI), exist_ok=True)
@@ -404,8 +430,6 @@ def calistir():
     image = sl.Mat()
     depth = sl.Mat()
     runtime = sl.RuntimeParameters()
-
-    clahe = cv2.createCLAHE(clipLimit=CLAHE_CLIP, tileGridSize=(8, 8))
 
     # tabela adi -> {"son_gorulme": t, "durum": "yok" | "isleniyor" | "gonderildi"}
     bolumler = {}

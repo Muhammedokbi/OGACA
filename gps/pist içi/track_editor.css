@@ -159,6 +159,26 @@ html, body {
   font-size: 10px;
 }
 
+.routeRow .rsave {
+  flex-shrink: 0;
+  background: #1a1a1a;
+  color: #9fd8a0;
+  border: 1px solid #2f4a2f;
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.routeRow .rsave:hover {
+  background: #1f2f1f;
+}
+
+.routeRow .rsave:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .routeRow input[type="checkbox"] {
   accent-color: #3ba7ff;
 }
@@ -205,6 +225,28 @@ html, body {
 
 #offsideBtn.active:hover {
   background: #ff5252;
+}
+
+#deleteBtn.active {
+  background: #ff3b3b;
+  border-color: #ff3b3b;
+  color: #fff;
+  font-weight: 600;
+}
+
+#deleteBtn.active:hover {
+  background: #ff6060;
+}
+
+#addFromRouteBtn.active {
+  background: #2be36b;
+  border-color: #2be36b;
+  color: #000;
+  font-weight: 600;
+}
+
+#addFromRouteBtn.active:hover {
+  background: #4ff08a;
 }
 
 #linesPanel {
@@ -428,4 +470,54 @@ html, body {
 
 #pointInfo button:hover {
   background: #2a2a2a;
+}
+
+#genelNoktaPanel {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  width: 260px;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 8px;
+  z-index: 20;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+  padding: 10px 12px 12px;
+  font-size: 12px;
+}
+
+#genelNoktaBaslik {
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+#genelNoktaKoordlar {
+  color: #999;
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+
+#genelNoktaPanel button {
+  background: #1a1a1a;
+  color: #fff;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  margin-right: 6px;
+}
+
+#genelNoktaPanel button:hover {
+  background: #2a2a2a;
+}
+
+#genelNoktaSilBtn {
+  border-color: #ff3b3b !important;
+  color: #ff8080 !important;
+}
+
+#genelNoktaSilBtn:hover {
+  background: #3a1414 !important;
 }

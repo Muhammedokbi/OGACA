@@ -230,6 +230,24 @@ def read_bekleme_noktalari(csv_path):
         pass
     return noktalar
 
+def read_aksiyon_noktalari(csv_path):
+    """arayuz/harita.py'nin yazdigi [(lat, lon, tur), ...] listesini okur -
+    tur "engel_kapat"/"engel_ac"/"lidar_kapat"/"lidar_ac". bekleme_noktalari
+    ile AYNI dosya deseni, dosya yoksa bos liste doner."""
+    noktalar = []
+    try:
+        with open(csv_path, newline='') as csvfile:
+            reader = csv.reader(csvfile)
+            next(reader, None)
+            for row in reader:
+                try:
+                    noktalar.append((float(row[0]), float(row[1]), row[2].strip()))
+                except (ValueError, IndexError):
+                    pass
+    except FileNotFoundError:
+        pass
+    return noktalar
+
 def calculate_steering_smooth(current_lat, current_lon, current_heading, target_lat, target_lon,
                                max_angle=STEER_MAX_ANGLE, max_deviation=STEER_MAX_DEVIATION):
     y = math.sin(math.radians(target_lon - current_lon)) * math.cos(math.radians(target_lat))
@@ -616,6 +634,17 @@ def main():
     if bekleme_noktalari:
         print(f"[INFO] {len(bekleme_noktalari)} bekleme noktasi yuklendi.")
 
+    # ZED-engel / rslidar KAPAT-AC noktalari (arayuz.py "Aksiyon noktasi
+    # ekle" ile eklenir) - bekleme noktalariyla AYNI dosya deseni.
+    AKSIYON_CSV = "aksiyon_noktalari.csv"
+    aksiyon_noktalari = read_aksiyon_noktalari(AKSIYON_CSV)
+    aksiyon_ziyaret = [False] * len(aksiyon_noktalari)
+    AKSIYON_ESIK_M = 1.0
+    engel_devre_disi = False   # True iken mesafe-tabanli ENGEL DUR'lar yoksayilir
+    lidar_manuel_kontrol = False  # True iken asagidaki OTOMATIK duz/viraj lidar toggle'i devre disi
+    if aksiyon_noktalari:
+        print(f"[INFO] {len(aksiyon_noktalari)} aksiyon noktasi yuklendi.")
+
     # Harita sinirlari ROTA + PIST birlikte hesaplanir ki hepsi ekrana sigsin
     all_pts = [(wp[0], wp[1]) for wp in waypoints] + pist_points
     lats = [p[0] for p in all_pts]
@@ -980,7 +1009,13 @@ def main():
             sadece_mesafe_sebebi = bool(sebepler) and all(
                 s.startswith(ENGEL_MESAFE_SEBEP_ONEKI) for s in sebepler
             )
-            nav2_manevrasi_mesafeyi_yok_sayiyor = nav2_rotada and sadece_mesafe_sebebi
+            # "engel_kapat" aksiyon noktasindan gecildiyse (engel_devre_disi)
+            # de AYNI sekilde SADECE mesafe-tabanli DUR'lar yoksayilir -
+            # tabela/yaya/isik kaynakli DUR'lar (nav2_rotada'da oldugu gibi)
+            # HER ZAMAN gecerli kalir, guvenlik oncelikli.
+            nav2_manevrasi_mesafeyi_yok_sayiyor = (
+                (nav2_rotada or engel_devre_disi) and sadece_mesafe_sebebi
+            )
 
             if engel_durumu["durum"] == "DUR" and not nav2_manevrasi_mesafeyi_yok_sayiyor:
                 # DUR komutu HER SEYDEN once, ayri thread beklemeden uygulanir.
@@ -1112,10 +1147,10 @@ def main():
                     # DEGIL 2 sn GECIKMELI yapilir (asagida dongude kontrol
                     # edilir) - hemen kapatinca RViz2 rotayi gorsellestirmeye
                     # firsat bulamadan olduruluyordu ("rota cizmedi" sikayeti).
-                    # Ilk 4 kacista Nav2/RViz2 kapatilmiyor - sadece
-                    # 5. kacistan itibaren (kacis_sayaci > 4) kapatma
+                    # Ilk kacista Nav2/RViz2 kapatilmiyor - sadece
+                    # 2. kacistan itibaren (kacis_sayaci > 1) kapatma
                     # zamanlanir.
-                    if kacis_sayaci > 4:
+                    if kacis_sayaci > 1:
                         nav2_kapatma_zamani = time.time() + 2.0
                         print(f"[UYARI] NAV2 ROTASI ALINDI (route_id={escape_route_id}, "
                               f"{len(waypoints)} nokta, {kacis_sayaci}. kacis) -> "
@@ -1124,7 +1159,7 @@ def main():
                         print(f"[UYARI] NAV2 ROTASI ALINDI (route_id={escape_route_id}, "
                               f"{len(waypoints)} nokta, {kacis_sayaci}. kacis) -> "
                               "bu rota takip edilecek, Nav2/RViz2 KAPATILMAYACAK "
-                              f"(ilk 4 kacistan biri, {kacis_sayaci}.).")
+                              f"(ilk kacis, {kacis_sayaci}.).")
 
             if nav2_kapatma_zamani is not None and time.time() >= nav2_kapatma_zamani:
                 nav2_kapatma_zamani = None
@@ -1268,6 +1303,36 @@ def main():
             if stopped_by_udp:
                 break
 
+            # --- Aksiyon noktalari (arayuzden "Aksiyon noktasi ekle" ile
+            # eklenen ZED-engel/rslidar KAPAT-AC noktalari). Bekleme
+            # noktalari gibi Nav2 kacis rotasi SIRASINDA kontrol edilmez. ---
+            if not nav2_rotada:
+                for ai, (a_lat, a_lon, a_tur) in enumerate(aksiyon_noktalari):
+                    if aksiyon_ziyaret[ai]:
+                        continue
+                    if haversine(current_lat, current_lon, a_lat, a_lon) > AKSIYON_ESIK_M:
+                        continue
+                    aksiyon_ziyaret[ai] = True
+                    if a_tur == "engel_kapat":
+                        engel_devre_disi = True
+                        print(f"[AKSIYON] ({a_lat:.7f},{a_lon:.7f}) -> ENGEL KAPAT "
+                              "(mesafe-tabanli ENGEL DUR'lar bu noktadan sonra yoksayilir).")
+                    elif a_tur == "engel_ac":
+                        engel_devre_disi = False
+                        print(f"[AKSIYON] ({a_lat:.7f},{a_lon:.7f}) -> ENGEL AC.")
+                    elif a_tur == "lidar_kapat":
+                        lidar_manuel_kontrol = True
+                        lidar_kapat()
+                        print(f"[AKSIYON] ({a_lat:.7f},{a_lon:.7f}) -> LIDAR KAPAT "
+                              "(otomatik duz/viraj toggle'i devre disi).")
+                    elif a_tur == "lidar_ac":
+                        lidar_manuel_kontrol = False
+                        lidar_ac()
+                        print(f"[AKSIYON] ({a_lat:.7f},{a_lon:.7f}) -> LIDAR AC "
+                              "(otomatik duz/viraj toggle'i geri devrede).")
+                    else:
+                        print(f"[AKSIYON] ({a_lat:.7f},{a_lon:.7f}) -> bilinmeyen tur {a_tur!r}, yoksayildi.")
+
             # 1) Aracin rotadaki EN YAKIN noktasini bul.
             idx, cross_track = find_closest_idx(waypoints, current_lat, current_lon, idx)
 
@@ -1276,7 +1341,10 @@ def main():
             # "hangi anda hangi sistem soz sahibiydi" sorusu boylece hem
             # canli ekranda hem karar_gunlugu logunda AYNI degerle cevaplanir.
             rota_duz_log = not nav2_rotada and rota_duz_mu(waypoints, idx)
-            if (rota_duz_log != onceki_rota_duz
+            # "lidar_kapat" aksiyon noktasindan gecildiyse (lidar_manuel_kontrol)
+            # OTOMATIK duz/viraj toggle'i devreden cikar - "lidar_ac" noktasina
+            # kadar lidar KAPALI kalir, otomatik mantik onu geri ACAMAZ.
+            if (not lidar_manuel_kontrol and rota_duz_log != onceki_rota_duz
                     and (time.time() - son_lidar_toggle_t) > LIDAR_TOGGLE_COOLDOWN_S):
                 if rota_duz_log:
                     lidar_ac()

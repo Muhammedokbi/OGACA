@@ -20369,23 +20369,43 @@
   var routesList = document.getElementById("routesList");
   var routeEntries = Object.entries(window.routeFiles || {});
   var routeMeshes = [];
+  var routeColors = [];
+  var routeCountEls = [];
   function colorForRoute(i, total) {
     const hue = i * 360 / Math.max(total, 1) / 360;
     return new Color().setHSL(hue, 0.85, 0.6);
   }
-  routeEntries.forEach(([name, pts], i) => {
-    const color = colorForRoute(i, routeEntries.length);
+  function buildRouteMesh(pts, color) {
     const geometry = new SphereGeometry(pointRadius * 1.3, 10, 8);
     const material = new MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.05 });
     const count = Math.max(pts.length, 1);
-    const routeMesh = new InstancedMesh(geometry, material, count);
+    const mesh = new InstancedMesh(geometry, material, count);
     const m = new Matrix4();
     pts.forEach(([lat, lon], j) => {
       const { x, z } = project(lat, lon);
       m.makeTranslation(x, 0, z);
-      routeMesh.setMatrixAt(j, m);
+      mesh.setMatrixAt(j, m);
     });
-    routeMesh.instanceMatrix.needsUpdate = true;
+    mesh.instanceMatrix.needsUpdate = true;
+    return mesh;
+  }
+  function rebuildRouteAt(i) {
+    const eskiMesh = routeMeshes[i];
+    const gorunurdu = eskiMesh.visible;
+    scene.remove(eskiMesh);
+    eskiMesh.geometry.dispose();
+    eskiMesh.material.dispose();
+    const [, pts] = routeEntries[i];
+    const yeniMesh = buildRouteMesh(pts, routeColors[i]);
+    yeniMesh.visible = gorunurdu;
+    scene.add(yeniMesh);
+    routeMeshes[i] = yeniMesh;
+    routeCountEls[i].textContent = pts.length;
+  }
+  routeEntries.forEach(([name, pts], i) => {
+    const color = colorForRoute(i, routeEntries.length);
+    routeColors.push(color);
+    const routeMesh = buildRouteMesh(pts, color);
     routeMesh.visible = false;
     scene.add(routeMesh);
     routeMeshes.push(routeMesh);
@@ -20397,7 +20417,7 @@
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.addEventListener("change", () => {
-      routeMesh.visible = checkbox.checked;
+      routeMeshes[i].visible = checkbox.checked;
     });
     const label = document.createElement("span");
     label.className = "rname";
@@ -20405,7 +20425,35 @@
     const count_ = document.createElement("span");
     count_.className = "rcount";
     count_.textContent = pts.length;
-    row.append(checkbox, swatch, label, count_);
+    routeCountEls.push(count_);
+    const kaydetBtn = document.createElement("button");
+    kaydetBtn.type = "button";
+    kaydetBtn.className = "rsave";
+    kaydetBtn.textContent = "Kaydet";
+    kaydetBtn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      const [, guncelPts] = routeEntries[i];
+      kaydetBtn.disabled = true;
+      kaydetBtn.textContent = "...";
+      fetch("/kaydet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dosya: `--rota--${name}.csv`, noktalar: guncelPts })
+      }).then((r) => r.json().then((veri) => ({ ok: r.ok, veri }))).then(({ ok, veri }) => {
+        kaydetBtn.textContent = ok ? "Kaydedildi \u2713" : `Hata: ${veri.hata || "?"}`;
+        setTimeout(() => {
+          kaydetBtn.textContent = "Kaydet";
+          kaydetBtn.disabled = false;
+        }, ok ? 1200 : 3e3);
+      }).catch((err) => {
+        kaydetBtn.textContent = "Sunucuya ula\u015F\u0131lamad\u0131";
+        setTimeout(() => {
+          kaydetBtn.textContent = "Kaydet";
+          kaydetBtn.disabled = false;
+        }, 3e3);
+      });
+    });
+    row.append(checkbox, swatch, label, count_, kaydetBtn);
     routesList.appendChild(row);
   });
   document.getElementById("showAllRoutes").addEventListener("click", () => {
@@ -20628,6 +20676,8 @@
   var drawMesh = null;
   var drawLine = null;
   var drawMode = false;
+  var SELECTED_RED = new Color(16726843);
+  var selectedForDelete = /* @__PURE__ */ new Set();
   function rebuildDrawnRoute() {
     if (drawMesh) {
       scene.remove(drawMesh);
@@ -20651,9 +20701,11 @@
       const { x, z } = project(p.lat, p.lon);
       m.makeTranslation(x, 0, z);
       drawMesh.setMatrixAt(i, m);
+      drawMesh.setColorAt(i, selectedForDelete.has(i) ? SELECTED_RED : ORANGE);
       positions.push(x, pointRadius * 0.1, z);
     });
     drawMesh.instanceMatrix.needsUpdate = true;
+    if (drawMesh.instanceColor) drawMesh.instanceColor.needsUpdate = true;
     scene.add(drawMesh);
     if (drawnPoints.length > 1) {
       const lineGeom = new BufferGeometry();
@@ -20682,16 +20734,24 @@
       kutuBtn.classList.remove("active");
       kutuKoseler.length = 0;
       kutuPendingGuncelle();
+      deleteMode = false;
+      deleteBtn.classList.remove("active");
+      addFromRouteMode = false;
+      addFromRouteBtn.classList.remove("active");
     }
     renderer.domElement.style.cursor = drawMode ? "crosshair" : "grab";
   });
   document.getElementById("undoDrawBtn").addEventListener("click", () => {
     drawnPoints.pop();
+    selectedForDelete.clear();
+    deleteSelectedCountGuncelle();
     rebuildDrawnRoute();
     updateDrawCount();
   });
   document.getElementById("clearDrawBtn").addEventListener("click", () => {
     drawnPoints.length = 0;
+    selectedForDelete.clear();
+    deleteSelectedCountGuncelle();
     rebuildDrawnRoute();
     updateDrawCount();
   });
@@ -20756,6 +20816,10 @@
       kutuBtn.classList.remove("active");
       kutuKoseler.length = 0;
       kutuPendingGuncelle();
+      deleteMode = false;
+      deleteBtn.classList.remove("active");
+      addFromRouteMode = false;
+      addFromRouteBtn.classList.remove("active");
     }
     renderer.domElement.style.cursor = duzCizgiMode ? "crosshair" : "grab";
   });
@@ -20886,6 +20950,10 @@
       duzCizgiBtn.classList.remove("active");
       duzCizgiPending = null;
       duzCizgiPendingGuncelle();
+      deleteMode = false;
+      deleteBtn.classList.remove("active");
+      addFromRouteMode = false;
+      addFromRouteBtn.classList.remove("active");
     }
     renderer.domElement.style.cursor = kutuMode ? "crosshair" : "grab";
   });
@@ -20948,6 +21016,10 @@
       kutuBtn.classList.remove("active");
       kutuKoseler.length = 0;
       kutuPendingGuncelle();
+      deleteMode = false;
+      deleteBtn.classList.remove("active");
+      addFromRouteMode = false;
+      addFromRouteBtn.classList.remove("active");
     }
     renderer.domElement.style.cursor = offsideMode ? "crosshair" : "grab";
   });
@@ -20982,6 +21054,66 @@
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   });
+  var deleteMode = false;
+  var deleteBtn = document.getElementById("deleteBtn");
+  var deleteSelectedBtn = document.getElementById("deleteSelectedBtn");
+  function deleteSelectedCountGuncelle() {
+    deleteSelectedBtn.textContent = `Se\xE7ilenleri Sil (${selectedForDelete.size})`;
+  }
+  deleteBtn.addEventListener("click", () => {
+    deleteMode = !deleteMode;
+    deleteBtn.classList.toggle("active", deleteMode);
+    if (deleteMode) {
+      drawMode = false;
+      drawBtn.classList.remove("active");
+      offsideMode = false;
+      offsideBtn.classList.remove("active");
+      duzCizgiMode = false;
+      duzCizgiBtn.classList.remove("active");
+      duzCizgiPending = null;
+      duzCizgiPendingGuncelle();
+      kutuMode = false;
+      kutuBtn.classList.remove("active");
+      kutuKoseler.length = 0;
+      kutuPendingGuncelle();
+      addFromRouteMode = false;
+      addFromRouteBtn.classList.remove("active");
+    }
+    renderer.domElement.style.cursor = deleteMode ? "crosshair" : "grab";
+  });
+  deleteSelectedBtn.addEventListener("click", () => {
+    if (!selectedForDelete.size) return;
+    const kalanlar = drawnPoints.filter((_, i) => !selectedForDelete.has(i));
+    drawnPoints.length = 0;
+    drawnPoints.push(...kalanlar);
+    selectedForDelete.clear();
+    deleteSelectedCountGuncelle();
+    rebuildDrawnRoute();
+  });
+  deleteSelectedCountGuncelle();
+  var addFromRouteMode = false;
+  var addFromRouteBtn = document.getElementById("addFromRouteBtn");
+  addFromRouteBtn.addEventListener("click", () => {
+    addFromRouteMode = !addFromRouteMode;
+    addFromRouteBtn.classList.toggle("active", addFromRouteMode);
+    if (addFromRouteMode) {
+      drawMode = false;
+      drawBtn.classList.remove("active");
+      offsideMode = false;
+      offsideBtn.classList.remove("active");
+      duzCizgiMode = false;
+      duzCizgiBtn.classList.remove("active");
+      duzCizgiPending = null;
+      duzCizgiPendingGuncelle();
+      kutuMode = false;
+      kutuBtn.classList.remove("active");
+      kutuKoseler.length = 0;
+      kutuPendingGuncelle();
+      deleteMode = false;
+      deleteBtn.classList.remove("active");
+    }
+    renderer.domElement.style.cursor = addFromRouteMode ? "crosshair" : "grab";
+  });
   var raycaster = new Raycaster();
   var pointer = new Vector2();
   var groundPlane = new Plane(new Vector3(0, 1, 0), 0);
@@ -20992,6 +21124,64 @@
     pointer.x = (e.clientX - rect.left) / rect.width * 2 - 1;
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   }
+  var genelNoktaPanel = document.getElementById("genelNoktaPanel");
+  var genelNoktaBaslikEl = document.getElementById("genelNoktaBaslik");
+  var genelNoktaKoordlarEl = document.getElementById("genelNoktaKoordlar");
+  var genelNoktaKopyalaBtn = document.getElementById("genelNoktaKopyalaBtn");
+  var genelNoktaSilBtn = document.getElementById("genelNoktaSilBtn");
+  function genelNoktaPanelGizle() {
+    genelNoktaPanel.style.display = "none";
+  }
+  function genelNoktaPanelGoster(baslik, lat, lon, silCallback) {
+    genelNoktaBaslikEl.textContent = baslik;
+    genelNoktaKoordlarEl.textContent = `lat: ${lat.toFixed(8)} \xB7 lon: ${lon.toFixed(8)}`;
+    genelNoktaKopyalaBtn.onclick = () => {
+      navigator.clipboard.writeText(`${lat},${lon}`).then(() => {
+        genelNoktaKopyalaBtn.textContent = "Kopyaland\u0131 \u2713";
+        setTimeout(() => {
+          genelNoktaKopyalaBtn.textContent = "Koordinat\u0131 Kopyala";
+        }, 1200);
+      });
+    };
+    genelNoktaSilBtn.onclick = () => {
+      silCallback();
+      genelNoktaPanelGizle();
+    };
+    genelNoktaPanel.style.display = "block";
+  }
+  function genelNoktaTiklamasiDene() {
+    const hedefler = [];
+    if (drawMesh) hedefler.push(drawMesh);
+    routeMeshes.forEach((m) => {
+      if (m.visible) hedefler.push(m);
+    });
+    if (!hedefler.length) return false;
+    const isabet = raycaster.intersectObjects(hedefler);
+    if (!isabet.length || isabet[0].instanceId == null) return false;
+    const mesh = isabet[0].object;
+    const idx = isabet[0].instanceId;
+    if (mesh === drawMesh) {
+      const p2 = drawnPoints[idx];
+      if (!p2) return false;
+      genelNoktaPanelGoster("Rota \xC7iz noktas\u0131", p2.lat, p2.lon, () => {
+        drawnPoints.splice(idx, 1);
+        selectedForDelete.clear();
+        deleteSelectedCountGuncelle();
+        rebuildDrawnRoute();
+      });
+      return true;
+    }
+    const meshIdx = routeMeshes.indexOf(mesh);
+    if (meshIdx === -1) return false;
+    const [routeName, pts] = routeEntries[meshIdx];
+    const p = pts[idx];
+    if (!p) return false;
+    genelNoktaPanelGoster(routeName, p[0], p[1], () => {
+      pts.splice(idx, 1);
+      rebuildRouteAt(meshIdx);
+    });
+    return true;
+  }
   renderer.domElement.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     downPos = { x: e.clientX, y: e.clientY };
@@ -21001,9 +21191,37 @@
     const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
     downPos = null;
     if (moved >= 4) return;
-    if (!drawMode && !offsideMode && !duzCizgiMode && !kutuMode) return;
+    if (!drawMode && !offsideMode && !duzCizgiMode && !kutuMode && !deleteMode && !addFromRouteMode) {
+      setPointerFromEvent(e);
+      raycaster.setFromCamera(pointer, camera);
+      if (!genelNoktaTiklamasiDene()) genelNoktaPanelGizle();
+      return;
+    }
+    genelNoktaPanelGizle();
     setPointerFromEvent(e);
     raycaster.setFromCamera(pointer, camera);
+    if (deleteMode) {
+      if (!drawMesh) return;
+      const isabet = raycaster.intersectObject(drawMesh);
+      if (!isabet.length || isabet[0].instanceId == null) return;
+      const idx = isabet[0].instanceId;
+      if (selectedForDelete.has(idx)) selectedForDelete.delete(idx);
+      else selectedForDelete.add(idx);
+      deleteSelectedCountGuncelle();
+      rebuildDrawnRoute();
+      return;
+    }
+    if (addFromRouteMode) {
+      const gorunurMesh = routeMeshes.filter((m) => m.visible);
+      const isabet = raycaster.intersectObjects(gorunurMesh);
+      if (!isabet.length || isabet[0].instanceId == null) return;
+      const meshIdx = routeMeshes.indexOf(isabet[0].object);
+      const [, pts] = routeEntries[meshIdx];
+      const [lat, lon] = pts[isabet[0].instanceId];
+      drawnPoints.push({ lat, lon });
+      rebuildDrawnRoute();
+      return;
+    }
     if (!raycaster.ray.intersectPlane(groundPlane, hitPoint)) return;
     const ll = unproject(hitPoint.x, hitPoint.z);
     if (drawMode) {
