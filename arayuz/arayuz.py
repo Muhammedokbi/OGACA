@@ -77,15 +77,6 @@ TABELA_ZED_GORUNTU_BAYAT_S = 3.0
 QWEN_KARAR_DOSYASI = os.path.join(OGACA_DIZIN, "qwen", "karar_loglari.jsonl")
 QWEN_KARAR_BAYAT_S = 5.0
 
-# gps/main.py'nin ayri "Arac ve Rota" penceresinden (BASLAMAK ICIN TUSA BAS/
-# ESC onay kapisi HALA o ayri pencerede - burada DEGISTIRILMEDI) surus
-# basladiktan SONRAKI canli HUD'un aynasi. gps/main.py rota_hud_yaz() ile
-# buraya yazar.
-ROTA_HUD_DOSYASI = os.path.join(GPS_DIZIN, "logs", "rota_hud.jpg")
-ROTA_HUD_BAYAT_S = 3.0
-ROTA_HUD_GENISLIK = 480
-ROTA_HUD_YUKSEKLIK = 360
-
 ARKA = "#1e1e1e"
 KART = "#2b2b2b"
 SECILI = "#3a4a5a"
@@ -367,11 +358,14 @@ class Arayuz:
 
         self._zed_goruntu_paneli(sag)
         self._tabela_zed_goruntu_paneli(sag)
-        self._rota_hud_paneli(sag)
 
+        # Terminal ciktilari, kaldirilan ROTA HUD panelinin yerinde gorunur.
+        self._konsol_paneli(sag)
+
+    def _konsol_paneli(self, sag):
         # --- konsol ---
         baslik = tk.Frame(sag, bg=ARKA)
-        baslik.pack(fill="x", pady=(12, 2))
+        baslik.pack(fill="x", pady=(10, 2))
         self.konsol_baslik = tk.Label(baslik, text="CIKTI: arayuz gunlugu",
                                       bg=ARKA, fg=MAVI, font=self.ad_font,
                                       anchor="w")
@@ -391,7 +385,7 @@ class Arayuz:
         kaydirma.pack(side="right", fill="y")
         self.konsol = tk.Text(kutu, bg="#0d0d0d", fg=YAZI, font=self.mono_font,
                               relief="flat", insertbackground=YAZI, wrap="none",
-                              yscrollcommand=kaydirma.set)
+                              yscrollcommand=kaydirma.set, height=8)
         self.konsol.pack(side="left", fill="both", expand=True)
         kaydirma.config(command=self.konsol.yview)
 
@@ -495,56 +489,6 @@ class Arayuz:
         except Exception:
             return
         self.tabela_zed_goruntu_lbl.configure(image=self._tabela_zed_foto, text="")
-
-    def _rota_hud_paneli(self, ust):
-        """gps/main.py'nin rota_hud_yaz() ile logs/rota_hud.jpg'ye yazdigi
-        canli surus HUD'unu gosterir - BASLAMAK ICIN TUSA BAS/ESC onay
-        kapisi HALA main.py'nin KENDI ayri 'Arac ve Rota' penceresinde,
-        buraya sadece onaydan SONRAKI HUD yansitiliyor (bkz. main.py
-        rota_hud_yaz cagrilari)."""
-        tk.Label(ust, text="ROTA HUD (gps/main.py)", bg=ARKA, fg=MAVI,
-                 font=self.ad_font, anchor="w").pack(fill="x", pady=(10, 0))
-        kart = tk.Frame(ust, bg=KART)
-        kart.pack(fill="x", pady=2)
-        kap = tk.Frame(kart, bg=KART, width=ROTA_HUD_GENISLIK,
-                       height=ROTA_HUD_YUKSEKLIK)
-        kap.pack(pady=6)
-        kap.pack_propagate(False)
-        self.rota_hud_lbl = tk.Label(kap, bg=KART, fg=SOLUK,
-                                     font=self.kucuk_font, text="goruntu yok")
-        self.rota_hud_lbl.pack(fill="both", expand=True)
-        self._rota_hud_mtime = 0.0
-        self._rota_hud_foto = None
-        self._rota_hud_dongusu()
-
-    def _rota_hud_dongusu(self):
-        self._rota_hud_tazele()
-        self.kok.after(self.ZED_GORUNTU_YENILEME_MS, self._rota_hud_dongusu)
-
-    def _rota_hud_tazele(self):
-        try:
-            mtime = os.path.getmtime(ROTA_HUD_DOSYASI)
-        except OSError:
-            mtime = None
-
-        if mtime is None or time.time() - mtime > ROTA_HUD_BAYAT_S:
-            if self._rota_hud_foto is not None:
-                self._rota_hud_foto = None
-                self.rota_hud_lbl.configure(
-                    image="", text="goruntu yok (surec kapali/bayat)")
-            return
-
-        if mtime == self._rota_hud_mtime:
-            return
-        self._rota_hud_mtime = mtime
-
-        try:
-            img = Image.open(ROTA_HUD_DOSYASI)
-            img = img.resize((ROTA_HUD_GENISLIK, ROTA_HUD_YUKSEKLIK))
-            self._rota_hud_foto = ImageTk.PhotoImage(img)
-        except Exception:
-            return
-        self.rota_hud_lbl.configure(image=self._rota_hud_foto, text="")
 
     def _tabela_durum_dongusu(self):
         """engel_zed_gozlemci.py'nin (ya da zed_tabela.py'nin dogrudan)
@@ -1308,6 +1252,15 @@ class Arayuz:
                 return False
             if metin:
                 satirlar, _ = s.cikti(son=4000)
+                hata_metinleri = adim.get("hazir_hata_metin", ())
+                hata = next((h for h in hata_metinleri
+                             if any(h in satir for satir in satirlar)), None)
+                if hata:
+                    self.yaz(f"  HATA: {adim['ad']} hazir olamadi: {hata}")
+                    aciklama = adim.get("hazir_hata_aciklama")
+                    if aciklama:
+                        self.yaz(f"  COZUM: {aciklama}")
+                    return False
                 if any(metin in x for x in satirlar):
                     return True
             if olcu:

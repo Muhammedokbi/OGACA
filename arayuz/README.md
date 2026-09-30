@@ -24,7 +24,8 @@ export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 ## Terminal acilmaz
 
 Her adim gizli bir arka plan sureci olarak (kendi surec grubunda) calisir.
-Ciktisini gormek icin **adimin uzerine tikla** — alttaki konsolda canli akar.
+Ciktisini gormek icin **adimin uzerine tikla** — sag paneldeki terminal
+konsolunda canli akar. Konsol, ROTA HUD panelinin yerine yerlestirildi.
 Ayni cikti `arayuz/loglar/<anahtar>.log` dosyasina da yazilir.
 
 - **Durdur**: once SIGINT (ROS dugumleri duzgun kapansin), sonra SIGTERM,

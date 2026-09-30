@@ -8,6 +8,7 @@
 #include <PubSubClient.h>
 #include <WiFi.h>
 #include <esp_now.h>
+#include <stdlib.h>
 
 // ======================= Ekran Ayarları =======================
 #define EKRAN_GENISLIK 128
@@ -28,6 +29,13 @@ Adafruit_SSD1306 ekran(EKRAN_GENISLIK, EKRAN_YUKSEKLIK, &Wire, OLED_RESET);
 #define W5500_INT_PIN    4
 #define W5500_RST_PIN   22
 
+typedef struct {
+  char msgData[128];
+  int msgLen;
+} EspNowMsg;
+
+QueueHandle_t esp_now_queue;
+
 // PC: 192.168.3.100/24, ESP32: 192.168.3.101/24
 const IPAddress KART_IP(192, 168, 3, 101);
 const IPAddress AG_GECIDI(192, 168, 3, 1);
@@ -35,10 +43,12 @@ const IPAddress ALT_AG_MASKESI(255, 255, 255, 0);
 
 // ESP32 çekirdek numaraları 0 ve 1'dir.
 #define HABERLESME_CEKIRDEGI 0
-#define ENKODER_CEKIRDEGI     1
+#define ENKODER_CEKIRDEGI    1
+#define ENCODER_AKTIF
 
 volatile bool ethernet_bagli = false;
 bool ekran_hazir = false;
+bool esp_now_hazir = false;
 
 // ======================= MQTT Ayarları =======================
 // Broker'i baska bir cihazda calistiriyorsan (orn. PC 192.168.3.100) bu IP'yi degistir.
@@ -81,33 +91,18 @@ uint8_t ESP_NOW_YAYIN_ADRESI[] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 void esp_now_veri_geldi(const esp_now_recv_info_t *bilgi, const uint8_t *veri, int uzunluk) {
   (void)bilgi;
 
-  String gelen;
-  gelen.reserve(uzunluk);
-  for (int i = 0; i < uzunluk; i++) {
-    gelen += (char)veri[i];
-  }
-
-  if (!gelen.startsWith("FB,")) {
+  // Callback Wi-Fi görevinde çalışır; ISR kuyruğu yerine beklemesiz normal
+  // kuyruk API'si kullanılır ve paket boyutu önce sınırlandırılır.
+  EspNowMsg mesaj;
+  if (esp_now_queue == nullptr || veri == nullptr || uzunluk <= 0 ||
+      uzunluk >= static_cast<int>(sizeof(mesaj.msgData))) {
     return;
   }
 
-  int alanlar[7] = {0};
-  int baslangic = 3;
-  for (int i = 0; i < 7 && baslangic >= 0; i++) {
-    int virgul = gelen.indexOf(',', baslangic);
-    String parca = (virgul == -1) ? gelen.substring(baslangic) : gelen.substring(baslangic, virgul);
-    alanlar[i] = parca.toInt();
-    baslangic = (virgul == -1) ? -1 : virgul + 1;
-  }
-
-  mqtt.publish(MQTT_GB_MOD_TOPIC, alanlar[0] ? "otonom" : "manuel");
-  mqtt.publish(MQTT_GB_HIZ_SOL_TOPIC, String(alanlar[1]).c_str());
-  mqtt.publish(MQTT_GB_HIZ_SAG_TOPIC, String(alanlar[2]).c_str());
-  mqtt.publish(MQTT_GB_SON_KOMUT_TOPIC, String(alanlar[3]).c_str());
-  mqtt.publish(MQTT_GB_DIFERANSIYEL_TOPIC, alanlar[4] ? "acik" : "kapali");
-  const char *sinyal_metni = alanlar[5] == 1 ? "sol" : (alanlar[5] == 2 ? "sag" : "kapali");
-  mqtt.publish(MQTT_GB_SINYAL_TOPIC, sinyal_metni);
-  mqtt.publish(MQTT_GB_FARLAR_TOPIC, alanlar[6] ? "acik" : "kapali");
+  mesaj.msgLen = uzunluk;
+  memcpy(mesaj.msgData, veri, mesaj.msgLen);
+  mesaj.msgData[mesaj.msgLen] = '\0';
+  xQueueSend(esp_now_queue, &mesaj, 0);
 }
 
 void esp_now_baslat() {
@@ -130,10 +125,13 @@ void esp_now_baslat() {
   if (mac[0] == 0 && mac[1] == 0 && mac[2] == 0 && mac[3] == 0 && mac[4] == 0 && mac[5] == 0) {
     Serial.println("[ESPNOW] HATA: 1 sn sonra hala MAC adresi 00:00:00:00:00:00! "
                     "WiFi radyosu baslamadi, ESP-NOW calismayacak.");
+    esp_now_hazir = false;
+    return;
   }
 
   if (esp_now_init() != ESP_OK) {
     Serial.println("[ESPNOW] Baslatilamadi!");
+    esp_now_hazir = false;
     return;
   }
 
@@ -141,14 +139,32 @@ void esp_now_baslat() {
   memcpy(peer.peer_addr, ESP_NOW_YAYIN_ADRESI, 6);
   peer.channel = 0;
   peer.encrypt = false;
-  esp_now_add_peer(&peer);
-  esp_now_register_recv_cb(esp_now_veri_geldi);
+  esp_err_t peer_sonucu = esp_now_add_peer(&peer);
+  if (peer_sonucu != ESP_OK && peer_sonucu != ESP_ERR_ESPNOW_EXIST) {
+    Serial.printf("[ESPNOW] Yayin peer'i eklenemedi, hata=%d\n", peer_sonucu);
+    esp_now_deinit();
+    esp_now_hazir = false;
+    return;
+  }
+  esp_err_t callback_sonucu = esp_now_register_recv_cb(esp_now_veri_geldi);
+  if (callback_sonucu != ESP_OK) {
+    Serial.printf("[ESPNOW] Alici callback'i kaydedilemedi, hata=%d\n", callback_sonucu);
+    esp_now_deinit();
+    esp_now_hazir = false;
+    return;
+  }
+  esp_now_hazir = true;
 
   Serial.print("[ESPNOW] Bu kartin MAC adresi: ");
   Serial.println(WiFi.macAddress());
 }
 
 void esp_now_surus_komutu_gonder(const String &komut) {
+  if (!esp_now_hazir) {
+    Serial.println("[ESPNOW] Komut gonderilemedi: ESP-NOW hazir degil.");
+    return;
+  }
+
   esp_err_t sonuc = esp_now_send(ESP_NOW_YAYIN_ADRESI, (const uint8_t *)komut.c_str(), komut.length());
   if (sonuc != ESP_OK) {
     Serial.print("[ESPNOW] Gonderim HATASI (");
@@ -226,9 +242,17 @@ void encoder_sayaclarini_oku(int64_t &sol, int64_t &sag) {
 }
 
 void servo_yaz(uint8_t index, int darbe_us) {
-  xSemaphoreTake(servo_kilidi, portMAX_DELAY);
+  if (index >= (sizeof(servo_motorlari) / sizeof(servo_motorlari[0]))) {
+    return;
+  }
+
+  if (servo_kilidi != nullptr) {
+    xSemaphoreTake(servo_kilidi, portMAX_DELAY);
+  }
   servo_motorlari[index]->writeMicroseconds(darbe_us);
-  xSemaphoreGive(servo_kilidi);
+  if (servo_kilidi != nullptr) {
+    xSemaphoreGive(servo_kilidi);
+  }
 }
 
 // Komutu işler, gönderilecek yanıtı döner. MQTT tarafından kullanılır.
@@ -239,7 +263,8 @@ String komutu_calistir(const String &komut) {
     encoder_sayaclarini_oku(sol_sayac, sag_sayac);
 
     char tampon[48];
-    snprintf(tampon, sizeof(tampon), "ENC,%lld,%lld\n", sol_sayac, sag_sayac);
+    snprintf(tampon, sizeof(tampon), "ENC,%lld,%lld\n",
+             static_cast<long long>(sol_sayac), static_cast<long long>(sag_sayac));
     return String(tampon);
   }
 
@@ -305,13 +330,13 @@ void ekrana_yaz(String satir1, String satir2) {
   }
 
   ekran.clearDisplay();
-  ekran.setTextSize(1);             
-  ekran.setTextColor(SSD1306_WHITE); 
-  ekran.setCursor(0, 0);            
+  ekran.setTextSize(1);
+  ekran.setTextColor(SSD1306_WHITE);
+  ekran.setCursor(0, 0);
   ekran.println(satir1);
-  ekran.setCursor(0, 16);           
+  ekran.setCursor(0, 16);
   ekran.println(satir2);
-  ekran.display();                  
+  ekran.display();
 }
 
 uint8_t oled_adresini_bul() {
@@ -435,19 +460,37 @@ void mqtt_mesaj_geldi(char *topic, byte *payload, unsigned int uzunluk) {
   }
 
   if (strcmp(topic, MQTT_DIFERANSIYEL_KOMUT_TOPIC) == 0) {
-    esp_now_surus_komutu_gonder(icerik == "1" ? "DF1" : "DF0");
+    if (icerik == "1") {
+      esp_now_surus_komutu_gonder("DF1");
+    } else if (icerik == "0") {
+      esp_now_surus_komutu_gonder("DF0");
+    } else {
+      mqtt.publish(MQTT_YANIT_TOPIC, "HATA,diferansiyel komutu 1 veya 0 olmali");
+    }
     return;
   }
 
   if (strcmp(topic, MQTT_SINYAL_KOMUT_TOPIC) == 0) {
-    if (icerik == "sol") { esp_now_surus_komutu_gonder("SG1"); }
-    else if (icerik == "sag") { esp_now_surus_komutu_gonder("SG2"); }
-    else { esp_now_surus_komutu_gonder("SG0"); }
+    if (icerik == "sol") {
+      esp_now_surus_komutu_gonder("SG1");
+    } else if (icerik == "sag") {
+      esp_now_surus_komutu_gonder("SG2");
+    } else if (icerik == "kapali") {
+      esp_now_surus_komutu_gonder("SG0");
+    } else {
+      mqtt.publish(MQTT_YANIT_TOPIC, "HATA,sinyal komutu sol sag veya kapali olmali");
+    }
     return;
   }
 
   if (strcmp(topic, MQTT_FARLAR_KOMUT_TOPIC) == 0) {
-    esp_now_surus_komutu_gonder(icerik == "1" ? "FR1" : "FR0");
+    if (icerik == "1") {
+      esp_now_surus_komutu_gonder("FR1");
+    } else if (icerik == "0") {
+      esp_now_surus_komutu_gonder("FR0");
+    } else {
+      mqtt.publish(MQTT_YANIT_TOPIC, "HATA,far komutu 1 veya 0 olmali");
+    }
     return;
   }
 
@@ -488,10 +531,48 @@ void mqtt_encoder_yayinla() {
   encoder_sayaclarini_oku(sol_sayac, sag_sayac);
 
   char tampon[24];
-  snprintf(tampon, sizeof(tampon), "%lld", sol_sayac);
+  snprintf(tampon, sizeof(tampon), "%lld", static_cast<long long>(sol_sayac));
   mqtt.publish(MQTT_SOL_ENCODER_TOPIC, tampon);
-  snprintf(tampon, sizeof(tampon), "%lld", sag_sayac);
+  snprintf(tampon, sizeof(tampon), "%lld", static_cast<long long>(sag_sayac));
   mqtt.publish(MQTT_SAG_ENCODER_TOPIC, tampon);
+}
+
+void mqtt_geri_bildirimi_yayinla(const EspNowMsg &mesaj) {
+  char paket[sizeof(mesaj.msgData) + 1];
+  memcpy(paket, mesaj.msgData, mesaj.msgLen);
+  paket[mesaj.msgLen] = '\0';
+  if (strncmp(paket, "FB,", 3) != 0) {
+    return;
+  }
+
+  long long alanlar[7];
+  char *alanBaslangici = paket + 3;
+  for (int i = 0; i < 7; ++i) {
+    char *alanSonu = nullptr;
+    alanlar[i] = strtoll(alanBaslangici, &alanSonu, 10);
+    if (alanBaslangici == alanSonu ||
+        (i < 6 && *alanSonu != ',') ||
+        (i == 6 && *alanSonu != '\0')) {
+      Serial.println("[ESPNOW] Gecersiz geri bildirim paketi atlandi.");
+      return;
+    }
+    if (i < 6) {
+      alanBaslangici = alanSonu + 1;
+    }
+  }
+
+  char sayi[24];
+  mqtt.publish(MQTT_GB_MOD_TOPIC, alanlar[0] ? "otonom" : "manuel");
+  snprintf(sayi, sizeof(sayi), "%lld", alanlar[1]);
+  mqtt.publish(MQTT_GB_HIZ_SOL_TOPIC, sayi);
+  snprintf(sayi, sizeof(sayi), "%lld", alanlar[2]);
+  mqtt.publish(MQTT_GB_HIZ_SAG_TOPIC, sayi);
+  snprintf(sayi, sizeof(sayi), "%lld", alanlar[3]);
+  mqtt.publish(MQTT_GB_SON_KOMUT_TOPIC, sayi);
+  mqtt.publish(MQTT_GB_DIFERANSIYEL_TOPIC, alanlar[4] ? "acik" : "kapali");
+  const char *sinyal_metni = alanlar[5] == 1 ? "sol" : (alanlar[5] == 2 ? "sag" : "kapali");
+  mqtt.publish(MQTT_GB_SINYAL_TOPIC, sinyal_metni);
+  mqtt.publish(MQTT_GB_FARLAR_TOPIC, alanlar[6] ? "acik" : "kapali");
 }
 
 void haberlesme_gorevi(void *parametre) {
@@ -513,6 +594,15 @@ void haberlesme_gorevi(void *parametre) {
 
       mqtt_baglan();
       mqtt.loop();
+
+      // --- YENİ EKLENEN KUYRUK OKUMA VE MQTT YAYINLAMA KISMI ---
+      EspNowMsg gelen_mesaj;
+      // Kuyrukta bekleyen mesaj varsa al (bekleme süresi 0, bloklamaz)
+      if (esp_now_queue != nullptr &&
+          xQueueReceive(esp_now_queue, &gelen_mesaj, 0) == pdPASS) {
+        mqtt_geri_bildirimi_yayinla(gelen_mesaj);
+      }
+      // ---------------------------------------------------------
 
       if (millis() - son_yayin >= MQTT_YAYIN_PERIYODU_MS) {
         son_yayin = millis();
@@ -551,28 +641,40 @@ void setup() {
   Serial.begin(115200);
 
   servo_kilidi = xSemaphoreCreateMutex();
+  if (servo_kilidi == nullptr) {
+    Serial.println("[HATA] Servo kilidi olusturulamadi; servo komutlari kilitsiz calisacak.");
+  }
+
+  // Callback kaydedilmeden önce kuyruk hazır olmalı.
+  esp_now_queue = xQueueCreate(10, sizeof(EspNowMsg));
+  if (esp_now_queue == nullptr) {
+    Serial.println("[HATA] ESP-NOW geri bildirim kuyrugu olusturulamadi!");
+  }
 
   pinMode(DAHILI_LED_PIN, OUTPUT);
   digitalWrite(DAHILI_LED_PIN, LOW);
 
   oled_baslat();
-
   servo_baslat();
-
   esp_now_baslat();
-
-  BaseType_t encoder_sonucu = xTaskCreatePinnedToCore(
-      encoder_gorevi, "EnkoderGorevi", 4096, nullptr, 3, nullptr,
-      ENKODER_CEKIRDEGI);
 
   BaseType_t haberlesme_sonucu = xTaskCreatePinnedToCore(
       haberlesme_gorevi, "HaberlesmeGorevi", 8192, nullptr, 2, nullptr,
       HABERLESME_CEKIRDEGI);
-
-  if (encoder_sonucu != pdPASS || haberlesme_sonucu != pdPASS) {
+  if (haberlesme_sonucu != pdPASS) {
     Serial.println("[HATA] FreeRTOS gorevleri olusturulamadi!");
     ekrana_yaz("GOREV HATASI", "ESP32 yeniden baslat");
   }
+
+  #ifdef ENCODER_AKTIF
+  BaseType_t encoder_sonucu = xTaskCreatePinnedToCore(
+      encoder_gorevi, "EnkoderGorevi", 4096, nullptr, 3, nullptr,
+      ENKODER_CEKIRDEGI);
+  if (encoder_sonucu != pdPASS) {
+    Serial.println("[HATA] FreeRTOS gorevleri olusturulamadi!");
+    ekrana_yaz("GOREV HATASI", "ESP32 yeniden baslat");
+  }
+  #endif
 }
 
 void loop() {

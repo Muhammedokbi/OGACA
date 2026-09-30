@@ -62,9 +62,18 @@ ADIMLAR = [
         "komut": "ros2 launch nav2_dry_run nav2_dry_run.launch.py",
         "dizin": None,
         "topic": None,
-        "sure": 90,
+        "sure": 30,
         "elle": False,
         "hazir_metin": "Managed nodes are active",
+        "hazir_hata_metin": [
+            "GPS fix invalid; ignoring fix.",
+            "Failed to bring up all requested nodes.",
+            "Failed to activate local_costmap",
+        ],
+        "hazir_hata_aciklama": (
+            "MAVROS'u baslatin; GPS fix status -1 ise gecerli fix gelmeden "
+            "Nav2 etkinlesemez."
+        ),
         "not": "",
     },
     {
