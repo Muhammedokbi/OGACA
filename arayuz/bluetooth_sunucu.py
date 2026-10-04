@@ -1,18 +1,8 @@
 #!/usr/bin/env python3
-"""Telefon (Flutter) uygulamasindan Bluetooth Klasik (SPP) ile BASLA/DUR
-komutu alip MEVCUT MQTT koprusune ileten sunucu.
+"""Telefon uygulamasindan Bluetooth Klasik (SPP) ile park hedefi alan sunucu.
 
-MIMARI (arac tarafi HIC DEGISMEDI):
-  Telefon --Bluetooth (eslestirme, ag gerekmez)--> Bu bilgisayar (arayuz.py)
-  Bu bilgisayar --MQTT (mevcut, ayni WiFi)--> Arac (gps/main.py)
-
-Neden Bluetooth: arayuzun calistigi bilgisayar her an aracin WiFi agina
-bagli olmayabiliyor ("MQTT gonderilemedi... timed out" loglarinin sebebi
-buydu). Telefon<->bilgisayar Bluetooth eslestirmesi WiFi agindan
-BAGIMSIZDIR, bu yuzden PC ile telefon arasindaki BASLA/DUR hattini
-Bluetooth'a tasidik; PC'nin araca gonderdigi asil surus/onay komutlari
-ise ONCEKI GIBI MQTT uzerinden gidiyor (gps/main.py tarafinda HICBIR
-DEGISIKLIK YOK).
+Telefon<->bilgisayar Bluetooth eslestirmesi WiFi agindan bagimsizdir; bu
+sunucu telefondan gelen hedef secimini arayuze aktarir.
 
 Neden sdptool/rfcomm DEGIL: Ubuntu'nun guncel BlueZ'i (5.72) varsayilan
 olarak "compat" modunu KAPALI calistiriyor, bu da eski sdptool/rfcomm
@@ -35,17 +25,14 @@ PROFIL_YOLU = "/oGaca/uzaktan_bluetooth_profili"
 class BluetoothSunucusu:
     """arayuz.py bunu baslatir.
 
-    - Telefon "BASLA"/"DUR" ya da "1".."N" (son durak/park yeri secimi,
-      N = arayuz.py PARK_SAYISI) satiri gonderdiginde `mesaj_geldi(komut)`
-      cagirilir.
+    - Telefon "1".."N" (son durak/park yeri secimi, N = arayuz.py
+      PARK_SAYISI) satiri gonderdiginde `mesaj_geldi(komut)` cagirilir.
     - Baglanti acilip kapaninca `baglanti_degisti(bool)` cagirilir (arayuzde
       loglamak icin).
-    - `gonder(mesaj)` ile telefona bir satir yollanabilir (ör. "AKTIF:1").
 
     NOT: bu callback'ler D-Bus/soket ARKA PLAN THREAD'INDEN cagrilir, ana
-    Tkinter thread'inden degil - arayuz.py bu yuzden burada dogrudan widget
-    guncellemiyor, sadece self.yaz() (thread-safe liste ekleme) kullaniyor;
-    tipki mevcut MQTT thread'lerinin yaptigi gibi.
+    Tkinter thread'inden degil - arayuz.py bu yuzden widget islemlerini
+    `kok.after` ile Tkinter thread'ine aktarir.
     """
 
     def __init__(self, mesaj_geldi, baglanti_degisti):
@@ -58,19 +45,6 @@ class BluetoothSunucusu:
     def baslat(self):
         threading.Thread(target=self._calistir, daemon=True).start()
         return self
-
-    def gonder(self, mesaj):
-        """Telefona bir satir gonderir. Baglanti yoksa sessizce yoksayar -
-        telefon zaten bagliysa bir sonraki durum degisikliginde alir."""
-        with self._kilit:
-            soket = self._soket
-        if soket is None:
-            return False
-        try:
-            soket.sendall((mesaj + "\n").encode())
-            return True
-        except OSError:
-            return False
 
     def _calistir(self):
         try:

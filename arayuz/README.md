@@ -1,8 +1,8 @@
 # OGACA Arayuz
 
-OGACA.txt'teki adimlari dogru sirayla **arka planda** baslatan, canli GPS
-haritasi + telemetri gosteren ve engelden kacinma / surus koprusunu yoneten
-arayuz.
+OGACA.txt'teki adimlari kullanici istegiyle **arka planda** baslatan, canli
+GPS haritasi + telemetri gosteren ve engelden kacinma / surus koprusunu
+yoneten arayuz.
 
 ```bash
 ~/OGACA/arayuz/baslat.sh
@@ -20,6 +20,13 @@ export ROS_DOMAIN_ID=0
 unset ROS_LOCALHOST_ONLY
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 ```
+
+## Uygulama acilinca robot adimlari baslamaz
+
+Arayuz acilisinda hicbir robot adimi otomatik calistirilmaz. GPS surusu,
+LiDAR gozlemcisi ve diger surecler sag paneldeki **Baslat** dugmesine
+basildiginda calisir. Salt-okunur telemetri koprusu konum ve sensor
+durumlarini gostermek icin arayuzle birlikte baslar.
 
 ## Terminal acilmaz
 
@@ -90,9 +97,9 @@ Sol paneldeki **Ek guvenlik (LiDAR)** satiri durumu gosterir: `yol acik` /
 
 ## Sol panel — canli konum ve IMU
 
-- **Harita**: `gps/gps_log.csv` rotasi (sari), `gps/duzenlenmis_gps_verisi.csv`
-  pist kenarlari (gri, sadece gorsel), aracin gectigi iz (mavi), anlik konum
-  (kirmizi) ve yon oku. En-boy orani korunur, 10 m'lik olcek cubugu vardir.
+- **Harita**: GEBZE, ZONGULDAK veya KAYIT düğmesiyle seçilen rota; aracın
+  geçtiği iz, anlık konum ve yön oku görünür. En-boy oranı korunur; 10 m'lik
+  ölçek çubuğu vardır.
 - **IMU Hz**: `/mavros/imu/data` frekansi surekli olculur (beklenen ~125 Hz).
   Yesil >= 80, sari >= 20, kirmizi 0.
 - Konum, GPS fix tipi (RTK fixed/float, uydu sayisi, +-sigma), GPS Hz, hiz,
@@ -106,7 +113,7 @@ Sol paneldeki **Ek guvenlik (LiDAR)** satiri durumu gosterir: `yol acik` /
   |---|---|
   | GEBZE | `gps/gebze.csv` |
   | ZONGULDAK | `gps/rotalar/--rota--zongudak.csv` |
-  | KAYIT | `gps/gps_log.csv` — `gps/main.py`'nin takip ettigi rota, arka planda Zonguldak pisti |
+  | KAYIT | `gps/gps_log.csv` — `gps/main.py`'nin takip ettigi rota |
 
   Harita degisince iz sifirlanir. Anlik konum secili haritanin 2 km'den
   fazla disindaysa harita esnetilmez, "konum bu haritanin disinda" yazar.
@@ -119,27 +126,22 @@ kucuk bir rclpy dugumu, satir satir JSON basar; arayuz onu okur. Kopru olurse
 > QoS notu: mavros ve LIO-SAM BEST_EFFORT yayinliyor; abonelikler de
 > BEST_EFFORT, yoksa tek mesaj bile gelmez.
 
-## Baslatma sirasi
+Arayuz ilk acildiginda Zonguldak haritasi secilidir.
 
-| # | Adim | Hazir isareti |
-|---|------|----------------|
-| 1 | MAVROS | `/mavros/imu/data` |
-| 2 | RSLidar | `/rslidar_points` — RViz Fixed Frame = `lidar_link` |
-| 3 | LIO-SAM | `/lio_sam/mapping/odometry` |
-| 4 | pointcloud_to_laserscan | `/scan` |
-| 5 | octomap_server | ciktida **"Publishing latched"** yazisi |
-| 6 | Nav2 dry run | ciktida **"Managed nodes are active"** yazisi |
-| 7 | RViz2 | — (`-d ~/OGACA/nav2.rviz` ile acilir) |
+## Başlatma sırası
 
-**SIRAYLA BASLAT** her adimi baslatip hazir isaretini bekler; imu/gps/lio
-icin kopru Hz'ini, nav2/octomap icin cikti metnini, digerleri icin once
-`ros2 topic echo --once` (veri akiyor mu), o gelmezse `ros2 topic info`
-(yayinci ayakta mi) kullanir. Isaret gelmezse ya da adim beklenmedik sekilde
-olurse sorar; devam/iptal sende.
+Önce MAVROS'u **İsteğe bağlı servisler** bölümünden başlatıp GPS/IMU
+bağlantısını kontrol et. Ardından **Sırayla başlat** şu üç servisi açar:
 
-> `/octomap_full` LATCHED yayinlaniyor ve octree bos oldugu surece hicbir
-> mesaj gelmiyor ("Nothing to publish, octree is empty"); `echo --once` orada
-> sonsuza kadar bekledigi icin sira 5. adimda takiliyordu.
+| # | Servis | Hazır bilgisi |
+|---|---|---|
+| 1 | LiDAR sensörü | `/rslidar_points` verisi |
+| 2 | Navigasyon ve engel haritası (Nav2) | `Managed nodes are active` mesajı |
+| 3 | Harita ekranı (RViz) | Görüntü penceresi açılır |
+
+GPS sürüşü sıraya dahil değildir. Onu **GPS rotasını takip et** satırından
+ayrıca başlat; aracı hareket ettirebileceği için onay ister. Kamera servisleri
+isteğe bağlıdır; aynı ZED kamerayı kullanan servisleri birlikte başlatma.
 
 ## Ek araclar
 

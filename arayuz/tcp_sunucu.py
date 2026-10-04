@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
 """Telefondaki genel amacli bir "WiFi Seri Terminal" uygulamasindan (ya da
-`nc`/`telnet` ile) duz metin BASLA/DUR komutu alip MEVCUT MQTT koprusune
-ileten basit TCP sunucusu.
+`nc`/`telnet` ile) park hedefi secimi alan basit TCP sunucusu.
 
 Bluetooth'a (bluetooth_sunucu.py) ALTERNATIF/YEDEK: Bluetooth eslestirme +
 BlueZ D-Bus derdi olmadan, telefon sadece bu bilgisayarin WiFi IP'sine ve
-porta baglanip satir satir "BASLA" / "DUR" yazip gonderir.
+porta baglanip hedef numarasini gonderir.
 
-MIMARI (arac tarafi burada da HIC DEGISMEDI):
-  Telefon (WiFi terminal app) --TCP-- Bu bilgisayar (arayuz.py) --MQTT-- Arac
+MIMARI:
+  Telefon (WiFi terminal app) --TCP-- Bu bilgisayar (arayuz.py)
 
 Kullanim (telefonda "Serial WiFi Terminal" gibi bir uygulama ile):
   1) Bu bilgisayarin IP'sini bul (arayuz konsolunda basilir; ya da
      terminalde: hostname -I)
   2) Uygulamada o IP'ye, PORT'a (asagida) TCP ile baglan
-  3) "BASLA" ya da "DUR" yazip gonder (satir sonu \n olmali)
-  4) "1".."N" yazip gonderirse SON DURAK (park yeri) degisir - N = kac
+  3) "1".."N" yazip gonderirse SON DURAK (park yeri) degisir - N = kac
      park rotasi varsa (bkz. arayuz.py PARK_SAYISI / _hedef_degistir)
 """
 import socket
@@ -55,7 +53,7 @@ def yerel_ipler():
 
 
 class TcpSunucusu:
-    """arayuz.py bunu baslatir. Telefon "BASLA"/"DUR" satiri gonderdiginde
+    """arayuz.py bunu baslatir. Telefon hedef numarasi gonderdiginde
     `mesaj_geldi(komut)` cagirilir; baglanti acilip kapaninca
     `baglanti_degisti(bool)` cagirilir (arayuzde loglamak icin)."""
 
@@ -70,17 +68,6 @@ class TcpSunucusu:
     def baslat(self):
         threading.Thread(target=self._dinle, daemon=True).start()
         return self
-
-    def gonder(self, mesaj):
-        with self._kilit:
-            soket = self._soket
-        if soket is None:
-            return False
-        try:
-            soket.sendall((mesaj + "\n").encode())
-            return True
-        except OSError:
-            return False
 
     def _dinle(self):
         try:

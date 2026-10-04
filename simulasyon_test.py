@@ -7,9 +7,6 @@ GERCEK kodu (mock/sahte yeniden-yazim DEGIL) calistirarak dogrular:
   2. Yaya gecidi -> DUR, 10 sn bekle, ZED onunden gecen kalmayana kadar
      SERBEST verilmez (gercek yaya_bekle_ve_serbest_birak + gercek
      EngelZedDenetleyici._depth_engel_mi, SENTETIK derinlik karesiyle).
-  3. tabela_rota_degistirici.py'nin GERCEK pist verisiyle, rotanin
-     ORTASINDA (derece 0 gibi dejenere olmayan) bir noktada "saga
-     donulmez" tabelasina nasil tepki verdigi.
 
 Hicbir sey GERCEK main.py/port 5008'e dokunmaz - kendi TEST portunda
 (15008) calisir. gps_log.csv'ye YAZMAZ (sadece OKUR).
@@ -20,12 +17,37 @@ Calistirma:
 import os
 import sys
 import time
+import types
 
 OGACA_DIZIN = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(OGACA_DIZIN, "tabela_algilama"))
 sys.path.insert(0, os.path.join(OGACA_DIZIN, "gps"))
 
 import numpy as np
+
+# Bu senaryolar kamera veya model açmaz; yalnızca onların modüllerini içe
+# aktaran gerçek karar fonksiyonlarını sentetik verilerle çalıştırır. SDK'lar
+# test makinesinde yoksa, kullanılmayan donanım/model arayüzlerini tanımla.
+try:
+    import pyzed.sl  # noqa: F401
+except ModuleNotFoundError:
+    pyzed = types.ModuleType("pyzed")
+    pyzed.__path__ = []
+    pyzed.sl = types.ModuleType("pyzed.sl")
+    sys.modules["pyzed"] = pyzed
+    sys.modules["pyzed.sl"] = pyzed.sl
+
+try:
+    from ultralytics import YOLO  # noqa: F401
+except ModuleNotFoundError:
+    ultralytics = types.ModuleType("ultralytics")
+    ultralytics.YOLO = object
+    sys.modules["ultralytics"] = ultralytics
+
+try:
+    import anthropic  # noqa: F401
+except ModuleNotFoundError:
+    sys.modules["anthropic"] = types.ModuleType("anthropic")
 
 import zed_tabela as zt  # noqa: E402  (sys.path ayarindan sonra)
 from engel_durum_kanali import EngelDurumSunucusu  # noqa: E402
@@ -119,34 +141,12 @@ def bolum_2_yaya_gecidi(sunucu, birlestirici):
     kontrol("yaya_kayit durumu 'gonderildi'ye gecti", yaya_kayit["durum"] == "gonderildi")
 
 
-def bolum_3_rota_degistirme():
-    print("\n=== 3) TABELA -> ROTA DEGISTIRME (gercek pist verisi, rotanin ORTASINDA) ===")
-    sys.path.insert(0, os.path.join(OGACA_DIZIN, "gps"))
-    import importlib
-    trd = importlib.import_module("tabela_rota_degistirici")
-
-    # rotanin index 150'sindeki GERCEK konumu al (dejenere baslangic noktasi DEGIL)
-    eski_rota = trd._rota_oku(trd.GPS_LOG_CSV)
-    konum = eski_rota[150]
-    print(f"  test konumu (gps_log.csv index 150): {konum}")
-
-    secim = trd._en_uygun_alternatifi_bul("saga_donulmez", konum)
-    if secim is None:
-        kontrol("saga_donulmez icin bu noktada gecerli bir alternatif VAR",
-                False, "(bu konumda MAKS_YAKINLIK_M icinde hicbir --rota-- dosyasi yok - beklenen olabilir, junction'a ait bir nokta secmek gerekebilir)")
-        return
-
-    alt_dosya, alt_rota, idx_alt, aci, mesafe_alt = secim
-    print(f"  secilen: {os.path.basename(alt_dosya)}  idx={idx_alt}  "
-          f"donus_acisi={aci:+.1f}  yakinlik={mesafe_alt:.2f} m")
-    kontrol("secilen alternatif GERCEKTEN saga donmuyor (aci < esik)",
-            aci < trd.DONUS_ESIGI_DERECE, f"aci={aci:+.1f}")
-    kontrol(f"secilen alternatif konuma yeterince yakin (<= {trd.MAKS_YAKINLIK_M:g} m)",
-            mesafe_alt <= trd.MAKS_YAKINLIK_M, f"mesafe={mesafe_alt:.2f}")
-
-
 def main():
     print("Simulasyon basliyor - GERCEK kod, TEST portu (15008), gps_log.csv'ye YAZILMIYOR.\n")
+
+    # Gerçek yaya karar mantığı kullanılır; arayüzün canlı tabela durum
+    # dosyasına test metni yazma yan etkisi yalıtılır.
+    zt.tabela_durumu_yaz = lambda _metin: None
 
     sunucu = EngelDurumSunucusu(TEST_PORT).basla()
     time.sleep(0.3)
@@ -156,7 +156,6 @@ def main():
 
     bolum_1_trafik_isigi(sunucu, birlestirici)
     bolum_2_yaya_gecidi(sunucu, birlestirici)
-    bolum_3_rota_degistirme()
 
     istemci_engel.kapat()
     sunucu.kapat()

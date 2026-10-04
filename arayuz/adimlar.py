@@ -48,7 +48,7 @@ export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST"""
 ADIMLAR = [
     {
         "anahtar": "rslidar",
-        "ad": "1. RSLidar SDK (lidar)",
+        "ad": "1. LiDAR sensörü",
         "komut": "ros2 launch rslidar_sdk start.py",
         "dizin": None,
         "topic": "/rslidar_points",
@@ -58,7 +58,7 @@ ADIMLAR = [
     },
     {
         "anahtar": "nav2",
-        "ad": "2. Nav2 dry run (navigasyon)",
+        "ad": "2. Navigasyon ve engel haritası (Nav2)",
         "komut": "ros2 launch nav2_dry_run nav2_dry_run.launch.py",
         "dizin": None,
         "topic": None,
@@ -78,7 +78,7 @@ ADIMLAR = [
     },
     {
         "anahtar": "rviz",
-        "ad": "3. RViz2 (gorsellestirme)",
+        "ad": "3. Harita ekranı (RViz)",
         "komut": ("ros2 run rviz2 rviz2 --ros-args "
                   "-r /tf:=/nav2_gps/tf "
                   "-r /tf_static:=/nav2_gps/tf_static"),
@@ -86,7 +86,7 @@ ADIMLAR = [
         "topic": None,
         "sure": 0,
         "elle": False,
-        "not": "Fixed Frame = lidar_link",
+        "not": "RViz açılınca sabit çerçeve olarak lidar_link seçili olmalı.",
     },
 ]
 
@@ -95,7 +95,7 @@ ADIMLAR = [
 EK_ADIMLAR = [
     {
         "anahtar": "mavros",
-        "ad": "MAVROS (ucus kontrolcusu baglantisi)",
+        "ad": "Uçuş kontrolcüsü ve GPS/IMU bağlantısı (MAVROS)",
         "komut": ("ros2 launch mavros apm.launch "
                   "fcu_url:=/dev/serial/by-id/usb-Hex_ProfiCNC_CubeBlack_22004D001551393435393230-if00"),
         "dizin": None,
@@ -106,17 +106,20 @@ EK_ADIMLAR = [
     },
     {
         "anahtar": "gps",
-        "ad": "GPS otonom surus (gps/main.py)",
+        "ad": "GPS rotasını takip et",
         "komut": "python3 main.py",
         "dizin": GPS_DIZIN,
         "topic": None,
         "sure": 0,
         "elle": False,
-        "not": "",
+        "uyari": ("Bu işlem GPS rotasını takip ederek aracı hareket ettirebilir. "
+                  "Devam etmeden önce doğru harita, hedef ve GPS konumunu "
+                  "kontrol edin."),
+        "not": "Aracı sürer. Yalnızca güvenli test alanında başlatın.",
     },
     {
         "anahtar": "engel_zed",
-        "ad": "Engel ZED gozlemcisi (gps/engel_zed_gozlemci.py)",
+        "ad": "Ön kamera ile engel algılama (ZED)",
         "komut": "python3 engel_zed_gozlemci.py",
         "dizin": GPS_DIZIN,
         "topic": None,
@@ -129,26 +132,13 @@ EK_ADIMLAR = [
         # kullanilmiyor, yerine tabela ZED gozlemcisi (tabela_algilama/
         # zed_tabela.py) geldi.
         "anahtar": "tabela_zed",
-        "ad": "Tabela ZED gozlemcisi (tabela_algilama/zed_tabela.py)",
+        "ad": "Kamera ile trafik levhası algılama (ZED)",
         "komut": "python3 zed_tabela.py",
         "dizin": TABELA_ZED_DIZIN,
         "topic": None,
         "sure": 0,
         "elle": False,
         "not": "",
-    },
-    {
-        # zed_tabela.py'nin yazdigi tabela_durum.txt'yi izler, yasak/mecburi-
-        # yon tabelasi gorulunce gps_log.csv'yi alternatif rotayla degistirir
-        # (gps/main.py da bu degisikligi ANINDA fark edip yeniden yukler).
-        "anahtar": "tabela_rota",
-        "ad": "Tabela->Rota degistirici (gps/tabela_rota_degistirici.py)",
-        "komut": "python3 tabela_rota_degistirici.py",
-        "dizin": GPS_DIZIN,
-        "topic": None,
-        "sure": 0,
-        "elle": False,
-        "not": "Eslemeler TAHMINI - pistte dogrula (bkz. dosyanin ust yorumu)",
     },
 ]
 
@@ -172,6 +162,12 @@ HARITALAR = [
         "anahtar": "gebze",
         "ad": "GEBZE",
         "rota": _ilk_var_olan("gebze.csv"),
+        "arka": None,
+    },
+    {
+        "anahtar": "zonguldak",
+        "ad": "ZONGULDAK",
+        "rota": _ilk_var_olan(os.path.join("rotalar", "--rota--zongudak.csv")),
         "arka": None,
     },
     {

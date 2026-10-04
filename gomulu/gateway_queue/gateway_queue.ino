@@ -209,16 +209,13 @@ volatile int64_t sag_encoder_sayaci = 0;
 
 portMUX_TYPE encoder_kilidi = portMUX_INITIALIZER_UNLOCKED;
 
-// ======================= Siteden Aldığın Yeni Başlangıç Değerleri =======================
-// 2,4,6 için 1500 den yukarı yukarıya, aşağısı aşağıya
-// 1,3,5 için 1500 den yukarı sağa, aşağısı sola
-
-int servo1 = 1500; // Şerit servo 1
-int servo2 = 1800; // Şerit servo 2
-int servo3 = 1500; // Tabela servo 3
-int servo4 = 2200; // Tabela servo 4
+// Acilista uygulanacak servo konumlari (darbe suresi, mikrosaniye).
+int servo1 = 1507; // Şerit servo 1
+int servo2 = 1967; // Şerit servo 2
+int servo3 = 1527; // Tabela servo 3
+int servo4 = 1977; // Tabela servo 4
 int servo5 = 1500; // Engel servo 5
-int servo6 = 2200; // Engel servo 6
+int servo6 = 1546; // Engel servo 6
 
 // ─────────────────────────────────────────────────────────────
 

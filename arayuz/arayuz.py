@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""OGACA baslatma arayuzu.
+"""OGACA araç kontrol ve izleme arayüzü.
 
-- OGACA.txt'teki adimlari DOGRU SIRAYLA, ARKA PLANDA (gizli) baslatir.
-  Terminal penceresi acilmaz; her adimin ciktisi arayuzden izlenir
-  (adima tikla -> alttaki konsolda canli cikti).
-- Sol panelde: canli GPS haritasi (rota + pist + anlik konum) ve telemetri;
-  IMU Hz surekli olculur.
+Uygulama açılınca robot servisleri çalışmaz. Kullanıcı servisleri tek tek ya
+da sıralı olarak başlatır; süreç çıktıları arayüzdeki günlük panelinde izlenir.
+Sol panelde GPS haritası, araç durumu ve telemetri gösterilir.
 
 Calistirma:  ~/OGACA/arayuz/baslat.sh
 """
@@ -27,13 +25,14 @@ from tkinter import simpledialog
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import paho.mqtt.client as mqtt
 from PIL import Image, ImageTk
 
 import surec
 from adimlar import (ADIMLAR, EK_ADIMLAR, GPS_DIZIN, HARITALAR,
                      OGACA_DIZIN, TUM_ADIMLAR, adim_bul, harita_bul)
 from harita import AKSIYON_KISA_AD, Harita
+from llm_terminal import LlmTerminal
+from servo_ayar_penceresi import ServoAyarPenceresi
 from telemetri import Telemetri
 
 try:
@@ -41,19 +40,17 @@ try:
 except Exception as _bt_hata:
     BluetoothSunucusu = None
     print(f"[UYARI] bluetooth_sunucu yuklenemedi ({_bt_hata}); telefon "
-          "Bluetooth ile BASLA/DUR gonderemeyecek. "
+          "Bluetooth ile hedef secemeyecek. "
           "Kontrol: python3-dbus ve python3-gi kurulu mu?")
 
 from tcp_sunucu import TcpSunucusu, yerel_ipler
 
 ZED_GORUNTU_DOSYASI = os.path.join(GPS_DIZIN, "logs", "engel_zed_goruntu.jpg")
 ZED_GORUNTU_BAYAT_S = 3.0
-# engel_zed_gozlemci.py goruntuyu zaten bu boyuta kucultup yaziyor
-# (GORUNTU_GENISLIK/YUKSEKLIK) - burada tekrar ayni boyuta getirmek
-# neredeyse bedava, PIL'e her seferinde buyuk JPEG cozdurmekten kasmayi
-# onlemek icin boyutlar iki dosyada da esit tutulmali.
-ZED_GORUNTU_GENISLIK = 480
-ZED_GORUNTU_YUKSEKLIK = 270
+# Kaynak kareler 480x270; arayuzde 400x225 olarak gosterip dar ekranlarda
+# panel tasmasini onleriz.
+ZED_GORUNTU_GENISLIK = 400
+ZED_GORUNTU_YUKSEKLIK = 225
 
 # engel_zed_gozlemci.py'nin (tabela akisi - yaya_gecidi/engel_tabelasi/
 # trafik isigi) en son okudugu tabelayi yazdigi durum dosyasi. Bu panel
@@ -61,8 +58,8 @@ ZED_GORUNTU_YUKSEKLIK = 270
 # - serit degil tabela gosterilecek diye o slot bununla DEGISTIRILDI.
 TABELA_DURUM_DOSYASI = os.path.join(GPS_DIZIN, "logs", "tabela_durum.txt")
 TABELA_DURUM_BAYAT_S = 60.0
-TABELA_PANEL_GENISLIK = 480
-TABELA_PANEL_YUKSEKLIK = 270
+TABELA_PANEL_GENISLIK = 400
+TABELA_PANEL_YUKSEKLIK = 225
 
 # zed_tabela.py bu makinede ELLE calistirilirsa (EK ARAÇLAR) kendi ZED
 # karesini buraya yazar - ESKIDEN cv2.imshow ile AYRI PENCERE aciyordu,
@@ -86,11 +83,6 @@ YESIL = "#3fb950"
 SARI = "#d29922"
 KIRMIZI = "#f85149"
 
-MQTT_BROKER = "192.168.3.100"
-MQTT_PORT = 1883
-MQTT_SURUS_TOPIC = "/oGaca/surus"
-MQTT_UZAKTAN_AKTIF_TOPIC = "/oGaca/uzaktan/aktif"
-MQTT_UZAKTAN_KOMUT_TOPIC = "/oGaca/uzaktan/komut"
 MAVI = "#388bfd"
 
 # Telefon 1..PARK_SAYISI arasi bir rakam gonderince SON DURAK (park yeri)
@@ -98,11 +90,6 @@ MAVI = "#388bfd"
 # (gps/rotalar/--rota--parkN1.csv) o kadar olmali, sadece bunu degistirmek
 # yeterli.
 PARK_SAYISI = 6
-
-# Arayuz her ACILISTA gps_log.csv'yi bu dosyanin icerigiyle SIFIRLAR (telefon
-# henuz bir sey gondermemis olsa bile bilinen/istenen bir varsayilan rotayla
-# baslansin diye) - bkz. Arayuz._varsayilan_rota_uygula, main().
-VARSAYILAN_ROTA_DOSYASI = "İlkGun.csv"
 
 # Sirali baslatmada topic beklerken kopruden okunabilen olculer
 KOPRU_HZ = {
@@ -113,9 +100,7 @@ KOPRU_HZ = {
 
 
 def _rota_csv_oku(yol):
-    """CSV'den [(lat, lon), ...] okur - gps/tabela_rota_degistirici.py'deki
-    _rota_oku ile AYNI mantik (hem 'lat,lon' hem 'timestamp,lat,lon,...'
-    basliklarini destekler)."""
+    """CSV'den [(lat, lon), ...] okur; farkli rota CSV basliklarini destekler."""
     with open(yol, newline="", encoding="utf-8") as f:
         okuyucu = csv.DictReader(f)
         return [(float(r["lat"]), float(r["lon"])) for r in okuyucu
@@ -123,8 +108,7 @@ def _rota_csv_oku(yol):
 
 
 def _rota_en_yakin_index(rota, konum):
-    """(index, mesafe_m) - gps/tabela_rota_degistirici.py'deki
-    _en_yakin_index ile AYNI (haversine)."""
+    """Konuma en yakin rota noktasinin (index, mesafe_m) degerini bulur."""
     lat0, lon0 = konum
     en_iyi_i, en_iyi_d = 0, float("inf")
     for i, (lat, lon) in enumerate(rota):
@@ -140,10 +124,10 @@ def _rota_en_yakin_index(rota, konum):
 class Arayuz:
     def __init__(self, kok):
         self.kok = kok
-        self.kok.title("OGACA - Baslatma Arayuzu")
+        self.kok.title("OGACA · Araç Kontrol Merkezi")
         self.kok.configure(bg=ARKA)
-        self.kok.geometry("1360x820")
-        self.kok.minsize(1100, 700)
+        self.kok.geometry("1440x900")
+        self.kok.minsize(1100, 650)
 
         self.yonetici = surec.Yonetici()
         self.tele = Telemetri().baslat()
@@ -157,8 +141,8 @@ class Arayuz:
         self._onay_sonucu = False
         self.onay_bekleyen = None    # onay dugmesi gosterilen adimin anahtari
         self._kapaniyor = False
-        self.dif_acik = True  # arac uzerinde hep acik kalsin diye baslangicta ACIK
-        self.uzaktan_onay_aktif = False  # KAPALI baslar: arac telefonu dinlemeden gider
+        self._servo_ayar_penceresi = None
+        self._kaydirma_panelleri = []
 
         self.bt_sunucu = None
         if BluetoothSunucusu is not None:
@@ -174,23 +158,22 @@ class Arayuz:
         ).baslat()
         self.kok.after(2000, self._tcp_durum_kontrol)
 
-        self.baslik_font = tkfont.Font(family="DejaVu Sans", size=13, weight="bold")
+        self.baslik_font = tkfont.Font(family="DejaVu Sans", size=15, weight="bold")
         self.ad_font = tkfont.Font(family="DejaVu Sans", size=10, weight="bold")
-        self.kucuk_font = tkfont.Font(family="DejaVu Sans", size=8)
-        self.mono_font = tkfont.Font(family="DejaVu Sans Mono", size=8)
+        self.kucuk_font = tkfont.Font(family="DejaVu Sans", size=9)
+        self.mono_font = tkfont.Font(family="DejaVu Sans Mono", size=9)
         self.dev_font = tkfont.Font(family="DejaVu Sans", size=26, weight="bold")
-        self.orta_font = tkfont.Font(family="DejaVu Sans Mono", size=10)
+        self.orta_font = tkfont.Font(family="DejaVu Sans", size=10)
 
         self._ust_bar()
-        threading.Thread(target=self._mqtt_gonder, args=("DF1",), daemon=True).start()
-        threading.Thread(
-            target=self._mqtt_gonder, args=("0",),
-            kwargs={"topic": MQTT_UZAKTAN_AKTIF_TOPIC, "retain": True},
-            daemon=True).start()
+        # Arayuz acilisinda araca hareket komutu gonderilmez.
         govde = tk.Frame(self.kok, bg=ARKA)
         govde.pack(fill="both", expand=True, padx=12, pady=6)
         self._sol_panel(govde)
         self._sag_panel(govde)
+        self.kok.bind_all("<MouseWheel>", self._fare_tekerlegi)
+        self.kok.bind_all("<Button-4>", self._fare_tekerlegi)
+        self.kok.bind_all("<Button-5>", self._fare_tekerlegi)
 
         self.kok.protocol("WM_DELETE_WINDOW", self._kapat)
         self.kok.bind("<Escape>", lambda e: self._kapat())
@@ -212,43 +195,85 @@ class Arayuz:
         cerceve = tk.Frame(self.kok, bg=ARKA)
         cerceve.pack(fill="x", padx=14, pady=(10, 0))
 
-        tk.Label(cerceve, text="OGACA Baslatma Arayuzu", bg=ARKA, fg=YAZI,
+        tk.Label(cerceve, text="OGACA | Araç Kontrol Merkezi", bg=ARKA, fg=YAZI,
                  font=self.baslik_font).pack(side="left")
 
-        tk.Button(cerceve, text="TUMUNU DURDUR", command=self.tumunu_durdur,
+        kontroller = tk.Frame(self.kok, bg=ARKA)
+        kontroller.pack(fill="x", padx=14, pady=(7, 0))
+        tk.Button(kontroller, text="Tüm süreçleri durdur", command=self.tumunu_durdur,
                   bg=KIRMIZI, fg="white", relief="flat", padx=12, pady=4,
                   font=self.ad_font, activebackground="#c9302c").pack(side="right")
-        self.dif_btn = tk.Button(cerceve, text="DIFERANSIYEL: ACIK",
-                                 command=self.diferansiyel_degistir, bg=YESIL,
-                                 fg=YAZI, relief="flat", padx=12, pady=4,
-                                 font=self.ad_font, activebackground=SECILI)
-        self.dif_btn.pack(side="right", padx=8)
-        self.uzaktan_btn = tk.Button(cerceve, text="UZAKTAN ONAY: KAPALI",
-                                     command=self.uzaktan_onay_degistir, bg=KART,
-                                     fg=YAZI, relief="flat", padx=12, pady=4,
-                                     font=self.ad_font, activebackground=SECILI)
-        self.uzaktan_btn.pack(side="right", padx=8)
-        self.sirali_btn = tk.Button(cerceve, text=f"SIRAYLA BASLAT (1-{len(ADIMLAR)})",
+        self.sirali_btn = tk.Button(kontroller, text=f"Sırayla başlat (1–{len(ADIMLAR)})",
                                     command=self.sirayla_baslat, bg=YESIL,
                                     fg="white", relief="flat", padx=12, pady=4,
                                     font=self.ad_font, activebackground="#2ea043")
         self.sirali_btn.pack(side="right", padx=8)
+        tk.Button(kontroller, text="Ayarlar", command=self._servo_ayarlari_ac,
+                  bg=KART, fg=YAZI, relief="flat", padx=12, pady=4,
+                  font=self.ad_font, activebackground=SECILI).pack(side="right", padx=8)
 
         tk.Label(self.kok,
-                 text=("Adimlar arka planda calisir (terminal acilmaz). "
-                       "Ciktisini gormek icin adima tikla."),
+                 text=("Sırayla başlatma LiDAR, Nav2 ve RViz'i açar. "
+                       "GPS sürüşü ayrıca başlatılır; çıktıyı görmek için bir adıma tıklayın."),
                  bg=ARKA, fg=SOLUK, font=self.kucuk_font,
                  anchor="w").pack(fill="x", padx=16, pady=(2, 0))
 
+    def _servo_ayarlari_ac(self):
+        if (self._servo_ayar_penceresi is not None
+                and self._servo_ayar_penceresi.pencere.winfo_exists()):
+            self._servo_ayar_penceresi.pencere.lift()
+            self._servo_ayar_penceresi.pencere.focus_force()
+            return
+        self._servo_ayar_penceresi = ServoAyarPenceresi(
+            self.kok, kapandi=lambda: setattr(self, "_servo_ayar_penceresi", None))
+
+    def _kaydirilabilir_icerik(self, ust, genislik=None):
+        """Dikey kaydirma cubuguyla kucuk ekranlarda da ulasilan panel."""
+        dis = tk.Frame(ust, bg=ARKA, width=genislik or 1)
+        if genislik:
+            dis.pack_propagate(False)
+        alan = tk.Canvas(dis, bg=ARKA, highlightthickness=0, borderwidth=0)
+        kaydirma = tk.Scrollbar(dis, orient="vertical", command=alan.yview)
+        alan.configure(yscrollcommand=kaydirma.set)
+        icerik = tk.Frame(alan, bg=ARKA)
+        pencere = alan.create_window((0, 0), window=icerik, anchor="nw")
+        icerik.bind(
+            "<Configure>",
+            lambda _e: alan.configure(scrollregion=alan.bbox("all")))
+        alan.bind(
+            "<Configure>",
+            lambda e: alan.itemconfigure(pencere, width=e.width))
+        alan.pack(side="left", fill="both", expand=True)
+        kaydirma.pack(side="right", fill="y")
+        self._kaydirma_panelleri.append((dis, alan))
+        return dis, icerik
+
+    def _fare_tekerlegi(self, olay):
+        """Fare tekerleğini işaretçinin bulunduğu kaydırılabilir panelde kullan."""
+        widget = self.kok.winfo_containing(olay.x_root, olay.y_root)
+        for dis, alan in reversed(self._kaydirma_panelleri):
+            ust = widget
+            while ust is not None:
+                if ust == dis:
+                    if getattr(olay, "num", None) == 4:
+                        yon = -1
+                    elif getattr(olay, "num", None) == 5:
+                        yon = 1
+                    else:
+                        yon = -1 if olay.delta > 0 else 1
+                    alan.yview_scroll(yon * 3, "units")
+                    return "break"
+                ust = getattr(ust, "master", None)
+        return None
+
     # ---------------------------------------------------------- sol panel
     def _sol_panel(self, ust):
-        sol = tk.Frame(ust, bg=ARKA, width=650)
-        sol.pack(side="left", fill="y", padx=(0, 10))
-        sol.pack_propagate(False)
+        sol_kolon, sol = self._kaydirilabilir_icerik(ust, genislik=650)
+        sol_kolon.pack(side="left", fill="y", padx=(0, 10))
 
-        tk.Label(sol, text="CANLI KONUM", bg=ARKA, fg=MAVI, font=self.ad_font,
+        tk.Label(sol, text="Canlı harita ve araç durumu", bg=ARKA, fg=MAVI, font=self.ad_font,
                  anchor="w").pack(fill="x")
-        self.harita = Harita(sol, genislik=646, yukseklik=520)
+        self.harita = Harita(sol, genislik=610, yukseklik=420)
         self.harita.pack(fill="x", pady=(2, 4))
 
         # --- duran harita secimi (QGIS acilmaz, sadece arka plan degisir) ---
@@ -265,7 +290,7 @@ class Arayuz:
         # --- IMU Hz (buyuk) ---
         imu_kart = tk.Frame(sol, bg=KART)
         imu_kart.pack(fill="x", pady=(0, 6))
-        tk.Label(imu_kart, text="IMU  /mavros/imu/data", bg=KART, fg=SOLUK,
+        tk.Label(imu_kart, text="Yön sensörü (IMU)", bg=KART, fg=SOLUK,
                  font=self.kucuk_font, anchor="w").pack(fill="x", padx=10, pady=(6, 0))
         satir = tk.Frame(imu_kart, bg=KART)
         satir.pack(fill="x", padx=10, pady=(0, 8))
@@ -282,19 +307,19 @@ class Arayuz:
         self.alanlar = {}
         tel = tk.Frame(sol, bg=KART)
         tel.pack(fill="both", expand=True)
-        for anahtar, etiket in (("konum", "Konum"),
-                                ("fix", "GPS fix"),
+        for anahtar, etiket in (("konum", "Araç konumu"),
+                                ("fix", "GPS doğruluğu"),
                                 ("gps_hz", "GPS Hz"),
-                                ("hiz", "Hiz"),
-                                ("yon", "Yon (LIO)"),
-                                ("cog", "Gidis yonu (COG)"),
+                                ("hiz", "Hız"),
+                                ("yon", "Yön tahmini (LIO)"),
+                                ("cog", "Hareket yönü"),
                                 ("lio_hz", "LIO-SAM Hz"),
                                 ("ogaca", "Nav2 komutu"),
                                 ("direksiyon", "Direksiyon"),
-                                ("kacinma", "Kacinma durumu"),
-                                ("kopru", "Kopru"),
+                                ("kacinma", "Engelden kaçınma"),
+                                ("kopru", "Bağlantı durumu"),
                                 ("tabela", "Tabela"),
-                                ("qwen", "Qwen yorumu")):
+                                ("qwen", "Yardımcı notu")):
             r = tk.Frame(tel, bg=KART)
             r.pack(fill="x", padx=10, pady=1)
             tk.Label(r, text=etiket, bg=KART, fg=SOLUK, font=self.kucuk_font,
@@ -312,69 +337,68 @@ class Arayuz:
 
         alt = tk.Frame(sol, bg=ARKA)
         alt.pack(fill="x", pady=(6, 0))
-        tk.Button(alt, text="Izi temizle", command=self.harita.izi_temizle,
+        tk.Button(alt, text="İzi temizle", command=self.harita.izi_temizle,
                   bg="#333", fg=YAZI, relief="flat", padx=8,
                   font=self.kucuk_font).pack(side="left")
-        tk.Button(alt, text="Bekleme noktasi ekle", command=self._bekleme_noktasi_baslat,
+        tk.Button(alt, text="Bekleme +", command=self._bekleme_noktasi_baslat,
                   bg="#333", fg=YAZI, relief="flat", padx=8,
                   font=self.kucuk_font).pack(side="left", padx=(0, 6))
-        tk.Button(alt, text="Bekleme noktasi sil", command=self._bekleme_noktasi_sil_baslat,
+        tk.Button(alt, text="Bekleme −", command=self._bekleme_noktasi_sil_baslat,
                   bg="#333", fg=YAZI, relief="flat", padx=8,
                   font=self.kucuk_font).pack(side="left", padx=(0, 6))
-        tk.Button(alt, text="Rota olustur", command=self._rota_olustur_baslat,
+        tk.Button(alt, text="Rota çiz", command=self._rota_olustur_baslat,
                   bg="#333", fg=YAZI, relief="flat", padx=8,
                   font=self.kucuk_font).pack(side="left", padx=(0, 6))
-        tk.Button(alt, text="CSV yukle", command=self._csv_yukle,
+        tk.Button(alt, text="CSV aç", command=self._csv_yukle,
                   bg="#333", fg=YAZI, relief="flat", padx=8,
                   font=self.kucuk_font).pack(side="left")
 
         alt2 = tk.Frame(sol, bg=ARKA)
         alt2.pack(fill="x", pady=(4, 0))
-        tk.Button(alt2, text="Aksiyon noktasi ekle", command=self._aksiyon_noktasi_baslat,
+        tk.Button(alt2, text="Araç davranışı ekle", command=self._aksiyon_noktasi_baslat,
                   bg="#333", fg=YAZI, relief="flat", padx=8,
                   font=self.kucuk_font).pack(side="left", padx=(0, 6))
-        tk.Button(alt2, text="Aksiyon noktasi sil", command=self._aksiyon_noktasi_sil_baslat,
+        tk.Button(alt2, text="Davranış noktasını sil", command=self._aksiyon_noktasi_sil_baslat,
                   bg="#333", fg=YAZI, relief="flat", padx=8,
                   font=self.kucuk_font).pack(side="left")
 
+        self.llm_terminal = LlmTerminal(
+            sol, self.ad_font, self.kucuk_font, self.mono_font)
+
     # ---------------------------------------------------------- sag panel
     def _sag_panel(self, ust):
-        sag = tk.Frame(ust, bg=ARKA)
-        sag.pack(side="left", fill="both", expand=True)
+        sag_kolon, sag = self._kaydirilabilir_icerik(ust)
+        sag_kolon.pack(side="left", fill="both", expand=True)
 
-        tk.Label(sag, text="BASLATMA SIRASI", bg=ARKA, fg=MAVI,
+        tk.Label(sag, text="Ana sistem · sırayla başlat", bg=ARKA, fg=MAVI,
                  font=self.ad_font, anchor="w").pack(fill="x")
         for adim in ADIMLAR:
             self._adim_satiri(sag, adim)
 
-        tk.Label(sag, text="EK ARACLAR (sirali baslatmaya dahil degil)", bg=ARKA,
+        tk.Label(sag, text="İsteğe bağlı servisler", bg=ARKA,
                  fg=MAVI, font=self.ad_font, anchor="w").pack(fill="x", pady=(10, 0))
         for adim in EK_ADIMLAR:
             self._adim_satiri(sag, adim)
 
-        tk.Button(sag, text="Teknik Kontrol", command=self._teknik_kontrol_baslat,
-                  bg="#333", fg=YAZI, relief="flat", padx=8,
-                  font=self.kucuk_font).pack(fill="x", pady=(4, 0))
-
         self._zed_goruntu_paneli(sag)
         self._tabela_zed_goruntu_paneli(sag)
 
-        # Terminal ciktilari, kaldirilan ROTA HUD panelinin yerinde gorunur.
+        # Servis çıktıları aşağıdaki günlük panelinde izlenir.
         self._konsol_paneli(sag)
 
     def _konsol_paneli(self, sag):
         # --- konsol ---
         baslik = tk.Frame(sag, bg=ARKA)
         baslik.pack(fill="x", pady=(10, 2))
-        self.konsol_baslik = tk.Label(baslik, text="CIKTI: arayuz gunlugu",
+        self.konsol_baslik = tk.Label(baslik, text="Çalışma günlüğü",
                                       bg=ARKA, fg=MAVI, font=self.ad_font,
                                       anchor="w")
         self.konsol_baslik.pack(side="left")
-        tk.Button(baslik, text="Arayuz gunlugu",
+        tk.Button(baslik, text="Arayüz günlüğü",
                   command=lambda: self.sec("arayuz"), bg="#333", fg=YAZI,
                   relief="flat", padx=8, font=self.kucuk_font).pack(side="right")
         self.otomatik_kaydir = tk.BooleanVar(value=True)
-        tk.Checkbutton(baslik, text="oto kaydir", variable=self.otomatik_kaydir,
+        tk.Checkbutton(baslik, text="Otomatik kaydır", variable=self.otomatik_kaydir,
                        bg=ARKA, fg=SOLUK, selectcolor=ARKA, relief="flat",
                        font=self.kucuk_font, activebackground=ARKA,
                        activeforeground=YAZI).pack(side="right", padx=8)
@@ -394,7 +418,7 @@ class Arayuz:
     def _zed_goruntu_paneli(self, ust):
         """engel_zed_gozlemci.py'nin logs/engel_zed_goruntu.jpg'ye yazdigi
         canli ZED goruntusunu gosterir (bkz. _zed_goruntu_dongusu)."""
-        tk.Label(ust, text="ENGEL ZED GORUNTUSU", bg=ARKA, fg=MAVI,
+        tk.Label(ust, text="Ön kamera · engel algılama", bg=ARKA, fg=MAVI,
                  font=self.ad_font, anchor="w").pack(fill="x", pady=(10, 0))
         kart = tk.Frame(ust, bg=KART)
         kart.pack(fill="x", pady=2)
@@ -407,7 +431,8 @@ class Arayuz:
         kap.pack(pady=6)
         kap.pack_propagate(False)
         self.zed_goruntu_lbl = tk.Label(kap, bg=KART, fg=SOLUK,
-                                        font=self.kucuk_font, text="goruntu yok")
+                                        font=self.kucuk_font,
+                                        text="Kamera görüntüsü bekleniyor")
         self.zed_goruntu_lbl.pack(fill="both", expand=True)
         self._zed_goruntu_mtime = 0.0
         self._zed_foto = None
@@ -424,10 +449,12 @@ class Arayuz:
             mtime = None
 
         if mtime is None or time.time() - mtime > ZED_GORUNTU_BAYAT_S:
-            if self._zed_foto is not None:
+            if (self._zed_foto is not None
+                    or self.zed_goruntu_lbl.cget("text") !=
+                    "Görüntü yok · kamera servisi kapalı veya veri eski"):
                 self._zed_foto = None
                 self.zed_goruntu_lbl.configure(
-                    image="", text="goruntu yok (surec kapali/bayat)")
+                    image="", text="Görüntü yok · kamera servisi kapalı veya veri eski")
             return
 
         if mtime == self._zed_goruntu_mtime:
@@ -446,7 +473,7 @@ class Arayuz:
         """zed_tabela.py'nin (EK ARAÇLAR'dan elle baslatilirsa) logs/
         tabela_zed_goruntu.jpg'ye yazdigi canli goruntuyu gosterir -
         _zed_goruntu_paneli ile AYNI yontem, ayri pencere ACILMAZ."""
-        tk.Label(ust, text="TABELA ZED GORUNTUSU", bg=ARKA, fg=MAVI,
+        tk.Label(ust, text="Ön kamera · trafik levhaları", bg=ARKA, fg=MAVI,
                  font=self.ad_font, anchor="w").pack(fill="x", pady=(10, 0))
         kart = tk.Frame(ust, bg=KART)
         kart.pack(fill="x", pady=2)
@@ -455,7 +482,8 @@ class Arayuz:
         kap.pack(pady=6)
         kap.pack_propagate(False)
         self.tabela_zed_goruntu_lbl = tk.Label(kap, bg=KART, fg=SOLUK,
-                                               font=self.kucuk_font, text="goruntu yok")
+                                               font=self.kucuk_font,
+                                               text="Kamera görüntüsü bekleniyor")
         self.tabela_zed_goruntu_lbl.pack(fill="both", expand=True)
         self._tabela_zed_goruntu_mtime = 0.0
         self._tabela_zed_foto = None
@@ -472,10 +500,12 @@ class Arayuz:
             mtime = None
 
         if mtime is None or time.time() - mtime > TABELA_ZED_GORUNTU_BAYAT_S:
-            if self._tabela_zed_foto is not None:
+            if (self._tabela_zed_foto is not None
+                    or self.tabela_zed_goruntu_lbl.cget("text") !=
+                    "Görüntü yok · kamera servisi kapalı veya veri eski"):
                 self._tabela_zed_foto = None
                 self.tabela_zed_goruntu_lbl.configure(
-                    image="", text="goruntu yok (surec kapali/bayat)")
+                    image="", text="Görüntü yok · kamera servisi kapalı veya veri eski")
             return
 
         if mtime == self._tabela_zed_goruntu_mtime:
@@ -581,6 +611,8 @@ class Arayuz:
         ad = tk.Label(orta, text=adim["ad"], bg=KART, fg=YAZI, font=self.ad_font,
                       anchor="w")
         ad.pack(fill="x")
+        ad.bind("<Configure>",
+                lambda e, w=ad: w.config(wraplength=max(e.width - 4, 120)))
         notlar = None
         if adim["not"]:
             notlar = tk.Label(orta, text=adim["not"], bg=KART, fg=SARI,
@@ -590,20 +622,20 @@ class Arayuz:
             notlar.bind("<Configure>",
                        lambda e, w=notlar: w.config(wraplength=max(e.width - 4, 100)))
 
-        sure_lbl = tk.Label(kart, text="", bg=KART, fg=SOLUK,
-                            font=self.kucuk_font, width=8)
+        sure_lbl = tk.Label(kart, text="Kapalı", bg=KART, fg=SOLUK,
+                            font=self.kucuk_font, width=15, anchor="e")
         sure_lbl.pack(side="right", padx=(0, 6))
         durdur_btn = tk.Button(kart, text="Durdur", command=lambda a=adim: self.durdur(a),
                                bg="#4a3030", fg=YAZI, relief="flat", padx=8,
                                font=self.kucuk_font)
         durdur_btn.pack(side="right", padx=4)
-        baslat_btn = tk.Button(kart, text="Baslat", command=lambda a=adim: self.baslat(a),
+        baslat_btn = tk.Button(kart, text="Başlat", command=lambda a=adim: self.baslat(a),
                                bg="#30443a", fg=YAZI, relief="flat", padx=10,
                                font=self.kucuk_font)
         baslat_btn.pack(side="right", padx=4)
         # sirali akista bu adimdan sonrasina gecmek icin onay gerekiyorsa
         # gosterilir; normalde gizli.
-        onay_btn = tk.Button(kart, text="ONAY: devam et",
+        onay_btn = tk.Button(kart, text="Devam et",
                              command=lambda a=adim: self._onayla_adim(a["anahtar"]),
                              bg=MAVI, fg="white", relief="flat", padx=10,
                              font=self.kucuk_font)
@@ -631,10 +663,10 @@ class Arayuz:
         self.secili = anahtar
         self.son_uretim = -1
         if anahtar == "arayuz":
-            self.konsol_baslik.configure(text="CIKTI: arayuz gunlugu")
+            self.konsol_baslik.configure(text="Çalışma günlüğü · arayüz")
         else:
             self.konsol_baslik.configure(
-                text=f"CIKTI: {adim_bul(anahtar)['ad']}")
+                text=f"Çalışma günlüğü · {adim_bul(anahtar)['ad']}")
         for k, s in self.satirlar.items():
             renk = SECILI if k == anahtar else KART
             for w in s["parcalar"]:
@@ -665,78 +697,9 @@ class Arayuz:
                             self.yaz(f"DURDURULDU -> {adim['ad']}")),
             daemon=True).start()
 
-    def _teknik_kontrol_baslat(self):
-        """'Teknik Kontrol' rotasini SOL/SAG secimine gore baslatir.
-
-        Ayni 'gps' anahtarini kullanir (normal GPS surusuyle AYNI Basla/
-        Durdur/TUMUNU DURDUR kontrolune tabi olsun diye) ama farkli bir
-        rota dosyasiyla - bkz. gps/main.py'nin sys.argv[1] rota override'i."""
-        if self.yonetici.calisiyor_mu("gps"):
-            messagebox.showwarning(
-                "Teknik Kontrol",
-                "GPS surusu (normal ya da Teknik Kontrol) zaten calisiyor.\n"
-                "Once onu durdurun.")
-            return
-
-        secim = {"deger": None}
-        pencere = tk.Toplevel(self.kok)
-        pencere.title("Teknik Kontrol")
-        pencere.configure(bg=ARKA)
-        pencere.transient(self.kok)
-        pencere.grab_set()
-
-        tk.Label(pencere, text="Sol mu Sag mi?", bg=ARKA, fg=YAZI,
-                 font=self.ad_font).pack(padx=24, pady=(18, 12))
-
-        dugmeler = tk.Frame(pencere, bg=ARKA)
-        dugmeler.pack(padx=24, pady=(0, 18))
-
-        def _sec(yon):
-            secim["deger"] = yon
-            pencere.destroy()
-
-        tk.Button(dugmeler, text="SOL", width=10, bg="#333", fg=YAZI,
-                  relief="flat", font=self.orta_font,
-                  command=lambda: _sec("sol")).pack(side="left", padx=6)
-        tk.Button(dugmeler, text="SAG", width=10, bg="#333", fg=YAZI,
-                  relief="flat", font=self.orta_font,
-                  command=lambda: _sec("sag")).pack(side="left", padx=6)
-
-        pencere.protocol("WM_DELETE_WINDOW", pencere.destroy)
-        self.kok.wait_window(pencere)
-
-        if secim["deger"] is None:
-            self.yaz("Teknik Kontrol: iptal edildi.")
-            return
-
-        dosya = f"teknikkontrol_{secim['deger']}.csv"
-        yol = os.path.join(GPS_DIZIN, dosya)
-        if not os.path.isfile(yol):
-            messagebox.showerror(
-                "Teknik Kontrol",
-                f"{dosya} bulunamadi ({GPS_DIZIN}).\n\n"
-                "Once 'Rota olustur' araciyla bu rotayi olusturup "
-                f"'{dosya}' adiyla kaydedin.")
-            return
-
-        ozel_adim = dict(adim_bul("gps"))
-        ozel_adim["ad"] = f"Teknik Kontrol ({secim['deger'].upper()})"
-        ozel_adim["komut"] = f"python3 main.py {dosya}"
-        self.baslat(ozel_adim)
-
-        # Sol paneldeki duran haritayi da bu rotaya cevir - "kayit" haritasi
-        # hala gps_log.csv gosterirdi, suruleni degil.
-        self.harita_sec({
-            "anahtar": f"teknik_{secim['deger']}",
-            "ad": f"TEKNIK KONTROL ({secim['deger'].upper()})",
-            "rota": yol,
-            "arka": harita_bul("kayit")["arka"],
-        })
-
     def _csv_yukle(self):
         """Diskten herhangi bir lat/lon CSV'si secip dogrudan haritada
-        gosterir - Teknik Kontrol/GEBZE/KAYIT'in aksine SABIT bir dosya adi
-        beklemez, aracı SURMEZ, sadece onizleme icin acar."""
+        gosterir - sabit bir dosya adi beklemez, araci surmez, onizleme acar."""
         yol = filedialog.askopenfilename(
             title="Rota CSV sec",
             initialdir=GPS_DIZIN,
@@ -752,92 +715,8 @@ class Arayuz:
             "arka": harita_bul("kayit")["arka"],
         })
 
-    def diferansiyel_degistir(self):
-        self.dif_acik = not self.dif_acik
-        yuk = "DF1" if self.dif_acik else "DF0"
-        threading.Thread(target=self._mqtt_gonder, args=(yuk,), daemon=True).start()
-        self.dif_btn.config(
-            text=f"DIFERANSIYEL: {'ACIK' if self.dif_acik else 'KAPALI'}",
-            bg=YESIL if self.dif_acik else KART,
-        )
-        self.yaz(f"Diferansiyel {'ACILDI' if self.dif_acik else 'KAPATILDI'} ({yuk})")
-
-    def _mqtt_gonder(self, yuk, topic=MQTT_SURUS_TOPIC, retain=False):
-        try:
-            istemci = mqtt.Client()
-            istemci.connect(MQTT_BROKER, MQTT_PORT, keepalive=5)
-            istemci.publish(topic, yuk, retain=retain)
-            istemci.disconnect()
-            return True
-        except Exception as exc:
-            self.yaz(f"MQTT gonderilemedi ({topic} <- {yuk}): {exc}")
-            return False
-
-    def uzaktan_onay_degistir(self):
-        # DIKKAT: dugme GERCEKTEN araca ulastigi DOGRULANMADAN "AKTIF"
-        # gostermez - MQTT gonderimi basarisiz olursa (arac agina bagli
-        # degilsek) mod SESSIZCE degismis gibi GORUNUP aslinda aracta hic
-        # etkili olmama riski cok tehlikeli (guvenlik kapisinin butun
-        # amacini bosa cikarir).
-        yeni_durum = not self.uzaktan_onay_aktif
-        yuk = "1" if yeni_durum else "0"
-        self.uzaktan_btn.config(text="UZAKTAN ONAY: GONDERILIYOR...",
-                                bg=MAVI, state="disabled")
-        threading.Thread(target=self._uzaktan_onay_gonder_is,
-                         args=(yeni_durum, yuk), daemon=True).start()
-
-    def _uzaktan_onay_gonder_is(self, yeni_durum, yuk):
-        basarili = self._mqtt_gonder(yuk, topic=MQTT_UZAKTAN_AKTIF_TOPIC, retain=True)
-        if basarili and yeni_durum:
-            # Silahlanirken broker'da eskiden kalma (bayat) retained BASLA/DUR
-            # varsa temizle - bos, retained mesaj bir topic'in retained
-            # kaydini siler. gps/main.py zaten canli olmayan BASLA'yi
-            # yoksayiyor ama bu ekstra bir guvenlik katmani.
-            basarili = self._mqtt_gonder("", topic=MQTT_UZAKTAN_KOMUT_TOPIC, retain=True)
-        self.kok.after(0, lambda: self._uzaktan_onay_sonucu(yeni_durum, basarili))
-
-    def _uzaktan_onay_sonucu(self, yeni_durum, basarili):
-        self.uzaktan_btn.config(state="normal")
-        if not basarili:
-            self.uzaktan_btn.config(
-                text=f"UZAKTAN ONAY: {'AKTIF' if self.uzaktan_onay_aktif else 'KAPALI'}",
-                bg=SARI if self.uzaktan_onay_aktif else KART)
-            self.yaz("UZAKTAN ONAY: araca ULASILAMADI - mod DEGISTIRILMEDI.")
-            messagebox.showerror(
-                "Uzaktan onay gonderilemedi",
-                "Araca (MQTT broker) ulasilamadi.\n\n"
-                "Mod DEGISTIRILMEDI - dugmenin gosterdigi durum su anda "
-                "araca GECERLI DEGIL. Once bu bilgisayarin aracin WiFi "
-                "agina bagli oldugundan emin ol, sonra tekrar dene.")
-            return
-        self.uzaktan_onay_aktif = yeni_durum
-        self.uzaktan_btn.config(
-            text=f"UZAKTAN ONAY: {'AKTIF' if self.uzaktan_onay_aktif else 'KAPALI'}",
-            bg=SARI if self.uzaktan_onay_aktif else KART,
-        )
-        if self.uzaktan_onay_aktif:
-            self.yaz("UZAKTAN ONAY AKTIF: telefon 'BASLAT' demeden arac hareket etmeyecek.")
-        else:
-            self.yaz("UZAKTAN ONAY KAPALI: arac telefonu dinlemeden gidecek.")
-        if self.bt_sunucu is not None:
-            self.bt_sunucu.gonder(f"AKTIF:{'1' if self.uzaktan_onay_aktif else '0'}")
-        if self.tcp_sunucu is not None:
-            self.tcp_sunucu.gonder(f"AKTIF:{'1' if self.uzaktan_onay_aktif else '0'}")
-
     def _bt_komut_geldi(self, komut):
-        """Telefondan Bluetooth YA DA WiFi TCP uzerinden BASLA/DUR/1..N
-        geldiginde cagirilir (arka plan thread'inden - bkz.
-        bluetooth_sunucu.py / tcp_sunucu.py). BASLA/DUR icin asil komut
-        ONCEKI GIBI MQTT'den gider, burada sadece koprulenir. "1".."{PARK_SAYISI}"
-        ise SON DURAGI (park yerini) degistirir - bkz. _hedef_degistir."""
-        if komut in ("BASLA", "DUR"):
-            self.yaz(f"Telefon -> {komut}")
-            threading.Thread(
-                target=self._mqtt_gonder, args=(komut,),
-                kwargs={"topic": MQTT_UZAKTAN_KOMUT_TOPIC, "retain": komut == "DUR"},
-                daemon=True).start()
-            return
-
+        """Telefondan gelen 1..N komutuyla son duragi degistirir."""
         if komut.isdigit() and 1 <= int(komut) <= PARK_SAYISI:
             self.yaz(f"Telefon -> hedef {komut}")
             threading.Thread(target=self._hedef_degistir, args=(int(komut),),
@@ -854,42 +733,12 @@ class Arayuz:
         dosya_adi = "park1.csv" if rakam == 1 else f"park{rakam}1.csv"
         return os.path.join(GPS_DIZIN, "rotalar", f"--rota--{dosya_adi}"), dosya_adi
 
-    def _varsayilan_rota_uygula(self, dosya_adi):
-        """Arayuz ACILISTA cagirir (main()) - gps_log.csv'yi DOGRUDAN
-        gps/{dosya_adi}'nin TAMAMIYLA degistirir (kopyalar), boylece telefon
-        hic komut gondermese bile bilinen/istenen bir rotayla baslanir.
-        main.py CALISIYORSA bunu ANINDA fark edip yeniden yukler (bkz.
-        main.py'deki ROUTE_CSV mtime kontrolu)."""
-        yol = os.path.join(GPS_DIZIN, dosya_adi)
-        if not os.path.isfile(yol):
-            self.yaz(f"UYARI: varsayilan rota dosyasi bulunamadi ({yol})")
-            return
-        try:
-            rota = _rota_csv_oku(yol)
-        except (OSError, KeyError, ValueError) as e:
-            self.yaz(f"UYARI: varsayilan rota ({dosya_adi}) okunamadi: {e}")
-            return
-        if len(rota) < 2:
-            self.yaz(f"UYARI: varsayilan rota ({dosya_adi}) cok kisa, atlaniyor.")
-            return
-
-        gps_log = os.path.join(GPS_DIZIN, "gps_log.csv")
-        gecici = gps_log + ".tmp"
-        with open(gecici, "w", newline="", encoding="utf-8") as f:
-            yazici = csv.writer(f)
-            yazici.writerow(["lat", "lon"])
-            yazici.writerows(rota)
-        os.replace(gecici, gps_log)
-        self.yaz(f"Varsayilan rota uygulandi -> gps_log.csv = {dosya_adi} "
-                 f"({len(rota)} nokta).")
-
     def _hedef_degistir(self, rakam):
         """Telefondan 1..PARK_SAYISI gelince SON DURAGI (park yerini) degistirir:
         gps_log.csv'yi, aracin CANLI konumundan (self.tele - ros_kopru.py)
         itibaren secilen park rotasiyla birlestirip diskte gunceller.
         main.py bunu CALISIRKEN fark edip yeniden yukler (bkz. main.py'deki
-        ROUTE_CSV mtime kontrolu - tabela_rota_degistirici.py ile AYNI
-        mekanizma). Arka plan thread'inden cagirilir, dosya I/O icin
+        ROUTE_CSV mtime kontrolu). Arka plan thread'inden cagirilir, dosya I/O icin
         uygun."""
         yol, dosya_adi = self._park_dosya_yolu(rakam)
         if not os.path.isfile(yol):
@@ -929,14 +778,10 @@ class Arayuz:
     def _bt_durum_kontrol(self):
         if self.bt_sunucu is not None and self.bt_sunucu.son_hata:
             self.yaz(f"[UYARI] Bluetooth sunucusu baslatilamadi: {self.bt_sunucu.son_hata}")
-            self.yaz("        Telefon Bluetooth ile baglanamayacak "
-                     "(MQTT/UZAKTAN ONAY etkilenmez, sadece BT koprusu).")
 
     def _bt_baglanti_degisti(self, bagli):
         if bagli:
             self.yaz("Bluetooth: telefon baglandi.")
-            if self.bt_sunucu is not None:
-                self.bt_sunucu.gonder(f"AKTIF:{'1' if self.uzaktan_onay_aktif else '0'}")
         else:
             self.yaz("Bluetooth: telefon baglantisi kesildi.")
 
@@ -948,20 +793,29 @@ class Arayuz:
             ip_metni = ", ".join(ipler) if ipler else "?"
             self.yaz(f"TCP sunucusu hazir - WiFi terminal uygulamasindan "
                      f"{ip_metni} portu {self.tcp_sunucu.port}'a baglan, "
-                     f"satir olarak BASLA/DUR yaz.")
+                     f"hedef numarasini (1–{PARK_SAYISI}) yaz.")
 
     def _tcp_baglanti_degisti(self, bagli):
         if bagli:
             self.yaz("TCP: telefon baglandi.")
-            if self.tcp_sunucu is not None:
-                self.tcp_sunucu.gonder(f"AKTIF:{'1' if self.uzaktan_onay_aktif else '0'}")
         else:
             self.yaz("TCP: telefon baglantisi kesildi.")
 
     def tumunu_durdur(self):
+        calisan = [a for a in TUM_ADIMLAR
+                   if self.yonetici.calisiyor_mu(a["anahtar"])]
+        if not calisan:
+            self.yaz("Durdurulacak süreç yok.")
+            return
+        if not messagebox.askyesno(
+                "Tüm süreçleri durdur",
+                f"{len(calisan)} çalışan süreç kapatılacak. Devam edilsin mi?\n\n"
+                "Araç hareket ediyorsa fiziksel acil durdurma düğmesini kullanın.",
+                icon="warning", parent=self.kok):
+            return
         self.sirali_calisiyor = False
         self.onay_olayi.set()
-        self.yaz("Tum adimlar durduruluyor...")
+        self.yaz("Tüm süreçler durduruluyor…")
         threading.Thread(target=self._hepsini_durdur_is, daemon=True).start()
 
     def _hepsini_durdur_is(self):
@@ -969,10 +823,7 @@ class Arayuz:
             if self.yonetici.calisiyor_mu(adim["anahtar"]):
                 self.yonetici.durdur(adim)
                 self.yaz(f"  durduruldu: {adim['ad']}")
-        self.yaz("Hepsi durduruldu.")
-
-    def onayla(self):
-        self.onay_olayi.set()
+        self.yaz("Tüm süreçler durduruldu.")
 
     def harita_sec(self, harita):
         """Sol paneldeki duran haritayi degistirir (QGIS acilmaz)."""
@@ -1192,7 +1043,7 @@ class Arayuz:
             self.yaz("Sirali baslatma zaten suruyor.")
             return
         self.sirali_calisiyor = True
-        self.sirali_btn.configure(state="disabled", text="BASLATILIYOR...")
+        self.sirali_btn.configure(state="disabled", text="Başlatılıyor…")
         self.sec("arayuz")
         threading.Thread(target=self._sirali_is, daemon=True).start()
 
@@ -1235,7 +1086,7 @@ class Arayuz:
         finally:
             self.sirali_calisiyor = False
             self.kok.after(0, lambda: self.sirali_btn.configure(
-                state="normal", text=f"SIRAYLA BASLAT (1-{len(ADIMLAR)})"))
+                state="normal", text=f"Sırayla başlat (1–{len(ADIMLAR)})"))
 
     def _hazir_bekle(self, adim):
         """Adim hazir mi? Sirasiyla: kopru Hz -> cikti metni -> ros2 topic echo."""
@@ -1339,16 +1190,17 @@ class Arayuz:
             satir = self.satirlar[adim["anahtar"]]
             if s is None:
                 satir["durum"].configure(fg=SOLUK)
-                satir["sure"].configure(text="")
+                satir["sure"].configure(text="Kapalı", fg=SOLUK)
             elif s.calisiyor():
                 satir["durum"].configure(fg=YESIL)
-                satir["sure"].configure(text=self._sure_metni(s.sure()))
+                satir["sure"].configure(
+                    text=f"Çalışıyor · {self._sure_metni(s.sure())}", fg=YESIL)
             elif s.bitis_kodu in (0, None):
                 satir["durum"].configure(fg=SOLUK)
-                satir["sure"].configure(text="bitti")
+                satir["sure"].configure(text="Tamamlandı", fg=SOLUK)
             else:
                 satir["durum"].configure(fg=KIRMIZI)
-                satir["sure"].configure(text=f"hata {s.bitis_kodu}")
+                satir["sure"].configure(text=f"Hata · {s.bitis_kodu}", fg=KIRMIZI)
 
     @staticmethod
     def _sure_metni(saniye):
@@ -1482,9 +1334,11 @@ class Arayuz:
         calisan = [a for a in TUM_ADIMLAR if self.yonetici.calisiyor_mu(a["anahtar"])]
         if calisan:
             if not messagebox.askyesno(
-                    "Cikis",
-                    f"{len(calisan)} adim calisiyor. Arayuz kapaninca "
-                    "HEPSI DURDURULACAK.\n\nCikilsin mi?"):
+                    "Çıkış",
+                    f"{len(calisan)} süreç çalışıyor. Arayüz kapanınca "
+                    "hepsi durdurulacak.\n\nÇıkılsın mı?\n\n"
+                    "Araç hareket ediyorsa fiziksel acil durdurma düğmesini kullanın.",
+                    parent=self.kok, icon="warning"):
                 return
         self._zorla_kapat()
 
@@ -1502,6 +1356,9 @@ class Arayuz:
         self._kapaniyor = True
         self.sirali_calisiyor = False
         self.onay_olayi.set()
+        if self._servo_ayar_penceresi is not None:
+            self._servo_ayar_penceresi.kaldir()
+            self._servo_ayar_penceresi = None
         self.yonetici.hepsini_oldur()
         try:
             self.tele.kapat()
@@ -1516,22 +1373,8 @@ class Arayuz:
 def main():
     kok = tk.Tk()
     uygulama = Arayuz(kok)
-    uygulama.yaz("Arayuz hazir. Adimlar arka planda calisir, terminal acilmaz.")
-    uygulama.yaz("MAVROS artik otomatik baslamiyor - EK ARACLAR altindan elle baslat.")
-    uygulama.harita_sec(harita_bul("kayit"))
-    # Otomatik rota yukleme KAPATILDI - arayuz her acildiginda gps_log.csv'yi
-    # sessizce degistirip elle yuklenen rotalarin (ornegin bir --rota--
-    # dosyasindan kopyalanan) UZERINE YAZIYORDU, kafa karistirdi. gps_log.csv
-    # artik SADECE elle (Rota olustur / EK ARACLAR / track_editor Kaydet)
-    # degistirilir - bkz. Arayuz._varsayilan_rota_uygula (hala mevcut,
-    # istenirse tekrar cagrilabilir).
-    uygulama.baslat(adim_bul("engel_zed"))
-    # tabela_zed (tabela_algilama/zed_tabela.py) burada OTOMATIK baslatilmiyor:
-    # ayri bir "tabela tespit PC"sinde, kendi ZED kamerasiyla calisip
-    # sonuclari TCP ile buraya (engel_zed_gozlemci.py/TabelaDinleyici,
-    # port 5003) gonderecek sekilde tasarlandi. Bu makinede engel_zed ile
-    # ayni ZED kamerayi ayni anda acmaya calisirlardi. Gerekirse EK
-    # ARACLAR altindan elle baslatilabilir.
+    uygulama.yaz("Uygulama acildi; hicbir robot adimi otomatik baslatilmadi.")
+    uygulama.harita_sec(harita_bul("zonguldak"))
     uygulama.sec("arayuz")
     kok.mainloop()
 

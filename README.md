@@ -1,19 +1,20 @@
 # OGACA
 
-ROS2 Jazzy tabanlı otonom araç projesi. `arayuz/` içindeki tek bir GUI, tüm
-sistemi (LiDAR, SLAM, Nav2, ZED kamera, şerit/tabela algılama, sürüş
-köprüsü) sırayla başlatıp yönetir.
+ROS 2 Jazzy tabanlı otonom araç projesi. `arayuz/` içindeki kontrol
+merkezi sensörleri, navigasyonu, GPS sürüşünü ve kamera servislerini yönetir.
+Arayüzü açmak robotu çalıştırmaz; her servis kullanıcı tarafından başlatılır.
 
 ## Nasıl çalışır (kısaca)
 
-1. **RoboSense LiDAR + Nav2**: LiDAR verisi ile harita üstünde engelden
-   kaçınma Nav2 costmap'i üzerinden yapılır.
+1. **RoboSense LiDAR + Nav2**: Yakındaki engeller LiDAR verisiyle algılanır;
+   Nav2'nin yerel engel haritası manevraya yardımcı olur. RViz görüntüsü tek
+   başına harita veya rota üretmez.
 2. **MAVROS zorunlu**: Uçuş kontrolcüsü (CubeBlack) ile GPS/IMU/konum
    verisi MAVROS köprüsü üzerinden ROS2'ye taşınır — MAVROS olmadan araç
    konumunu bilemez.
-3. **RTK fix şart**: Sağlıklı rota takibi için GPS'in düz (RTK Fixed)
-   modda olması gerekir; sade GPS modunda (bkz. ekran görüntüsü) konum
-   hatası rotadan sapmaya yol açar.
+3. **RTK ve konum**: RTK Fixed, uzun GPS rotalarının konum doğruluğunu artırır.
+   Lidarın yakındaki engelleri algılaması için RTK gerekmez; GPS kayarken
+   uzun rotalarda otonom sürüşe güvenilmemelidir.
 4. **ZED kamera**: Şerit/tabela algılama (CLRNet/YOLOP) ve engel tespiti
    için CUDA üzerinde derinlik hesaplar.
 5. **Rota takibi**: Aracın izleyeceği rotalar `gps/rotalar/` altında CSV
@@ -50,7 +51,8 @@ reposuna kopyalayıp push etmek yeterli.
 
 ## Çalıştırma
 
-En kolayı: tüm adımları sırayla başlatan GUI'yi aç.
+Kontrol merkezini aç. Başlangıçta araç süreçleri çalışmaz; ekrandan
+gereken servisleri başlatın. GPS sürüşü ayrıca onay ister.
 
 ```bash
 python3 arayuz/arayuz.py
@@ -91,8 +93,8 @@ ros2 run rviz2 rviz2 --ros-args \
 ros2 run nav2_dry_run gps_route_viewer
 ```
 
-Tam liste ve sıra `OGACA.txt` dosyasında; komut değişirse SADECE
-`arayuz/adimlar.py` düzenlenir, GUI otomatik günceli kullanır.
+Arayüzdeki gerçek başlatma sırası ve komutlar `arayuz/adimlar.py` içinde
+tanımlıdır.
 
 ## Kurulum (yeni bir PC'ye)
 

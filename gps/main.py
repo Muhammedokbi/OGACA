@@ -36,14 +36,6 @@ MQTT_SURUS_TOPIC = "/oGaca/surus"
 # satiri yuzunden gonderdigimiz direksiyon/hiz komutlari HIC UYGULANMAZ.
 MQTT_GB_MOD_TOPIC = "/oGaca/geri-bildirim/mod"            # "otonom" / "manuel"
 
-# --- Telefon uzaktan onay kapisi ---
-# arayuz.py "UZAKTAN ONAY" dugmesiyle bu modu ACAR/KAPATIR (retained "1"/"0").
-# Mod ACIKKEN: telefon uygulamasi /oGaca/uzaktan/komut'a "BASLA" YOLLAMADAN
-# arac hareket ETMEZ (current_speed/steering en sonda DUR'a zorlanir).
-# Mod KAPALIYKEN (varsayilan): arac telefonu hic dinlemeden normal gider.
-UZAKTAN_AKTIF_TOPIC = "/oGaca/uzaktan/aktif"
-UZAKTAN_KOMUT_TOPIC = "/oGaca/uzaktan/komut"
-
 # --- "Arac ve Rota" penceresinin arayuz.py'ye gomulu aynasi ---
 # BASLAMAK ICIN TUSA BAS / ESC ile iptal onay kapisi (asagida cv2.waitKey(0)
 # ile) KASITLI OLARAK bu dosyada DEGISTIRILMEDI - klavye odagi gereken
@@ -596,11 +588,8 @@ def main():
     # o surecin bildirdigi DUR/SERBEST durumu localhost'tan dinlenir.
     ENGEL_DURUM_PORT = 5008
 
-    # HEDEF ROTA: arac BUNU takip eder (pist ortasindaki cizgi)
-    # Arayuzdeki "Teknik Kontrol" (SOL/SAG) dugmesi farkli bir rota dosyasi
-    # ile baslatmak icin komut satiri argumani gecer (bkz. arayuz.py
-    # _teknik_kontrol_baslat) - argumansiz calisirsa normal GPS rotasi.
-    ROUTE_CSV = sys.argv[1] if len(sys.argv) > 1 else "gps_log.csv"
+    # HEDEF ROTA: arac gps_log.csv dosyasini takip eder.
+    ROUTE_CSV = "gps_log.csv"
     # PIST: QGIS'te duzenlenen pist kenarlari, SADECE haritada gorunur,
     # direksiyon hesabina karismaz
     PIST_CSV = "duzenlenmis_gps_verisi.csv"
@@ -678,11 +667,6 @@ def main():
     # --- Ana kart geri bildirimi: komutlarimiz gercekten uygulaniyor mu? ---
     geri = {"mod": None, "t": 0.0}
 
-    # --- Telefon uzaktan onay kapisi durumu ---
-    # aktif : arayuz'deki "UZAKTAN ONAY" dugmesiyle ACIK/KAPALI (varsayilan KAPALI).
-    # izin  : aktifken telefonun canli "BASLA" komutuyla verdigi izin.
-    uzaktan = {"aktif": False, "izin": False}
-
     def _gb_geldi(client, userdata, msg):
         try:
             icerik = msg.payload.decode(errors="ignore").strip()
@@ -691,29 +675,6 @@ def main():
         if msg.topic == MQTT_GB_MOD_TOPIC:
             geri["mod"] = icerik
             geri["t"] = time.time()
-        elif msg.topic == UZAKTAN_AKTIF_TOPIC:
-            yeni = icerik == "1"
-            if yeni and not uzaktan["aktif"]:
-                # Yeniden silahlaniyor: eski (bayat) izin gecersiz, telefon
-                # tekrar BASLA basmadan arac hareket etmemeli.
-                uzaktan["izin"] = False
-                print("[INFO] UZAKTAN ONAY modu ACILDI - telefon BASLAT'a "
-                      "basana kadar arac hareket etmeyecek.")
-            elif not yeni and uzaktan["aktif"]:
-                print("[INFO] UZAKTAN ONAY modu KAPATILDI - arac telefonu "
-                      "dinlemeden gidecek.")
-            uzaktan["aktif"] = yeni
-        elif msg.topic == UZAKTAN_KOMUT_TOPIC:
-            if icerik == "BASLA":
-                # retained (bayat) bir BASLA'ya guvenilmez - surec her
-                # yeniden baslattiginda telefonun CANLI basmasi gerekir.
-                if msg.retain:
-                    return
-                uzaktan["izin"] = True
-                print("[INFO] Telefon: BASLA alindi -> uzaktan onay verildi.")
-            elif icerik == "DUR":
-                uzaktan["izin"] = False
-                print("[UYARI] Telefon: DUR alindi -> arac durduruluyor.")
 
     sock.on_message = _gb_geldi
 
@@ -725,8 +686,6 @@ def main():
         baglanti["acik"] = (rc == 0)
         if rc == 0:
             client.subscribe(MQTT_GB_MOD_TOPIC)
-            client.subscribe(UZAKTAN_AKTIF_TOPIC)
-            client.subscribe(UZAKTAN_KOMUT_TOPIC)
             if baglanti["kopma_sayisi"]:
                 print(f"[INFO] MQTT yeniden baglandi "
                       f"({time.time() - baglanti['son_kopma']:.1f} sn sonra).")
@@ -746,8 +705,6 @@ def main():
         sock.connect(MQTT_BROKER, MQTT_PORT, 60)
         sock.loop_start()
         sock.subscribe(MQTT_GB_MOD_TOPIC)
-        sock.subscribe(UZAKTAN_AKTIF_TOPIC)
-        sock.subscribe(UZAKTAN_KOMUT_TOPIC)
         connected = True
         print(f"[INFO] MQTT baglantisi kuruldu ({MQTT_BROKER}:{MQTT_PORT}).")
     except Exception as e:
@@ -884,10 +841,8 @@ def main():
     publisher_running = True
     # GUVENLIK: baslangic degeri DUR (500) olmali, speed_forward DEGIL.
     # publisher_loop() asagida HEMEN yayina baslar ama ana surus dongusu
-    # (UZAKTAN ONAY kapisinin de icinde oldugu) henuz TEK BIR TUR bile
-    # donmedi - "600" ile baslarsak arac, kapı hic degerlendirilmeden
-    # (telefon BASLA'ya basmis olsa da olmasa da) bir an icin ileri
-    # komutu alir. Ilk gercek deger ana dongunun ilk turunde hesaplanir.
+    # henuz TEK BIR TUR bile donmedi. Ilk gercek deger ana dongunun ilk
+    # turunde hesaplanir; bu nedenle ilk komut durus olmali.
     current_speed = 500
     current_steering = 1301
 
@@ -950,8 +905,8 @@ def main():
         orijinal_waypoints = waypoints    # CSV'den yuklenen tam rota (referans, hic degismez)
         orijinal_last_wp_i = last_wp_i
 
-        # tabela_rota_degistirici.py'nin ROUTE_CSV'yi disk uzerinde degistirip
-        # degistirmedigini anlamak icin (bkz. asagidaki ana dongu).
+        # Arayuz/telefon hedef degisikligi gps_log.csv'yi guncellerse rotayi
+        # yeniden yuklemek icin dosya degisim bilgisi.
         try:
             route_mtime = os.path.getmtime(ROUTE_CSV)
         except OSError:
@@ -1055,12 +1010,9 @@ def main():
                 engel_dur_aktif = False
                 print("[INFO] ENGEL DUR sinyali kalkti -> surus devam ediyor.")
 
-            # --- tabela_rota_degistirici.py ROUTE_CSV'yi (gps_log.csv) disk
-            # uzerinde degistirdiyse (yasak/mecburi-yon tabelasina gore
-            # alternatif rotaya geçiş) burada fark edilip YENIDEN yuklenir.
-            # nav2_rotada SIRASINDA yapilmiyor - LiDAR kacis manevrasiyla
-            # CAKISMASIN diye (o da ayni waypoints/orijinal_waypoints'i
-            # kullaniyor, bkz. asagidaki blok).
+            # Rota dosyasi hedef secimi gibi bir arayuz islemiyle degismisse
+            # guncel rotayi yukle. Nav2 kacis manevrasi sirasinda rota
+            # degistirilmez.
             if not nav2_rotada:
                 try:
                     yeni_mtime = os.path.getmtime(ROUTE_CSV)
@@ -1449,13 +1401,6 @@ def main():
             if geri["mod"] is not None and geri["mod"] != "otonom":
                 cv2.putText(img, f"ANA KART '{geri['mod'].upper()}' MODUNDA - KOMUTLAR UYGULANMIYOR",
                             (10, img_h - 40), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
-            if uzaktan["aktif"]:
-                if uzaktan["izin"]:
-                    cv2.putText(img, "UZAKTAN ONAY: telefon BASLA verdi", (10, 120),
-                                cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 200, 0), 1)
-                else:
-                    cv2.putText(img, "UZAKTAN ONAY BEKLENIYOR - telefon BASLAT'a basmadan arac gitmez",
-                                (10, img_h - 90), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
             if src_hdg is None:
                 cv2.putText(img, "YON KAYNAGI YOK", (10, img_h - 15),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 165, 255), 2)
@@ -1515,14 +1460,6 @@ def main():
             # NOT: Nav2 STOPPING/PLANNING penceresinde araci durdurma denendi
             # ve GERI ALINDI - "durmamasi lazim" istegi acik, arac Nav2 rota
             # uretene kadar duraksamadan devam eder.
-
-            # --- Telefon uzaktan onay kapisi: tum diger hesaplarin USTUNE
-            # yazar. Mod acik ve telefon henuz BASLA dememisse (ya da DUR
-            # demisse) arac KESINLIKLE hareket etmez. ---
-            if uzaktan["aktif"] and not uzaktan["izin"]:
-                current_steering = 1301
-                current_speed = 500
-                nihai_sn = 1301
 
             karar_gunlugu.yaz(
                 timestamp_ms=int(time.time() * 1000),
