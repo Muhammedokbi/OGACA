@@ -1,0 +1,39 @@
+name: Route editor JavaScript
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/route-editor/**
+      - gps/rotalar/**
+      - .github/workflows/route-editor.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - docs/route-editor/**
+      - gps/rotalar/**
+      - .github/workflows/route-editor.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check route editor JavaScript syntax
+        shell: bash
+        run: |
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --check --input-type=module < "$file"
+          done < <(find docs/route-editor gps/rotalar -type f -name '*.js' -print0)

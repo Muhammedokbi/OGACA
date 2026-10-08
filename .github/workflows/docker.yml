@@ -1,0 +1,60 @@
+name: Full Docker image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - .github/workflows/docker.yml
+      - .gitmodules
+      - entrypoint.sh
+      - requirements-*.txt
+      - src/**
+      - arayuz/**
+      - gps/**
+      - yolop/**
+      - qwen/**
+      - tabela_algilama/**
+  pull_request:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - .github/workflows/docker.yml
+      - .gitmodules
+      - entrypoint.sh
+      - requirements-*.txt
+      - src/**
+      - arayuz/**
+      - gps/**
+      - yolop/**
+      - qwen/**
+      - tabela_algilama/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build full project image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: ogaca:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: false
