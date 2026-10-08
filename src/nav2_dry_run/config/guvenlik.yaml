@@ -1,0 +1,17 @@
+guvenlik_kapisi:
+  ros__parameters:
+    cloud_topic: /rslidar_points
+    front_x_m: 0.44
+    half_width_m: 0.62
+    horizon_m: 5.0
+    padding_m: 0.05
+    min_height_m: -0.4
+    max_height_m: 0.3
+    scan_to_base_x: 0.0
+    scan_to_base_y: 0.0
+    scan_to_base_yaw: 0.0
+    trigger_confirm_s: 0.15
+    release_margin_m: 0.3
+    release_hold_s: 0.5
+    scan_timeout_s: 0.5
+    publish_rate_hz: 20.0

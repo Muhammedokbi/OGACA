@@ -1,0 +1,5 @@
+ros2 run octomap_server octomap_server_node --ros-args \
+  -p frame_id:=map \
+  -p resolution:=0.1 \
+  -p sensor_model.max_range:=30.0 \
+  -r cloud_in:=/lio_sam/deskew/cloud_deskewed

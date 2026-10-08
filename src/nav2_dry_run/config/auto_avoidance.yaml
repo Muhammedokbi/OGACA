@@ -1,0 +1,143 @@
+nav2_auto_avoidance:
+  ros__parameters:
+    use_sim_time: false
+    scan_topic: /scan
+    odom_topic: /nav2_dry_run/odometry
+    gps_to_base_x_m: 0.0
+    gps_to_base_y_m: 0.0
+    ackermann_topic: /ackerman_now
+    nav2_cmd_topic: /nav2_dry_run/cmd_vel
+    output_cmd_topic: /nav2_avoidance/cmd_vel
+    base_frame: nav2_base_link
+    goal_frame: map
+    planner_id: GridBased
+    wheelbase_m: 1.74
+    # Nav2 kendi ic plani (RViz'de /plan olarak gorunur) basarili olsa
+    # bile, _publish_escape_gps_path() o anki ham GPS fix'i (mavros ~1-2 Hz
+    # yayinliyor) BAYATSA (varsayilan 1.0 sn) sessizce (sadece warn ile)
+    # yayini atliyordu - RViz'de rota gorunup gps/main.py'ye HIC ulasmama
+    # sikayeti buradan geliyordu. Planlama birkac saniye surebildigi icin
+    # 1.0 sn cok sikiydi, 3.0'a cikarildi.
+    gps_max_age_s: 3.0
+    front_x_m: 0.44
+    rear_x_m: -2.06
+    half_width_m: 0.62
+    # 7.5'e cikarilmisti (engele yakin tetiklenip yapisik rota cikmasin
+    # diye) ama bu kez engel HALA COK UZAKTAYKEN manevra baslamaya
+    # basladi, 5.5'e geri dondu. SONRA arac Nav2 rota gelene kadar
+    # DURMAMASI istendi ("durmamasi lazim") - bu durumda planlama suren
+    # her saniye arac engele dogru yol almaya devam ediyor, 5.5m yetmeyip
+    # rota "cok cok sonradan" gelip engele carpiliyordu. Arac durmadigi
+    # icin erken tetiklenme artik ZORUNLU - 8.0'e cikarildi (goal_min_forward_m
+    # ile ayni, tutarli).
+    collision_horizon_m: 6.0
+    collision_sample_step_m: 0.1
+    # 0.9'a cikarilmisti, ayni sebeple 0.6'ya geri dondu.
+    collision_padding_m: 0.6
+    # Sahada tamamen acik alanda (5-6m icinde HICBIR gercek engel yokken)
+    # Nav2 baslar baslamaz "ENGEL TETIKLENDI" veriyordu. self_filter_padding
+    # 0.05m COK dardi: aracin kendi govdesinden (front_x/rear_x/half_width
+    # ile tanimlanan dikdortgenin biraz disina tasan bir parca - kamera
+    # mount'u, kablo, tampon vs.) filtrelenmeyen tek bir nokta bile
+    # collision_padding_m (0.6m) ile birlesince aninda "carpisma" sayiliyordu.
+    # 0.05 -> 0.20'ye cikarildi.
+    self_filter_padding_m: 0.20
+    trigger_confirm_s: 0.2
+    steering_sign: 1.0
+    steering_timeout_s: 0.75
+    assume_straight_when_steering_missing: true
+    scan_timeout_s: 0.75
+    odom_timeout_s: 0.75
+    stop_before_nav_delay_s: 0.5
+    navigate_timeout_s: 60.0
+    cooldown_s: 1.0
+    # Varsayilan 2.0s idi. Loglarda TF agacinin tam baglanmasi (GPS origin
+    # kilitlenmesi, "Tf has two or more unconnected trees" uyarilarinin
+    # bitmesi) 3+ saniye surebiliyordu. Grace suresi bittiginde TF hala
+    # oturmamissa allow_scan_tf_fallback (0,0,0 sabit ofset) devreye girip
+    # scan noktalarini yanlis konumlandiriyor, bu da acilista hayalet
+    # "ENGEL TETIKLENDI" tetiklemesine sebep olabiliyordu (acik alanda bile).
+    startup_grace_s: 5.0
+    # cikis tutarsizligin asil sebebi: 3 aday mesafe deneniyordu
+    # (fast_first_feasible ile ilk UYGUN olan seciliyordu) - hangisinin
+    # "uygun" ciktigi taramadan taramaya degisebiliyordu, bu da cikisin
+    # bazen daha yakin/bazen daha uzak olmasina sebep oluyordu. TEK bir
+    # sabit mesafeye indirildi -> her seferinde AYNI cikis mesafesi.
+    # taban 4.0/extra_beyond 1.5 denendi -> giris (collision_horizon_m=5.5'te
+    # tetiklenip uzaktan direksiyon kirmaya basliyor) ile cikis (1.5m sonra
+    # bitiyor) simetrik degildi, rota tek tarafli/carpik gorunuyordu ("cikis
+    # girisin aynisi olmali"). taban 5.0'a, extra_beyond 3.0'a cikarilarak
+    # base = max(5.0, obstacle_x+3.0) -> yakin engellerde hep ~5m tabanina
+    # oturuyor, giris mesafesine (5.5m) yakin, daha simetrik bir kavis.
+    goal_min_forward_m: 5.0
+    goal_extra_beyond_obstacle_m: 3.0
+    # 1.0 idi -> 3 adayin (base, +1, +2) toplam yayilimi 2m'ydi, bu da
+    # cikisin bazen cok yakin (base) bazen cok uzak (base+2) secilmesine
+    # sebep oluyordu ("bazen cok uzak bazen cok yakin" - sahada gozlemlendi).
+    # 0.5'e dusurulerek ayni 3 yedek aday korunuyor (ARAC HIC HAREKETSIZ
+    # KALMASIN guvenligi devam ediyor) ama toplam yayilim 1m'ye indi.
+    goal_candidate_step_m: 0.5
+    # 1 idi (tam simetri icin), ama 8m sabit mesafe + genis inflation_radius
+    # bu pistte hic feasible cikmayip BLOCKED'a dusuyordu (canli sistemde
+    # dogrulandi). 3'e cikarilarak, ilk mesafe tutmazsa 0.5m/1.0m daha
+    # uzakta bir yedek denenebiliyor - tam simetriden biraz odun
+    # verip ARAC HIC HAREKETSIZ KALMASIN diye.
+    goal_candidate_count: 3
+    max_goal_forward_m: 16.0
+    fast_first_feasible: true
+    # ratio 3.2, direction_changes 0 idi -> Nav2 rotasi tek bir yon
+    # degisimi veya biraz daha genis bir kavis icerdiginde 3 aday da
+    # reddedilip max_retries sonrasi BLOCKED'a dusuyordu (rota hic
+    # cizilmiyordu). direction_change_penalty zaten skor icinde bu
+    # rotalari cezalandiriyor, o yuzden sert reddetmek yerine gevsetildi.
+    # 1'e cikarilmisti ama SAHADA (2026-08-24 canli log) adaylar hala
+    # 2-4 yon degisimi iceriyordu ve HEPSI reddedilip yine BLOCKED'a
+    # dusuyordu ("rota cizildi ama GPS gonderilmedi" ayni sikayet tekrar
+    # etti) - 5'e cikarildi, direction_change_penalty skor icinde zaten
+    # caydiriyor.
+    max_path_ratio: 4.0
+    max_path_length_m: 30.0
+    max_direction_changes: 5
+    reverse_length_penalty: 1.5
+    direction_change_penalty: 1.0
+    pass_margin_m: 1.0
+    min_pass_progress_m: 2.5
+    completion_clear_hold_s: 0.8
+    completion_heading_tolerance_rad: 0.349066
+    # Erken tamamlama sadece ileri mesafe+baslik+temiz yol bakiyordu, yanal
+    # konumu HIC kontrol etmiyordu -> arac hala diger seritteyken NORMAL
+    # moda donup seride yapisik kaliyordu. Bu tolerans (m) asilmadan erken
+    # tamamlama olmaz; orijinal serit hattina bu kadar yaklasmadan bitmez.
+    completion_lateral_tolerance_m: 0.5
+    max_retries: 2
+    retry_goal_extension_m: 2.0
+    allow_scan_tf_fallback: true
+    fallback_scan_to_base_x: 0.0
+    fallback_scan_to_base_y: 0.0
+    fallback_scan_to_base_yaw: 0.0
+    gps_route_rotation_deg: 0.0
+    escape_path_left_topic: /nav2_avoidance/escape_path_left
+    escape_path_right_topic: /nav2_avoidance/escape_path_right
+    escape_gps_path_left_topic: /nav2_avoidance/escape_gps_path_left
+    escape_gps_path_right_topic: /nav2_avoidance/escape_gps_path_right
+    route_side_deadband_m: 0.08
+    # gps_log.csv rotasi seridin SAG tarafinda kaydedildi - kacinma bu
+    # yuzden HER TURLU sola tercih edilmeli (sag zaten pist/serit kenari).
+    # Tercih edilen tarafta feasible aday yoksa guvenlik icin diger tarafa
+    # dusulur.
+    preferred_escape_side: LEFT
+    gps_route_mirror_lateral: false
+    # 0.02/0.05 idi (2cm/5cm) - Nav2'nin SMAC/Reeds-Shepp planlayicisi
+    # engel yakininda dar donuslerde neredeyse HER ZAMAN birkac cm'lik geri
+    # segment/salinim uretiyor, bu yuzden 3 aday da (fast_first_feasible
+    # dahil) surekli reddedilip max_retries sonrasi BLOCKED'a dusuyordu -
+    # "rota RViz'de cizildi ama GPS hic gonderilmedi" sikayetinin sebebi
+    # buydu. reverse_length_penalty zaten skor icinde geri segmenti
+    # cezalandiriyor (asagida), o yuzden burada da sert reddetmek yerine
+    # ARAC HIC HAREKETSIZ KALMASIN felsefesiyle gevsetildi - sadece
+    # gercekten patolojik (buyuk capli geri) adaylari yakalayacak sekilde.
+    # 1.0/0.5 de SAHADA (2026-08-24 canli log) hala yetersiz cikti - bu
+    # pistte gercek adaylar 1.37m'ye kadar geri segment iceriyordu ve yine
+    # reddedilip BLOCKED'a dusuyordu; 2.5/1.5'e cikarildi (rahat pay ile).
+    max_reverse_length_m: 2.5
+    max_backward_excursion_m: 1.5

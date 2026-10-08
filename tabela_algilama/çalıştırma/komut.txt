@@ -1,0 +1,538 @@
+/Desktop/zed-tabela/zed_tabela dosyasına git ve terminal aç
+
+sanal ortam aktif et :  source ~/yolo26-env/bin/activate
+
+çalıştır : python3 python3 ~/Desktop/zed-tabela/zed_tabela.py
+
+
+
+
+-----------------------------zed_tabela.py------------------------------------------
+
+import pyzed.sl as sl
+from ultralytics import YOLO
+import cv2
+import numpy as np
+import socket
+import threading
+import json
+import time
+import base64
+import os
+from pathlib import Path
+
+import anthropic
+
+MODEL_PATH = Path(__file__).parent / "tabela_model.pt"
+IMGSZ = 960
+CONF = 0.5
+
+# --- Mesafe ayari ---
+MESAFE_ESIGI = 13.0        # metre - bu degerin altinda tabela kabul edilir
+
+# --- Gonderim ayarlari ---
+# Bolum bazli tek gonderim: tabela ilk goruldugunde BIR KEZ gonderilir,
+# karsi taraf ACK donene kadar tekrar denenir. Tabela KAYBOLMA_SURESI kadar
+# suredir gorulmuyorsa "bolum" biter; tekrar goruldugunde yeni bolum baslar
+# ve yeniden gonderilebilir.
+KAYBOLMA_SURESI = 1.5          # saniye - bu sure gorulmezse bolum kapanir
+GONDERIM_DENEME = 6            # ACK gelene kadar en fazla kac deneme
+GONDERIM_DENEME_ARALIGI = 0.3  # denemeler arasi bekleme (sn)
+ACK_BEKLE_SURESI = 1.0         # her denemede ACK icin bekleme suresi (sn)
+
+# --- TCP ayarlari (client modu) ---
+TCP_AKTIF = True
+TCP_HEDEF_IP = "192.168.3.100"     # arkadasinin makinesi
+TCP_HEDEF_PORT = 5003              # DIKKAT: onun dinledigi portu netlestir
+TCP_YENIDEN_BAGLAN = 3.0           # kopunca kac saniyede bir denesin
+
+# Sadece bu tabelalar TCP'den gonderilir. Bos liste = hepsi gonderilir.
+GONDERILECEK_TABELALAR = ["yaya_gecidi", "trafik_isigi_kirmizi", "trafik_isigi_yesil"]
+
+# --- Gunes / backlight filtresi ayarlari ---
+CLAHE_KULLAN = True
+CLAHE_CLIP = 2.5
+BACKLIGHT_KARANLIK = 0.40
+BACKLIGHT_DUZLUK = 18
+BACKLIGHT_CONF = 0.62
+
+# --- LLM dogrulama ayarlari ---
+# YOLO bir tabela algiladiginda, gondermeden once kirpilmis goruntuyu
+# Claude'a gostererek siniflandirmayi dogrular. Sadece bolumun ilk
+# karesinde (arka planda) calisir, kamera dongusunu kilitlemez.
+LLM_DOGRULAMA = True
+LLM_MODEL = "claude-opus-5"
+LLM_ISIM_ACIKLAMA = {
+    "yaya_gecidi": "yaya gecidi (zebra gecidi) tabelasi",
+    "trafik_isigi_kirmizi": "kirmizi yanan bir trafik isigi",
+    "trafik_isigi_yesil": "yesil yanan bir trafik isigi",
+}
+
+
+class TabelaIstemci:
+    """Hedef sunucuya baglanir, satir satir JSON gonderir ve ACK bekler.
+    Baglanti kopunca arka planda otomatik yeniden baglanir."""
+
+    def __init__(self, ip, port, yeniden_aralik):
+        self.ip = ip
+        self.port = port
+        self.yeniden_aralik = yeniden_aralik
+        self.conn = None
+        self.kilit = threading.Lock()
+        self.calisiyor = True
+
+    def basla(self):
+        threading.Thread(target=self._baglan_dongusu, daemon=True).start()
+
+    def _baglan_dongusu(self):
+        while self.calisiyor:
+            with self.kilit:
+                bagli = self.conn is not None
+
+            if not bagli:
+                try:
+                    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                    s.settimeout(2.0)
+                    s.connect((self.ip, self.port))
+                    s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                    with self.kilit:
+                        self.conn = s
+                    print(f"[TCP] baglandi -> {self.ip}:{self.port}")
+                except OSError as e:
+                    print(f"[TCP] baglanamadi ({e}), tekrar denenecek")
+
+            time.sleep(self.yeniden_aralik)
+
+    def bagli_mi(self):
+        with self.kilit:
+            return self.conn is not None
+
+    def _kopar(self):
+        with self.kilit:
+            if self.conn:
+                try:
+                    self.conn.close()
+                except OSError:
+                    pass
+                self.conn = None
+
+    def gonder_ack_bekle(self, veri, ack_zaman_asimi):
+        """Tek paket gonderir, karsi taraftan 'ACK\\n' gelirse True doner.
+        ACK gelmezse (zaman asimi/baglanti hatasi) False doner."""
+        with self.kilit:
+            conn = self.conn
+        if conn is None:
+            return False
+
+        paket = (json.dumps(veri, ensure_ascii=False) + "\n").encode("utf-8")
+        try:
+            conn.sendall(paket)
+            conn.settimeout(ack_zaman_asimi)
+            cevap = conn.recv(64)
+            if not cevap:
+                raise OSError("baglanti karsi taraftan kapatildi")
+            return cevap.strip().startswith(b"ACK")
+        except socket.timeout:
+            print("[TCP] ACK zaman asimina ugradi")
+            return False
+        except OSError as e:
+            print(f"[TCP] baglanti koptu ({e})")
+            self._kopar()
+            return False
+
+    def bolum_gonder(self, veri, deneme, deneme_araligi, ack_zaman_asimi):
+        """Bolum basina TEK BASARILI gonderim: ACK gelene kadar dener,
+        basarili olunca durur. Basarili denemeyi True/False olarak dondurur."""
+        for i in range(deneme):
+            if self.gonder_ack_bekle(veri, ack_zaman_asimi):
+                return True
+            if i < deneme - 1:
+                time.sleep(deneme_araligi)
+        return False
+
+    def kapat(self):
+        self.calisiyor = False
+        self._kopar()
+
+
+def kontrast_duzelt(bgr):
+    """Parlaklik kanalina CLAHE uygular, renkleri bozmaz."""
+    lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB)
+    l, a, b = cv2.split(lab)
+    l = clahe.apply(l)
+    return cv2.cvtColor(cv2.merge((l, a, b)), cv2.COLOR_LAB2BGR)
+
+
+def backlight_mi(gray, x1, y1, x2, y2):
+    """Kutu ici cevresine gore cok karanlik ve duz ise True."""
+    h, w = gray.shape[:2]
+    x1, y1 = max(0, int(x1)), max(0, int(y1))
+    x2, y2 = min(w, int(x2)), min(h, int(y2))
+    if x2 <= x1 or y2 <= y1:
+        return False
+
+    ic = gray[y1:y2, x1:x2]
+
+    m = int(max(x2 - x1, y2 - y1) * 0.5)
+    dis = gray[max(0, y1 - m):min(h, y2 + m),
+               max(0, x1 - m):min(w, x2 + m)]
+
+    if ic.size == 0 or dis.size == 0:
+        return False
+
+    return (float(ic.mean()) < float(dis.mean()) * BACKLIGHT_KARANLIK
+            and float(ic.std()) < BACKLIGHT_DUZLUK)
+
+
+def mesafe_olc(depth_np, x1, y1, x2, y2):
+    """Kutu merkezindeki kucuk alandan medyan mesafe (metre)."""
+    cx = int((x1 + x2) / 2)
+    cy = int((y1 + y2) / 2)
+    r = max(3, int(min(x2 - x1, y2 - y1) / 6))
+
+    h, w = depth_np.shape
+    yy1, yy2 = max(0, cy - r), min(h, cy + r)
+    xx1, xx2 = max(0, cx - r), min(w, cx + r)
+
+    patch = depth_np[yy1:yy2, xx1:xx2]
+    gecerli = patch[np.isfinite(patch)]
+    gecerli = gecerli[gecerli > 0]
+
+    if gecerli.size == 0:
+        return None
+    return float(np.median(gecerli))
+
+
+def llm_dogrula(kirpilmis_bgr, isim, model, client):
+    """Kirpilmis tabela goruntusunu Claude'a gosterip siniflandirmayi
+    dogrular. Belirsizlik/hata durumunda False doner (guvenli taraf:
+    gonderme)."""
+    aciklama = LLM_ISIM_ACIKLAMA.get(isim, isim)
+    ok, buf = cv2.imencode(".jpg", kirpilmis_bgr, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    if not ok:
+        return False
+    b64 = base64.standard_b64encode(buf.tobytes()).decode("utf-8")
+
+    try:
+        response = client.messages.create(
+            model=model,
+            max_tokens=16,
+            system=(
+                "Sana trafik tabelasi/isigi tespit sistemi tarafindan kirpilmis "
+                "bir goruntu verilecek. Sadece EVET ya da HAYIR yaz, baska hicbir "
+                "sey yazma."
+            ),
+            messages=[{
+                "role": "user",
+                "content": [
+                    {
+                        "type": "image",
+                        "source": {
+                            "type": "base64",
+                            "media_type": "image/jpeg",
+                            "data": b64,
+                        },
+                    },
+                    {
+                        "type": "text",
+                        "text": f"Bu goruntude gercekten {aciklama} var mi?",
+                    },
+                ],
+            }],
+        )
+        metin = "".join(b.text for b in response.content if b.type == "text").strip().upper()
+        return metin.startswith("EVET")
+    except anthropic.APIError as e:
+        print(f"[LLM] dogrulama hatasi, guvenli taraf -> gonderilmeyecek: {e}")
+        return False
+
+
+def bolum_isle_arkaplanda(istemci, llm_client, isim, skor, m, kirpilmis_bgr, kayit):
+    """Bir bolumun ilk karesinde tetiklenir: once LLM ile dogrular, sonra
+    ACK gelene kadar tek seferlik gonderimi dener. Kamera/YOLO dongusunu
+    bloklamamak icin ayri thread'de calisir."""
+    simdi = time.time()
+
+    if LLM_DOGRULAMA:
+        if not llm_dogrula(kirpilmis_bgr, isim, LLM_MODEL, llm_client):
+            print(f"[LLM REDDETTI] {isim} - gonderilmeyecek")
+            kayit["durum"] = "yok"   # bir sonraki karede tekrar denensin
+            return
+        print(f"[LLM DOGRULADI] {isim}")
+
+    veri = {
+        "zaman": simdi,
+        "tabela": isim,
+        "guven": round(skor, 3),
+        "mesafe_m": round(m, 2),
+    }
+
+    basarili = istemci.bolum_gonder(
+        veri, GONDERIM_DENEME, GONDERIM_DENEME_ARALIGI, ACK_BEKLE_SURESI)
+
+    if basarili:
+        kayit["durum"] = "gonderildi"
+        print(f"[GONDERILDI+ACK] {isim}  {skor:.2f}  {m:.2f} m")
+    else:
+        kayit["durum"] = "yok"   # basarisiz oldu, hala goruluyorsa tekrar denensin
+        print(f"[GONDERILEMEDI] {isim} - {GONDERIM_DENEME} deneme sonunda ACK alinamadi")
+
+
+# --- Kurulum ---
+model = YOLO(str(MODEL_PATH))
+
+llm_client = anthropic.Anthropic() if LLM_DOGRULAMA else None
+if LLM_DOGRULAMA and not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
+    print("[LLM] UYARI: ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN tanimli degil, "
+          "dogrulama istekleri basarisiz olacak (guvenli taraf: gonderilmeyecek).")
+
+zed = sl.Camera()
+init = sl.InitParameters()
+init.camera_resolution = sl.RESOLUTION.HD720
+init.camera_fps = 30
+init.depth_mode = sl.DEPTH_MODE.NEURAL
+init.coordinate_units = sl.UNIT.METER
+
+if zed.open(init) != sl.ERROR_CODE.SUCCESS:
+    print("ZED acilamadi. Kablo ve izinleri kontrol et.")
+    exit(1)
+
+image = sl.Mat()
+depth = sl.Mat()
+runtime = sl.RuntimeParameters()
+
+clahe = cv2.createCLAHE(clipLimit=CLAHE_CLIP, tileGridSize=(8, 8))
+
+# tabela adi -> {"son_gorulme": t, "durum": "yok" | "isleniyor" | "gonderildi"}
+bolumler = {}
+
+istemci = None
+if TCP_AKTIF:
+    istemci = TabelaIstemci(TCP_HEDEF_IP, TCP_HEDEF_PORT, TCP_YENIDEN_BAGLAN)
+    istemci.basla()
+
+print("Basladi. Cikmak icin q.")
+
+try:
+    while True:
+        if zed.grab(runtime) != sl.ERROR_CODE.SUCCESS:
+            continue
+
+        zed.retrieve_image(image, sl.VIEW.LEFT)
+        zed.retrieve_measure(depth, sl.MEASURE.DEPTH)
+
+        frame = cv2.cvtColor(image.get_data(), cv2.COLOR_BGRA2BGR)
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        depth_np = depth.get_data()
+
+        girdi = kontrast_duzelt(frame) if CLAHE_KULLAN else frame
+
+        results = model(girdi, imgsz=IMGSZ, conf=CONF, verbose=False)
+        annotated = results[0].plot()
+
+        simdi = time.time()
+        gorulenler = set()
+
+        for box in results[0].boxes:
+            x1, y1, x2, y2 = box.xyxy[0].tolist()
+            isim = model.names[int(box.cls)]
+            skor = float(box.conf)
+
+            # backlight kontrolu
+            if backlight_mi(gray, x1, y1, x2, y2) and skor < BACKLIGHT_CONF:
+                print(f"[atlandi - backlight] {isim} {skor:.2f}")
+                cv2.rectangle(annotated, (int(x1), int(y1)), (int(x2), int(y2)),
+                              (0, 0, 255), 1)
+                continue
+
+            m = mesafe_olc(depth_np, x1, y1, x2, y2)
+
+            # mesafe okunamadi
+            if m is None:
+                cv2.putText(annotated, "mesafe yok", (int(x2) + 5, int(y1) + 25),
+                            cv2.FONT_HERSHEY_SIMPLEX, 1.0, (150, 150, 150), 2)
+                continue
+
+            # esikten uzak
+            if m > MESAFE_ESIGI:
+                cv2.putText(annotated, f"{m:.2f} m", (int(x2) + 5, int(y1) + 25),
+                            cv2.FONT_HERSHEY_SIMPLEX, 1.0, (150, 150, 150), 2)
+                continue
+
+            # --- esik icinde: bolum bazli tek gonderim ---
+            gonder = (not GONDERILECEK_TABELALAR
+                      or isim in GONDERILECEK_TABELALAR)
+            gorulenler.add(isim)
+
+            kayit = bolumler.setdefault(
+                isim, {"son_gorulme": simdi, "durum": "yok"})
+            kayit["son_gorulme"] = simdi
+
+            renk = (0, 255, 0) if kayit["durum"] == "gonderildi" else (0, 165, 255)
+
+            cv2.putText(annotated, f"{m:.2f} m", (int(x2) + 5, int(y1) + 25),
+                        cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 255, 255), 3)
+            cv2.putText(annotated, "TABELA ALGILANDI", (int(x1), int(y2) + 35),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.9, renk, 2)
+
+            if gonder and kayit["durum"] == "yok":
+                if istemci and istemci.bagli_mi():
+                    kayit["durum"] = "isleniyor"
+                    xi1, yi1 = max(0, int(x1)), max(0, int(y1))
+                    xi2, yi2 = min(frame.shape[1], int(x2)), min(frame.shape[0], int(y2))
+                    kirpilmis = frame[yi1:yi2, xi1:xi2].copy()
+                    threading.Thread(
+                        target=bolum_isle_arkaplanda,
+                        args=(istemci, llm_client, isim, skor, m, kirpilmis, kayit),
+                        daemon=True,
+                    ).start()
+                elif not istemci:
+                    print(f"[TCP KAPALI] {isim}  {skor:.2f}  {m:.2f} m")
+                else:
+                    print(f"[TCP BAGLI DEGIL] {isim}")
+
+        # bolumu kapat: bir sure gorulmeyen tabelalar sifirlanir, tekrar
+        # goruldugunde yeni bolum olarak yeniden gonderilebilir
+        for isim, kayit in bolumler.items():
+            if isim in gorulenler:
+                continue
+            if kayit["durum"] != "isleniyor" and (simdi - kayit["son_gorulme"]) > KAYBOLMA_SURESI:
+                kayit["durum"] = "yok"
+
+        cv2.imshow("ZED - Tabela + Mesafe", annotated)
+        if cv2.waitKey(1) & 0xFF == ord('q'):
+            break
+finally:
+    if istemci:
+        istemci.kapat()
+    zed.close()
+    cv2.destroyAllWindows()
+
+
+            # --- esik icinde: gonderilecek mi karar ver ---
+            simdi = time.time()
+            kayit = gonderilenler.get(isim)
+
+            gonder = False
+            if kayit is None:
+                gonder = True
+                gonderilenler[isim] = {"son_gorulme": simdi, "son_gonderim": 0.0}
+                kayit = gonderilenler[isim]
+            else:
+                if (simdi - kayit["son_gorulme"] > KAYBOLMA_SURESI
+                        and simdi - kayit["son_gonderim"] > MIN_TEKRAR_ARALIGI):
+                    gonder = True
+                kayit["son_gorulme"] = simdi
+
+            renk = (0, 255, 0) if gonder else (0, 165, 255)
+
+            cv2.putText(annotated, f"{m:.2f} m", (int(x2) + 5, int(y1) + 25),
+                        cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 255, 255), 3)
+            cv2.putText(annotated, "TABELA ALGILANDI", (int(x1), int(y2) + 35),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.9, renk, 2)
+
+            if gonder:
+                kayit["son_gonderim"] = simdi
+                print(f"[GONDERILDI] {isim}  {skor:.2f}  {m:.2f} m")
+                if istemci:
+                    istemci.gonder({
+                        "zaman": simdi,
+                        "tabela": isim,
+                        "guven": round(skor, 3),
+                        "mesafe_m": round(m, 2)
+                    })
+
+        cv2.imshow("ZED - Tabela + Mesafe", annotated)
+        if cv2.waitKey(1) & 0xFF == ord('q'):
+            break
+finally:
+    if istemci:
+        istemci.kapat()
+    zed.close()
+    cv2.destroyAllWindows()
+
+--------------------------------------------------------------------------------------------------------------
+
+
+------------------------------tabela_alici.py------------------------------------------------------------
+
+"""Tabela verisi alici (receiver).
+
+zed_tabela.py'nin gonderdigi tek satirlik JSON paketlerini dinler,
+her paket icin hemen "ACK\\n" doner (gonderici tarafin bolum bazli tek
+gonderim + yeniden deneme mantigi bu ACK'a dayanir), ve gelen tabelayi
+isler (burada sadece yazdiriyor - kendi mantiginizi 'isle()' icine
+ekleyin).
+
+Birden fazla gonderici/yeniden baglanma senaryosunu tolere eder: her
+baglanti kendi thread'inde islenir, koparsa sunucu yeni baglanti
+bekler.
+"""
+
+import socket
+import threading
+import json
+
+DINLE_IP = "0.0.0.0"     # tum arayuzlerden baglanti kabul et
+DINLE_PORT = 5003        # zed_tabela.py'deki TCP_HEDEF_PORT ile ayni olmali
+
+
+def isle(veri: dict):
+    """Gelen bir tabela paketini isleyin. Su an sadece ekrana yazdiriyor."""
+    print(f"[ALINDI] tabela={veri.get('tabela')}  "
+          f"guven={veri.get('guven')}  mesafe_m={veri.get('mesafe_m')}  "
+          f"zaman={veri.get('zaman')}")
+
+
+def istemciyi_isle(conn: socket.socket, adres):
+    print(f"[BAGLANTI] {adres}")
+    tampon = b""
+    try:
+        with conn:
+            conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            while True:
+                parca = conn.recv(4096)
+                if not parca:
+                    break
+                tampon += parca
+
+                while b"\n" in tampon:
+                    satir, tampon = tampon.split(b"\n", 1)
+                    if not satir.strip():
+                        continue
+                    try:
+                        veri = json.loads(satir.decode("utf-8"))
+                    except json.JSONDecodeError as e:
+                        print(f"[HATA] gecersiz JSON, ACK gonderilmeyecek: {e}")
+                        continue
+
+                    isle(veri)
+                    # gonderici tarafi ACK bekliyor - satir okur okumaz hemen dondur
+                    conn.sendall(b"ACK\n")
+    except OSError as e:
+        print(f"[BAGLANTI HATASI] {adres}: {e}")
+    finally:
+        print(f"[BAGLANTI KAPANDI] {adres}")
+
+
+def basla():
+    sunucu = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sunucu.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    sunucu.bind((DINLE_IP, DINLE_PORT))
+    sunucu.listen()
+    print(f"[DINLENIYOR] {DINLE_IP}:{DINLE_PORT}")
+
+    try:
+        while True:
+            conn, adres = sunucu.accept()
+            threading.Thread(target=istemciyi_isle, args=(conn, adres), daemon=True).start()
+    except KeyboardInterrupt:
+        print("\n[KAPATILIYOR]")
+    finally:
+        sunucu.close()
+
+
+if __name__ == "__main__":
+    basla()
+
+-----------------------------------------------------------------------------------------------------------------

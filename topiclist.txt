@@ -1,0 +1,14 @@
+yapaygaca@yapaygaca:~$ ros2 topic list
+/clock
+/diagnostics
+/events/read_split
+/gx5/gps/fix
+/gx5/nav/odom
+/gx5/nav/status
+/imu_correct
+/imu_raw
+/parameter_events
+/points_raw
+/rosout
+/velodyne_nodelet_manager/bond
+/velodyne_packets

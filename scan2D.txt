@@ -1,0 +1,8 @@
+ros2 run pointcloud_to_laserscan pointcloud_to_laserscan_node --ros-args \
+  -p target_frame:=lidar_link \
+  -p min_height:=-0.4 \
+  -p max_height:=0.3 \
+  -p range_min:=0.5 \
+  -p range_max:=30.0 \
+  -r cloud_in:=/lio_sam/deskew/cloud_deskewed \
+  -r scan:=/scan

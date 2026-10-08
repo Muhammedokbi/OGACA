@@ -1,0 +1,45 @@
+version https://git-lfs.github.com/spec/v1
+oid sha256:c1f37e3c08a80ee9bb3d35e8d5789e172a25ef3761fe8f7d20f53eb280443a4d
+size 115576274
+
+===== 2026-10-04 14:26:18 | python3 main.py =====
+$ python3 main.py
+bash: line 4: /opt/ros/jazzy/setup.bash: No such file or directory
+bash: line 5: /home/lia/Desktop/OGACA/install/setup.bash: No such file or directory
+[HATA] ros_kaynak yuklenemedi: No module named 'rclpy'
+       ROS2 ortamini source ettin mi?  source /opt/ros/jazzy/setup.bash
+[WARN] duzenlenmis_gps_verisi.csv bulunamadi, pist arka plani cizilmeyecek.
+[INFO] 13 aksiyon noktasi yuklendi.
+[ERROR] ROS2 kaynagi yuklenemedi, devam edilemiyor.
+[arayuz] surec sonlandi (cikis kodu 0)
+
+===== 2026-10-04 14:26:32 | python3 main.py =====
+$ python3 main.py
+bash: line 4: /opt/ros/jazzy/setup.bash: No such file or directory
+bash: line 5: /home/lia/Desktop/OGACA/install/setup.bash: No such file or directory
+[HATA] ros_kaynak yuklenemedi: No module named 'rclpy'
+       ROS2 ortamini source ettin mi?  source /opt/ros/jazzy/setup.bash
+[WARN] duzenlenmis_gps_verisi.csv bulunamadi, pist arka plani cizilmeyecek.
+[INFO] 13 aksiyon noktasi yuklendi.
+[ERROR] ROS2 kaynagi yuklenemedi, devam edilemiyor.
+[arayuz] surec sonlandi (cikis kodu 0)
+
+===== 2026-10-04 14:45:45 | env OGACA_ROUTE_CSV='/home/lia/Desktop/OGACA/gps/İlkGun.csv' python3 main.py =====
+$ env OGACA_ROUTE_CSV='/home/lia/Desktop/OGACA/gps/İlkGun.csv' python3 main.py
+bash: line 4: /opt/ros/jazzy/setup.bash: No such file or directory
+bash: line 5: /home/lia/Desktop/OGACA/install/setup.bash: No such file or directory
+[HATA] ros_kaynak yuklenemedi: No module named 'rclpy'
+       ROS2 ortamini source ettin mi?  source /opt/ros/jazzy/setup.bash
+[WARN] duzenlenmis_gps_verisi.csv bulunamadi, pist arka plani cizilmeyecek.
+[ERROR] ROS2 kaynagi yuklenemedi, devam edilemiyor.
+[arayuz] surec sonlandi (cikis kodu 0)
+
+===== 2026-10-04 14:45:49 | env OGACA_ROUTE_CSV='/home/lia/Desktop/OGACA/gps/İlkGun.csv' python3 main.py =====
+$ env OGACA_ROUTE_CSV='/home/lia/Desktop/OGACA/gps/İlkGun.csv' python3 main.py
+bash: line 4: /opt/ros/jazzy/setup.bash: No such file or directory
+bash: line 5: /home/lia/Desktop/OGACA/install/setup.bash: No such file or directory
+[HATA] ros_kaynak yuklenemedi: No module named 'rclpy'
+       ROS2 ortamini source ettin mi?  source /opt/ros/jazzy/setup.bash
+[WARN] duzenlenmis_gps_verisi.csv bulunamadi, pist arka plani cizilmeyecek.
+[ERROR] ROS2 kaynagi yuklenemedi, devam edilemiyor.
+[arayuz] surec sonlandi (cikis kodu 0)

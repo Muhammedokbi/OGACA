@@ -1,0 +1,10 @@
+version https://git-lfs.github.com/spec/v1
+oid sha256:059bd98795efc59dc3a6f5797feb6f230060d5a05f2d3ca1ce7cdbd7e8e504c0
+size 1639279
+
+===== 2026-10-04 13:46:25 | ros2 run rviz2 rviz2 --ros-args -r /tf:=/nav2_gps/tf -r /tf_static:=/nav2_gps/tf_static =====
+$ ros2 run rviz2 rviz2 --ros-args -r /tf:=/nav2_gps/tf -r /tf_static:=/nav2_gps/tf_static
+bash: line 4: /opt/ros/jazzy/setup.bash: No such file or directory
+bash: line 5: /home/lia/Desktop/OGACA/install/setup.bash: No such file or directory
+bash: line 9: exec: ros2: not found
+[arayuz] surec sonlandi (cikis kodu 127)

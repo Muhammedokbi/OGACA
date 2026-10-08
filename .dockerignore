@@ -1,0 +1,31 @@
+# git tarihcesi ve gecici dosyalar
+.git/
+.claude/
+
+# python sanal ortam - image icinde yeniden kurulacak
+.venv/
+__pycache__/
+*.pyc
+
+# ROS2 build ciktilari - image icinde src/'ten yeniden derlenecek
+build/
+install/
+log/
+
+# indirilebilir/uretilebilir buyuk dosyalar (bkz. .gitignore)
+qwen/model/model.safetensors
+yolop/data/
+yolop/runs/
+yolop/clrnet/work_dirs/
+yolop/clrnet/build/
+yolop/clrnet/.eggs/
+yolop/clrnet/*.egg-info/
+
+# calisma zamani loglari/verileri - volume ile baglanacak
+arayuz/loglar/*.log
+arayuz/loglar/*.csv
+gps/*.csv
+gps/logs/
+
+# zip arsivleri (LFS ile takip edilenler dahil, build context'e gerek yok)
+*.zip

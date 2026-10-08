@@ -1,0 +1,27 @@
+# yolop/ ve yolop/clrnet/ - ayri git depolariyken .git klasorleri silinip
+# OGACA'ye katildi (bkz. "hepsini tek sayfada yayinla" istegi). Egitim
+# ciktilari/veri setleri (yeniden uretilebilir, kaynak kod DEGIL) burada
+# takip edilmiyor - yoksa OGACA reposu ~1.2GB gereksiz buyurdu.
+yolop/data/
+yolop/runs/
+yolop/clrnet/work_dirs/
+yolop/clrnet/build/
+yolop/clrnet/.eggs/
+yolop/clrnet/*.egg-info/
+
+__pycache__/
+*.pyc
+
+# ROS2 colcon derleme ciktilari - src/ icindeki koddan "colcon build" ile
+# yeniden uretilebilir, kaynak kod DEGIL.
+build/
+install/
+log/
+
+# Python virtualenv - reproducible via requirements, indirinebilir/kurulabilir,
+# .venv icinde CUDA/torch DLL'leri GitHub'in 2GB push limitini asiyordu.
+.venv/
+
+# HuggingFace model agirliklari - HuggingFace'ten yeniden indirilebilir,
+# tek dosya GitHub'in 2GB LFS dosya limitini asiyordu (2.9GB).
+qwen/model/model.safetensors
