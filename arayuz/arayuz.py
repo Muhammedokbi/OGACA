@@ -418,13 +418,11 @@ class Arayuz:
             for a in TUM_ADIMLAR)
 
     def _kaydirilabilir_icerik(self, ust, genislik=None):
-        """Dikey kaydirma cubuguyla kucuk ekranlarda da ulasilan panel."""
+        """Kucuk ekranlarda da ulasilan, gorunmez kaydirma cubugu olan panel."""
         dis = tk.Frame(ust, bg=ARKA, width=genislik or 1)
         if genislik:
             dis.pack_propagate(False)
         alan = tk.Canvas(dis, bg=ARKA, highlightthickness=0, borderwidth=0)
-        kaydirma = tk.Scrollbar(dis, orient="vertical", command=alan.yview)
-        alan.configure(yscrollcommand=kaydirma.set)
         icerik = tk.Frame(alan, bg=ARKA)
         pencere = alan.create_window((0, 0), window=icerik, anchor="nw")
         icerik.bind(
@@ -434,13 +432,22 @@ class Arayuz:
             "<Configure>",
             lambda e: alan.itemconfigure(pencere, width=e.width))
         alan.pack(side="left", fill="both", expand=True)
-        kaydirma.pack(side="right", fill="y")
         self._kaydirma_panelleri.append((dis, alan))
         return dis, icerik
 
     def _fare_tekerlegi(self, olay):
         """Fare tekerleğini işaretçinin bulunduğu kaydırılabilir panelde kullan."""
-        widget = self.kok.winfo_containing(olay.x_root, olay.y_root)
+        widget = getattr(olay, "widget", None)
+        if widget is None:
+            try:
+                widget = self.kok.winfo_containing(olay.x_root, olay.y_root)
+            except (KeyError, tk.TclError):
+                # Tk içi "popdown"/açılır menülerinde winfo_containing hatalı
+                # olabilir; olayın gerçek widget'ı kullanılabilir durumda.
+                widget = None
+        if widget is None:
+            return None
+
         for dis, alan in reversed(self._kaydirma_panelleri):
             ust = widget
             while ust is not None:

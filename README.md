@@ -135,7 +135,7 @@ cd ~/OGACA
 ### 3) Image'i build et
 
 ```bash
-docker build -t ogaca:latest .
+docker build -t ogaca:current .
 ```
 
 İlk build uzun sürer (ROS2 Jazzy + GTSAM derlemesi + CUDA/torch indirmesi

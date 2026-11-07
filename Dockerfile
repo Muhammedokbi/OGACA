@@ -123,10 +123,18 @@ COPY src/ /opt/ogaca/src/
 RUN if [ ! -f /opt/ogaca/src/LIO-SAM-ROS2/package.xml ]; then \
         rm -rf /opt/ogaca/src/LIO-SAM-ROS2 && \
         git clone https://github.com/Muhammedokbi/LIO-SAM-ROS2.git /opt/ogaca/src/LIO-SAM-ROS2; \
+    fi \
+    && sed -i 's#<gtsam/nonlinear/IncrementalFixedLagSmoother.h>#<gtsam_unstable/nonlinear/IncrementalFixedLagSmoother.h>#' \
+        /opt/ogaca/src/LIO-SAM-ROS2/src/imuPreintegration.cpp
+
+# rslidar_msg is a submodule but the checkout may be empty in a source copy.
+RUN if [ ! -f /opt/ogaca/src/rslidar_msg/package.xml ]; then \
+        rm -rf /opt/ogaca/src/rslidar_msg && \
+        git clone https://github.com/RoboSense-LiDAR/rslidar_msg.git /opt/ogaca/src/rslidar_msg; \
     fi
 
 RUN source /opt/ros/jazzy/setup.bash \
-    && rosdep install --from-paths /opt/ogaca/src --ignore-src -r -y
+    && rosdep install --from-paths /opt/ogaca/src --ignore-src --skip-keys="GTSAM ament_python PCL" -r -y
 
 RUN source /opt/ros/jazzy/setup.bash \
     && colcon build --symlink-install --base-paths /opt/ogaca
@@ -166,7 +174,7 @@ COPY . /opt/ogaca/
 # ---------------------------------------------------------------------------
 RUN source /opt/ogaca/.venv/bin/activate \
     && cd /opt/ogaca/yolop/clrnet \
-    && pip install --no-cache-dir -e .
+    && pip install --no-build-isolation --no-deps --no-cache-dir -e .
 
 # ---------------------------------------------------------------------------
 # 11) Giris noktasi

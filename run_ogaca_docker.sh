@@ -7,22 +7,33 @@
 # gibi hicbir sey host'a kurulmaz - hepsi image icinde.
 set -euo pipefail
 
-IMAGE="${OGACA_IMAGE:-ogaca:latest}"
+IMAGE="${OGACA_IMAGE:-ogaca:current}"
+PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 QWEN_DIR="${OGACA_QWEN_DIR:-$HOME/ogaca-models/qwen}"
 LOG_DIR="${OGACA_LOG_DIR:-$HOME/ogaca-data/loglar}"
 GPS_DIR="${OGACA_GPS_DIR:-$HOME/ogaca-data/gps-csv}"
+XAUTH_FILE="${XAUTHORITY:-$HOME/.Xauthority}"
 
 mkdir -p "$QWEN_DIR" "$LOG_DIR" "$GPS_DIR"
+touch "$GPS_DIR/gps_log.csv"
 
-xhost +si:localuser:"$(id -u)" >/dev/null 2>&1 || true
+if [[ ! -r "$XAUTH_FILE" ]]; then
+  echo "X11 yetki dosyasi okunamiyor: $XAUTH_FILE" >&2
+  echo "GUI'yi masaustu oturumundan baslatin veya XAUTHORITY ayarlayin." >&2
+  exit 1
+fi
 
 docker run -it --rm \
   --net=host \
   --privileged -v /dev:/dev \
-  --gpus all \
+  --runtime=nvidia \
+  -e NVIDIA_DRIVER_CAPABILITIES=all \
   -e DISPLAY="${DISPLAY:-:0}" \
+  -e XAUTHORITY="$XAUTH_FILE" \
+  -v "$XAUTH_FILE:$XAUTH_FILE:ro" \
   -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
   -v "$QWEN_DIR:/opt/ogaca/qwen/model" \
   -v "$LOG_DIR:/opt/ogaca/arayuz/loglar" \
-  -v "$GPS_DIR:/opt/ogaca/gps" \
+  --mount "type=bind,src=$PROJECT_DIR/gps/gebze.csv,dst=/opt/ogaca/gps/gebze.csv,readonly" \
+  --mount "type=bind,src=$GPS_DIR/gps_log.csv,dst=/opt/ogaca/gps/gps_log.csv" \
   "$IMAGE" "$@"

@@ -8,3 +8,10 @@ bash: line 4: /opt/ros/jazzy/setup.bash: No such file or directory
 bash: line 5: /home/lia/Desktop/OGACA/install/setup.bash: No such file or directory
 bash: line 9: exec: ros2: not found
 [arayuz] surec sonlandi (cikis kodu 127)
+
+===== 2026-11-07 11:32:23 | ros2 launch nav2_dry_run nav2_dry_run.launch.py =====
+$ ros2 launch nav2_dry_run nav2_dry_run.launch.py
+bash: line 4: /opt/ros/jazzy/setup.bash: No such file or directory
+bash: line 5: /home/lia/Desktop/OGACA/install/setup.bash: No such file or directory
+bash: line 9: exec: ros2: not found
+[arayuz] surec sonlandi (cikis kodu 127)
