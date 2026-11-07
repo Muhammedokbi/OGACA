@@ -154,7 +154,22 @@ mkdir -p ~/ogaca-models/qwen
 # model.safetensors + config/tokenizer dosyalarını buraya kopyalayın
 ```
 
-### 5) Çalıştır
+### 5) YOLOPv2 şerit modeli
+
+Şerit ZED servisi `yolop/data/weights/yolopv2.pt` dosyasını kullanır. Model
+büyük dosya olduğu ve depoda tutulmadığı için host üzerinde indirip Docker'a
+bağlanan klasöre koyun:
+
+```bash
+mkdir -p ~/ogaca-models/yolop
+curl -fL \
+  https://github.com/CAIC-AD/YOLOPv2/releases/download/V0.0.1/yolopv2.pt \
+  -o ~/ogaca-models/yolop/yolopv2.pt
+```
+
+`OGACA_YOLOP_WEIGHTS_DIR` değişkeniyle farklı bir klasör seçilebilir.
+
+### 6) Çalıştır
 
 ```bash
 xhost +si:localuser:"$(id -u)"   # GUI penceresinin ekranda görünmesi için
@@ -164,5 +179,12 @@ xhost +si:localuser:"$(id -u)"   # GUI penceresinin ekranda görünmesi için
 Bu script GPU'yu (`--gpus all`), ekranı (X11), ağı (`--net=host` — LiDAR/
 MQTT/ROS2 keşfi için) ve donanımı (`/dev`, ZED kamera + MAVROS seri
 cihazı) konteynere bağlar; Qwen model klasörünü ve log/GPS verilerini
-kalıcı olması için host'taki `~/ogaca-models` ve `~/ogaca-data` altına
-mount eder. Açılınca doğrudan OGACA GUI'si (arayuz.py) ekrana gelir.
+kalıcı olması için host'taki `~/ogaca-models` ve `~/ogaca-data` altına;
+YOLOPv2 ağırlıklarını da `~/ogaca-models/yolop` altına mount eder. Açılınca
+doğrudan OGACA GUI'si (arayuz.py) ekrana gelir. Tabela algılama için `ultralytics`
+ve `anthropic` Python paketleri Docker imajında kurulur; gereksinimler
+değiştiği için imajı yeniden oluşturun:
+
+```bash
+docker build -t ogaca:current .
+```

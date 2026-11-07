@@ -28,6 +28,10 @@ LiDAR gozlemcisi ve diger surecler sag paneldeki **Baslat** dugmesine
 basildiginda calisir. Salt-okunur telemetri koprusu konum ve sensor
 durumlarini gostermek icin arayuzle birlikte baslar.
 
+Kamera ve görüntü işleme servisleri sağ paneldeki **Görüntü işleme
+servisleri** bölümünden başlatılır. Çalışırken engel, şerit ve trafik levhası
+ZED görüntüleri bu bölümün altında yan yana kompakt önizlemelerde gösterilir.
+
 ## Terminal acilmaz
 
 Her adim gizli bir arka plan sureci olarak (kendi surec grubunda) calisir.

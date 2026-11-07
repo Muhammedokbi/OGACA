@@ -32,6 +32,10 @@ requests
 tqdm
 pandas
 Shapely
+ultralytics
 
 # GPS konumunu sehre cevrimdisi esler; koordinatlari ag servisine gondermez.
 reverse_geocoder
+
+# tabela_algilama/zed_tabela.py'nin opsiyonel LLM tabela dogrulamasi
+anthropic

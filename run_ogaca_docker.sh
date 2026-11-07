@@ -10,12 +10,18 @@ set -euo pipefail
 IMAGE="${OGACA_IMAGE:-ogaca:current}"
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 QWEN_DIR="${OGACA_QWEN_DIR:-$HOME/ogaca-models/qwen}"
+YOLOP_WEIGHTS_DIR="${OGACA_YOLOP_WEIGHTS_DIR:-$HOME/ogaca-models/yolop}"
 LOG_DIR="${OGACA_LOG_DIR:-$HOME/ogaca-data/loglar}"
 GPS_DIR="${OGACA_GPS_DIR:-$HOME/ogaca-data/gps-csv}"
 XAUTH_FILE="${XAUTHORITY:-$HOME/.Xauthority}"
 
-mkdir -p "$QWEN_DIR" "$LOG_DIR" "$GPS_DIR"
+mkdir -p "$QWEN_DIR" "$YOLOP_WEIGHTS_DIR" "$LOG_DIR" "$GPS_DIR"
 touch "$GPS_DIR/gps_log.csv"
+
+if [[ ! -s "$YOLOP_WEIGHTS_DIR/yolopv2.pt" ]]; then
+  echo "YOLOPv2 modeli bulunamadi: $YOLOP_WEIGHTS_DIR/yolopv2.pt" >&2
+  echo "Indirmek icin README.md'deki YOLOPv2 model adimini uygulayin." >&2
+fi
 
 if [[ ! -r "$XAUTH_FILE" ]]; then
   echo "X11 yetki dosyasi okunamiyor: $XAUTH_FILE" >&2
@@ -33,6 +39,7 @@ docker run -it --rm \
   -v "$XAUTH_FILE:$XAUTH_FILE:ro" \
   -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
   -v "$QWEN_DIR:/opt/ogaca/qwen/model" \
+  -v "$YOLOP_WEIGHTS_DIR:/opt/ogaca/yolop/data/weights" \
   -v "$LOG_DIR:/opt/ogaca/arayuz/loglar" \
   --mount "type=bind,src=$PROJECT_DIR/gps/gebze.csv,dst=/opt/ogaca/gps/gebze.csv,readonly" \
   --mount "type=bind,src=$GPS_DIR/gps_log.csv,dst=/opt/ogaca/gps/gps_log.csv" \

@@ -47,8 +47,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageTk
 
 import surec
-from adimlar import (ADIMLAR, EK_ADIMLAR, GPS_DIZIN, HARITALAR,
-                     OGACA_DIZIN, TUM_ADIMLAR, adim_bul, harita_bul)
+from adimlar import (ADIMLAR, EK_ADIMLAR, GORUNTU_ISLEME_ADIMLARI,
+                     GPS_DIZIN, HARITALAR, OGACA_DIZIN, TUM_ADIMLAR,
+                     adim_bul, harita_bul)
 from harita import AKSIYON_KISA_AD, GPS_LOG_CSV, Harita
 from llm_terminal import LlmTerminal
 from servo_ayar_penceresi import ServoAyarPenceresi
@@ -69,17 +70,21 @@ ZED_GORUNTU_DOSYASI = os.path.join(GPS_DIZIN, "logs", "engel_zed_goruntu.jpg")
 ZED_GORUNTU_BAYAT_S = 3.0
 # Kaynak kareler 480x270; arayuzde 400x225 olarak gosterip dar ekranlarda
 # panel tasmasini onleriz.
-ZED_GORUNTU_GENISLIK = 400
-ZED_GORUNTU_YUKSEKLIK = 225
+ZED_GORUNTU_GENISLIK = 240
+ZED_GORUNTU_YUKSEKLIK = 135
+
+SERIT_ZED_GORUNTU_DOSYASI = os.path.join(GPS_DIZIN, "logs", "serit_zed_goruntu.jpg")
+SERIT_ZED_GORUNTU_BAYAT_S = 3.0
+SERIT_ZED_GORUNTU_GENISLIK = 240
+SERIT_ZED_GORUNTU_YUKSEKLIK = 135
 
 # engel_zed_gozlemci.py'nin (tabela akisi - yaya_gecidi/engel_tabelasi/
 # trafik isigi) en son okudugu tabelayi yazdigi durum dosyasi. Bu panel
-# ESKIDEN "SERIT ZED GORUNTUSU" idi (serit_zed_gozlemci.py canli goruntusu)
-# - serit degil tabela gosterilecek diye o slot bununla DEGISTIRILDI.
+# tabela etiketini panelde gosterir.
 TABELA_DURUM_DOSYASI = os.path.join(GPS_DIZIN, "logs", "tabela_durum.txt")
 TABELA_DURUM_BAYAT_S = 60.0
-TABELA_PANEL_GENISLIK = 400
-TABELA_PANEL_YUKSEKLIK = 225
+TABELA_PANEL_GENISLIK = 240
+TABELA_PANEL_YUKSEKLIK = 135
 
 # zed_tabela.py bu makinede ELLE calistirilirsa (EK ARAÇLAR) kendi ZED
 # karesini buraya yazar - ESKIDEN cv2.imshow ile AYRI PENCERE aciyordu,
@@ -578,8 +583,19 @@ class Arayuz:
         for adim in EK_ADIMLAR:
             self._adim_satiri(sag, adim)
 
-        self._zed_goruntu_paneli(sag)
-        self._tabela_zed_goruntu_paneli(sag)
+        tk.Label(sag, text="Görüntü işleme servisleri", bg=ARKA,
+                 fg=MAVI, font=self.ad_font, anchor="w").pack(fill="x", pady=(10, 0))
+        for adim in GORUNTU_ISLEME_ADIMLARI:
+            self._adim_satiri(sag, adim)
+
+        kameralar = tk.Frame(sag, bg=ARKA)
+        kameralar.pack(fill="x", pady=(6, 0))
+        for panel in (self._zed_goruntu_paneli,
+                      self._serit_zed_goruntu_paneli,
+                      self._tabela_zed_goruntu_paneli):
+            sutun = tk.Frame(kameralar, bg=ARKA)
+            sutun.pack(side="left", fill="x", expand=True, padx=2)
+            panel(sutun)
 
         # Servis çıktıları aşağıdaki günlük panelinde izlenir.
         self._konsol_paneli(sag)
@@ -657,8 +673,8 @@ class Arayuz:
     def _zed_goruntu_paneli(self, ust):
         """engel_zed_gozlemci.py'nin logs/engel_zed_goruntu.jpg'ye yazdigi
         canli ZED goruntusunu gosterir (bkz. _zed_goruntu_dongusu)."""
-        tk.Label(ust, text="Ön kamera · engel algılama", bg=ARKA, fg=MAVI,
-                 font=self.ad_font, anchor="w").pack(fill="x", pady=(10, 0))
+        tk.Label(ust, text="Engel algılama", bg=ARKA, fg=MAVI,
+                 font=self.kucuk_font, anchor="w").pack(fill="x", pady=(4, 0))
         kart = tk.Frame(ust, bg=KART)
         kart.pack(fill="x", pady=2)
         # Sabit piksel boyutlu kap: Label'a width/height verilirse (goruntu
@@ -667,7 +683,7 @@ class Arayuz:
         # buydu. Boyutu Label yerine bu disaridaki Frame'e sabitliyoruz.
         kap = tk.Frame(kart, bg=KART, width=ZED_GORUNTU_GENISLIK,
                        height=ZED_GORUNTU_YUKSEKLIK)
-        kap.pack(pady=6)
+        kap.pack(pady=3)
         kap.pack_propagate(False)
         self.zed_goruntu_lbl = tk.Label(kap, bg=KART, fg=SOLUK,
                                         font=self.kucuk_font,
@@ -712,13 +728,13 @@ class Arayuz:
         """zed_tabela.py'nin (EK ARAÇLAR'dan elle baslatilirsa) logs/
         tabela_zed_goruntu.jpg'ye yazdigi canli goruntuyu gosterir -
         _zed_goruntu_paneli ile AYNI yontem, ayri pencere ACILMAZ."""
-        tk.Label(ust, text="Ön kamera · trafik levhaları", bg=ARKA, fg=MAVI,
-                 font=self.ad_font, anchor="w").pack(fill="x", pady=(10, 0))
+        tk.Label(ust, text="Trafik levhaları", bg=ARKA, fg=MAVI,
+                 font=self.kucuk_font, anchor="w").pack(fill="x", pady=(4, 0))
         kart = tk.Frame(ust, bg=KART)
         kart.pack(fill="x", pady=2)
         kap = tk.Frame(kart, bg=KART, width=TABELA_PANEL_GENISLIK,
                        height=TABELA_PANEL_YUKSEKLIK)
-        kap.pack(pady=6)
+        kap.pack(pady=3)
         kap.pack_propagate(False)
         self.tabela_zed_goruntu_lbl = tk.Label(kap, bg=KART, fg=SOLUK,
                                                font=self.kucuk_font,
@@ -758,6 +774,57 @@ class Arayuz:
         except Exception:
             return
         self.tabela_zed_goruntu_lbl.configure(image=self._tabela_zed_foto, text="")
+
+    def _serit_zed_goruntu_paneli(self, ust):
+        """serit_zed_gozlemci.py'nin canli goruntusunu arayuzde gosterir."""
+        tk.Label(ust, text="Şerit algılama", bg=ARKA, fg=MAVI,
+                 font=self.kucuk_font, anchor="w").pack(fill="x", pady=(4, 0))
+        kart = tk.Frame(ust, bg=KART)
+        kart.pack(fill="x", pady=2)
+        kap = tk.Frame(kart, bg=KART, width=SERIT_ZED_GORUNTU_GENISLIK,
+                       height=SERIT_ZED_GORUNTU_YUKSEKLIK)
+        kap.pack(pady=3)
+        kap.pack_propagate(False)
+        self.serit_zed_goruntu_lbl = tk.Label(
+            kap, bg=KART, fg=SOLUK, font=self.kucuk_font,
+            text="Şerit kamerası bekleniyor")
+        self.serit_zed_goruntu_lbl.pack(fill="both", expand=True)
+        self._serit_zed_goruntu_mtime = 0.0
+        self._serit_zed_foto = None
+        self._serit_zed_goruntu_dongusu()
+
+    def _serit_zed_goruntu_dongusu(self):
+        self._serit_zed_goruntu_tazele()
+        self.kok.after(self.ZED_GORUNTU_YENILEME_MS,
+                       self._serit_zed_goruntu_dongusu)
+
+    def _serit_zed_goruntu_tazele(self):
+        try:
+            mtime = os.path.getmtime(SERIT_ZED_GORUNTU_DOSYASI)
+        except OSError:
+            mtime = None
+
+        if mtime is None or time.time() - mtime > SERIT_ZED_GORUNTU_BAYAT_S:
+            if (self._serit_zed_foto is not None
+                    or self.serit_zed_goruntu_lbl.cget("text") !=
+                    "Görüntü yok · şerit kamerası kapalı veya veri eski"):
+                self._serit_zed_foto = None
+                self.serit_zed_goruntu_lbl.configure(
+                    image="", text="Görüntü yok · şerit kamerası kapalı veya veri eski")
+            return
+
+        if mtime == self._serit_zed_goruntu_mtime:
+            return
+        self._serit_zed_goruntu_mtime = mtime
+
+        try:
+            img = Image.open(SERIT_ZED_GORUNTU_DOSYASI)
+            img = img.resize((SERIT_ZED_GORUNTU_GENISLIK,
+                              SERIT_ZED_GORUNTU_YUKSEKLIK))
+            self._serit_zed_foto = ImageTk.PhotoImage(img)
+        except Exception:
+            return
+        self.serit_zed_goruntu_lbl.configure(image=self._serit_zed_foto, text="")
 
     def _tabela_durum_dongusu(self):
         """engel_zed_gozlemci.py'nin (ya da zed_tabela.py'nin dogrudan)

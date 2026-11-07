@@ -119,6 +119,9 @@ EK_ADIMLAR = [
                   "kontrol edin."),
         "not": "Aracı sürer. Yalnızca güvenli test alanında başlatın.",
     },
+]
+
+GORUNTU_ISLEME_ADIMLARI = [
     {
         "anahtar": "engel_zed",
         "ad": "Ön kamera · engel algılama",
@@ -131,9 +134,17 @@ EK_ADIMLAR = [
         "not": "",
     },
     {
-        # Eskiden "serit_zed" (serit_zed_gozlemci.py, gps/) idi - artik
-        # kullanilmiyor, yerine tabela ZED gozlemcisi (tabela_algilama/
-        # zed_tabela.py) geldi.
+        "anahtar": "serit_zed",
+        "ad": "Şerit kamerası ve algılama",
+        "aciklama": "Şerit ZED görüntüsünü ve merkezleme verisini üretir.",
+        "komut": "python3 serit_zed_gozlemci.py",
+        "dizin": GPS_DIZIN,
+        "topic": None,
+        "sure": 0,
+        "elle": False,
+        "not": "Kamera görüntüsü sağ panelde gösterilir.",
+    },
+    {
         "anahtar": "tabela_zed",
         "ad": "Trafik levhası algılama",
         "aciklama": "ZED görüntüsünden trafik levhalarını algılar.",
@@ -146,7 +157,7 @@ EK_ADIMLAR = [
     },
 ]
 
-TUM_ADIMLAR = ADIMLAR + EK_ADIMLAR
+TUM_ADIMLAR = ADIMLAR + EK_ADIMLAR + GORUNTU_ISLEME_ADIMLARI
 
 # ---------------------------------------------------------------------------
 # HARITALAR

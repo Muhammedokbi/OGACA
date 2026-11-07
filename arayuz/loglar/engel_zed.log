@@ -1,3 +1,39 @@
 version https://git-lfs.github.com/spec/v1
 oid sha256:214aff568381a935f99ec6419907e3e01f31d0f954114e471654454955b6f650
 size 1311309
+
+===== 2026-11-07 12:47:08 | python3 engel_zed_gozlemci.py =====
+$ python3 engel_zed_gozlemci.py
+bash: line 4: /opt/ros/jazzy/setup.bash: No such file or directory
+bash: line 5: /home/lia/Desktop/OGACA/install/setup.bash: No such file or directory
+Traceback (most recent call last):
+  File "/home/lia/Desktop/OGACA/gps/engel_zed_gozlemci.py", line 32, in <module>
+    from engel_zed import (EngelZedDenetleyici, ENGEL_MESAFE_ESIGI_M,
+  File "/home/lia/Desktop/OGACA/gps/engel_zed.py", line 2, in <module>
+    import pyzed.sl as sl
+ModuleNotFoundError: No module named 'pyzed'
+[arayuz] surec sonlandi (cikis kodu 1)
+
+===== 2026-11-07 12:47:11 | python3 engel_zed_gozlemci.py =====
+$ python3 engel_zed_gozlemci.py
+bash: line 4: /opt/ros/jazzy/setup.bash: No such file or directory
+bash: line 5: /home/lia/Desktop/OGACA/install/setup.bash: No such file or directory
+Traceback (most recent call last):
+  File "/home/lia/Desktop/OGACA/gps/engel_zed_gozlemci.py", line 32, in <module>
+    from engel_zed import (EngelZedDenetleyici, ENGEL_MESAFE_ESIGI_M,
+  File "/home/lia/Desktop/OGACA/gps/engel_zed.py", line 2, in <module>
+    import pyzed.sl as sl
+ModuleNotFoundError: No module named 'pyzed'
+[arayuz] surec sonlandi (cikis kodu 1)
+
+===== 2026-11-07 12:47:15 | python3 engel_zed_gozlemci.py =====
+$ python3 engel_zed_gozlemci.py
+bash: line 4: /opt/ros/jazzy/setup.bash: No such file or directory
+bash: line 5: /home/lia/Desktop/OGACA/install/setup.bash: No such file or directory
+Traceback (most recent call last):
+  File "/home/lia/Desktop/OGACA/gps/engel_zed_gozlemci.py", line 32, in <module>
+    from engel_zed import (EngelZedDenetleyici, ENGEL_MESAFE_ESIGI_M,
+  File "/home/lia/Desktop/OGACA/gps/engel_zed.py", line 2, in <module>
+    import pyzed.sl as sl
+ModuleNotFoundError: No module named 'pyzed'
+[arayuz] surec sonlandi (cikis kodu 1)

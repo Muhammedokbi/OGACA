@@ -400,8 +400,11 @@ def calistir():
     # --- Kurulum ---
     model = YOLO(str(MODEL_PATH))
 
-    llm_client = anthropic.Anthropic() if LLM_DOGRULAMA else None
-    if LLM_DOGRULAMA and not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
+    anthropic_anahtari_var = bool(
+        os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+    llm_client = (anthropic.Anthropic()
+                  if LLM_DOGRULAMA and anthropic_anahtari_var else None)
+    if LLM_DOGRULAMA and not anthropic_anahtari_var:
         print("[LLM] UYARI: ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN tanimli degil, "
               "dogrulama istekleri basarisiz olacak (guvenli taraf: gonderilmeyecek).")
 
