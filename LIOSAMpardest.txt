@@ -1,1 +1,0 @@
-/home/yapaygaca/merve_slam/src/LIO-SAM/config/params.yaml

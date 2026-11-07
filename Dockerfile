@@ -28,11 +28,15 @@ SHELL ["/bin/bash", "-c"]
 # ---------------------------------------------------------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
         locales curl gnupg2 lsb-release software-properties-common \
-        ca-certificates git build-essential cmake rustc cargo \
+        ca-certificates git build-essential cmake \
     && locale-gen en_US en_US.UTF-8 \
     && update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 \
     && add-apt-repository -y universe \
     && rm -rf /var/lib/apt/lists/*
+
+ENV PATH="/root/.cargo/bin:${PATH}"
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+    | sh -s -- -y --default-toolchain 1.85.0 --profile minimal
 
 # ---------------------------------------------------------------------------
 # 2) ROS2 Jazzy (Ubuntu 24.04 Noble icin resmi ros2-apt-source paketi)
@@ -146,18 +150,27 @@ RUN if [ ! -f /opt/ogaca/src/rslidar_msg/package.xml ]; then \
 RUN source /opt/ros/jazzy/setup.bash \
     && rosdep install --from-paths /opt/ogaca/src --ignore-src --skip-keys="GTSAM ament_python PCL" -r -y
 
+# ZED's public camera headers include CUDA driver/runtime headers.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        cuda-driver-dev-12-8 cuda-cudart-dev-12-8 \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN source /opt/ros/jazzy/setup.bash \
     && colcon build --symlink-install --base-paths /opt/ogaca
 
 # ---------------------------------------------------------------------------
 # 8) Python venv (--system-site-packages: apt'tan gelen tkinter'i miras alsin)
 # ---------------------------------------------------------------------------
-COPY requirements-docker.txt /opt/ogaca/requirements-docker.txt
+COPY OGACA_NOTLAR.txt /opt/ogaca/OGACA_NOTLAR.txt
 RUN python3 -m venv --system-site-packages /opt/ogaca/.venv \
     && /opt/ogaca/.venv/bin/pip install --no-cache-dir --upgrade pip \
     && /opt/ogaca/.venv/bin/pip install --no-cache-dir \
         torch torchvision --index-url https://download.pytorch.org/whl/cu128 \
-    && /opt/ogaca/.venv/bin/pip install --no-cache-dir -r /opt/ogaca/requirements-docker.txt
+    && awk '/^# BEGIN_DOCKER_REQUIREMENTS$/ { copy=1; next } /^# END_DOCKER_REQUIREMENTS$/ { copy=0 } copy' \
+        /opt/ogaca/OGACA_NOTLAR.txt > /tmp/ogaca-requirements.txt \
+    && /opt/ogaca/.venv/bin/pip install --no-cache-dir -r /tmp/ogaca-requirements.txt \
+    && rm /tmp/ogaca-requirements.txt
 
 # ---------------------------------------------------------------------------
 # 9) Projenin geri kalani (arayuz/, gps/, yolop/, qwen/, tabela_algilama/, ...)

@@ -51,7 +51,7 @@ ecosystem compatibility, maintainability, and measured performance.
 | Custom ROS messages | `src/nav2_dry_run_msgs/` | OGACA-specific ROS message definitions |
 | RoboSense LiDAR | `src/rslidar_sdk/` | Vendor C++ driver, packet decoding, and ROS 2 `rclcpp` node |
 | Embedded firmware | `gomulu/` | Arduino-based board firmware and gateway/queue logic |
-| Build and runtime environment | `Dockerfile`, `entrypoint.sh`, `run_ogaca_docker.sh`, `requirements-docker.txt` | Build and run ROS 2 Jazzy, ZED SDK, CUDA, and Python dependencies in a container |
+| Build and runtime environment | `Dockerfile`, `entrypoint.sh`, `run_ogaca_docker.sh`, `OGACA_NOTLAR.txt` | Build and run ROS 2 Jazzy, ZED SDK, CUDA, and Python dependencies in a container |
 | Other perception/model code | `yolop/`, `qwen/` | YOLOPv2/CLRNet source and supporting LLM/model components |
 
 ### Constraints and risks

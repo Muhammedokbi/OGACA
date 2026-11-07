@@ -1,6 +1,6 @@
 # OGACA Arayuz
 
-OGACA.txt'teki adimlari kullanici istegiyle **arka planda** baslatan, canli
+OGACA_NOTLAR.txt'teki adimlari kullanici istegiyle **arka planda** baslatan, canli
 GPS haritasi + telemetri gosteren ve engelden kacinma / surus koprusunu
 yoneten arayuz.
 

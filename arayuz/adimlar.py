@@ -1,6 +1,6 @@
 """OGACA baslatma adimlari.
 
-Buradaki sira ve komutlar OGACA.txt dosyasindan alinmistir.
+Buradaki sira ve komutlar OGACA_NOTLAR.txt dosyasindan alinmistir.
 Komut degisirse SADECE bu dosyayi duzenle; arayuz otomatik guncellenir.
 """
 
@@ -15,7 +15,7 @@ OGACA_DIZIN = str(Path(__file__).resolve().parent.parent)
 GPS_DIZIN = os.path.join(OGACA_DIZIN, "gps")
 TABELA_ZED_DIZIN = os.path.join(OGACA_DIZIN, "tabela_algilama")
 
-# OGACA.txt "ORTAM HAZIRLAMA" blogu - her terminalde ilk bu calisir
+# OGACA_NOTLAR.txt "ORTAM HAZIRLAMA" blogu - her terminalde ilk bu calisir
 #
 # .venv burada ACIKCA PATH'e ekleniyor: adimlar bash -c ile YENI bir alt
 # surec olarak baslatiliyor (bkz. surec.py), bu yuzden arayuz.py'nin
