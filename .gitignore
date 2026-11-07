@@ -12,6 +12,9 @@ yolop/clrnet/*.egg-info/
 __pycache__/
 *.pyc
 
+# Rust workspace build artifacts
+rust/**/target/
+
 # ROS2 colcon derleme ciktilari - src/ icindeki koddan "colcon build" ile
 # yeniden uretilebilir, kaynak kod DEGIL.
 build/

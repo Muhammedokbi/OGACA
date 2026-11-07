@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 #
 # OGACA - tek image, tam yigin (ROS2 Jazzy + Nav2 + LIO-SAM + RoboSense LiDAR
-# + ZED SDK/CUDA + CLRNet/YOLOP + Qwen 4-bit + Tkinter GUI arayuz).
+# + ZED SDK/CUDA + CLRNet/YOLOP + Qwen 4-bit + Rust GUI (legacy Tkinter kept during migration).
 #
 # Katmanlar bilerek AGIRDAN HAFIFE siralanmistir: repo kaynak kodu degistikce
 # ROS2/GTSAM/CUDA/torch gibi pahali katmanlar yeniden calismasin diye src/
@@ -28,7 +28,7 @@ SHELL ["/bin/bash", "-c"]
 # ---------------------------------------------------------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
         locales curl gnupg2 lsb-release software-properties-common \
-        ca-certificates git build-essential cmake \
+        ca-certificates git build-essential cmake rustc cargo \
     && locale-gen en_US en_US.UTF-8 \
     && update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 \
     && add-apt-repository -y universe \
@@ -74,6 +74,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # ---------------------------------------------------------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
         python3-tk libx11-6 libxext6 libxrender1 x11-apps mesa-utils \
+        libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+        libxkbcommon-dev libwayland-dev libssl-dev \
         gnome-terminal \
     && rm -rf /var/lib/apt/lists/*
 
@@ -116,6 +118,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 #    (.dockerignore) - workspace src/'ten sifirdan derlenir.
 # ---------------------------------------------------------------------------
 WORKDIR /opt/ogaca
+COPY rust/ /opt/ogaca/rust/
+RUN cargo build --release --manifest-path /opt/ogaca/rust/Cargo.toml \
+        -p ogaca_ui_core \
+    && cargo build --release \
+        --manifest-path /opt/ogaca/rust/Cargo.toml -p traffic_sign_core \
+    && cargo build --release \
+        --manifest-path /opt/ogaca/rust/crates/ogaca_operator_ui/Cargo.toml
+
 COPY src/ /opt/ogaca/src/
 
 # LIO-SAM-ROS2 submodule'u bu repo kopyasinda diskte yok (.gitmodules'ta
@@ -148,11 +158,6 @@ RUN python3 -m venv --system-site-packages /opt/ogaca/.venv \
     && /opt/ogaca/.venv/bin/pip install --no-cache-dir \
         torch torchvision --index-url https://download.pytorch.org/whl/cu128 \
     && /opt/ogaca/.venv/bin/pip install --no-cache-dir -r /opt/ogaca/requirements-docker.txt
-
-# ZED SDK python bindingi (pyzed) - SDK zaten base image'da /usr/local/zed
-# altinda kurulu, sadece venv icine binding kuruluyor.
-RUN /opt/ogaca/.venv/bin/python3 /usr/local/zed/get_python_api.py || \
-    (find / -maxdepth 4 -iname "get_python_api.py" 2>/dev/null | head -1 | xargs -r /opt/ogaca/.venv/bin/python3)
 
 # ---------------------------------------------------------------------------
 # 9) Projenin geri kalani (arayuz/, gps/, yolop/, qwen/, tabela_algilama/, ...)

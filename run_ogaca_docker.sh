@@ -36,6 +36,7 @@ docker run -it --rm \
   -e NVIDIA_DRIVER_CAPABILITIES=all \
   -e DISPLAY="${DISPLAY:-:0}" \
   -e XAUTHORITY="$XAUTH_FILE" \
+  -e OGACA_ROOT="/opt/ogaca" \
   -v "$XAUTH_FILE:$XAUTH_FILE:ro" \
   -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
   -v "$QWEN_DIR:/opt/ogaca/qwen/model" \

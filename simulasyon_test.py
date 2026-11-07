@@ -1,9 +1,9 @@
 """UCTAN UCA SIMULASYON - bu oturumda eklenen tum karar mekanizmalarini
 GERCEK kodu (mock/sahte yeniden-yazim DEGIL) calistirarak dogrular:
 
-  1. Kirmizi/yesil isik -> DUR/SERBEST (gercek DurumBirlestirici + gercek
-     TCP kanali EngelDurumSunucusu/Istemcisi uzerinden, zed_tabela.py'nin
-     KENDI kullandigi siniflar).
+  1. Kirmizi/yesil isik -> DUR/SERBEST (Rust stop broadcaster + gercek
+     TCP kanali EngelDurumSunucusu uzerinden, zed_tabela.py'nin kullandigi
+     ayni native API).
   2. Yaya gecidi -> DUR, 10 sn bekle, ZED onunden gecen kalmayana kadar
      SERBEST verilmez (gercek yaya_bekle_ve_serbest_birak + gercek
      EngelZedDenetleyici._depth_engel_mi, SENTETIK derinlik karesiyle).
@@ -150,14 +150,13 @@ def main():
 
     sunucu = EngelDurumSunucusu(TEST_PORT).basla()
     time.sleep(0.3)
-    istemci_engel = zt.EngelDurumIstemcisi("127.0.0.1", TEST_PORT).basla()
+    birlestirici = zt.EngelDurumBirlestiricisi("127.0.0.1", TEST_PORT).basla()
     time.sleep(0.5)   # baglanma suresi
-    birlestirici = zt.DurumBirlestirici(istemci_engel)
 
     bolum_1_trafik_isigi(sunucu, birlestirici)
     bolum_2_yaya_gecidi(sunucu, birlestirici)
 
-    istemci_engel.kapat()
+    birlestirici.kapat()
     sunucu.kapat()
 
     print(f"\n=== SONUC: {len(BASARILI)} basarili, {len(BASARISIZ)} basarisiz ===")

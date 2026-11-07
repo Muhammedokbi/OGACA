@@ -33,7 +33,7 @@ from engel_zed import (EngelZedDenetleyici, ENGEL_MESAFE_ESIGI_M,
                         MIN_ENGEL_NOKTA, ROI_Y_BASLA_ORANI, ROI_Y_BITIS_ORANI,
                         ROI_X_BASLA_ORANI, ROI_X_BITIS_ORANI, ORNEK_ADIMI_PX,
                         YAMA_YARICAP_PX)
-from engel_durum_kanali import EngelDurumIstemcisi
+from engel_durum_kanali import EngelDurumBirlestiricisi
 
 TABELA_PORT = 5003
 TRAFIK_ISIGI_KIRMIZI = "trafik_isigi_kirmizi"
@@ -83,47 +83,6 @@ def tabela_durumu_yaz(metin):
         pass
 
 
-class DurumBirlestirici:
-    """Birden fazla bagimsiz kaynaktan (tabela akisi + surekli mesafe
-    kontrolu) gelen DUR isteklerini tek kanalda birlestirir: herhangi biri
-    aktifken DUR, hicbiri kalmayinca SERBEST gonderilir. Durum degisir
-    degismez ANINDA gonderilir (eskiden sadece 1 sn'lik kalp atisini
-    bekliyordu - engel gorulunce DUR'un gec gitmesinin sebebi buydu); kalp
-    atisi sadece DUR'un main.py'de bayatlamamasi icin tekrarlar."""
-
-    def __init__(self, istemci, kalp_atisi_s=KALP_ATISI_S):
-        self.istemci = istemci
-        self.kalp_atisi_s = kalp_atisi_s
-        self._kilit = threading.Lock()
-        self._aktif_sebepler = set()
-        threading.Thread(target=self._kalp_atisi_dongusu, daemon=True).start()
-
-    def dur(self, sebep):
-        with self._kilit:
-            yeni = sebep not in self._aktif_sebepler
-            self._aktif_sebepler.add(sebep)
-            sebepler = sorted(self._aktif_sebepler)
-        if yeni:
-            self.istemci.gonder("DUR", sebep=",".join(sebepler))
-
-    def serbest(self, sebep):
-        with self._kilit:
-            if sebep not in self._aktif_sebepler:
-                return
-            self._aktif_sebepler.discard(sebep)
-            kalan = bool(self._aktif_sebepler)
-        if not kalan:
-            self.istemci.gonder("SERBEST", sebep=None)
-
-    def _kalp_atisi_dongusu(self):
-        while True:
-            with self._kilit:
-                sebepler = sorted(self._aktif_sebepler)
-            if sebepler:
-                self.istemci.gonder("DUR", sebep=",".join(sebepler))
-            time.sleep(self.kalp_atisi_s)
-
-
 def _goruntu_uzerine_ciz(frame, engel_var):
     h, w = frame.shape[:2]
     y_basla = int(h * ROI_Y_BASLA_ORANI)
@@ -161,7 +120,8 @@ class MesafeIzleyici:
         os.makedirs(os.path.dirname(GORUNTU_DOSYASI), exist_ok=True)
 
     def basla(self):
-        threading.Thread(target=self._dongu, daemon=True).start()
+        self._thread = threading.Thread(target=self._dongu, daemon=True)
+        self._thread.start()
         return self
 
     def _dongu(self):
@@ -206,10 +166,12 @@ class MesafeIzleyici:
 
     def kapat(self):
         self._calisiyor = False
+        if hasattr(self, "_thread"):
+            self._thread.join(timeout=self.aralik_s + 0.5)
 
 
 def _mesafe_dur_serbest_dongusu(mesafe, birlestirici):
-    while True:
+    while mesafe._calisiyor:
         if mesafe.engel_var:
             birlestirici.dur(MESAFE_SEBEP)
         else:
@@ -224,14 +186,19 @@ def main():
         sessizlik_esigi_s=TABELA_SESSIZLIK_ESIGI_S,
     ).basla()
     engel_zed = EngelZedDenetleyici()
-    durum_kanali = EngelDurumIstemcisi(ENGEL_DURUM_IP, ENGEL_DURUM_PORT).basla()
-    birlestirici = DurumBirlestirici(durum_kanali)
+    birlestirici = EngelDurumBirlestiricisi(
+        ENGEL_DURUM_IP, ENGEL_DURUM_PORT, kalp_atisi_s=KALP_ATISI_S
+    ).basla()
 
     mesafe = None
+    mesafe_durum_thread = None
     if engel_zed.ac():
         mesafe = MesafeIzleyici(engel_zed).basla()
-        threading.Thread(target=_mesafe_dur_serbest_dongusu,
-                          args=(mesafe, birlestirici), daemon=True).start()
+        mesafe_durum_thread = threading.Thread(
+            target=_mesafe_dur_serbest_dongusu,
+            args=(mesafe, birlestirici), daemon=True,
+        )
+        mesafe_durum_thread.start()
         print(f"[ENGEL-GOZLEMCI] ZED surekli acik, {ENGEL_MESAFE_ESIGI_M:g} m "
               "esikle mesafe kontrolu basladi.")
     else:
@@ -288,9 +255,11 @@ def main():
     finally:
         if mesafe is not None:
             mesafe.kapat()
+            if mesafe_durum_thread is not None:
+                mesafe_durum_thread.join(timeout=MESAFE_KONTROL_ARALIGI_S + 0.5)
+        birlestirici.kapat()
         engel_zed.kapat()
         tabela.kapat()
-        durum_kanali.kapat()
 
 
 if __name__ == "__main__":

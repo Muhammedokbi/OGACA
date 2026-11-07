@@ -1,6 +1,61 @@
-import math
+"""Compatibility API backed by the Rust navigation geometry implementation."""
+
+import ctypes
 from dataclasses import dataclass
+from enum import IntEnum
 from typing import Iterable, Optional, Sequence, Tuple
+
+from .rust_library import DOUBLE_POINTER, RUST_CORE as _RUST
+
+_RUST.ogaca_normalize_angle.argtypes = [ctypes.c_double]
+_RUST.ogaca_normalize_angle.restype = ctypes.c_double
+_RUST.ogaca_yaw_from_quaternion.argtypes = [ctypes.c_double] * 4
+_RUST.ogaca_yaw_from_quaternion.restype = ctypes.c_double
+_RUST.ogaca_quaternion_from_yaw.argtypes = [ctypes.c_double, DOUBLE_POINTER]
+_RUST.ogaca_quaternion_from_yaw.restype = ctypes.c_int
+_RUST.ogaca_relative_to_global.argtypes = [ctypes.c_double] * 6 + [DOUBLE_POINTER]
+_RUST.ogaca_relative_to_global.restype = ctypes.c_int
+_RUST.ogaca_ackermann_curvature.argtypes = [ctypes.c_double] * 4 + [DOUBLE_POINTER]
+_RUST.ogaca_ackermann_curvature.restype = ctypes.c_int
+_RUST.ogaca_pose_along_curvature.argtypes = [ctypes.c_double] * 2 + [DOUBLE_POINTER]
+_RUST.ogaca_pose_along_curvature.restype = ctypes.c_int
+_RUST.ogaca_point_inside_vehicle_rectangle.argtypes = [ctypes.c_double] * 9
+_RUST.ogaca_point_inside_vehicle_rectangle.restype = ctypes.c_bool
+_RUST.ogaca_point_inside_current_vehicle.argtypes = [ctypes.c_double] * 6
+_RUST.ogaca_point_inside_current_vehicle.restype = ctypes.c_bool
+_RUST.ogaca_predict_first_collision.argtypes = [
+    DOUBLE_POINTER, ctypes.c_size_t, *([ctypes.c_double] * 8), DOUBLE_POINTER
+]
+_RUST.ogaca_predict_first_collision.restype = ctypes.c_int
+_RUST.ogaca_path_metrics.argtypes = [DOUBLE_POINTER, ctypes.c_size_t, DOUBLE_POINTER]
+_RUST.ogaca_path_metrics.restype = ctypes.c_int
+_RUST.ogaca_path_min_forward_excursion.argtypes = [DOUBLE_POINTER, ctypes.c_size_t, DOUBLE_POINTER]
+_RUST.ogaca_path_min_forward_excursion.restype = ctypes.c_int
+_RUST.ogaca_classify_escape_side.argtypes = [DOUBLE_POINTER, ctypes.c_size_t, ctypes.c_double, ctypes.POINTER(ctypes.c_int)]
+_RUST.ogaca_classify_escape_side.restype = ctypes.c_int
+_RUST.ogaca_escape_steering_deg.argtypes = [DOUBLE_POINTER, ctypes.c_size_t, *([ctypes.c_double] * 6), DOUBLE_POINTER]
+_RUST.ogaca_escape_steering_deg.restype = ctypes.c_int
+_RUST.ogaca_evaluate_escape_candidate.argtypes = [
+    DOUBLE_POINTER, ctypes.c_size_t, *([ctypes.c_double] * 5), ctypes.c_size_t,
+    ctypes.c_double, ctypes.c_double, DOUBLE_POINTER,
+]
+_RUST.ogaca_evaluate_escape_candidate.restype = ctypes.c_int
+_RUST.ogaca_avoidance_controller_create.argtypes = [ctypes.c_double] * 5
+_RUST.ogaca_avoidance_controller_create.restype = ctypes.c_void_p
+_RUST.ogaca_avoidance_controller_free.argtypes = [ctypes.c_void_p]
+_RUST.ogaca_avoidance_controller_set_state.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_double, ctypes.c_double]
+_RUST.ogaca_avoidance_controller_set_state.restype = ctypes.c_int
+_RUST.ogaca_avoidance_controller_tick.argtypes = [
+    ctypes.c_void_p, ctypes.c_double, ctypes.c_bool, ctypes.c_bool,
+    ctypes.c_bool, ctypes.c_bool, ctypes.c_bool, ctypes.c_double,
+    ctypes.POINTER(ctypes.c_uint32),
+]
+_RUST.ogaca_avoidance_controller_tick.restype = ctypes.c_int
+_RUST.ogaca_avoidance_passed_obstacle.argtypes = [
+    DOUBLE_POINTER, DOUBLE_POINTER, *([ctypes.c_double] * 4), ctypes.c_bool,
+    ctypes.POINTER(ctypes.c_bool), DOUBLE_POINTER,
+]
+_RUST.ogaca_avoidance_passed_obstacle.restype = ctypes.c_int
 
 
 @dataclass(frozen=True)
@@ -10,230 +65,222 @@ class CollisionPrediction:
     obstacle_y_m: float
 
 
+class AvoidanceAction(IntEnum):
+    NONE = 0
+    COOLDOWN_ELAPSED = 1
+    HOLD_BLOCKED = 2
+    RETRY_BLOCKED = 3
+    TRIGGER = 4
+    HOLD_STOPPING = 5
+    START_PLANNING = 6
+    PLAN_CANDIDATE = 7
+    NAVIGATION_TIMEOUT = 8
+    NAVIGATE_TICK = 9
+
+
+class RustAvoidanceController:
+    _STATE_IDS = {"NORMAL": 0, "STOPPING": 1, "PLANNING": 2,
+                  "NAVIGATING": 3, "BLOCKED": 4, "COOLDOWN": 5}
+
+    def __init__(self, now: float, trigger_confirm_s: float,
+                 stop_before_nav_s: float, blocked_retry_s: float,
+                 navigate_timeout_s: float):
+        self._handle = _RUST.ogaca_avoidance_controller_create(
+            now, trigger_confirm_s, stop_before_nav_s, blocked_retry_s,
+            navigate_timeout_s,
+        )
+        if not self._handle:
+            raise RuntimeError("Rust avoidance controller allocation failed")
+
+    def set_state(self, state: str, now: float, cooldown_until: float = 0.0) -> None:
+        state_id = self._STATE_IDS[state]
+        if _RUST.ogaca_avoidance_controller_set_state(
+            self._handle, state_id, now, cooldown_until
+        ) != 0:
+            raise RuntimeError("Rust avoidance controller state update failed")
+
+    def tick(self, now: float, sensors_fresh: bool, nav2_ready: bool,
+             collision: bool, compute_in_flight: bool,
+             navigate_started_at: Optional[float]) -> AvoidanceAction:
+        action = ctypes.c_uint32()
+        started = navigate_started_at is not None
+        status = _RUST.ogaca_avoidance_controller_tick(
+            self._handle, now, sensors_fresh, nav2_ready, collision,
+            compute_in_flight, started, navigate_started_at or 0.0,
+            ctypes.byref(action),
+        )
+        if status != 0:
+            raise RuntimeError("Rust avoidance controller tick failed")
+        return AvoidanceAction(action.value)
+
+    def close(self) -> None:
+        if self._handle:
+            _RUST.ogaca_avoidance_controller_free(self._handle)
+            self._handle = None
+
+    def __del__(self):
+        self.close()
+
+
+def avoidance_passed_obstacle(trigger_pose: Tuple[float, float, float],
+                              current_pose: Tuple[float, float, float],
+                              obstacle_forward_m: float, minimum_progress_m: float,
+                              pass_margin_m: float, heading_tolerance_rad: float,
+                              corridor_clear: bool) -> Tuple[bool, float]:
+    trigger = (ctypes.c_double * 3)(*trigger_pose)
+    current = (ctypes.c_double * 3)(*current_pose)
+    passed = ctypes.c_bool()
+    progress = ctypes.c_double()
+    status = _RUST.ogaca_avoidance_passed_obstacle(
+        trigger, current, obstacle_forward_m, minimum_progress_m,
+        pass_margin_m, heading_tolerance_rad, corridor_clear,
+        ctypes.byref(passed), ctypes.byref(progress),
+    )
+    if status != 0:
+        raise ValueError(f"Rust avoidance completion check failed ({status})")
+    return passed.value, progress.value
+
+
+def _triple(call):
+    result = (ctypes.c_double * 3)()
+    status = call(result)
+    if status != 0:
+        raise ValueError(f"Rust geometry operation failed ({status})")
+    return tuple(result)
+
+
 def normalize_angle(angle: float) -> float:
-    return math.atan2(math.sin(angle), math.cos(angle))
+    return _RUST.ogaca_normalize_angle(angle)
 
 
 def yaw_from_quaternion(x: float, y: float, z: float, w: float) -> float:
-    siny_cosp = 2.0 * (w * z + x * y)
-    cosy_cosp = 1.0 - 2.0 * (y * y + z * z)
-    return math.atan2(siny_cosp, cosy_cosp)
+    return _RUST.ogaca_yaw_from_quaternion(x, y, z, w)
 
 
 def quaternion_from_yaw(yaw: float) -> Tuple[float, float, float, float]:
-    half = 0.5 * yaw
-    return 0.0, 0.0, math.sin(half), math.cos(half)
+    result = (ctypes.c_double * 4)()
+    status = _RUST.ogaca_quaternion_from_yaw(yaw, result)
+    if status != 0:
+        raise ValueError(f"Rust quaternion conversion failed ({status})")
+    return tuple(result)
 
 
-def relative_to_global(
-    x0: float,
-    y0: float,
-    yaw0: float,
-    dx: float,
-    dy: float,
-    dtheta: float,
-) -> Tuple[float, float, float]:
-    c = math.cos(yaw0)
-    s = math.sin(yaw0)
-    x = x0 + c * dx - s * dy
-    y = y0 + s * dx + c * dy
-    yaw = normalize_angle(yaw0 + dtheta)
-    return x, y, yaw
+def relative_to_global(x0: float, y0: float, yaw0: float, dx: float, dy: float, dtheta: float) -> Tuple[float, float, float]:
+    return _triple(lambda output: _RUST.ogaca_relative_to_global(x0, y0, yaw0, dx, dy, dtheta, output))
 
 
-def equivalent_ackermann_curvature(
-    left_wheel_angle: float,
-    right_wheel_angle: float,
-    wheelbase_m: float,
-    steering_sign: float = 1.0,
-) -> float:
-    """Return signed centerline curvature [1/m].
-
-    Both wheel angles are expected in radians. Positive means left.
-    Uses both Ackermann wheel angles when numerically possible. If one
-    wheel is almost straight or the pair is inconsistent, falls back to
-    the bicycle-model angle average.
-    """
-    left = steering_sign * float(left_wheel_angle)
-    right = steering_sign * float(right_wheel_angle)
-
-    if wheelbase_m <= 0.0:
-        raise ValueError("wheelbase_m must be > 0")
-
-    eps = 1.0e-4
-    if abs(left) < eps and abs(right) < eps:
-        return 0.0
-
-    same_direction = (left * right) > 0.0
-    if same_direction and abs(math.tan(left)) > eps and abs(math.tan(right)) > eps:
-        cot_sum = (1.0 / math.tan(left)) + (1.0 / math.tan(right))
-        if abs(cot_sum) > eps:
-            radius = 0.5 * wheelbase_m * cot_sum
-            if abs(radius) > eps:
-                return 1.0 / radius
-
-    delta = 0.5 * (left + right)
-    if abs(delta) < eps:
-        return 0.0
-    return math.tan(delta) / wheelbase_m
+def equivalent_ackermann_curvature(left_wheel_angle: float, right_wheel_angle: float, wheelbase_m: float, steering_sign: float = 1.0) -> float:
+    result = ctypes.c_double()
+    status = _RUST.ogaca_ackermann_curvature(left_wheel_angle, right_wheel_angle, wheelbase_m, steering_sign, ctypes.byref(result))
+    if status != 0:
+        raise ValueError("wheelbase_m must be finite and > 0")
+    return result.value
 
 
-def pose_along_constant_curvature(
-    travel_distance_m: float,
-    curvature: float,
-) -> Tuple[float, float, float]:
-    """Pose of vehicle base in its initial frame after arc length s."""
-    s = max(0.0, float(travel_distance_m))
-    k = float(curvature)
-
-    if abs(k) < 1.0e-8:
-        return s, 0.0, 0.0
-
-    yaw = k * s
-    x = math.sin(yaw) / k
-    y = (1.0 - math.cos(yaw)) / k
-    return x, y, yaw
+def pose_along_constant_curvature(travel_distance_m: float, curvature: float) -> Tuple[float, float, float]:
+    return _triple(lambda output: _RUST.ogaca_pose_along_curvature(travel_distance_m, curvature, output))
 
 
-def point_inside_vehicle_rectangle(
-    point_x: float,
-    point_y: float,
-    vehicle_x: float,
-    vehicle_y: float,
-    vehicle_yaw: float,
-    front_x_m: float,
-    rear_x_m: float,
-    half_width_m: float,
-    padding_m: float,
-) -> bool:
-    dx = point_x - vehicle_x
-    dy = point_y - vehicle_y
+def point_inside_vehicle_rectangle(point_x: float, point_y: float, vehicle_x: float, vehicle_y: float, vehicle_yaw: float, front_x_m: float, rear_x_m: float, half_width_m: float, padding_m: float) -> bool:
+    return _RUST.ogaca_point_inside_vehicle_rectangle(point_x, point_y, vehicle_x, vehicle_y, vehicle_yaw, front_x_m, rear_x_m, half_width_m, padding_m)
 
-    c = math.cos(vehicle_yaw)
-    s = math.sin(vehicle_yaw)
 
-    # Initial-frame point -> predicted vehicle local frame.
-    local_x = c * dx + s * dy
-    local_y = -s * dx + c * dy
+def point_inside_current_vehicle(point_x: float, point_y: float, front_x_m: float, rear_x_m: float, half_width_m: float, padding_m: float) -> bool:
+    return _RUST.ogaca_point_inside_current_vehicle(point_x, point_y, front_x_m, rear_x_m, half_width_m, padding_m)
 
-    return (
-        (rear_x_m - padding_m) <= local_x <= (front_x_m + padding_m)
-        and abs(local_y) <= (half_width_m + padding_m)
+
+def predict_first_collision(points_xy: Sequence[Tuple[float, float]], curvature: float, horizon_m: float, sample_step_m: float, front_x_m: float, rear_x_m: float, half_width_m: float, padding_m: float, self_filter_padding_m: float = 0.05) -> Optional[CollisionPrediction]:
+    packed = [coordinate for point in points_xy for coordinate in point]
+    coordinates = (ctypes.c_double * len(packed))(*packed)
+    result = (ctypes.c_double * 3)()
+    status = _RUST.ogaca_predict_first_collision(
+        coordinates, len(points_xy), curvature, horizon_m, sample_step_m,
+        front_x_m, rear_x_m, half_width_m, padding_m,
+        self_filter_padding_m, result,
     )
-
-
-def point_inside_current_vehicle(
-    point_x: float,
-    point_y: float,
-    front_x_m: float,
-    rear_x_m: float,
-    half_width_m: float,
-    padding_m: float,
-) -> bool:
-    return (
-        (rear_x_m - padding_m) <= point_x <= (front_x_m + padding_m)
-        and abs(point_y) <= (half_width_m + padding_m)
-    )
-
-
-def predict_first_collision(
-    points_xy: Sequence[Tuple[float, float]],
-    curvature: float,
-    horizon_m: float,
-    sample_step_m: float,
-    front_x_m: float,
-    rear_x_m: float,
-    half_width_m: float,
-    padding_m: float,
-    self_filter_padding_m: float = 0.05,
-) -> Optional[CollisionPrediction]:
-    """Find the first swept-footprint collision with LaserScan points.
-
-    The returned distance is VEHICLE TRAVEL distance until collision,
-    not raw lidar range. Side points that never enter the swept footprint
-    are ignored.
-    """
-    if horizon_m <= 0.0 or sample_step_m <= 0.0:
+    if status == 1:
         return None
-
-    filtered = []
-    for px, py in points_xy:
-        if point_inside_current_vehicle(
-            px,
-            py,
-            front_x_m,
-            rear_x_m,
-            half_width_m,
-            self_filter_padding_m,
-        ):
-            # Suppress likely self-returns from vehicle body.
-            continue
-        filtered.append((px, py))
-
-    if not filtered:
-        return None
-
-    steps = max(1, int(math.ceil(horizon_m / sample_step_m)))
-    for index in range(1, steps + 1):
-        s_travel = min(index * sample_step_m, horizon_m)
-        vx, vy, vyaw = pose_along_constant_curvature(s_travel, curvature)
-
-        for px, py in filtered:
-            if point_inside_vehicle_rectangle(
-                px,
-                py,
-                vx,
-                vy,
-                vyaw,
-                front_x_m,
-                rear_x_m,
-                half_width_m,
-                padding_m,
-            ):
-                return CollisionPrediction(
-                    travel_distance_m=s_travel,
-                    obstacle_x_m=px,
-                    obstacle_y_m=py,
-                )
-
-    return None
+    if status != 0:
+        raise ValueError(f"Rust collision prediction failed ({status})")
+    return CollisionPrediction(*result)
 
 
 def path_metrics(poses: Iterable) -> Tuple[float, float, int]:
-    """Return (total_length, reverse_length, direction_changes)."""
-    poses = list(poses)
-    if len(poses) < 2:
-        return 0.0, 0.0, 0
+    packed = []
+    for stamped in poses:
+        pose = stamped.pose
+        position = pose.position
+        orientation = pose.orientation
+        packed.extend((position.x, position.y, orientation.x, orientation.y, orientation.z, orientation.w))
+    coordinates = (ctypes.c_double * len(packed))(*packed)
+    result = (ctypes.c_double * 3)()
+    status = _RUST.ogaca_path_metrics(coordinates, len(packed) // 6, result)
+    if status != 0:
+        raise ValueError(f"Rust path metrics failed ({status})")
+    return result[0], result[1], int(result[2])
 
-    total = 0.0
-    reverse = 0.0
-    direction_changes = 0
-    previous_direction = 0
 
-    for first_stamped, second_stamped in zip(poses[:-1], poses[1:]):
-        first = first_stamped.pose
-        second = second_stamped.pose
-        dx = second.position.x - first.position.x
-        dy = second.position.y - first.position.y
-        length = math.hypot(dx, dy)
-        if length < 1.0e-9:
-            continue
+def _pack_poses(poses: Iterable):
+    packed = []
+    for stamped in poses:
+        pose = stamped.pose
+        p, q = pose.position, pose.orientation
+        packed.extend((p.x, p.y, q.x, q.y, q.z, q.w))
+    return (ctypes.c_double * len(packed))(*packed), len(packed) // 6
 
-        total += length
-        yaw = yaw_from_quaternion(
-            first.orientation.x,
-            first.orientation.y,
-            first.orientation.z,
-            first.orientation.w,
-        )
-        dot = dx * math.cos(yaw) + dy * math.sin(yaw)
-        direction = 1 if dot >= 0.0 else -1
 
-        if direction < 0:
-            reverse += length
+def path_min_forward_excursion(poses: Iterable) -> float:
+    coordinates, count = _pack_poses(poses)
+    if count == 0:
+        return 0.0
+    result = ctypes.c_double()
+    status = _RUST.ogaca_path_min_forward_excursion(coordinates, count, ctypes.byref(result))
+    if status != 0:
+        raise ValueError(f"Rust path excursion failed ({status})")
+    return result.value
 
-        if previous_direction != 0 and direction != previous_direction:
-            direction_changes += 1
-        previous_direction = direction
 
-    return total, reverse, direction_changes
+def classify_escape_side(poses: Iterable, deadband_m: float) -> str:
+    coordinates, count = _pack_poses(poses)
+    if count == 0:
+        return "STRAIGHT"
+    result = ctypes.c_int()
+    status = _RUST.ogaca_classify_escape_side(coordinates, count, deadband_m, ctypes.byref(result))
+    if status != 0:
+        raise ValueError(f"Rust escape side classification failed ({status})")
+    return {1: "LEFT", -1: "RIGHT", 0: "STRAIGHT"}[result.value]
+
+
+def escape_steering_deg(points: Sequence[Tuple[float, float]], x: float, y: float,
+                        yaw: float, lookahead_m: float, wheelbase_m: float,
+                        max_angle_deg: float) -> Optional[float]:
+    if not points:
+        return None
+    packed = [coordinate for point in points for coordinate in point]
+    coordinates = (ctypes.c_double * len(packed))(*packed)
+    result = ctypes.c_double()
+    status = _RUST.ogaca_escape_steering_deg(
+        coordinates, len(points), x, y, yaw, lookahead_m, wheelbase_m,
+        max_angle_deg, ctypes.byref(result))
+    if status != 0:
+        raise ValueError(f"Rust escape steering failed ({status})")
+    return result.value
+
+
+def evaluate_escape_candidate(poses: Iterable, direct_distance_m: float,
+                              max_reverse_m: float, max_backward_m: float,
+                              max_path_length_m: float, max_path_ratio: float,
+                              max_direction_changes: int, reverse_penalty: float,
+                              direction_change_penalty: float):
+    coordinates, count = _pack_poses(poses)
+    if count < 2:
+        raise ValueError("candidate path requires at least two poses")
+    result = (ctypes.c_double * 6)()
+    status = _RUST.ogaca_evaluate_escape_candidate(
+        coordinates, count, direct_distance_m, max_reverse_m, max_backward_m,
+        max_path_length_m, max_path_ratio, max_direction_changes,
+        reverse_penalty, direction_change_penalty, result,
+    )
+    if status != 0:
+        raise ValueError(f"Rust candidate evaluation failed ({status})")
+    return int(result[0]), result[1], result[2], int(result[3]), result[4], result[5]

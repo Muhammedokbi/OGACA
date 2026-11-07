@@ -1,118 +1,88 @@
 #!/usr/bin/env python3
-"""Telefondaki genel amacli bir "WiFi Seri Terminal" uygulamasindan (ya da
-`nc`/`telnet` ile) park hedefi secimi alan basit TCP sunucusu.
+"""Compatibility adapter for the Rust phone TCP server."""
 
-Bluetooth'a (bluetooth_sunucu.py) ALTERNATIF/YEDEK: Bluetooth eslestirme +
-BlueZ D-Bus derdi olmadan, telefon sadece bu bilgisayarin WiFi IP'sine ve
-porta baglanip hedef numarasini gonderir.
+import ctypes
+import os
 
-MIMARI:
-  Telefon (WiFi terminal app) --TCP-- Bu bilgisayar (arayuz.py)
-
-Kullanim (telefonda "Serial WiFi Terminal" gibi bir uygulama ile):
-  1) Bu bilgisayarin IP'sini bul (arayuz konsolunda basilir; ya da
-     terminalde: hostname -I)
-  2) Uygulamada o IP'ye, PORT'a (asagida) TCP ile baglan
-  3) "1".."N" yazip gonderirse SON DURAK (park yeri) degisir - N = kac
-     park rotasi varsa (bkz. arayuz.py PARK_SAYISI / _hedef_degistir)
-"""
-import socket
-import subprocess
-import threading
+from pathlib import Path
 
 PORT = 5050
 
 
-def yerel_ipler():
-    """Bu bilgisayarin TUM WiFi/LAN IP adresleri - arayuzde 'telefon
-    terminal uygulamasindan hangi IP'ye baglansin' diye gostermek icin.
+def _rust_core():
+    configured = os.environ.get("OGACA_RUST_CORE_LIBRARY")
+    candidates = [Path(configured)] if configured else []
+    candidates.extend(
+        parent / "rust" / "target" / "release" / "libogaca_ui_core.so"
+        for parent in Path(__file__).resolve().parents
+    )
+    for candidate in candidates:
+        if candidate.is_file():
+            return ctypes.CDLL(str(candidate))
+    raise RuntimeError(
+        "Rust core library not found; build ogaca_ui_core or set "
+        "OGACA_RUST_CORE_LIBRARY"
+    )
 
-    Bilerek internete cikan arayuzle SINIRLANMIYOR: bu bilgisayar hem
-    internete cikan bir agda HEM DE aracin kendi (internete kapali) agindaki
-    192.168.3.x gibi ayri bir arayuzde olabilir - ikisi de listelenmeli ki
-    kullanici dogru olani secebilsin."""
-    try:
-        cikti = subprocess.run(["hostname", "-I"], capture_output=True,
-                               text=True, timeout=2).stdout
-        ipler = [ip for ip in cikti.split() if ip and ip != "127.0.0.1"]
-        if ipler:
-            return sorted(ipler)
-    except Exception:
-        pass
-    # Yedek yontem: disariya UDP "baglantisi" acip OS'in sececegi arayuzu sor.
-    ipler = set()
-    for hedef in ("8.8.8.8", "1.1.1.1"):
-        try:
-            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-                s.settimeout(0.5)
-                s.connect((hedef, 80))
-                ipler.add(s.getsockname()[0])
-        except OSError:
-            pass
-    return sorted(ipler)
+
+_RUST = _rust_core()
+_MESSAGE_CALLBACK = ctypes.CFUNCTYPE(
+    None, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t
+)
+_CONNECTION_CALLBACK = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_bool)
+_RUST.ogaca_tcp_server_start.argtypes = [
+    ctypes.c_uint16, _MESSAGE_CALLBACK, _CONNECTION_CALLBACK,
+    ctypes.c_void_p, ctypes.POINTER(ctypes.c_int),
+]
+_RUST.ogaca_tcp_server_start.restype = ctypes.c_void_p
+_RUST.ogaca_tcp_server_stop.argtypes = [ctypes.c_void_p]
+_RUST.ogaca_tcp_server_stop.restype = None
+_RUST.ogaca_local_ip_addresses.argtypes = [
+    ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t
+]
+_RUST.ogaca_local_ip_addresses.restype = ctypes.c_size_t
+
+
+def yerel_ipler():
+    buffer = (ctypes.c_uint8 * 1024)()
+    required = _RUST.ogaca_local_ip_addresses(buffer, len(buffer))
+    contents = bytes(buffer[:min(required, len(buffer))])
+    return sorted(set(value.decode("ascii", errors="ignore")
+                      for value in contents.split(b"\0") if value))
 
 
 class TcpSunucusu:
-    """arayuz.py bunu baslatir. Telefon hedef numarasi gonderdiginde
-    `mesaj_geldi(komut)` cagirilir; baglanti acilip kapaninca
-    `baglanti_degisti(bool)` cagirilir (arayuzde loglamak icin)."""
-
     def __init__(self, mesaj_geldi, baglanti_degisti, port=PORT):
         self.mesaj_geldi = mesaj_geldi
         self.baglanti_degisti = baglanti_degisti
-        self.port = port
+        self.port = int(port)
         self.son_hata = None
-        self._soket = None
-        self._kilit = threading.Lock()
+        self._handle = None
+        self._message_callback = _MESSAGE_CALLBACK(self._on_message)
+        self._connection_callback = _CONNECTION_CALLBACK(self._on_connection)
 
     def baslat(self):
-        threading.Thread(target=self._dinle, daemon=True).start()
+        error = ctypes.c_int()
+        self._handle = _RUST.ogaca_tcp_server_start(
+            self.port, self._message_callback, self._connection_callback,
+            None, ctypes.byref(error),
+        )
+        if not self._handle:
+            self.son_hata = os.strerror(error.value) if error.value > 0 else "TCP sunucusu başlatılamadı"
         return self
 
-    def _dinle(self):
-        try:
-            sunucu = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            sunucu.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            sunucu.bind(("0.0.0.0", self.port))
-            sunucu.listen(1)
-        except Exception as exc:
-            self.son_hata = str(exc)
-            return
+    def _on_message(self, _user, data, length):
+        command = ctypes.string_at(data, length).decode("utf-8", errors="ignore").strip()
+        if command:
+            self.mesaj_geldi(command)
 
-        while True:
-            try:
-                istemci, adres = sunucu.accept()
-            except OSError:
-                return
-            with self._kilit:
-                eski = self._soket
-                self._soket = istemci
-            if eski is not None:
-                try:
-                    eski.close()
-                except OSError:
-                    pass
-            self.baglanti_degisti(True)
-            threading.Thread(target=self._oku_dongusu, args=(istemci,), daemon=True).start()
+    def _on_connection(self, _user, connected):
+        self.baglanti_degisti(bool(connected))
 
-    def _oku_dongusu(self, soket):
-        arabellek = b""
-        try:
-            while True:
-                veri = soket.recv(256)
-                if not veri:
-                    break
-                arabellek += veri
-                while b"\n" in arabellek:
-                    satir, arabellek = arabellek.split(b"\n", 1)
-                    komut = satir.decode(errors="ignore").strip()
-                    if komut:
-                        self.mesaj_geldi(komut)
-        except OSError:
-            pass
-        finally:
-            with self._kilit:
-                if self._soket is soket:
-                    self._soket = None
-            soket.close()
-            self.baglanti_degisti(False)
+    def kapat(self):
+        if self._handle:
+            _RUST.ogaca_tcp_server_stop(self._handle)
+            self._handle = None
+
+    def __del__(self):
+        self.kapat()

@@ -1,5 +1,5 @@
-import numpy as np
-import pyzed.sl as sl
+from zed_camera_native import NativeZedCamera
+from traffic_sign_native import obstacle_detected
 
 # EngelZed.cpp'deki serialengel ile ayni - ayni fiziksel kamerayi hedefler.
 VARSAYILAN_SERI_NO = 14913510
@@ -32,25 +32,9 @@ class EngelZedDenetleyici:
             return True
 
         try:
-            self.zed = sl.Camera()
-            init = sl.InitParameters()
-            # HD720'de surekli (5-10 Hz) derinlik hesaplamak CPU/GPU'yu
-            # gereksiz zorluyordu (kasma + dusuk FPS sikayeti) - sadece
-            # 1m'lik yakinlik kontrolu icin VGA fazlasiyla yeterli.
-            init.camera_resolution = sl.RESOLUTION.VGA
-            # NEURAL modu ilk acilista AI motorunu (indirme + TensorRT
-            # optimizasyonu) kurana kadar open() icinde DAKIKALARCA takilir
-            # (internet yoksa hic bitmeyebilir de). ULTRA neural motor
-            # gerektirmez, aninda acilir - surekli calisan bu guvenlik
-            # dongusu icin dogru secim.
-            init.depth_mode = sl.DEPTH_MODE.ULTRA
-            init.camera_fps = 60
-            init.coordinate_units = sl.UNIT.METER
-            if self.serial_number:
-                init.input.set_from_serial_number(self.serial_number)
-
-            durum = self.zed.open(init)
-            if durum != sl.ERROR_CODE.SUCCESS:
+            self.zed = NativeZedCamera(self.serial_number, 0, 60, True)
+            durum = self.zed.open()
+            if durum != 0:
                 print(f"[ENGEL-ZED] kamera acilamadi: {durum}")
                 self.zed = None
                 return False
@@ -67,29 +51,7 @@ class EngelZedDenetleyici:
 
     @staticmethod
     def _depth_engel_mi(depth_np):
-        h, w = depth_np.shape[:2]
-
-        y_basla = int(h * ROI_Y_BASLA_ORANI)
-        y_bitis = int(h * ROI_Y_BITIS_ORANI)
-        x_basla = int(w * ROI_X_BASLA_ORANI)
-        x_bitis = int(w * ROI_X_BITIS_ORANI)
-
-        yakin_sayisi = 0
-        for y in range(y_basla, y_bitis, ORNEK_ADIMI_PX):
-            for x in range(x_basla, x_bitis, ORNEK_ADIMI_PX):
-                yy1, yy2 = max(0, y - YAMA_YARICAP_PX), min(h, y + YAMA_YARICAP_PX)
-                xx1, xx2 = max(0, x - YAMA_YARICAP_PX), min(w, x + YAMA_YARICAP_PX)
-                yama = depth_np[yy1:yy2, xx1:xx2]
-                gecerli = yama[np.isfinite(yama)]
-                gecerli = gecerli[gecerli > 0]
-                if gecerli.size == 0:
-                    continue
-                if float(np.median(gecerli)) < ENGEL_MESAFE_ESIGI_M:
-                    yakin_sayisi += 1
-                    if yakin_sayisi >= MIN_ENGEL_NOKTA:
-                        return True   # esige ulasir ulasmaz cik - hizli tepki
-
-        return False
+        return obstacle_detected(depth_np)
 
     def engel_var_mi(self):
         """Tek kare grab edip on tarafta engel olup olmadigini doner.
@@ -98,13 +60,9 @@ class EngelZedDenetleyici:
             return False
 
         try:
-            runtime = sl.RuntimeParameters()
-            if self.zed.grab(runtime) != sl.ERROR_CODE.SUCCESS:
+            depth_np, _ = self.zed.grab()
+            if depth_np is None:
                 return False
-
-            depth = sl.Mat()
-            self.zed.retrieve_measure(depth, sl.MEASURE.DEPTH)
-            depth_np = depth.get_data()
         except Exception as e:
             print(f"[ENGEL-ZED] kare okuma hatasi: {e}")
             return False
@@ -120,17 +78,9 @@ class EngelZedDenetleyici:
             return False, None
 
         try:
-            runtime = sl.RuntimeParameters()
-            if self.zed.grab(runtime) != sl.ERROR_CODE.SUCCESS:
+            depth_np, frame_bgr = self.zed.grab(with_image=True)
+            if depth_np is None or frame_bgr is None:
                 return False, None
-
-            depth = sl.Mat()
-            self.zed.retrieve_measure(depth, sl.MEASURE.DEPTH)
-            depth_np = depth.get_data()
-
-            image = sl.Mat()
-            self.zed.retrieve_image(image, sl.VIEW.LEFT)
-            frame_bgr = image.get_data()[:, :, :3].copy()
         except Exception as e:
             print(f"[ENGEL-ZED] kare okuma hatasi: {e}")
             return False, None

@@ -33,6 +33,7 @@ import torch
 
 from serit_zed import SeritZedDenetleyici, VARSAYILAN_SERI_NO
 from serit_durum_kanali import SeritDurumIstemcisi
+from traffic_sign_native import lane_offset as rust_lane_offset
 
 # yolop/ OGACA altinda gps/ ile kardes klasor - model/yardimci fonksiyonlari
 # oradan import edebilmek icin yola eklenir.
@@ -137,63 +138,11 @@ KAMERA_MERKEZ_BIAS_PX = 0.0
 
 
 def serit_offset_hesapla(ll_mask: np.ndarray):
-    """ll_mask (H,W) 0/1 serit CIZGISI (beyaz/sari boya) piksel maskesi.
-    Yakin banttaki goruntu merkezine EN YAKIN sol ve sag cizgiyi bulup tam
-    ortalarini hedef alir - "iki cizgi arasinda kal" mantigi. Donen:
-    (offset [-1..1], guven [0..1]). offset > 0 -> hedef merkez goruntunun
-    SAGINDA (arac SOLA kaymis demektir, direksiyon SAGA duzeltilmeli).
-
-    Sadece HER IKI cizgi de gorulduysunde guven yuksek olur - tek cizgi
-    gorulmesi (digeri kadraj disi/tespit edilememis) hangi serit
-    genisliginde oldugumuzu bilmeden merkez tahmini yapmak GUVENSIZ
-    olacagi icin dusuk guvenle isaretlenir (main.py bu durumda GPS'e
-    guvenmeye devam eder)."""
-    h, w = ll_mask.shape[:2]
-    y0 = int(h * BANT_Y_BASLA_ORANI)
-    y1 = int(h * BANT_Y_BITIS_ORANI)
-    bant = ll_mask[y0:y1, :]
-    # sol/sag piksel kumesini ayirmak icin SAF geometrik merkez kullanilir
-    # (kamera montaj kaymasi burada onemsiz, sadece "hangi cizgi hangi
-    # tarafta" sorusu icin bir ayrim noktasi lazim).
-    goruntu_orta_x = w / 2.0
-    orta_idx = int(goruntu_orta_x)
-    # offset'in GERCEKTEN sifir sayilacagi nokta ise (kamera montaj kaymasi
-    # telafi edilerek) aracin GERCEK merkezidir - bkz. KAMERA_MERKEZ_BIAS_PX.
-    arac_merkez_x = goruntu_orta_x + KAMERA_MERKEZ_BIAS_PX
-
-    sol_xs = np.nonzero(bant[:, :orta_idx])[1]
-    sag_xs = np.nonzero(bant[:, orta_idx:])[1]
-
-    sol_var = len(sol_xs) >= MIN_PIKSEL_CIZGI
-    sag_var = len(sag_xs) >= MIN_PIKSEL_CIZGI
-
-    if not sol_var and not sag_var:
-        return 0.0, 0.0
-
-    if sol_var and sag_var:
-        # Araca EN YAKIN cizgi pikseli: solda goruntu ortasina en yakin
-        # (yani en SAGDAKI) piksel, sagda en SOLDAKI piksel.
-        sol_cizgi_x = float(sol_xs.max())
-        sag_cizgi_x = float(sag_xs.min()) + orta_idx
-        serit_orta_x = (sol_cizgi_x + sag_cizgi_x) / 2.0
-        guven = 1.0
-    else:
-        # Tek cizgi gorunuyor - serit genisligini VARSAYMADAN guvenilir bir
-        # merkez tahmini yapilamaz. Yine de yon bilgisi olarak dusuk
-        # guvenle bildirilir (main.py SERIT_GUVEN_ESIK altinda oldugu icin
-        # zaten bunu yok sayip GPS'e guvenecek - ileride kalibre edilirse
-        # kullanilabilir).
-        if sol_var:
-            serit_orta_x = float(sol_xs.max())
-        else:
-            serit_orta_x = float(sag_xs.min()) + orta_idx
-        guven = 0.15
-
-    offset = (serit_orta_x - arac_merkez_x) / (w / 2.0)
-    offset = max(-1.0, min(1.0, offset))
-
-    return offset, guven
-
+    """Lane mask merkezini ve güvenini Rust çekirdeğinden al."""
+    return rust_lane_offset(
+        ll_mask, BANT_Y_BASLA_ORANI, BANT_Y_BITIS_ORANI,
+        MIN_PIKSEL_CIZGI, KAMERA_MERKEZ_BIAS_PX,
+    )
 
 def _goruntu_uzerine_ciz(frame_bgr, da_mask, ll_mask, offset, guven):
     h, w = frame_bgr.shape[:2]

@@ -9,9 +9,6 @@ numpy
 opencv-python
 Pillow
 
-# ZED SDK python bindingi (pyzed) Dockerfile icinde get_python_api.py ile
-# ayrica kurulur - burada listelenmez.
-
 # GPS / arayuz / MQTT koprusu
 paho-mqtt
 pymavlink

@@ -253,7 +253,7 @@ def generate_launch_description():
         # Default: direct GPS/RTK position + configured FCU heading source +
         # GPS velocity. This path does not consume local_position or IMU topics.
         Node(
-            package="nav2_dry_run",
+            package="nav2_dry_run_cpp",
             executable="gps_fix_odom_bridge",
             name="gps_fix_odom_bridge",
             output="screen",
@@ -333,7 +333,7 @@ def generate_launch_description():
         # Fallback: MAVROS local state estimator odometry. This node itself does
         # not subscribe to IMU, but the FCU local estimator may fuse IMU data.
         Node(
-            package="nav2_dry_run",
+            package="nav2_dry_run_cpp",
             executable="mavros_odom_bridge",
             name="mavros_odom_bridge",
             output="screen",
@@ -441,7 +441,7 @@ def generate_launch_description():
         ),
 
         Node(
-            package="nav2_dry_run",
+            package="nav2_dry_run_cpp",
             executable="forward_only_filter",
             name="nav2_forward_only_filter",
             output="screen",
@@ -471,7 +471,7 @@ def generate_launch_description():
         # Continuously prune the already-passed visual tail of /plan.
         # RViz should display /nav2_dry_run/plan_remaining for a moving path view.
         Node(
-            package="nav2_dry_run",
+            package="nav2_dry_run_cpp",
             executable="remaining_plan_publisher",
             name="nav2_remaining_plan",
             output="screen",
@@ -491,7 +491,7 @@ def generate_launch_description():
         # is also converted to WGS84 GPS points and published once per route.
         # TRANSIENT_LOCAL QoS keeps the last route available to late subscribers.
         Node(
-            package="nav2_dry_run",
+            package="nav2_dry_run_cpp",
             executable="stable_gps_path_publisher",
             name="nav2_stable_gps_path",
             output="screen",
@@ -527,7 +527,7 @@ def generate_launch_description():
         ),
 
         Node(
-            package="nav2_dry_run",
+            package="nav2_dry_run_cpp",
             executable="command_reporter",
             name="nav2_command_reporter",
             output="screen",
@@ -566,8 +566,8 @@ def generate_launch_description():
         # bulmaya calisir, bu sadece "2 m icinde engel varsa dur" der ve
         # surus koprusunde her --kapi-modu icin kosulsuz uygulanir.
         Node(
-            package="nav2_dry_run",
-            executable="guvenlik_kapisi",
+            package="nav2_dry_run_cpp",
+            executable="safety_gate",
             name="guvenlik_kapisi",
             output="screen",
             parameters=[

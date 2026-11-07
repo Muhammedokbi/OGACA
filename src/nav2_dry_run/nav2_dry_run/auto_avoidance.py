@@ -32,10 +32,16 @@ from visualization_msgs.msg import Marker, MarkerArray
 from nav2_dry_run_msgs.msg import AckermannNow, StableGpsPath
 
 from .avoidance_geometry import (
+    AvoidanceAction,
+    avoidance_passed_obstacle,
     CollisionPrediction,
     equivalent_ackermann_curvature,
     normalize_angle,
-    path_metrics,
+    path_min_forward_excursion,
+    classify_escape_side,
+    escape_steering_deg,
+    evaluate_escape_candidate,
+    RustAvoidanceController,
     predict_first_collision,
     quaternion_from_yaw,
     relative_to_global,
@@ -356,7 +362,13 @@ class AutoAvoidanceSupervisor(Node):
         # State machine.
         self.state = State.NORMAL
         self.state_enter_time = time.monotonic()
-        self.trigger_candidate_since = None
+        self.rust_controller = RustAvoidanceController(
+            self.state_enter_time,
+            self.trigger_confirm_s,
+            self.stop_before_nav_delay,
+            self.blocked_retry_s,
+            self.navigate_timeout,
+        )
         self.latest_prediction: Optional[CollisionPrediction] = None
         self.trigger_pose = None  # (x, y, yaw)
         self.trigger_obstacle_forward_x = 0.0
@@ -700,71 +712,46 @@ class AutoAvoidanceSupervisor(Node):
 
     def control_tick(self):
         now = time.monotonic()
-
-        if self.state == State.COOLDOWN:
-            if now >= self.cooldown_until:
-                self._set_state(State.NORMAL)
-            return
-
-        if self.state == State.BLOCKED:
-            self.publish_active(True)
-            self.publish_stop(True)
-            self.publish_zero_cmd()
-            if now - self.state_enter_time >= self.blocked_retry_s:
-                self.get_logger().warn(
-                    f"BLOCKED {self.blocked_retry_s:.0f} sn surdu -> NORMAL'e "
-                    "donuluyor, yeniden degerlendirilecek."
-                )
-                self._set_state(State.NORMAL)
-            return
-
-        if not self._sensor_data_fresh():
-            return
-
-        if self.state == State.NORMAL:
+        sensors_fresh = self._sensor_data_fresh()
+        prediction = None
+        if self.state == State.NORMAL and sensors_fresh:
             prediction = self.predict_collision()
             self.latest_prediction = prediction
             self._publish_prediction(prediction)
-
-            # Detect/visualize the obstacle during Nav2 bringup, but do not start
-            # the avoidance state machine until all required Nav2 nodes are ACTIVE.
-            if not self.nav2_ready:
-                self.trigger_candidate_since = None
-                return
-
-            if prediction is None:
-                self.trigger_candidate_since = None
-                return
-
-            if self.trigger_candidate_since is None:
-                self.trigger_candidate_since = now
-                return
-
-            if now - self.trigger_candidate_since >= self.trigger_confirm_s:
-                self._trigger_avoidance(prediction)
-            return
-
-        if self.state == State.STOPPING:
+        action = self.rust_controller.tick(
+            now, sensors_fresh, self.nav2_ready, prediction is not None,
+            self.compute_in_flight, self.navigate_started_at,
+        )
+        if action == AvoidanceAction.COOLDOWN_ELAPSED:
+            self._set_state(State.NORMAL)
+        elif action == AvoidanceAction.HOLD_BLOCKED:
+            self.publish_active(True)
+            self.publish_stop(True)
             self.publish_zero_cmd()
-            if now - self.state_enter_time >= self.stop_before_nav_delay:
-                self._start_candidate_planning()
-            return
-
-        if self.state == State.PLANNING:
-            if not self.compute_in_flight:
-                self._plan_next_candidate()
-            return
-
-        if self.state == State.NAVIGATING:
-            if (
-                self.navigate_started_at is not None
-                and now - self.navigate_started_at > self.navigate_timeout
-            ):
-                self.get_logger().warn("Avoidance Nav2 timeout; farther goal retry.")
-                self._cancel_current_navigation()
-                self._retry_or_block("navigate timeout")
-                return
-
+        elif action == AvoidanceAction.RETRY_BLOCKED:
+            self.publish_active(True)
+            self.publish_stop(True)
+            self.publish_zero_cmd()
+            self.get_logger().warn(
+                f"BLOCKED {self.blocked_retry_s:.0f} sn surdu -> NORMAL'e "
+                "donuluyor, yeniden degerlendirilecek."
+            )
+            self._set_state(State.NORMAL)
+        elif action == AvoidanceAction.TRIGGER:
+            if prediction is not None:
+                self._trigger_avoidance(prediction)
+        elif action == AvoidanceAction.HOLD_STOPPING:
+            self.publish_zero_cmd()
+        elif action == AvoidanceAction.START_PLANNING:
+            self.publish_zero_cmd()
+            self._start_candidate_planning()
+        elif action == AvoidanceAction.PLAN_CANDIDATE:
+            self._plan_next_candidate()
+        elif action == AvoidanceAction.NAVIGATION_TIMEOUT:
+            self.get_logger().warn("Avoidance Nav2 timeout; farther goal retry.")
+            self._cancel_current_navigation()
+            self._retry_or_block("navigate timeout")
+        elif action == AvoidanceAction.NAVIGATE_TICK:
             self._check_early_completion(now)
             self._publish_escape_steering()
 
@@ -788,7 +775,6 @@ class AutoAvoidanceSupervisor(Node):
         )
         self.retry_count = 0
         self.goal_extension = 0.0
-        self.trigger_candidate_since = None
         self.clear_since = None
         self._clear_avoidance_markers()
 
@@ -897,22 +883,7 @@ class AutoAvoidanceSupervisor(Node):
 
     @staticmethod
     def _path_min_forward_excursion(poses) -> float:
-        if not poses:
-            return 0.0
-        first = poses[0].pose
-        x0 = float(first.position.x)
-        y0 = float(first.position.y)
-        q = first.orientation
-        yaw0 = yaw_from_quaternion(q.x, q.y, q.z, q.w)
-        c = math.cos(yaw0)
-        s = math.sin(yaw0)
-        minimum = 0.0
-        for ps in poses:
-            dx = float(ps.pose.position.x) - x0
-            dy = float(ps.pose.position.y) - y0
-            forward = c * dx + s * dy
-            minimum = min(minimum, forward)
-        return minimum
+        return path_min_forward_excursion(poses)
 
     def _on_compute_result(self, future, distance, gx, gy, gyaw):
         try:
@@ -941,11 +912,13 @@ class AutoAvoidanceSupervisor(Node):
             self._candidate_done()
             return
 
-        length, reverse_length, changes = path_metrics(poses)
-        direct = max(0.1, distance)
-        min_forward_excursion = self._path_min_forward_excursion(poses)
+        reason, length, reverse_length, changes, min_forward_excursion, score = evaluate_escape_candidate(
+            poses, distance, self.max_reverse_length, self.max_backward_excursion,
+            self.max_path_length, self.max_path_ratio, self.max_direction_changes,
+            self.reverse_penalty, self.direction_change_penalty,
+        )
 
-        if reverse_length > self.max_reverse_length:
+        if reason == 1:
             self.get_logger().info(
                 f"ADAY {distance:.1f}m reddedildi: geri segment "
                 f"{reverse_length:.2f}m > {self.max_reverse_length:.2f}m"
@@ -955,7 +928,7 @@ class AutoAvoidanceSupervisor(Node):
             self._candidate_done()
             return
 
-        if min_forward_excursion < -self.max_backward_excursion:
+        if reason == 2:
             self.get_logger().info(
                 f"ADAY {distance:.1f}m reddedildi: baslangicin arkasina "
                 f"{abs(min_forward_excursion):.2f}m tasiyor"
@@ -965,7 +938,7 @@ class AutoAvoidanceSupervisor(Node):
             self._candidate_done()
             return
 
-        if length > self.max_path_length:
+        if reason == 3:
             self.get_logger().info(
                 f"ADAY {distance:.1f}m reddedildi: rota {length:.1f}m cok uzun"
             )
@@ -974,7 +947,7 @@ class AutoAvoidanceSupervisor(Node):
             self._candidate_done()
             return
 
-        if length / direct > self.max_path_ratio:
+        if reason == 4:
             self.get_logger().info(
                 f"ADAY {distance:.1f}m reddedildi: "
                 f"path ratio={length/direct:.2f}"
@@ -984,7 +957,7 @@ class AutoAvoidanceSupervisor(Node):
             self._candidate_done()
             return
 
-        if changes > self.max_direction_changes:
+        if reason == 5:
             self.get_logger().info(
                 f"ADAY {distance:.1f}m reddedildi: yon degisimi={changes}"
             )
@@ -992,12 +965,6 @@ class AutoAvoidanceSupervisor(Node):
             self._publish_avoidance_markers()
             self._candidate_done()
             return
-
-        score = (
-            length
-            + self.reverse_penalty * reverse_length
-            + self.direction_change_penalty * changes
-        )
 
         self.feasible_candidates.append(
             Candidate(
@@ -1147,28 +1114,18 @@ class AutoAvoidanceSupervisor(Node):
         if pose is None:
             return
 
-        tx, ty, trigger_yaw = self.trigger_pose
-        dx = pose[0] - tx
-        dy = pose[1] - ty
-        progress = dx * math.cos(trigger_yaw) + dy * math.sin(trigger_yaw)
-
-        required_progress = max(
-            self.min_pass_progress,
-            self.trigger_obstacle_forward_x + self.pass_margin,
-        )
-        heading_error = abs(normalize_angle(pose[2] - trigger_yaw))
-
         # Completion uses straight-ahead corridor because NORMAL mode will
         # resume on the original heading. This prevents finishing while
         # still sideways next to the obstacle.
         straight_prediction = self.predict_collision(force_straight=True)
         clear = straight_prediction is None
+        passed, progress = avoidance_passed_obstacle(
+            self.trigger_pose, pose, self.trigger_obstacle_forward_x,
+            self.min_pass_progress, self.pass_margin, self.heading_tolerance,
+            clear,
+        )
 
-        if (
-            progress >= required_progress
-            and heading_error <= self.heading_tolerance
-            and clear
-        ):
+        if passed:
             if self.clear_since is None:
                 self.clear_since = now
             elif now - self.clear_since >= self.clear_hold_s:
@@ -1363,20 +1320,12 @@ class AutoAvoidanceSupervisor(Node):
             return
         x, y, yaw = pose
 
-        target = None
-        for px, py in self.escape_path_points:
-            if math.hypot(px - x, py - y) >= self.escape_pursuit_lookahead:
-                target = (px, py)
-                break
-        if target is None:
-            target = self.escape_path_points[-1]
-
-        dx, dy = target[0] - x, target[1] - y
-        lookahead = max(0.5, math.hypot(dx, dy))
-        alpha = normalize_angle(math.atan2(dy, dx) - yaw)
-        delta = math.atan2(2.0 * self.wheelbase * math.sin(alpha), lookahead)
-        delta_deg = max(-self.max_escape_steering_deg,
-                        min(self.max_escape_steering_deg, math.degrees(delta)))
+        delta_deg = escape_steering_deg(
+            self.escape_path_points, x, y, yaw, self.escape_pursuit_lookahead,
+            self.wheelbase, self.max_escape_steering_deg,
+        )
+        if delta_deg is None:
+            return
 
         msg = Float32()
         msg.data = float(delta_deg)
@@ -1390,47 +1339,7 @@ class AutoAvoidanceSupervisor(Node):
         right. Using the mean signed lateral excursion is robust for an S-shaped
         avoidance path that eventually returns to the original heading line.
         """
-        if not candidate.poses:
-            return "STRAIGHT"
-
-        first = candidate.poses[0].pose
-        x0 = float(first.position.x)
-        y0 = float(first.position.y)
-        q = first.orientation
-        yaw0 = yaw_from_quaternion(q.x, q.y, q.z, q.w)
-
-        # Some planners may leave the first pose orientation unset. Fall back
-        # to the first non-zero path segment.
-        if abs(q.x) + abs(q.y) + abs(q.z) + abs(q.w) < 1e-9:
-            for ps in candidate.poses[1:]:
-                dx = float(ps.pose.position.x) - x0
-                dy = float(ps.pose.position.y) - y0
-                if math.hypot(dx, dy) > 1e-3:
-                    yaw0 = math.atan2(dy, dx)
-                    break
-
-        s = math.sin(yaw0)
-        c = math.cos(yaw0)
-        lateral = []
-        for ps in candidate.poses:
-            dx = float(ps.pose.position.x) - x0
-            dy = float(ps.pose.position.y) - y0
-            lateral.append(-s * dx + c * dy)
-
-        mean_lat = sum(lateral) / max(1, len(lateral))
-        if mean_lat > self.route_side_deadband:
-            return "LEFT"
-        if mean_lat < -self.route_side_deadband:
-            return "RIGHT"
-
-        # If the mean is close to zero, use the largest excursion as tie-break.
-        if lateral:
-            peak = max(lateral, key=lambda v: abs(v))
-            if peak > self.route_side_deadband:
-                return "LEFT"
-            if peak < -self.route_side_deadband:
-                return "RIGHT"
-        return "STRAIGHT"
+        return classify_escape_side(candidate.poses, self.route_side_deadband)
 
     def _publish_escape_side_paths(self, candidate: "Candidate") -> str:
         side = self._classify_escape_route_side(candidate)
@@ -1572,6 +1481,9 @@ class AutoAvoidanceSupervisor(Node):
     def _set_state(self, state: State):
         self.state = state
         self.state_enter_time = time.monotonic()
+        self.rust_controller.set_state(
+            state.value, self.state_enter_time, self.cooldown_until
+        )
         msg = String()
         msg.data = state.value
         self.state_pub.publish(msg)

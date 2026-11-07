@@ -1,132 +1,69 @@
-import json
-import socket
-import threading
-import time
+"""Temporary Python API adapter for the Rust TCP traffic-sign listener."""
+
+import ctypes
+import os
+
+from drive_math import _RUST
+
+
+_CHAR_POINTER = ctypes.POINTER(ctypes.c_char)
+_RUST.ogaca_table_listener_start.argtypes = [
+    ctypes.c_char_p, ctypes.c_uint16, ctypes.c_char_p, ctypes.c_double,
+    ctypes.POINTER(ctypes.c_int),
+]
+_RUST.ogaca_table_listener_start.restype = ctypes.c_void_p
+_RUST.ogaca_table_listener_take.argtypes = [
+    ctypes.c_void_p, ctypes.POINTER(ctypes.c_bool), _CHAR_POINTER,
+    ctypes.c_size_t, ctypes.POINTER(ctypes.c_double),
+]
+_RUST.ogaca_table_listener_take.restype = ctypes.c_int
+_RUST.ogaca_table_listener_stop.argtypes = [ctypes.c_void_p]
+_RUST.ogaca_table_listener_stop.restype = None
 
 
 class TabelaDinleyici:
-    """Baska bir PC'deki tabela tespit kodunun (OrnekTabelaKodu.py) TCP ile
-    gonderdigi satir satir JSON mesajlari dinler (sunucu tarafi - orada
-    o kod istemci olarak buraya baglanip yolluyor).
-
-    Mesaj ornegi: {"zaman":..., "tabela":"yaya_gecidi", "guven":..., "mesafe_m":...}
-    """
+    """Preserves the observer API while Rust handles TCP, JSON and event state."""
 
     def __init__(self, port, dinlenecek_tabelalar=None, host="0.0.0.0", sessizlik_esigi_s=3.0):
-        self.port = port
+        self.port = int(port)
         self.host = host
         self.dinlenecek = set(dinlenecek_tabelalar) if dinlenecek_tabelalar else None
-        # Gonderen taraf tabela gorundugu SUREKLI (her karede) ayni tabelayi
-        # yolluyor. Bir tabela ISLENMEYE BASLADIKTAN SONRA (islenmesi
-        # saniyeler surebilir) mesajlar gelmeye devam ederse bunlar YENI
-        # olay SAYILMAZ - sadece son_gorulme guncellenir. Ayni tabela
-        # sessizlik_esigi_s kadar sureyle HIC gelmeyip sonra tekrar
-        # gorulurse (goruntuden cikip girdi = yeni olay) tekrar tetiklenir.
-        self.sessizlik_esigi_s = sessizlik_esigi_s
-        self._kilit = threading.Lock()
-        self._son_tabela = None        # (isim, zaman) - tuketilmeyi bekleyen olay
-        self._son_gorulme = {}         # isim -> en son bu isim ne zaman goruldu (HER mesajda guncellenir)
-        self._calisiyor = True
-        self._sunucu_soket = None
+        self.sessizlik_esigi_s = float(sessizlik_esigi_s)
+        self._handle = None
 
     def basla(self):
-        threading.Thread(target=self._sunucu_dongusu, daemon=True).start()
+        error = ctypes.c_int()
+        allowed = None
+        if self.dinlenecek is not None:
+            allowed = "\n".join(sorted(self.dinlenecek)).encode("utf-8")
+        self._handle = _RUST.ogaca_table_listener_start(
+            self.host.encode("utf-8"), self.port, allowed,
+            self.sessizlik_esigi_s, ctypes.byref(error),
+        )
+        if not self._handle:
+            message = os.strerror(error.value) if error.value > 0 else f"kod {error.value}"
+            print(f"[TABELA] Rust dinleyicisi port {self.port} üzerinde açılamadı ({message}).")
+        else:
+            print(f"[TABELA] Rust dinleyicisi hazır (port {self.port}).")
         return self
 
-    def _sunucu_dongusu(self):
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        try:
-            sock.bind((self.host, self.port))
-        except OSError as e:
-            # En sik neden: port zaten baska bir surecte (orn. main.py'nin
-            # kendi baslattigi engel_zed_gozlemci.py) dinleniyor - AYNI ANDA
-            # IKI kopya calismamali. Ham traceback yerine anlasilir mesaj.
-            print(f"[TABELA] port {self.port} acilamadi ({e}) - baska bir "
-                  "kopya zaten calisiyor olabilir. Bu dinleyici devre disi.")
-            sock.close()
-            return
-        sock.listen(1)
-        sock.settimeout(1.0)
-        self._sunucu_soket = sock
-        print(f"[TABELA] dinleyici hazir (port {self.port}).")
-
-        while self._calisiyor:
-            try:
-                conn, addr = sock.accept()
-            except socket.timeout:
-                continue
-            except OSError:
-                break
-            print(f"[TABELA] baglandi <- {addr}")
-            self._baglanti_isle(conn)
-
-    def _baglanti_isle(self, conn):
-        arabellek = b""
-        conn.settimeout(1.0)
-        try:
-            while self._calisiyor:
-                try:
-                    veri = conn.recv(4096)
-                except socket.timeout:
-                    continue
-                if not veri:
-                    break
-                arabellek += veri
-                while b"\n" in arabellek:
-                    satir, arabellek = arabellek.split(b"\n", 1)
-                    self._satir_isle(satir)
-                    # Gonderen taraf (zed_tabela.py TabelaIstemci) her satir
-                    # icin ACK bekliyor, gelmezse basarisiz sayip 6 kez
-                    # tekrar deniyordu - bu satir eksikti.
-                    try:
-                        conn.sendall(b"ACK\n")
-                    except OSError:
-                        return
-        except OSError:
-            pass
-        finally:
-            try:
-                conn.close()
-            except OSError:
-                pass
-            print("[TABELA] baglanti koptu, tekrar bekleniyor.")
-
-    def _satir_isle(self, satir):
-        if not satir.strip():
-            return
-        try:
-            veri = json.loads(satir.decode("utf-8"))
-        except (json.JSONDecodeError, UnicodeDecodeError):
-            return
-        isim = veri.get("tabela")
-        if not isim:
-            return
-        if self.dinlenecek is not None and isim not in self.dinlenecek:
-            return
-        simdi = time.time()
-        with self._kilit:
-            son_gorulme = self._son_gorulme.get(isim)
-            self._son_gorulme[isim] = simdi
-            if son_gorulme is not None and simdi - son_gorulme < self.sessizlik_esigi_s:
-                return   # ayni tabela hala goruntude/yeni islendi, yoksay
-            if self._son_tabela is not None:
-                return   # zaten tuketilmeyi bekleyen bir olay var
-            self._son_tabela = (isim, simdi)
-        print(f"[TABELA] alindi: {isim} (mesafe={veri.get('mesafe_m')})")
-
     def tuket(self):
-        """Bekleyen bir tabela olayi varsa (isim, zaman) dondurup temizler,
-        yoksa None doner."""
-        with self._kilit:
-            olay = self._son_tabela
-            self._son_tabela = None
-            return olay
+        if not self._handle:
+            return None
+        has_event = ctypes.c_bool()
+        name = ctypes.create_string_buffer(4096)
+        timestamp = ctypes.c_double()
+        status = _RUST.ogaca_table_listener_take(
+            self._handle, ctypes.byref(has_event), name, len(name),
+            ctypes.byref(timestamp),
+        )
+        if status != 0 or not has_event.value:
+            return None
+        event_name = name.value.decode("utf-8")
+        print(f"[TABELA] alindi: {event_name}")
+        return event_name, timestamp.value
 
     def kapat(self):
-        self._calisiyor = False
-        if self._sunucu_soket is not None:
-            try:
-                self._sunucu_soket.close()
-            except OSError:
-                pass
+        if self._handle:
+            _RUST.ogaca_table_listener_stop(self._handle)
+            self._handle = None

@@ -1,4 +1,4 @@
-import pyzed.sl as sl
+from zed_camera_native import NativeZedCamera
 
 # engel_zed.py'deki VARSAYILAN_SERI_NO (14913510) ile AYNI FIZIKSEL KAMERA
 # DEGIL - bu, sadece serit tespiti icin kullanilan AYRI bir ZED kameranin
@@ -22,38 +22,14 @@ class SeritZedDenetleyici:
             return True
 
         try:
-            self.zed = sl.Camera()
-            init = sl.InitParameters()
-            # Serit tespiti (YOLOPv2) BDD100K'ya yakin cozunurlukte daha
-            # iyi calisir - engel_zed.py'nin kullandigi VGA burada yetersiz
-            # kalirdi (uzak seritler secilemez).
-            init.camera_resolution = sl.RESOLUTION.HD720
-            init.camera_fps = 30
-            # Derinlik hic hesaplanmiyor - sadece goruntu lazim, acilis
-            # NEURAL/ULTRA derinlik motoru beklemeden aninda tamamlanir.
-            init.depth_mode = sl.DEPTH_MODE.NONE
-            if self.serial_number:
-                init.input.set_from_serial_number(self.serial_number)
-
-            durum = self.zed.open(init)
-            if durum != sl.ERROR_CODE.SUCCESS:
+            self.zed = NativeZedCamera(self.serial_number, 1, 30, False)
+            durum = self.zed.open()
+            if durum != 0:
                 print(f"[SERIT-ZED] kamera acilamadi: {durum}")
                 self.zed = None
                 return False
 
-            # ONEMLI: set_from_serial_number istenen seri bulunamazsa HATA
-            # VERMEK YERINE baska bir kamerayi sessizce acabiliyor (test
-            # edildi - olmayan bir seri no verilince TAKILI TEK kamera
-            # yine acildi). Iki ZED birden takiliyken YANLIS kamerayi
-            # kullanmamak icin gercekten acilanin seri nosu dogrulanir.
-            if self.serial_number:
-                acilan_no = self.zed.get_camera_information().serial_number
-                if acilan_no != self.serial_number:
-                    print(f"[SERIT-ZED] YANLIS kamera acildi (istenen "
-                          f"{self.serial_number}, acilan {acilan_no}) -> kapatiliyor.")
-                    self.zed.close()
-                    self.zed = None
-                    return False
+            # Native adapter validates the serial number after opening.
         except Exception as e:
             # SDK cagrisinda beklenmedik bir hata cagiran surecin ana
             # dongusunu ASLA kilitlememeli.
@@ -72,13 +48,8 @@ class SeritZedDenetleyici:
             return None
 
         try:
-            runtime = sl.RuntimeParameters()
-            if self.zed.grab(runtime) != sl.ERROR_CODE.SUCCESS:
-                return None
-
-            image = sl.Mat()
-            self.zed.retrieve_image(image, sl.VIEW.LEFT)
-            return image.get_data()[:, :, :3].copy()
+            _, image = self.zed.grab(with_image=True)
+            return image
         except Exception as e:
             print(f"[SERIT-ZED] kare okuma hatasi: {e}")
             return None

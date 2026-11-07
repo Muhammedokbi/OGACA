@@ -55,8 +55,6 @@ Kontrol merkezini aç. Başlangıçta araç süreçleri çalışmaz; ekrandan
 gereken servisleri başlatın. GPS sürüşü ayrıca onay ister.
 
 ```bash
-python3 arayuz/arayuz.py
-# veya
 arayuz/baslat.sh
 ```
 
@@ -181,7 +179,7 @@ MQTT/ROS2 keşfi için) ve donanımı (`/dev`, ZED kamera + MAVROS seri
 cihazı) konteynere bağlar; Qwen model klasörünü ve log/GPS verilerini
 kalıcı olması için host'taki `~/ogaca-models` ve `~/ogaca-data` altına;
 YOLOPv2 ağırlıklarını da `~/ogaca-models/yolop` altına mount eder. Açılınca
-doğrudan OGACA GUI'si (arayuz.py) ekrana gelir. Tabela algılama için `ultralytics`
+doğrudan Rust OGACA kontrol merkezi ekrana gelir. Tabela algılama için `ultralytics`
 ve `anthropic` Python paketleri Docker imajında kurulur; gereksinimler
 değiştiği için imajı yeniden oluşturun:
 

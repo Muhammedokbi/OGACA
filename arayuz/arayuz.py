@@ -2072,6 +2072,10 @@ class Arayuz:
         except Exception:
             pass
         try:
+            self.tcp_sunucu.kapat()
+        except Exception:
+            pass
+        try:
             self.kok.destroy()
         except Exception:
             pass

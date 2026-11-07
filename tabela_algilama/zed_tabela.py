@@ -1,4 +1,3 @@
-import pyzed.sl as sl
 from ultralytics import YOLO
 import cv2
 import numpy as np
@@ -18,9 +17,9 @@ import anthropic
 # derinlik-ROI mantigini burada TEKRAR YAZMAK yerine DOGRUDAN import
 # ediyoruz - iki yerde ayni mantigin birbirinden sapmasini onlemek icin.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "gps"))
-from engel_durum_kanali import EngelDurumIstemcisi          # noqa: E402
+from engel_durum_kanali import EngelDurumBirlestiricisi      # noqa: E402
 from engel_zed import EngelZedDenetleyici                    # noqa: E402
-from engel_zed_gozlemci import DurumBirlestirici              # noqa: E402
+from zed_camera_native import NativeZedCamera                 # noqa: E402
 
 MODEL_PATH = Path(__file__).parent / "tabela_model.pt"
 IMGSZ = 960
@@ -408,31 +407,20 @@ def calistir():
         print("[LLM] UYARI: ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN tanimli degil, "
               "dogrulama istekleri basarisiz olacak (guvenli taraf: gonderilmeyecek).")
 
-    zed = sl.Camera()
-    init = sl.InitParameters()
-    init.camera_resolution = sl.RESOLUTION.HD720
-    init.camera_fps = 30
     # NEURAL ilk acilista TensorRT motorunu kurana kadar DAKIKALARCA takilir
     # (sahada "cok gec aciliyor" sikayeti buydu). gps/engel_zed.py de AYNI
     # sebeple ULTRA kullaniyor (aninda acilir, motor gerektirmez) - burada
     # derinlik sadece esik-tabanli mesafe/gecis kontrolu icin kullanildigindan
     # (mesafe_olc, yaya crossing kontrolu) NEURAL'in ekstra hassasiyeti
     # gerekmiyor.
-    init.depth_mode = sl.DEPTH_MODE.ULTRA
-    init.coordinate_units = sl.UNIT.METER
-    if TABELA_ZED_SERI_NO:
-        init.input.set_from_serial_number(TABELA_ZED_SERI_NO)
-
-    if zed.open(init) != sl.ERROR_CODE.SUCCESS:
+    zed = NativeZedCamera(TABELA_ZED_SERI_NO, 1, 30, True)
+    if zed.open() != 0:
         print(f"ZED (S/N {TABELA_ZED_SERI_NO}) acilamadi. Kablo/izinleri ve "
               "dogru kameranin baglanip baglanmadigini kontrol et.")
         exit(1)
 
     os.makedirs(os.path.dirname(GORUNTU_DOSYASI), exist_ok=True)
 
-    image = sl.Mat()
-    depth = sl.Mat()
-    runtime = sl.RuntimeParameters()
 
     # tabela adi -> {"son_gorulme": t, "durum": "yok" | "isleniyor" | "gonderildi"}
     bolumler = {}
@@ -443,8 +431,9 @@ def calistir():
         istemci.basla()
 
     # main.py'ye DUR/SERBEST bildiren kanal (kirmizi isik / yaya gecidi).
-    istemci_engel = EngelDurumIstemcisi(ENGEL_DURUM_IP, ENGEL_DURUM_PORT).basla()
-    birlestirici = DurumBirlestirici(istemci_engel)
+    birlestirici = EngelDurumBirlestiricisi(
+        ENGEL_DURUM_IP, ENGEL_DURUM_PORT
+    ).basla()
 
     # Ana dongunun her karede yazdigi, yaya_bekle_ve_serbest_birak thread'inin
     # OKUDUGU en son derinlik karesi - sl.Camera thread-safe olmadigi icin bu
@@ -455,14 +444,9 @@ def calistir():
 
     try:
         while True:
-            if zed.grab(runtime) != sl.ERROR_CODE.SUCCESS:
+            depth_np, frame = zed.grab(with_image=True)
+            if depth_np is None or frame is None:
                 continue
-
-            zed.retrieve_image(image, sl.VIEW.LEFT)
-            zed.retrieve_measure(depth, sl.MEASURE.DEPTH)
-
-            frame = cv2.cvtColor(image.get_data(), cv2.COLOR_BGRA2BGR)
-            depth_np = depth.get_data()
             son_depth["veri"] = depth_np
 
             girdi = kontrast_duzelt(frame) if CLAHE_KULLAN else frame
@@ -574,7 +558,7 @@ def calistir():
     finally:
         if istemci:
             istemci.kapat()
-        istemci_engel.kapat()
+        birlestirici.kapat()
         zed.close()
 
 

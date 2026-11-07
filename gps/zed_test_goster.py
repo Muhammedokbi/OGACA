@@ -5,7 +5,6 @@ Kullanim: python3 zed_test_goster.py   (q ile cikis)
 """
 import cv2
 import numpy as np
-import pyzed.sl as sl
 
 from engel_zed import (
     EngelZedDenetleyici,
@@ -24,21 +23,16 @@ if not denetleyici.ac():
     print("Kamera acilamadi, cikiliyor.")
     raise SystemExit(1)
 
-image = sl.Mat()
-runtime = sl.RuntimeParameters()
-
 print("Kamera acildi. Cikmak icin q.")
 
 try:
     while True:
-        if denetleyici.zed.grab(runtime) != sl.ERROR_CODE.SUCCESS:
+        depth, frame = denetleyici.zed.grab(with_image=True)
+        if frame is None or depth is None:
             continue
-
-        denetleyici.zed.retrieve_image(image, sl.VIEW.LEFT)
-        frame = cv2.cvtColor(image.get_data(), cv2.COLOR_BGRA2BGR)
         h, w = frame.shape[:2]
 
-        engel_var = denetleyici.engel_var_mi()
+        engel_var = denetleyici._depth_engel_mi(depth)
 
         y_basla = int(h * ROI_Y_BASLA_ORANI)
         y_bitis = int(h * ROI_Y_BITIS_ORANI)

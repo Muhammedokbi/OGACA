@@ -1,0 +1,13 @@
+[package]
+name = "traffic_sign_core"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Hardware-independent domain types for the OGACA traffic-sign migration prototype"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+

@@ -1,133 +1,249 @@
-"""GPS rota dosyalarindan olusan yol aginda A* rota bulucu."""
+"""Python compatibility layer for the Rust operator UI route planner.
 
-import heapq
-import math
+The route graph, nearest-node lookup, A* search, great-circle distance, and
+route densification are implemented in ``rust/crates/ogaca_ui_core``. This
+module preserves the names used by the existing Tkinter interface.
+"""
+
+import ctypes
+import subprocess
+from pathlib import Path
+
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[1]
+_RUST_ROOT = _PROJECT_ROOT / "rust"
+_LIBRARY_PATH = _RUST_ROOT / "target" / "release" / "libogaca_ui_core.so"
+_DOUBLE_POINTER = ctypes.POINTER(ctypes.c_double)
+_SIZE_POINTER = ctypes.POINTER(ctypes.c_size_t)
+
+
+def _load_native_library():
+    if not _LIBRARY_PATH.is_file():
+        try:
+            subprocess.run(
+                [
+                    "cargo",
+                    "build",
+                    "--release",
+                    "--manifest-path",
+                    str(_RUST_ROOT / "Cargo.toml"),
+                    "-p",
+                    "ogaca_ui_core",
+                ],
+                cwd=_RUST_ROOT,
+                check=True,
+            )
+        except (OSError, subprocess.CalledProcessError) as error:
+            raise RuntimeError(
+                "Rust rota planlayıcısı derlenemedi; Rust/Cargo 1.75+ kurulu "
+                "olmalı ve proje kaynakları erişilebilir olmalı."
+            ) from error
+
+    library = ctypes.CDLL(str(_LIBRARY_PATH))
+    library.ogaca_route_graph_create.argtypes = [
+        _DOUBLE_POINTER,
+        ctypes.c_size_t,
+        _SIZE_POINTER,
+        ctypes.c_size_t,
+        ctypes.c_double,
+        ctypes.POINTER(ctypes.c_int),
+    ]
+    library.ogaca_route_graph_create.restype = ctypes.c_void_p
+    library.ogaca_route_graph_free.argtypes = [ctypes.c_void_p]
+    library.ogaca_route_graph_free.restype = None
+    library.ogaca_route_graph_nearest.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_double,
+        ctypes.c_double,
+        ctypes.c_double,
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    library.ogaca_route_graph_nearest.restype = ctypes.c_int
+    library.ogaca_route_graph_shortest_path.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_double,
+        ctypes.c_double,
+        ctypes.c_double,
+        ctypes.c_double,
+        _DOUBLE_POINTER,
+        ctypes.c_size_t,
+        _SIZE_POINTER,
+    ]
+    library.ogaca_route_graph_shortest_path.restype = ctypes.c_int
+    library.ogaca_densify_route.argtypes = [
+        _DOUBLE_POINTER,
+        ctypes.c_size_t,
+        ctypes.c_double,
+        _DOUBLE_POINTER,
+        ctypes.c_size_t,
+        _SIZE_POINTER,
+    ]
+    library.ogaca_densify_route.restype = ctypes.c_int
+    library.ogaca_distance_m.argtypes = [
+        ctypes.c_double,
+        ctypes.c_double,
+        ctypes.c_double,
+        ctypes.c_double,
+    ]
+    library.ogaca_distance_m.restype = ctypes.c_double
+    return library
+
+
+_RUST = _load_native_library()
 
 
 def metre(a, b):
-    """Iki GPS koordinati arasindaki yaklasik mesafe (metre)."""
-    lat1, lon1 = a
-    lat2, lon2 = b
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    dp = p2 - p1
-    dl = math.radians(lon2 - lon1)
-    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * 6371000 * math.asin(min(1.0, math.sqrt(h)))
+    """İki GPS koordinatı arasındaki büyük daire mesafesini metre döndürür."""
+    return _RUST.ogaca_distance_m(
+        float(a[0]), float(a[1]), float(b[0]), float(b[1])
+    )
+
+
+def _flatten_route(route):
+    values = []
+    for point in route:
+        values.extend((float(point[0]), float(point[1])))
+    if not values:
+        return None
+    return (ctypes.c_double * len(values))(*values)
 
 
 def siklastir_rota(rota, aralik_m=0.5):
-    """Rota kenarlarini konum.py kaydi gibi en fazla 0.5 m aralikla doldur.
-
-    konum.py MIN_ARALIK_M=0.5 kullanir; burada her A* kenari ayni aralikla
-    enterpole edilir ki main.py uzun, seyrek CSV kenarlari takip etmek zorunda
-    kalmasin.
-    """
-    if not rota:
+    """Rust çekirdeğiyle rotayı istenen en büyük aralığa göre sıklaştırır."""
+    input_coordinates = _flatten_route(rota)
+    input_count = len(rota)
+    required_count = ctypes.c_size_t()
+    status = _RUST.ogaca_densify_route(
+        input_coordinates,
+        input_count,
+        float(aralik_m),
+        None,
+        0,
+        ctypes.byref(required_count),
+    )
+    if status == 0:
         return []
-    if aralik_m <= 0:
-        raise ValueError("aralik_m sıfırdan büyük olmalı")
-    sik_rota = [tuple(rota[0])]
-    for a, b in zip(rota, rota[1:]):
-        uzaklik = metre(a, b)
-        parca_sayisi = max(1, math.ceil(uzaklik / aralik_m))
-        for i in range(1, parca_sayisi + 1):
-            t = i / parca_sayisi
-            sik_rota.append((a[0] + (b[0] - a[0]) * t,
-                             a[1] + (b[1] - a[1]) * t))
-    return sik_rota
+    if status != 2:
+        raise ValueError(f"Rust rota sıklaştırma hatası ({status})")
+
+    output = (ctypes.c_double * (required_count.value * 2))()
+    status = _RUST.ogaca_densify_route(
+        input_coordinates,
+        input_count,
+        float(aralik_m),
+        output,
+        required_count.value,
+        ctypes.byref(required_count),
+    )
+    if status != 0:
+        raise RuntimeError(f"Rust rota sıklaştırma başarısız ({status})")
+    return [
+        (output[index * 2], output[index * 2 + 1])
+        for index in range(required_count.value)
+    ]
 
 
 class YolAgi:
-    """CSV siralarini cift yonlu yol kenarlari kabul ederek rota bulur."""
+    """Existing UI API backed by the native Rust route graph."""
 
     def __init__(self, yollar, yakin_baglanti_m=4.0):
-        self.komsular = {}
-        for yol in yollar:
-            for a, b in zip(yol, yol[1:]):
-                self._kenar_ekle(a, b)
-        self._yakindakileri_birlestir(yakin_baglanti_m)
+        coordinates = []
+        offsets = [0]
+        for road in yollar:
+            for latitude, longitude in road:
+                coordinates.extend((float(latitude), float(longitude)))
+            offsets.append(offsets[-1] + len(road))
 
-    @staticmethod
-    def _anahtar(nokta):
-        return round(nokta[0], 7), round(nokta[1], 7)
+        coordinate_array = (
+            (ctypes.c_double * len(coordinates))(*coordinates)
+            if coordinates
+            else None
+        )
+        offset_array = (ctypes.c_size_t * len(offsets))(*offsets)
+        error_code = ctypes.c_int()
+        self._handle = _RUST.ogaca_route_graph_create(
+            coordinate_array,
+            offsets[-1],
+            offset_array,
+            len(yollar),
+            float(yakin_baglanti_m),
+            ctypes.byref(error_code),
+        )
+        if not self._handle:
+            raise ValueError(f"Rust yol ağı oluşturulamadı ({error_code.value})")
 
-    def _kenar_ekle(self, a, b):
-        a, b = self._anahtar(a), self._anahtar(b)
-        if a == b:
-            return
-        d = metre(a, b)
-        self.komsular.setdefault(a, {})[b] = min(d, self.komsular.get(a, {}).get(b, d))
-        self.komsular.setdefault(b, {})[a] = min(d, self.komsular.get(b, {}).get(a, d))
+    def close(self):
+        if self._handle:
+            _RUST.ogaca_route_graph_free(self._handle)
+            self._handle = None
 
-    @staticmethod
-    def _metre_xy(nokta):
-        lat, lon = nokta
-        return lon * 111320 * math.cos(math.radians(lat)), lat * 110540
-
-    def _yakindakileri_birlestir(self, limit):
-        """CSV kesisimlerinde birkac metre farkli koordinatlari baglar."""
-        if not self.komsular:
-            return
-        hucre = max(limit, 1.0)
-        kovalar = {}
-        xy = {n: self._metre_xy(n) for n in self.komsular}
-        for n, (x, y) in xy.items():
-            kovalar.setdefault((math.floor(x / hucre), math.floor(y / hucre)), []).append(n)
-        for (cx, cy), noktalar in kovalar.items():
-            adaylar = []
-            for dx in (-1, 0, 1):
-                for dy in (-1, 0, 1):
-                    adaylar.extend(kovalar.get((cx + dx, cy + dy), ()))
-            for a in noktalar:
-                ax, ay = xy[a]
-                for b in adaylar:
-                    if b <= a:
-                        continue
-                    bx, by = xy[b]
-                    if math.hypot(ax - bx, ay - by) <= limit:
-                        self._kenar_ekle(a, b)
+    def __del__(self):
+        try:
+            self.close()
+        except Exception:
+            pass
 
     def en_yakin(self, nokta, en_fazla_m=100.0):
-        if not self.komsular:
+        latitude = ctypes.c_double()
+        longitude = ctypes.c_double()
+        status = _RUST.ogaca_route_graph_nearest(
+            self._handle,
+            float(nokta[0]),
+            float(nokta[1]),
+            float(en_fazla_m),
+            ctypes.byref(latitude),
+            ctypes.byref(longitude),
+        )
+        if status == 1:
             return None
-        yakin = min(self.komsular, key=lambda n: metre(nokta, n))
-        return yakin if metre(nokta, yakin) <= en_fazla_m else None
+        if status != 0:
+            raise ValueError(f"Rust en yakın nokta araması başarısız ({status})")
+        return latitude.value, longitude.value
 
     def astar(self, baslangic, bitis):
-        """Baslangic/bitişi yol agina snapleyip A* yolu dondurur."""
-        start, goal = self.en_yakin(baslangic), self.en_yakin(bitis)
-        if start is None or goal is None:
+        start = (float(baslangic[0]), float(baslangic[1]))
+        goal = (float(bitis[0]), float(bitis[1]))
+        required_count = ctypes.c_size_t()
+        status = _RUST.ogaca_route_graph_shortest_path(
+            self._handle,
+            start[0],
+            start[1],
+            goal[0],
+            goal[1],
+            None,
+            0,
+            ctypes.byref(required_count),
+        )
+        if status == 1:
             return None
-        if start == goal:
-            return [start]
-        acik = [(metre(start, goal), 0.0, start)]
-        onceki = {}
-        maliyet = {start: 0.0}
-        kapali = set()
-        while acik:
-            _, g, simdiki = heapq.heappop(acik)
-            if simdiki in kapali:
-                continue
-            if simdiki == goal:
-                yol = [goal]
-                while yol[-1] != start:
-                    yol.append(onceki[yol[-1]])
-                return list(reversed(yol))
-            kapali.add(simdiki)
-            for komsu, uzunluk in self.komsular[simdiki].items():
-                yeni = g + uzunluk
-                if yeni < maliyet.get(komsu, float("inf")):
-                    maliyet[komsu] = yeni
-                    onceki[komsu] = simdiki
-                    heapq.heappush(acik, (yeni + metre(komsu, goal), yeni, komsu))
-        return None
+        if status != 2:
+            raise ValueError(f"Rust A* rota araması başarısız ({status})")
+
+        output = (ctypes.c_double * (required_count.value * 2))()
+        status = _RUST.ogaca_route_graph_shortest_path(
+            self._handle,
+            start[0],
+            start[1],
+            goal[0],
+            goal[1],
+            output,
+            required_count.value,
+            ctypes.byref(required_count),
+        )
+        if status != 0:
+            raise RuntimeError(f"Rust A* rota çıktısı alınamadı ({status})")
+        return [
+            (output[index * 2], output[index * 2 + 1])
+            for index in range(required_count.value)
+        ]
 
     def sirali_rota(self, noktalar):
-        """Verilen siradaki kontrol noktalarini A* parcaciklariyla birlestirir."""
-        birlesik = []
-        for a, b in zip(noktalar, noktalar[1:]):
-            parca = self.astar(a, b)
-            if not parca:
+        """Verilen sıradaki kontrol noktalarını A* rotalarıyla birleştirir."""
+        combined = []
+        for start, goal in zip(noktalar, noktalar[1:]):
+            segment = self.astar(start, goal)
+            if not segment:
                 return None
-            birlesik.extend(parca if not birlesik else parca[1:])
-        return birlesik
+            combined.extend(segment if not combined else segment[1:])
+        return combined

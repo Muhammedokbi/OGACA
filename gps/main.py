@@ -16,7 +16,22 @@ import paho.mqtt.client as mqtt
 
 import json
 import karar_gunlugu
-from gps_filter import GpsKalman, smooth_heading
+from gps_filter import GpsKalman
+from drive_math import (
+    HeadingEstimator,
+    bearing_hesapla,
+    calculate_steering_smooth,
+    find_closest_idx,
+    find_lookahead_target,
+    haversine,
+    rota_aynala,
+    rota_duz_mu,
+    rota_sonunu_yaklastir,
+    rota_yumusat,
+    dur_gerekli_mi,
+    ilk_ulasilan_nokta,
+    read_waypoints_csv,
+)
 from engel_durum_kanali import EngelDurumSunucusu
 from serit_durum_kanali import SeritDurumSunucusu
 
@@ -73,7 +88,6 @@ GPS_KILIT_DOSYA = "/tmp/ogaca_gps_otonom.lock"
 # gecidi/engel tabelasi/trafik isigi gibi TABELA kaynakli DUR'lar ise
 # manevra sirasinda bile HER ZAMAN mutlak oncelikli kalir - bkz. ana
 # dongudeki engel_durumu kontrolu.
-ENGEL_MESAFE_SEBEP_ONEKI = "mesafe<"
 
 # ANA KART GUVENLIK ZAMAN ASIMI:
 # Robotaksi_2025_mDNS_11x1.ino icinde ESP_NOW_KOMUT_ZAMAN_ASIMI_MS = 1000.
@@ -159,52 +173,6 @@ ROTA_VIRAJ_ILERI_BAKIS_M = 8.0
 #   konum : /mavros/global_position/raw/fix
 #   hiz   : /mavros/global_position/raw/gps_vel   (COG bundan gelir, Doppler)
 
-def haversine(lat1, lon1, lat2, lon2):
-    R = 6371000
-    phi1 = math.radians(lat1)
-    phi2 = math.radians(lat2)
-    d_phi = math.radians(lat2 - lat1)
-    d_lambda = math.radians(lon2 - lon1)
-    a = math.sin(d_phi/2)**2 + math.cos(phi1)*math.cos(phi2)*math.sin(d_lambda/2)**2
-    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1-a))
-    return R * c
-
-def _ayrac_algila(csv_path):
-    """Bazen (kopyala-yapistir, tablodan disari aktarma) dosya virgul yerine
-    TAB ile ayrilmis geliyor - CSV okuyucu bunu virgul sanip tum satiri TEK
-    sutun okuyor, sonuc hep "nokta yok" oluyor. Ilk satira bakip hangi ayrac
-    kullanilmis, otomatik tespit ediyoruz."""
-    with open(csv_path, newline='') as csvfile:
-        ilk_satir = csvfile.readline()
-    if ilk_satir.count("\t") > ilk_satir.count(","):
-        return "\t"
-    return ","
-
-
-def read_waypoints(csv_path):
-    """Iki formati da destekler:
-    - QGIS'ten duzenlenmis CSV: lat,lon            (2 sutun)
-    - Eski gps_log.csv: timestamp,lat,lon,alt,hdg  (5 sutun)
-    Bozuk satirlar (0,0 gibi) otomatik atlanir."""
-    waypoints = []
-    with open(csv_path, newline='') as csvfile:
-        reader = csv.reader(csvfile, delimiter=_ayrac_algila(csv_path))
-        next(reader)  # baslik satiri
-        for row in reader:
-            try:
-                if len(row) >= 5:
-                    lat, lon, heading = float(row[1]), float(row[2]), float(row[4])
-                else:
-                    lat, lon = float(row[0]), float(row[1])
-                    heading = 0.0  # QGIS CSV'sinde heading yok; kullanilmiyor zaten
-                # 0,0 veya sacma koordinatlari ele (pist Zonguldak civari)
-                if abs(lat) < 1.0 or abs(lon) < 1.0:
-                    continue
-                waypoints.append((lat, lon, heading))
-            except (ValueError, IndexError):
-                pass
-    return waypoints
-
 def read_bekleme_noktalari(csv_path):
     """arayuz/harita.py'nin yazdigi [(lat, lon, saniye), ...] listesini okur.
     Dosya yoksa (hic nokta eklenmemis) bos liste doner."""
@@ -239,31 +207,6 @@ def read_aksiyon_noktalari(csv_path):
     except FileNotFoundError:
         pass
     return noktalar
-
-def calculate_steering_smooth(current_lat, current_lon, current_heading, target_lat, target_lon,
-                               max_angle=STEER_MAX_ANGLE, max_deviation=STEER_MAX_DEVIATION):
-    y = math.sin(math.radians(target_lon - current_lon)) * math.cos(math.radians(target_lat))
-    x = math.cos(math.radians(current_lat)) * math.sin(math.radians(target_lat)) - \
-        math.sin(math.radians(current_lat)) * math.cos(math.radians(target_lat)) * math.cos(math.radians(target_lon - current_lon))
-    target_bearing = (math.degrees(math.atan2(y, x)) + 360) % 360
-
-    diff = target_bearing - current_heading
-    if diff > 180:
-        diff -= 360
-    if diff < -180:
-        diff += 360
-
-    if abs(diff) < STEER_DEADBAND_DEG:
-        return 1301
-
-    # Bu acidan buyuk fark = TAM KILIT. Kucultmek daha agresif, buyutmek daha
-    # yumusak yapar. 18 cok agresifti: duz yolda +-10 derecelik yon gurultusu
-    # bile direksiyonu %55 kirdirip araci saga sola savuruyordu.
-    angle_ratio = max(-1, min(1, diff / max_angle))
-    # Direksiyon araligi 1201 - 1401 (Merkez 1301), ama max_deviation
-    # ile uca kadar kirilmasi engellenir.
-    steering_val = int(1301 + angle_ratio * max_deviation)
-    return max(1301 - max_deviation, min(1301 + max_deviation, steering_val))
 
 def _publish(client, value):
     """Ethernet/MQTT uzerinden tek bir SN komutu yollar.
@@ -327,151 +270,6 @@ def latlon_to_xy(lat, lon, lat_min, lat_max, lon_min, lon_max, img_w, img_h):
     x = int(off_x + (lon - lon_min) * math.cos(lat_mid) * scale)
     y = int(off_y + (lat_max - lat) * scale)
     return x, y
-
-def bearing_hesapla(lat1, lon1, lat2, lon2):
-    """1. noktadan 2. noktaya bakis yonu (derece, kuzeyden saat yonunde)."""
-    y = math.sin(math.radians(lon2 - lon1)) * math.cos(math.radians(lat2))
-    x = (math.cos(math.radians(lat1)) * math.sin(math.radians(lat2))
-         - math.sin(math.radians(lat1)) * math.cos(math.radians(lat2))
-           * math.cos(math.radians(lon2 - lon1)))
-    return (math.degrees(math.atan2(y, x)) + 360.0) % 360.0
-
-
-def find_closest_idx(waypoints, lat, lon, start_idx, search_window=200):
-    """Aracin rotadaki en yakin noktasini bulur.
-    Sadece start_idx'ten ileriye bakar, boylece rota geriye sarmaz."""
-    end = min(start_idx + search_window, len(waypoints))
-    best_i = start_idx
-    best_d = float('inf')
-    for i in range(start_idx, end):
-        d = haversine(lat, lon, waypoints[i][0], waypoints[i][1])
-        if d < best_d:
-            best_d = d
-            best_i = i
-    return best_i, best_d
-
-def find_lookahead_target(waypoints, start_idx, lookahead_m):
-    """start_idx'ten itibaren rota UZERINDE lookahead_m metre yuruyup
-    hedef noktayi secer. Nokta sayisina degil gercek mesafeye dayanir."""
-    acc = 0.0
-    i = start_idx
-    while i < len(waypoints) - 1:
-        d = haversine(waypoints[i][0], waypoints[i][1],
-                      waypoints[i+1][0], waypoints[i+1][1])
-        acc += d
-        i += 1
-        if acc >= lookahead_m:
-            break
-    return i
-
-def rota_duz_mu(waypoints, idx, ileri_bakis_m=ROTA_VIRAJ_ILERI_BAKIS_M,
-                esik_derece=ROTA_VIRAJ_ESIK_DERECE):
-    """idx'ten ileri_bakis_m metre ileriye kadar rotanin baslangic ve bitis
-    yon (bearing) farkina bakar. Fark esik_derece'den kucukse DUZ (True),
-    degilse VIRAJ (False) kabul edilir. serit_zed'in gorsel merkezleme
-    duzeltmesi SADECE DUZ'de kullanilir - virajda GPS'e tam guvenilir."""
-    son_i = find_lookahead_target(waypoints, idx, ileri_bakis_m)
-    if son_i <= idx + 1 or son_i >= len(waypoints):
-        return True
-    ilk_bearing = bearing_hesapla(waypoints[idx][0], waypoints[idx][1],
-                                   waypoints[idx + 1][0], waypoints[idx + 1][1])
-    son_bearing = bearing_hesapla(waypoints[son_i - 1][0], waypoints[son_i - 1][1],
-                                   waypoints[son_i][0], waypoints[son_i][1])
-    fark = abs(((son_bearing - ilk_bearing + 180) % 360) - 180)
-    return fark < esik_derece
-
-def rota_yumusat(noktalar, pencere=5):
-    """Nav2 planlayicisinin ham (grid tabanli) rotasindaki nokta-nokta
-    pürüzü hareketli ortalama ile azaltir. Bas ve son nokta AYNEN korunur
-    (rotanin baslangic/bitis konumu degismez), sadece aradaki noktalar
-    komsularinin ortalamasina cekilir."""
-    n = len(noktalar)
-    if n < 3:
-        return list(noktalar)
-    yari = pencere // 2
-    yumusak = [noktalar[0]]
-    for i in range(1, n - 1):
-        pencere_noktalari = noktalar[max(0, i - yari):min(n, i + yari + 1)]
-        lat_ort = sum(p[0] for p in pencere_noktalari) / len(pencere_noktalari)
-        lon_ort = sum(p[1] for p in pencere_noktalari) / len(pencere_noktalari)
-        yumusak.append((lat_ort, lon_ort))
-    yumusak.append(noktalar[-1])
-    return yumusak
-
-
-def rota_sonunu_yaklastir(escape_noktalar, orijinal_waypoints, n=3, maks_agirlik=0.5):
-    """Kacis rotasinin SON birkac noktasini, orijinal rotanin en yakin
-    noktasina dogru KISMEN ceker ("biraz daha iceriye bitirmesi lazimdi"
-    istegi) - tam ustune oturtmadan (sert bir "snap" yerine) yumusakca
-    yaklastirmak icin, sondan n noktaya, uca dogru artan bir agirlikla
-    (0 -> maks_agirlik) orijinal rota noktasi karistirilir."""
-    if len(escape_noktalar) < 2 or not orijinal_waypoints:
-        return list(escape_noktalar)
-
-    son_lat, son_lon = escape_noktalar[-1]
-    en_yakin_i, _ = find_closest_idx(orijinal_waypoints, son_lat, son_lon, 0,
-                                     search_window=len(orijinal_waypoints))
-    hedef_lat, hedef_lon = orijinal_waypoints[en_yakin_i][0], orijinal_waypoints[en_yakin_i][1]
-
-    sonuc = list(escape_noktalar)
-    n = min(n, len(sonuc))
-    for k in range(n):
-        i = len(sonuc) - n + k
-        agirlik = maks_agirlik * (k + 1) / n
-        lat, lon = sonuc[i]
-        sonuc[i] = (lat + (hedef_lat - lat) * agirlik,
-                   lon + (hedef_lon - lon) * agirlik)
-    return sonuc
-
-
-def rota_aynala(noktalar, bas_kisalt=3):
-    """Kacis rotasini AYNALAR: apex'e (en genis/uzak nokta) kadar oldugu
-    gibi birakir, apex'ten sonrasini GIRIS YARISININ TAM AYNASI olacak
-    sekilde yeniden kurar - "girisin aynasini cikisa koy" icin.
-
-    bas_kisalt: rotanin EN BASINDAKI bu kadar nokta atlanir (Nav2'nin
-    tetiklenme anindaki ilk noktalari genelde titrek/kararsizdir; bunlar
-    eksen/apex hesabina KARISMASIN diye).
-
-    Yontem: rotanin genel gidis yonunu (ilk->son nokta) eksen alip her
-    noktayi bu eksene gore (boyuna, enine) ayirir. Apex = |enine| en
-    buyuk oldugu nokta. Cikis yarisi, giris yarisinin (boyuna) apex
-    etrafinda yansitilmis hali olarak yeniden hesaplanir - enine (yani
-    engelden ne kadar acildigi) AYNEN korunur."""
-    if bas_kisalt > 0 and len(noktalar) > bas_kisalt + 2:
-        noktalar = noktalar[bas_kisalt:]
-
-    n = len(noktalar)
-    if n < 3:
-        return list(noktalar)
-
-    R = 6371000
-    lat0, lon0 = noktalar[0]
-    lat_son, lon_son = noktalar[-1]
-    eksen = math.radians(bearing_hesapla(lat0, lon0, lat_son, lon_son))
-    fx, fy = math.sin(eksen), math.cos(eksen)   # ileri (dogu, kuzey)
-    lx, ly = -fy, fx                            # sol (dogu, kuzey)
-
-    boyuna, enine = [], []
-    for lat, lon in noktalar:
-        kuzey = math.radians(lat - lat0) * R
-        dogu = math.radians(lon - lon0) * R * math.cos(math.radians(lat0))
-        boyuna.append(dogu * fx + kuzey * fy)
-        enine.append(dogu * lx + kuzey * ly)
-
-    apex_i = max(range(n), key=lambda i: abs(enine[i]))
-    apex_boyuna = boyuna[apex_i]
-
-    aynali = list(noktalar[:apex_i + 1])
-    for i in range(apex_i - 1, -1, -1):
-        yeni_boyuna = 2 * apex_boyuna - boyuna[i]
-        dogu = yeni_boyuna * fx + enine[i] * lx
-        kuzey = yeni_boyuna * fy + enine[i] * ly
-        lat = lat0 + math.degrees(kuzey / R)
-        lon = lon0 + math.degrees(dogu / (R * math.cos(math.radians(lat0))))
-        aynali.append((lat, lon))
-    return aynali
-
 
 def nav2_tam_kapat():
     """TUM Nav2/kacinma yigini + RViz2'yi oldurur - launch dosyasindaki
@@ -597,7 +395,7 @@ def main():
     PIST_CSV = "duzenlenmis_gps_verisi.csv"
 
     try:
-        waypoints = read_waypoints(ROUTE_CSV)
+        waypoints = read_waypoints_csv(ROUTE_CSV)
     except FileNotFoundError:
         print(f"[ERROR] Rota dosyasi bulunamadi: {ROUTE_CSV}")
         print("        Once 'Rota olustur' araciyla bu dosyayi olusturun.")
@@ -607,7 +405,7 @@ def main():
         return
 
     try:
-        pist_points = [(p[0], p[1]) for p in read_waypoints(PIST_CSV)]
+        pist_points = [(p[0], p[1]) for p in read_waypoints_csv(PIST_CSV)]
         print(f"[INFO] Pist haritasi yuklendi: {len(pist_points)} nokta.")
     except FileNotFoundError:
         pist_points = []
@@ -760,6 +558,7 @@ def main():
                                          waypoints[_hedef_i][0], waypoints[_hedef_i][1])
         print(f"[INFO] Arac hedefe bakiyor kabul edildi -> gercek yon {baslangic_yonu:.1f} derece "
               f"({_hedef_i+1}. noktaya dogru).")
+    heading_estimator = HeadingEstimator(baslangic_yonu, POS_HDG_MIN_DIST_M)
 
     # =====================================================================
     # BASLAMADAN ONCE TUS BEKLE
@@ -891,9 +690,7 @@ def main():
 
         # --- GPS filtresi ve yon durumu ---
         kf = GpsKalman(max_jump_m=GPS_MAX_JUMP_M)
-        filtered_heading = None
         current_lat = current_lon = current_heading = None
-        href_lat = href_lon = None      # yon referans noktasi (konum-tabanli pusula)
         last_good_t = time.time()
         last_warn_t = 0.0
         last_hdg_warn_t = 0.0
@@ -965,19 +762,11 @@ def main():
             # kaynakli herhangi bir sebep varsa (tek basina veya mesafeyle
             # birlikte) DUR HER ZAMAN gecerli kalir - guvenlik oncelikli.
             sebep_ham = engel_durumu.get("sebep") or ""
-            sebepler = [s for s in sebep_ham.split(",") if s]
-            sadece_mesafe_sebebi = bool(sebepler) and all(
-                s.startswith(ENGEL_MESAFE_SEBEP_ONEKI) for s in sebepler
+            dur_gerekli = dur_gerekli_mi(
+                engel_durumu["durum"] == "DUR", sebep_ham,
+                nav2_rotada, engel_devre_disi,
             )
-            # "engel_kapat" aksiyon noktasindan gecildiyse (engel_devre_disi)
-            # de AYNI sekilde SADECE mesafe-tabanli DUR'lar yoksayilir -
-            # tabela/yaya/isik kaynakli DUR'lar (nav2_rotada'da oldugu gibi)
-            # HER ZAMAN gecerli kalir, guvenlik oncelikli.
-            nav2_manevrasi_mesafeyi_yok_sayiyor = (
-                (nav2_rotada or engel_devre_disi) and sadece_mesafe_sebebi
-            )
-
-            if engel_durumu["durum"] == "DUR" and not nav2_manevrasi_mesafeyi_yok_sayiyor:
+            if dur_gerekli:
                 # DUR komutu HER SEYDEN once, ayri thread beklemeden uygulanir.
                 current_steering = 1301
                 current_speed = 500
@@ -1027,7 +816,7 @@ def main():
                         and time.time() - route_kontrol_zamani > ROTA_DOSYASI_KONTROL_ARALIGI_S):
                     route_kontrol_zamani = time.time()
                     try:
-                        yeni_waypoints = read_waypoints(ROUTE_CSV)
+                        yeni_waypoints = read_waypoints_csv(ROUTE_CSV)
                     except (FileNotFoundError, ValueError) as e:
                         print(f"[ROTA] {ROUTE_CSV} yeniden okunamadi, eski rotada kaliniyor: {e}")
                         yeni_waypoints = None
@@ -1189,33 +978,19 @@ def main():
             # hesaplanir: onceki "yon referansi" noktasindan POS_HDG_MIN_DIST_M
             # kadar uzaklasilinca yon guncellenir, referans o noktaya tasinir.
             # ---------------------------------------------------------------
-            if href_lat is None:
-                # Henuz referans yok (ilk kare). Arac hedefe bakacak sekilde
-                # park edildigi icin baslangic yonunu varsayiyoruz.
-                href_lat, href_lon = current_lat, current_lon
-                src_hdg = baslangic_yonu
-                hdg_kaynak = "baslangic-yonu"
-            else:
-                hareket_m = haversine(href_lat, href_lon, current_lat, current_lon)
-                if hareket_m >= POS_HDG_MIN_DIST_M:
-                    src_hdg = bearing_hesapla(href_lat, href_lon, current_lat, current_lon)
-                    hdg_kaynak = "konum"
-                    href_lat, href_lon = current_lat, current_lon
-                elif filtered_heading is not None:
-                    # Yeterince hareket yok (durgun/cok yavas). DURAN ARAC
-                    # DONMEZ: son bilinen yonu koru. Baslangic yonuna geri
-                    # donmek YANLIS - o aci sadece acilis aninda gecerliydi.
-                    src_hdg = None              # smooth_heading onceki degeri korur
-                    hdg_kaynak = "son-bilinen"
-                else:
-                    src_hdg = baslangic_yonu
-                    hdg_kaynak = "baslangic-yonu"
-
             # NOT: konum-tabanli yon gurultulu ama gercek rotanin 20-40 derece
             # GERISINDE kaliyor; ek yumusatma gecikmeyi buyutup viraji daha da
             # kacirtir.
             aktif_alpha = HEADING_ALPHA_KACINMA if nav2_rotada else HEADING_ALPHA
-            filtered_heading = smooth_heading(filtered_heading, src_hdg, aktif_alpha)
+            filtered_heading, heading_source = heading_estimator.update(
+                current_lat, current_lon, aktif_alpha
+            )
+            hdg_kaynak = {
+                0: "baslangic-yonu",
+                1: "konum",
+                2: "son-bilinen",
+            }.get(heading_source, "bilinmiyor")
+            src_hdg = None if heading_source == 2 or baslangic_yonu is None and heading_source == 0 else filtered_heading
             # Hicbir yon kaynagi yoksa (konum hareketi + baslangic yonu yok) sahte 0
             # derece ile direksiyon KIRMA - son direksiyonu koru. Bu "bekleme"
             # degil; pratikte olusmaz cunku baslangic yonu hep var.
@@ -1230,11 +1005,12 @@ def main():
             # eklenen). Nav2 kacis rotasi TAKIP EDILIRKEN kontrol edilmez -
             # maneuvrayi bolmesin. ---
             if not nav2_rotada:
-                for bi, (b_lat, b_lon, b_saniye) in enumerate(bekleme_noktalari):
-                    if bekleme_ziyaret[bi]:
-                        continue
-                    if haversine(current_lat, current_lon, b_lat, b_lon) > BEKLEME_ESIK_M:
-                        continue
+                bi = ilk_ulasilan_nokta(
+                    bekleme_noktalari, bekleme_ziyaret,
+                    (current_lat, current_lon), BEKLEME_ESIK_M,
+                )
+                if bi is not None:
+                    b_lat, b_lon, b_saniye = bekleme_noktalari[bi]
                     bekleme_ziyaret[bi] = True
                     print(f"[UYARI] BEKLEME NOKTASI ({b_lat:.7f},{b_lon:.7f}) -> "
                           f"{b_saniye:g} sn bekleniyor.")
@@ -1258,7 +1034,6 @@ def main():
                             break
                     if not stopped_by_udp:
                         print("[INFO] Bekleme bitti, surus devam ediyor.")
-                    break
             if stopped_by_udp:
                 break
 
@@ -1266,11 +1041,12 @@ def main():
             # eklenen ZED-engel/rslidar KAPAT-AC noktalari). Bekleme
             # noktalari gibi Nav2 kacis rotasi SIRASINDA kontrol edilmez. ---
             if not nav2_rotada:
-                for ai, (a_lat, a_lon, a_tur) in enumerate(aksiyon_noktalari):
-                    if aksiyon_ziyaret[ai]:
-                        continue
-                    if haversine(current_lat, current_lon, a_lat, a_lon) > AKSIYON_ESIK_M:
-                        continue
+                ai = ilk_ulasilan_nokta(
+                    aksiyon_noktalari, aksiyon_ziyaret,
+                    (current_lat, current_lon), AKSIYON_ESIK_M,
+                )
+                if ai is not None:
+                    a_lat, a_lon, a_tur = aksiyon_noktalari[ai]
                     aksiyon_ziyaret[ai] = True
                     if a_tur == "engel_kapat":
                         engel_devre_disi = True
@@ -1309,7 +1085,9 @@ def main():
             # direksiyon karisimida KULLANMAK icin TEK yerde hesaplanir -
             # "hangi anda hangi sistem soz sahibiydi" sorusu boylece hem
             # canli ekranda hem karar_gunlugu logunda AYNI degerle cevaplanir.
-            rota_duz_log = not nav2_rotada and rota_duz_mu(waypoints, idx)
+            rota_duz_log = not nav2_rotada and rota_duz_mu(
+                waypoints, idx, ROTA_VIRAJ_ILERI_BAKIS_M, ROTA_VIRAJ_ESIK_DERECE
+            )
             # "lidar_kapat" aksiyon noktasindan gecildiyse (lidar_manuel_kontrol)
             # OTOMATIK duz/viraj toggle'i devreden cikar - "lidar_ac" noktasina
             # kadar lidar KAPALI kalir, otomatik mantik onu geri ACAMAZ.
@@ -1450,7 +1228,10 @@ def main():
                 current_speed = 500
                 break
 
-            steering = calculate_steering_smooth(current_lat, current_lon, current_heading, target_lat, target_lon)
+            steering = calculate_steering_smooth(
+                current_lat, current_lon, current_heading, target_lat, target_lon,
+                STEER_MAX_ANGLE, STEER_MAX_DEVIATION, STEER_DEADBAND_DEG,
+            )
 
             # --- SERIT-ZED gorsel merkezleme: SADECE duz yolda (viraj ve
             # nav2 kacis rotasinda DEGILken) ve yeterli guvenle GPS

@@ -126,13 +126,13 @@ to these commands; it uses the same relative-coordinate math internally.
 Absolute map goal:
 
 ```bash
-ros2 run nav2_dry_run navgoal_abs 5.0 2.0 -0.83
+ros2 run nav2_dry_run_cpp navgoal_abs 5.0 2.0 -0.83
 ```
 
 Relative current-pose goal:
 
 ```bash
-ros2 run nav2_dry_run navgoal_rel 1.0 1.0 0
+ros2 run nav2_dry_run_cpp navgoal_rel 1.0 1.0 0
 ```
 
 For `navgoal_rel`, `DX+` is forward, `DY+` is left, and `DTHETA=0` preserves

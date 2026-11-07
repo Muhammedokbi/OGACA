@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
-# OGACA arayuzunu baslatir.
-cd "$(dirname "$0")" || exit 1
-KOK_DIZIN="$(cd .. && pwd)"
-export LD_LIBRARY_PATH="$KOK_DIZIN/.venv/lib/ogaca-tk${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-if [[ -x "$KOK_DIZIN/.venv/bin/python" ]]; then
-    exec "$KOK_DIZIN/.venv/bin/python" arayuz.py "$@"
+# Rust OGACA operatör arayüzünü başlatır.
+set -euo pipefail
+ARAYUZ_DIZINI="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJE_KOKU="$(cd -- "$ARAYUZ_DIZINI/.." && pwd)"
+UYGULAMA="$PROJE_KOKU/rust/crates/ogaca_operator_ui/target/release/ogaca_operator_ui"
+
+if [[ ! -x "$UYGULAMA" ]]; then
+    echo "Rust arayüzü derlenmemiş. Şunu çalıştırın:" >&2
+    echo "  cargo build --release --manifest-path '$PROJE_KOKU/rust/crates/ogaca_operator_ui/Cargo.toml'" >&2
+    exit 1
 fi
-exec python3 arayuz.py "$@"
+
+export OGACA_ROOT="$PROJE_KOKU"
+exec "$UYGULAMA" "$@"
