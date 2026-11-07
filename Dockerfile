@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 #
 # OGACA - tek image, tam yigin (ROS2 Jazzy + Nav2 + LIO-SAM + RoboSense LiDAR
-# + ZED SDK/CUDA + CLRNet/YOLOP + Qwen 4-bit + Rust GUI (legacy Tkinter kept during migration).
+# + ZED SDK/CUDA + CLRNet/YOLOP + Qwen 4-bit + existing Tkinter control-center design.
 #
 # Katmanlar bilerek AGIRDAN HAFIFE siralanmistir: repo kaynak kodu degistikce
 # ROS2/GTSAM/CUDA/torch gibi pahali katmanlar yeniden calismasin diye src/

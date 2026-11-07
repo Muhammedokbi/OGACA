@@ -30,14 +30,14 @@ button and shows a live percentage split by active service count (not CPU
 utilization). The map page can toggle between nearby route layers and every
 `gps/rotalar/--rota--*.csv` layer.
 
-`arayuz/baslat.sh` and the Docker entrypoint now launch the native Rust UI by
-default. It reads ROS telemetry, map and camera preview files, plans routes on
-the recorded road network, and saves a route only after an explicit
-confirmation. It can also start and stop current ROS 2 and perception
-processes. GPS driving and several perception processes still use their
-existing Python implementations and remain migration work. ROS 2 launch
-descriptions also remain Python because that is the ROS 2 launch interface,
-while the robot nodes they start are being moved to C++/Rust.
+The native Rust UI is not the default launcher while its screen is brought in
+line with the existing operator interface. `arayuz/baslat.sh` and the Docker
+entrypoint keep the existing Tkinter control-center design visible during this
+work. The Rust UI remains buildable for ongoing migration and visual-parity
+work. GPS driving and several perception processes still use their existing
+Python implementations and remain migration work. ROS 2 launch descriptions
+also remain Python because that is the ROS 2 launch interface, while the robot
+nodes they start are being moved to C++/Rust.
 
 `src/nav2_dry_run_cpp` is the native ROS 2 C++ package. It currently provides
 the forward-only command filter (which calls the Rust core for velocity
