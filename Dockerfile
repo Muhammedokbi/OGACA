@@ -78,6 +78,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # ---------------------------------------------------------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
         python3-tk libx11-6 libxext6 libxrender1 x11-apps mesa-utils \
+        qt6-base-dev \
         libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libopencv-dev \
         libxkbcommon-dev libwayland-dev libssl-dev \
         gnome-terminal \

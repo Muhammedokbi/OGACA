@@ -11,6 +11,8 @@ docker build -t ogaca:current .
 ./run_ogaca_docker.sh
 ```
 
+Yeni C++ arayüzünü denemek için `OGACA_UI=cpp ./run_ogaca_docker.sh` kullan. Varsayılan olarak mevcut arayüz açılır.
+
 ## Önemli not
 
 `cd ~/OGACA` yazma. Bu klasörün gerçek yolu:
@@ -50,13 +52,7 @@ Projede ROS 2 Jazzy ve RoboSense `rslidar_sdk` sürücüsü kullanılır. İkisi
 
 # Yazılım dilleri
 
-- Python — arayüz, GPS ve görüntü işleme; yaklaşık %50
-- Bash — başlatma betikleri; yaklaşık %20
-- ROS 2 — navigasyon ve sensör akışı; yaklaşık %15
-- Rust — arayüz çekirdeği; yaklaşık %10
-- C++ — yerel modüller; yaklaşık %5
-- LLM — model destekli karar ve yardımcı akışlar
-- Docker / CMake / YAML / JSON — kurulum ve yapılandırma
+Hedef, Python'ı projeden çıkarmak: mevcut arayüz tasarımı ve işlevleri aynı kalacak şekilde arayüzü C++ ile yeniden yazmak; GPS ve matematik işlemlerini Rust/C/C++'a, ZED görüntü servislerini ve LiDAR başlatmayı Rust'a taşımak.
 
 # Engel algoritması
 

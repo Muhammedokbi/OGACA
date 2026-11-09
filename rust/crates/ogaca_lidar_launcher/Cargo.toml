@@ -4,6 +4,6 @@ version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Rust process launcher for the RoboSense LiDAR node and its RViz view"
+description = "Rust process launcher for the RoboSense LiDAR ROS node"
 
 [dependencies]

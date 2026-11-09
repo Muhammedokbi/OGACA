@@ -37,6 +37,7 @@ docker run -it --rm \
   -e DISPLAY="${DISPLAY:-:0}" \
   -e XAUTHORITY="$XAUTH_FILE" \
   -e OGACA_ROOT="/opt/ogaca" \
+  -e OGACA_UI="${OGACA_UI:-python}" \
   -v "$XAUTH_FILE:$XAUTH_FILE:ro" \
   -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
   -v "$QWEN_DIR:/opt/ogaca/qwen/model" \
