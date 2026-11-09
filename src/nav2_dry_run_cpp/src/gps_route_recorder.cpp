@@ -36,11 +36,18 @@ class GpsRouteRecorder final : public rclcpp::Node {
         [this](geometry_msgs::msg::TwistStamped::ConstSharedPtr msg) {
           const double east = msg->twist.linear.x;
           const double north = msg->twist.linear.y;
-          speed_ = std::hypot(east, north);
-          course_ = speed_ >= 0.4
-                        ? std::optional<double>((std::atan2(east, north) * 180.0 / kPi + 360.0))
-                        : std::nullopt;
-          if (course_) *course_ = std::fmod(*course_, 360.0);
+          double speed = 0.0;
+          double course = 0.0;
+          bool has_course = false;
+          const int status = ogaca_enu_velocity_to_speed_course(
+              east, north, 0.4, &speed, &course, &has_course);
+          if (status != 0) {
+            RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 5000,
+                "Rust GPS velocity calculation failed (%d)", status);
+            return;
+          }
+          speed_ = speed;
+          course_ = has_course ? std::optional<double>(course) : std::nullopt;
         });
     fix_sub_ = create_subscription<sensor_msgs::msg::NavSatFix>(
         "/mavros/global_position/raw/fix", rclcpp::SensorDataQoS(),
@@ -55,8 +62,6 @@ class GpsRouteRecorder final : public rclcpp::Node {
   }
 
  private:
-  static constexpr double kPi = 3.14159265358979323846;
-
   static std::string next_filename(const std::string &base) {
     const std::filesystem::path path(base);
     const auto stem = path.stem().string();

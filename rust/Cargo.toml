@@ -2,6 +2,7 @@
 members = [
     "crates/traffic_sign_core",
     "crates/ogaca_ui_core",
+    "crates/ogaca_lidar_launcher",
 ]
 resolver = "2"
 

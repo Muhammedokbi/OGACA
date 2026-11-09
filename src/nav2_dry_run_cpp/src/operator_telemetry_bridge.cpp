@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "nav2_dry_run_msgs/msg/stable_gps_path.hpp"
+#include "ogaca_ui_core.h"
 #include "nav_msgs/msg/odometry.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/nav_sat_fix.hpp"
@@ -34,10 +35,8 @@ class OperatorTelemetryBridge final : public rclcpp::Node {
         "/nav2_dry_run/odometry", rclcpp::QoS(10).reliable(),
         [this](nav_msgs::msg::Odometry::ConstSharedPtr msg) {
           const auto &q = msg->pose.pose.orientation;
-          const double yaw = std::atan2(2.0 * (q.w*q.z + q.x*q.y),
-              1.0 - 2.0 * (q.y*q.y + q.z*q.z));
-          heading_deg_ = std::fmod(90.0 - yaw * 180.0 / kPi + 720.0, 360.0);
-          have_heading_ = std::isfinite(heading_deg_);
+          have_heading_ = ogaca_quaternion_to_compass_degrees(
+              q.x, q.y, q.z, q.w, &heading_deg_) == 0;
         });
     stable_sub_ = create_subscription<nav2_dry_run_msgs::msg::StableGpsPath>(
         "/nav2_dry_run/stable_gps_path", rclcpp::QoS(1).reliable().transient_local(),
@@ -70,7 +69,6 @@ class OperatorTelemetryBridge final : public rclcpp::Node {
 
  private:
   struct GpsPoint { double lat, lon, alt; };
-  static constexpr double kPi = 3.14159265358979323846;
   static std::string clean(std::string text) {
     for (char &c : text) if (c == ',' || c == '\n' || c == '\r') c = ' ';
     return text;

@@ -137,10 +137,8 @@ roslaunch rslidar_sdk start.launch
 ```sh
 colcon build
 source install/setup.bash
-ros2 launch rslidar_sdk start.py
+ros2 run rslidar_sdk rslidar_sdk_node
 ```
-
-不同ROS2版本start.py的格式可能不同，请使用对应版本的start.py。如ROS2 Elequent，请使用elequent_start.py。
 
 ## 1.5 参数介绍
 

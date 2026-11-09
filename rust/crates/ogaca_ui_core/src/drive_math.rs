@@ -2,6 +2,79 @@
 
 const EARTH_RADIUS_M: f64 = 6_371_000.0;
 
+/// Project a geographic point into the GPS route preview while preserving the
+/// local latitude/longitude aspect ratio.
+pub fn map_latlon_to_pixel(
+    lat: f64, lon: f64, lat_min: f64, lat_max: f64, lon_min: f64,
+    lon_max: f64, image_width: i32, image_height: i32, margin: i32,
+) -> (i32, i32) {
+    let latitude_mid = ((lat_min + lat_max) * 0.5).to_radians();
+    let span_x = ((lon_max - lon_min) * latitude_mid.cos()).max(1.0e-9);
+    let span_y = (lat_max - lat_min).max(1.0e-9);
+    let available_width = image_width - 2 * margin;
+    let available_height = image_height - 2 * margin;
+    let scale = (available_width as f64 / span_x).min(available_height as f64 / span_y);
+    let offset_x = (image_width as f64 - span_x * scale) * 0.5;
+    let offset_y = (image_height as f64 - span_y * scale) * 0.5;
+    (
+        (offset_x + (lon - lon_min) * latitude_mid.cos() * scale) as i32,
+        (offset_y + (lat_max - lat) * scale) as i32,
+    )
+}
+
+/// Compute the endpoint of a compass heading arrow in screen coordinates.
+pub fn heading_pixel_endpoint(x: i32, y: i32, heading_deg: f64, length: f64) -> (i32, i32) {
+    let heading = heading_deg.to_radians();
+    (
+        (x as f64 + length * heading.sin()) as i32,
+        (y as f64 - length * heading.cos()) as i32,
+    )
+}
+
+/// Convert an ENU quaternion to a compass heading (degrees clockwise from north).
+pub fn quaternion_to_compass_degrees(x: f64, y: f64, z: f64, w: f64) -> f64 {
+    let yaw_enu = (2.0 * (w * z + x * y)).atan2(1.0 - 2.0 * (y * y + z * z));
+    (90.0 - yaw_enu.to_degrees()).rem_euclid(360.0)
+}
+
+/// Convert ENU velocity into speed and, above the minimum speed, course over ground.
+pub fn enu_velocity_to_speed_course(east_mps: f64, north_mps: f64,
+    minimum_course_speed_mps: f64) -> (f64, Option<f64>) {
+    let speed = east_mps.hypot(north_mps);
+    let course = (speed >= minimum_course_speed_mps)
+        .then(|| east_mps.atan2(north_mps).to_degrees().rem_euclid(360.0));
+    (speed, course)
+}
+
+/// Classify LIO odometry discontinuities before updating the GPS heading source.
+/// Returns 1 for a probable restart, 2 for an implausible yaw jump, and 0 otherwise.
+pub fn classify_odometry_anomaly(
+    previous_x: f64, previous_y: f64, previous_heading_deg: f64,
+    previous_time_s: f64, has_previous_heading: bool,
+    x: f64, y: f64, heading_deg: f64, time_s: f64,
+    maximum_yaw_rate_deg_s: f64, restart_distance_before_m: f64,
+    restart_distance_after_m: f64,
+) -> u32 {
+    let previous_distance = previous_x.hypot(previous_y);
+    let current_distance = x.hypot(y);
+    if previous_distance > restart_distance_before_m
+        && current_distance < restart_distance_after_m
+    {
+        return 1;
+    }
+    if has_previous_heading {
+        let dt = time_s - previous_time_s;
+        if dt > 1.0e-3 {
+            let difference = (heading_deg - previous_heading_deg + 540.0)
+                .rem_euclid(360.0) - 180.0;
+            if difference.abs() / dt > maximum_yaw_rate_deg_s {
+                return 2;
+            }
+        }
+    }
+    0
+}
+
 pub fn haversine_m(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
     let phi1 = lat1.to_radians();
     let phi2 = lat2.to_radians();
@@ -41,6 +114,21 @@ pub fn filter_forward_command(linear_x: f64, angular_z: f64, minimum_turning_rad
     (safe_linear_x, angular_z.clamp(-maximum_yaw_rate, maximum_yaw_rate))
 }
 
+/// Fuse the GPS steering command with the trusted lane correction and clamp
+/// the result to the vehicle's configured steering PWM range.
+pub fn mix_lane_steering(
+    gps_steering: f64, lane_active: bool, lane_offset_px: f64,
+    lane_weight: f64, lane_correction_max_px: f64,
+) -> (f64, i32) {
+    let steering = if lane_active {
+        let vision = 1301.0 + lane_offset_px * lane_correction_max_px;
+        gps_steering * (1.0 - lane_weight) + vision * lane_weight
+    } else {
+        gps_steering
+    };
+    (steering, (steering as i32).clamp(1201, 1401))
+}
+
 pub fn find_closest_idx(points: &[(f64, f64)], lat: f64, lon: f64, start_idx: usize, search_window: usize) -> (usize, f64) {
     let end = start_idx.saturating_add(search_window).min(points.len());
     let mut best_index = start_idx;
@@ -69,6 +157,29 @@ pub fn route_is_straight(points: &[(f64, f64)], index: usize, lookahead_m: f64, 
     let first = bearing_degrees(points[index].0, points[index].1, points[index + 1].0, points[index + 1].1);
     let last = bearing_degrees(points[end - 1].0, points[end - 1].1, points[end].0, points[end].1);
     (((last - first + 180.0).rem_euclid(360.0)) - 180.0).abs() < threshold_deg
+}
+
+/// Calculate the route guidance values needed by one GPS control cycle.
+pub fn route_follow_step(
+    points: &[(f64, f64)], latitude: f64, longitude: f64, start_index: usize,
+    search_window: usize, lookahead_m: f64, straight_lookahead_m: f64,
+    straight_threshold_deg: f64,
+) -> (usize, f64, usize, f64, bool, f64) {
+    let (index, cross_track_m) = find_closest_idx(
+        points, latitude, longitude, start_index, search_window,
+    );
+    let target = find_lookahead_target(points, index, lookahead_m)
+        .saturating_sub(1).max(index);
+    let (target_lat, target_lon) = points.get(target).copied().unwrap_or((latitude, longitude));
+    let (last_lat, last_lon) = points.last().copied().unwrap_or((latitude, longitude));
+    (
+        index,
+        cross_track_m,
+        target,
+        haversine_m(latitude, longitude, target_lat, target_lon),
+        route_is_straight(points, index, straight_lookahead_m, straight_threshold_deg),
+        haversine_m(latitude, longitude, last_lat, last_lon),
+    )
 }
 
 pub fn smooth_route(points: &[(f64, f64)], window: usize) -> Vec<(f64, f64)> {

@@ -6,6 +6,48 @@ use crate::route_planner::GpsPoint;
 #[repr(u32)]
 pub enum HeadingSource { Initial = 0, Position = 1, LastKnown = 2 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum GpsSpeedEvent { Unchanged = 0, StoppedForStaleGps = 1, ResumedAfterGps = 2 }
+
+/// Select the actuator speed command from the accepted GPS state and mission direction.
+pub fn gps_speed_decision(
+    accepted: bool, seconds_since_good_fix: f64, stale_after_s: f64,
+    current_speed: i32, forward_speed: i32, reverse_speed: i32,
+    stop_speed: i32, reversing: bool,
+) -> (i32, GpsSpeedEvent) {
+    if accepted {
+        let desired = if reversing { reverse_speed } else { forward_speed };
+        let event = if current_speed == desired {
+            GpsSpeedEvent::Unchanged
+        } else {
+            GpsSpeedEvent::ResumedAfterGps
+        };
+        (desired, event)
+    } else if seconds_since_good_fix > stale_after_s && current_speed != stop_speed {
+        (stop_speed, GpsSpeedEvent::StoppedForStaleGps)
+    } else {
+        (current_speed, GpsSpeedEvent::Unchanged)
+    }
+}
+
+/// Route completion state: 0 continues, 1 ends an escape route, 2 ends mission.
+pub fn route_completion_status(
+    escape_route: bool, index: usize, last_index: usize,
+    finish_distance_m: f64, finish_threshold_m: f64,
+) -> u32 {
+    let escape_end_index = last_index.saturating_sub(9);
+    if escape_route && index >= escape_end_index {
+        1
+    } else if !escape_route && index >= last_index.saturating_sub(2)
+        && finish_distance_m < finish_threshold_m
+    {
+        2
+    } else {
+        0
+    }
+}
+
 pub struct HeadingEstimator {
     starting_heading: Option<f64>,
     minimum_movement_m: f64,

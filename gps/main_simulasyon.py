@@ -9,7 +9,7 @@ rota cizimi/mantigi iki dosyada birbirinden SAPMASIN diye. Sadece:
   - main.py'nin ZATEN OKUDUGU ayni dosyalari okur: gps_log.csv,
     bekleme_noktalari.csv, aksiyon_noktalari.csv.
   - main.py'nin GERCEK DUR/SERBEST kanalina (port 5008) GERCEK bir sunucu
-    acar - yani zed_tabela.py/engel_zed_gozlemci.py CALIŞIYORSA (gercek
+    acar - yani zed_tabela.py/C++ ZED gozlemcisi CALIŞIYORSA (gercek
     kameraya bakarak) kirmizi isik/yaya gecidi gibi GERCEK tespitler bu
     simulasyonu da GERCEKTEN durdurur/baslatir - "nasil tepki verecek"
     sorusu CANLI test edilebilir.
@@ -157,7 +157,7 @@ def main():
 
     engel_durum = EngelDurumSunucusu(ENGEL_DURUM_PORT).basla()
     print(f"[SIM] {ENGEL_DURUM_PORT} portunda DUR/SERBEST dinleniyor - "
-          "zed_tabela.py/engel_zed_gozlemci.py GERCEKTEN calisiyorsa "
+          "zed_tabela.py/C++ ZED gozlemcisi GERCEKTEN calisiyorsa "
           "gercek tespitler bu simulasyonu da durdurur/baslatir.")
 
     cv2.namedWindow(PENCERE_ADI)
@@ -208,7 +208,7 @@ def main():
                     if (cv2.waitKey(20) & 0xFF) == 27:
                         raise KeyboardInterrupt
 
-            # --- Gercek DUR/SERBEST kanali (zed_tabela.py/engel_zed_gozlemci.py) ---
+            # --- Gercek DUR/SERBEST kanali (zed_tabela.py/C++ ZED gozlemcisi) ---
             engel_durumu = engel_durum.son_durum()
             sebep_ham = engel_durumu.get("sebep") or ""
             sebepler = [s for s in sebep_ham.split(",") if s]

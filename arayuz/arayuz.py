@@ -78,7 +78,7 @@ SERIT_ZED_GORUNTU_BAYAT_S = 3.0
 SERIT_ZED_GORUNTU_GENISLIK = 240
 SERIT_ZED_GORUNTU_YUKSEKLIK = 135
 
-# engel_zed_gozlemci.py'nin (tabela akisi - yaya_gecidi/engel_tabelasi/
+# C++ ZED engel gozlemcisinin (tabela akisi - yaya_gecidi/engel_tabelasi/
 # trafik isigi) en son okudugu tabelayi yazdigi durum dosyasi. Bu panel
 # tabela etiketini panelde gosterir.
 TABELA_DURUM_DOSYASI = os.path.join(GPS_DIZIN, "logs", "tabela_durum.txt")
@@ -671,7 +671,7 @@ class Arayuz:
     ZED_GORUNTU_YENILEME_MS = 120  # ~8 fps - genel _tik'ten (400ms) ayri, video akici olsun diye
 
     def _zed_goruntu_paneli(self, ust):
-        """engel_zed_gozlemci.py'nin logs/engel_zed_goruntu.jpg'ye yazdigi
+        """C++ ZED engel gozlemcisinin logs/engel_zed_goruntu.jpg'ye yazdigi
         canli ZED goruntusunu gosterir (bkz. _zed_goruntu_dongusu)."""
         tk.Label(ust, text="Engel algılama", bg=ARKA, fg=MAVI,
                  font=self.kucuk_font, anchor="w").pack(fill="x", pady=(4, 0))
@@ -827,7 +827,7 @@ class Arayuz:
         self.serit_zed_goruntu_lbl.configure(image=self._serit_zed_foto, text="")
 
     def _tabela_durum_dongusu(self):
-        """engel_zed_gozlemci.py'nin (ya da zed_tabela.py'nin dogrudan)
+        """C++ ZED engel gozlemcisinin (ya da zed_tabela.py'nin dogrudan)
         logs/tabela_durum.txt'ye yazdigi en son tabelayi CANLI KONUM
         panelindeki "Tabela" satirinda gosterir (bkz. _sol_panel,
         alanlar["tabela"]) - ONCEDEN sag tarafta ayri bir "TABELA DURUMU"

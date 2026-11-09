@@ -9,6 +9,23 @@
 extern "C" {
 #endif
 
+int ogaca_map_latlon_to_pixel(double latitude, double longitude,
+    double latitude_min, double latitude_max, double longitude_min,
+    double longitude_max, int32_t image_width, int32_t image_height,
+    int32_t margin, int32_t *output_xy);
+int ogaca_heading_pixel_endpoint(int32_t x, int32_t y, double heading_deg,
+    double length, int32_t *output_xy);
+int ogaca_mix_lane_steering(double gps_steering, bool lane_active,
+    double lane_offset_px, double lane_weight, double lane_correction_max_px,
+    double *output_steering, int32_t *output_pwm);
+int ogaca_route_follow_step(const double *coordinates, size_t point_count,
+    double latitude, double longitude, size_t start_index, size_t search_window,
+    double lookahead_m, double straight_lookahead_m,
+    double straight_threshold_deg, size_t *output_index,
+    double *output_cross_track_m, size_t *output_target_index,
+    double *output_target_distance_m, bool *output_straight,
+    double *output_finish_distance_m);
+
 bool ogaca_mission_stop_required(bool stop_active, const char *reason,
     bool nav2_maneuver, bool distance_disabled);
 int64_t ogaca_mission_first_reached_point(const double *coordinates,
@@ -134,6 +151,17 @@ int ogaca_path_metrics(const double *poses, size_t pose_count, double *output_me
 int ogaca_path_summary_metrics(const double *poses, size_t pose_count, double *output_metrics);
 double ogaca_haversine_m(double lat1, double lon1, double lat2, double lon2);
 double ogaca_bearing_degrees(double lat1, double lon1, double lat2, double lon2);
+int ogaca_quaternion_to_compass_degrees(double x, double y, double z, double w,
+    double *output_heading_deg);
+int ogaca_enu_velocity_to_speed_course(double east_mps, double north_mps,
+    double minimum_course_speed_mps, double *output_speed_mps,
+    double *output_course_deg, bool *output_has_course);
+int ogaca_classify_odometry_anomaly(double previous_x, double previous_y,
+    double previous_heading_deg, double previous_time_s,
+    bool has_previous_heading, double x, double y, double heading_deg,
+    double time_s, double maximum_yaw_rate_deg_s,
+    double restart_distance_before_m, double restart_distance_after_m,
+    uint32_t *output_anomaly);
 int ogaca_calculate_steering(
     double current_lat, double current_lon, double current_heading,
     double target_lat, double target_lon, double max_angle,

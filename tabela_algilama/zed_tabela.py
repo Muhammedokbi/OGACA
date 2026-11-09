@@ -25,11 +25,11 @@ MODEL_PATH = Path(__file__).parent / "tabela_model.pt"
 IMGSZ = 960
 CONF = 0.5
 
-# Robotta 2 AYRI fiziksel ZED-M var - engel_zed.py'nin kendi VARSAYILAN_SERI_NO'su
+# Robotta 2 AYRI fiziksel ZED-M var - engel gözlemcisinin seri numarası
 # (14913510) ile AYNI degil. Seri no VERMEDEN sl.Camera().open() cagirmak SDK'nin
 # eline gecen HERHANGI BIR kamerayi acmasina (bazen digerinin - engel_zed'in -
 # kullandigi kamerayi almaya calisip CAKISMASINA) sebep oluyordu ("tabela zedi
-# calismiyor" sikayeti buydu). engel_zed.py'nin serial_number ile ac desenini
+# calismiyor" sikayeti buydu). Kamerayi seri numarasıyla açma desenini
 # burada da uyguluyoruz.
 TABELA_ZED_SERI_NO = 10026347
 
@@ -43,12 +43,12 @@ GORUNTU_GENISLIK = 480
 GORUNTU_YUKSEKLIK = 270
 
 # arayuz.py "TABELA DURUMU" paneli bu dosyayi okur - NORMALDE bunu uzak
-# tabela-tespit PC'sinden TCP ile gelen veriyi alan engel_zed_gozlemci.py
+# tabela-tespit PC'sinden TCP ile gelen veriyi alan C++ ZED engel gozlemcisi
 # yazar. Bu makinede zed_tabela.py DOGRUDAN calistirildiginda (TCP karsi
 # tarafi yoksa/farkli makinedeyse) panel hep "Tabela yok" kalmasin diye
 # ayni dosyaya BURADAN da yaziliyor. DIKKAT: bu SADECE goruntu icin -
 # aracin gercekten DURMASINI saglayan DUR/SERBEST kanali (port 5008) hala
-# SADECE engel_zed_gozlemci.py'de, o calismiyorsa arac bu tabelaya gore
+# SADECE C++ ZED gozlemcisinde, o calismiyorsa arac bu tabelaya gore
 # durmaz.
 TABELA_DURUM_DOSYASI = Path(__file__).resolve().parent.parent / "gps" / "logs" / "tabela_durum.txt"
 
@@ -67,8 +67,8 @@ def tabela_durumu_yaz(metin):
 MESAFE_ESIGI = 13.0        # metre - bu degerin altinda tabela kabul edilir
 
 # --- Aracin GERCEKTEN durup gitmesini saglayan DUR/SERBEST kanali ---
-# main.py'nin ENGEL_DURUM_PORT'u (bkz. gps/main.py, gps/engel_zed_gozlemci.py) -
-# engel_zed_gozlemci.py ile AYNI kanal. Bu makinede ikisi ayni anda ZED
+# main.py'nin ENGEL_DURUM_PORT'u (bkz. gps/main.py) -
+# C++ gozlemci ile AYNI kanal. Bu makinede ikisi ayni anda ZED
 # kamerayi acamayacagi icin (bkz. arayuz.py main()), o calismazken bu
 # dogrudan main.py'ye DUR/SERBEST bildirir.
 ENGEL_DURUM_IP = "127.0.0.1"
@@ -408,7 +408,7 @@ def calistir():
               "dogrulama istekleri basarisiz olacak (guvenli taraf: gonderilmeyecek).")
 
     # NEURAL ilk acilista TensorRT motorunu kurana kadar DAKIKALARCA takilir
-    # (sahada "cok gec aciliyor" sikayeti buydu). gps/engel_zed.py de AYNI
+    # (sahada "cok gec aciliyor" sikayeti buydu). Engel gözlemcisi de AYNI
     # sebeple ULTRA kullaniyor (aninda acilir, motor gerektirmez) - burada
     # derinlik sadece esik-tabanli mesafe/gecis kontrolu icin kullanildigindan
     # (mesafe_olc, yaya crossing kontrolu) NEURAL'in ekstra hassasiyeti
@@ -486,7 +486,7 @@ def calistir():
                 kayit["son_gorulme"] = simdi
 
                 # --- Kirmizi/yesil isik: main.py'ye DOGRUDAN DUR/SERBEST.
-                # Statesiz - engel_zed_gozlemci.py'deki ORIJINAL davranisla ayni:
+                # Statesiz - C++ gozlemcideki davranisla ayni:
                 # kirmizi goruldukce DUR tekrarlanir, sadece yesil GORULDUGUNDE
                 # (kirmizinin kaybolmasiyla DEGIL) SERBEST birakilir. ---
                 if isim == "trafik_isigi_kirmizi":

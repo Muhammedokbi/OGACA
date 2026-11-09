@@ -1,6 +1,6 @@
 use crate::DepthRoiError;
 
-/// Tunable values copied from `gps/engel_zed.py`'s current depth rule.
+/// Tunable values used by the native C++ ZED observer's depth rule.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ObstacleDetectionConfig {
     pub distance_threshold_m: f32,

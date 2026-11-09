@@ -2,7 +2,7 @@
 kamerasindan AYRI) surekli goruntu okuyup YOLOPv2 ile suruleblir-alan (drivable
 area) maskesinden aracin serit icindeki YATAY (lateral) sapmasini hesaplar.
 
-main.py'den TAMAMEN AYRI bir surec olarak calisir (engel_zed_gozlemci.py ile
+main.py'den TAMAMEN AYRI bir surec olarak calisir (C++ ZED gozlemcisi ile
 ayni sebep: main.py'nin surus dongusunu kamera/model islemesiyle YAVASLATMAMAK
 icin). Sonuc (offset, guven) serit_durum_kanali.py uzerinden main.py'ye
 gonderilir; main.py bunu SADECE DUZ yolda (rota viraja girmemisken) GPS

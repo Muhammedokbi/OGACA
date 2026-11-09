@@ -1,6 +1,6 @@
 from zed_camera_native import NativeZedCamera
 
-# engel_zed.py'deki VARSAYILAN_SERI_NO (14913510) ile AYNI FIZIKSEL KAMERA
+# Engel gözlemcisinin varsayılan seri numarasıyla (14913510) AYNI FİZİKSEL KAMERA
 # DEGIL - bu, sadece serit tespiti icin kullanilan AYRI bir ZED kameranin
 # seri numarasi.
 VARSAYILAN_SERI_NO = 10029681
@@ -8,7 +8,7 @@ VARSAYILAN_SERI_NO = 10029681
 
 class SeritZedDenetleyici:
     """Serit tespiti icin kullanilan ZED kamerayi acar ve BGR goruntu verir.
-    engel_zed.py'deki EngelZedDenetleyici ile ayni acilis/kapatma deseninde,
+    engel gözlemcisiyle aynı açılış/kapatma deseninde,
     ama derinlik gerekmedigi icin (sadece goruntu, YOLOPv2/CLRNet girdisi)
     DEPTH_MODE.NONE ile daha hizli acilir."""
 

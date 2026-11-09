@@ -44,8 +44,8 @@ ecosystem compatibility, maintainability, and measured performance.
 |---|---|---|
 | Operator interface | `arayuz/arayuz.py`, `arayuz/harita.py`, `arayuz/telemetri.py`, `arayuz/ros_kopru.py` | Operator UI, map and telemetry presentation, and displaying ROS data |
 | UI configuration and process utilities | `arayuz/adimlar.py`, `arayuz/surec.py` | UI step definitions and process utilities; do not design their operational workflows here |
-| Main GPS driving logic | `gps/main.py`, `gps/ros_kaynak.py`, `gps/gps_filter.py`, `gps/konum.py` | GPS/IMU input, filtering, route tracking, and driving decisions |
-| Obstacle and lane perception | `gps/engel_zed.py`, `gps/engel_zed_gozlemci.py`, `gps/serit_zed.py`, `gps/serit_zed_gozlemci.py` | ZED image/depth access, obstacle checks, and YOLOPv2-based lane offset |
+| Main GPS driving logic | `gps/main.py`, `gps/ros_kaynak.py`, `gps/gps_filter.py` | GPS/IMU input, filtering, route tracking, and driving decisions |
+| Obstacle and lane perception | `src/nav2_dry_run_cpp/src/zed_obstacle_observer.cpp`, `src/nav2_dry_run_cpp/src/zed_camera_adapter.cpp`, `rust/crates/traffic_sign_core/`, `gps/serit_zed.py`, `gps/serit_zed_gozlemci.py` | C++ ZED obstacle observer with Rust depth rule; Python YOLOPv2 lane pipeline remains |
 | Existing traffic-sign perception | `tabela_algilama/zed_tabela.py`, `tabela_algilama/tabela_model.pt` | Python/Ultralytics detection, depth-based distance estimation, and optional LLM verification |
 | ROS 2 navigation packages | `src/nav2_dry_run/nav2_dry_run/` | Python ROS nodes for GPS/odometry bridges, safety gate, route, and avoidance utilities |
 | Custom ROS messages | `src/nav2_dry_run_msgs/` | OGACA-specific ROS message definitions |
@@ -62,9 +62,10 @@ ecosystem compatibility, maintainability, and measured performance.
 - ROS 2 packages currently use Jazzy and ament with `rclpy` or `ament_cmake`.
   Changing a node's language may also require changes to package metadata,
   build configuration, launch/configuration inputs, and message types.
-- ZED camera access currently uses `pyzed` and the ZED SDK. Do not assume a
-  supported Rust interface exists; verify the supported SDK API and runtime
-  compatibility before choosing an adapter boundary.
+- The obstacle observer calls the existing C++ ZED SDK adapter directly;
+  Python bindings remain in the lane and traffic-sign paths. Do not assume a
+  supported Rust camera interface exists; verify SDK support before changing
+  the adapter boundary.
 - `gps/main.py` can generate vehicle motion commands. It is a high-risk
   component and must not be an early migration target.
 - Preserve current Python UI, GPS driving code, ROS Python nodes, and

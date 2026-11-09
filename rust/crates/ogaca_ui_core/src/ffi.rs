@@ -3,6 +3,167 @@ use std::ffi::CStr;
 
 use crate::{densify_route, distance_m, GpsPoint, RouteGraph};
 
+#[no_mangle]
+pub unsafe extern "C" fn ogaca_quaternion_to_compass_degrees(
+    x: f64, y: f64, z: f64, w: f64, output_heading_deg: *mut f64,
+) -> i32 {
+    if output_heading_deg.is_null() || !x.is_finite() || !y.is_finite()
+        || !z.is_finite() || !w.is_finite()
+    {
+        return ERROR_INVALID_ARGUMENT;
+    }
+    *output_heading_deg = crate::drive_math::quaternion_to_compass_degrees(x, y, z, w);
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn ogaca_enu_velocity_to_speed_course(
+    east_mps: f64, north_mps: f64, minimum_course_speed_mps: f64,
+    output_speed_mps: *mut f64, output_course_deg: *mut f64,
+    output_has_course: *mut bool,
+) -> i32 {
+    if output_speed_mps.is_null() || output_course_deg.is_null()
+        || output_has_course.is_null() || !east_mps.is_finite()
+        || !north_mps.is_finite() || !minimum_course_speed_mps.is_finite()
+        || minimum_course_speed_mps < 0.0
+    {
+        return ERROR_INVALID_ARGUMENT;
+    }
+    let (speed, course) = crate::drive_math::enu_velocity_to_speed_course(
+        east_mps, north_mps, minimum_course_speed_mps,
+    );
+    *output_speed_mps = speed;
+    *output_has_course = course.is_some();
+    *output_course_deg = course.unwrap_or(0.0);
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn ogaca_classify_odometry_anomaly(
+    previous_x: f64, previous_y: f64, previous_heading_deg: f64,
+    previous_time_s: f64, has_previous_heading: bool,
+    x: f64, y: f64, heading_deg: f64, time_s: f64,
+    maximum_yaw_rate_deg_s: f64, restart_distance_before_m: f64,
+    restart_distance_after_m: f64, output_anomaly: *mut u32,
+) -> i32 {
+    if output_anomaly.is_null()
+        || !previous_x.is_finite() || !previous_y.is_finite()
+        || !previous_heading_deg.is_finite() || !previous_time_s.is_finite()
+        || !x.is_finite() || !y.is_finite() || !heading_deg.is_finite()
+        || !time_s.is_finite() || !maximum_yaw_rate_deg_s.is_finite()
+        || maximum_yaw_rate_deg_s <= 0.0
+        || !restart_distance_before_m.is_finite()
+        || restart_distance_before_m < 0.0
+        || !restart_distance_after_m.is_finite()
+        || restart_distance_after_m < 0.0
+    {
+        return ERROR_INVALID_ARGUMENT;
+    }
+    *output_anomaly = crate::drive_math::classify_odometry_anomaly(
+        previous_x, previous_y, previous_heading_deg, previous_time_s,
+        has_previous_heading, x, y, heading_deg, time_s,
+        maximum_yaw_rate_deg_s, restart_distance_before_m,
+        restart_distance_after_m,
+    );
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn ogaca_map_latlon_to_pixel(
+    lat: f64, lon: f64, lat_min: f64, lat_max: f64, lon_min: f64,
+    lon_max: f64, image_width: i32, image_height: i32, margin: i32,
+    output_xy: *mut i32,
+) -> i32 {
+    if output_xy.is_null() || !lat.is_finite() || !lon.is_finite()
+        || !lat_min.is_finite() || !lat_max.is_finite()
+        || !lon_min.is_finite() || !lon_max.is_finite()
+        || image_width <= 0 || image_height <= 0 || margin < 0
+        || image_width <= 2 * margin || image_height <= 2 * margin
+    {
+        return ERROR_INVALID_ARGUMENT;
+    }
+    let (x, y) = crate::drive_math::map_latlon_to_pixel(
+        lat, lon, lat_min, lat_max, lon_min, lon_max,
+        image_width, image_height, margin,
+    );
+    *output_xy = x;
+    *output_xy.add(1) = y;
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn ogaca_heading_pixel_endpoint(
+    x: i32, y: i32, heading_deg: f64, length: f64, output_xy: *mut i32,
+) -> i32 {
+    if output_xy.is_null() || !heading_deg.is_finite() || !length.is_finite() || length < 0.0 {
+        return ERROR_INVALID_ARGUMENT;
+    }
+    let (end_x, end_y) = crate::drive_math::heading_pixel_endpoint(x, y, heading_deg, length);
+    *output_xy = end_x;
+    *output_xy.add(1) = end_y;
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn ogaca_mix_lane_steering(
+    gps_steering: f64, lane_active: bool, lane_offset_px: f64,
+    lane_weight: f64, lane_correction_max_px: f64,
+    output_steering: *mut f64, output_pwm: *mut i32,
+) -> i32 {
+    if output_steering.is_null() || output_pwm.is_null()
+        || !gps_steering.is_finite() || !lane_offset_px.is_finite()
+        || !lane_weight.is_finite() || !(0.0..=1.0).contains(&lane_weight)
+        || !lane_correction_max_px.is_finite() || lane_correction_max_px < 0.0
+    {
+        return ERROR_INVALID_ARGUMENT;
+    }
+    let (steering, pwm) = crate::drive_math::mix_lane_steering(
+        gps_steering, lane_active, lane_offset_px, lane_weight,
+        lane_correction_max_px,
+    );
+    *output_steering = steering;
+    *output_pwm = pwm;
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn ogaca_route_follow_step(
+    coordinates: *const f64, point_count: usize, latitude: f64, longitude: f64,
+    start_index: usize, search_window: usize, lookahead_m: f64,
+    straight_lookahead_m: f64, straight_threshold_deg: f64,
+    output_index: *mut usize, output_cross_track_m: *mut f64,
+    output_target_index: *mut usize, output_target_distance_m: *mut f64,
+    output_straight: *mut bool, output_finish_distance_m: *mut f64,
+) -> i32 {
+    if coordinates.is_null() || point_count == 0 || !latitude.is_finite()
+        || !longitude.is_finite() || !lookahead_m.is_finite() || lookahead_m < 0.0
+        || !straight_lookahead_m.is_finite() || straight_lookahead_m < 0.0
+        || !straight_threshold_deg.is_finite() || output_index.is_null()
+        || output_cross_track_m.is_null() || output_target_index.is_null()
+        || output_target_distance_m.is_null() || output_straight.is_null()
+        || output_finish_distance_m.is_null()
+    {
+        return ERROR_INVALID_ARGUMENT;
+    }
+    let points = slice::from_raw_parts(coordinates, point_count * 2)
+        .chunks_exact(2).map(|xy| (xy[0], xy[1])).collect::<Vec<_>>();
+    if points.iter().any(|(lat, lon)| !lat.is_finite() || !lon.is_finite()) {
+        return ERROR_INVALID_ARGUMENT;
+    }
+    let (index, cross_track, target, target_distance, straight, finish_distance) =
+        crate::drive_math::route_follow_step(
+            &points, latitude, longitude, start_index, search_window, lookahead_m,
+            straight_lookahead_m, straight_threshold_deg,
+        );
+    *output_index = index;
+    *output_cross_track_m = cross_track;
+    *output_target_index = target;
+    *output_target_distance_m = target_distance;
+    *output_straight = straight;
+    *output_finish_distance_m = finish_distance;
+    0
+}
+
 pub struct HeadingEstimatorHandle(crate::mission::HeadingEstimator);
 
 pub struct StopBroadcasterHandle(crate::stop_reasons::StopBroadcaster);

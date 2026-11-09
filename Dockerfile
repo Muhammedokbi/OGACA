@@ -78,7 +78,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # ---------------------------------------------------------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
         python3-tk libx11-6 libxext6 libxrender1 x11-apps mesa-utils \
-        libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+        libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libopencv-dev \
         libxkbcommon-dev libwayland-dev libssl-dev \
         gnome-terminal \
     && rm -rf /var/lib/apt/lists/*
@@ -127,6 +127,8 @@ RUN cargo build --release --manifest-path /opt/ogaca/rust/Cargo.toml \
         -p ogaca_ui_core \
     && cargo build --release \
         --manifest-path /opt/ogaca/rust/Cargo.toml -p traffic_sign_core \
+    && cargo build --release \
+        --manifest-path /opt/ogaca/rust/Cargo.toml -p ogaca_lidar_launcher \
     && cargo build --release \
         --manifest-path /opt/ogaca/rust/crates/ogaca_operator_ui/Cargo.toml
 

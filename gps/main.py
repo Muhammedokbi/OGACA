@@ -4,7 +4,6 @@ import socket
 import subprocess
 import sys
 import csv
-import math
 import time
 import random
 import threading
@@ -31,6 +30,10 @@ from drive_math import (
     dur_gerekli_mi,
     ilk_ulasilan_nokta,
     read_waypoints_csv,
+    map_latlon_to_pixel,
+    heading_pixel_endpoint,
+    mix_lane_steering,
+    route_follow_step,
 )
 from engel_durum_kanali import EngelDurumSunucusu
 from serit_durum_kanali import SeritDurumSunucusu
@@ -80,7 +83,7 @@ def rota_hud_yaz(frame):
 # oncelik veriyor.
 GPS_KILIT_DOSYA = "/tmp/ogaca_gps_otonom.lock"
 
-# engel_zed_gozlemci.py'nin SUREKLI mesafe kontrolunun (ENGEL_MESAFE_ESIGI_M,
+# C++ ZED gozlemcisinin SUREKLI mesafe kontrolunun (ENGEL_MESAFE_ESIGI_M,
 # oradaki MESAFE_SEBEP = "mesafe<{esik}m") DUR sebebi bu onekle baslar.
 # Nav2 kendi kacis manevrasini (nav2_rotada) yaparken engele YAKLASMASI zaten
 # BEKLENEN/ISTENEN bir seydir - sadece bu genel mesafe sinyaline gore onu
@@ -249,27 +252,8 @@ def send_speed(sock, speed):
 MAP_MARGIN = 40  # haritanin kenarlardan bosluk payi (piksel)
 
 def latlon_to_xy(lat, lon, lat_min, lat_max, lon_min, lon_max, img_w, img_h):
-    """Lat/lon -> ekran pikseli. QGIS'teki gibi en-boy orani KORUNUR:
-    enlem/boylam metre karsiliklari cos(lat) ile duzeltilir, pist
-    deforme olmadan ekrana sigdirilir ve ortalanir."""
-    lat_mid = math.radians((lat_min + lat_max) / 2)
-    # 1 derece boylam, cos(enlem) kadar kisadir
-    span_x = (lon_max - lon_min) * math.cos(lat_mid)
-    span_y = (lat_max - lat_min)
-    if span_x <= 0: span_x = 1e-9
-    if span_y <= 0: span_y = 1e-9
-
-    avail_w = img_w - 2 * MAP_MARGIN
-    avail_h = img_h - 2 * MAP_MARGIN
-    scale = min(avail_w / span_x, avail_h / span_y)  # ayni olcek -> oran korunur
-
-    # ortalamak icin ofset
-    off_x = (img_w - span_x * scale) / 2
-    off_y = (img_h - span_y * scale) / 2
-
-    x = int(off_x + (lon - lon_min) * math.cos(lat_mid) * scale)
-    y = int(off_y + (lat_max - lat) * scale)
-    return x, y
+    return map_latlon_to_pixel(lat, lon, (lat_min, lat_max, lon_min, lon_max),
+                               img_w, img_h, MAP_MARGIN)
 
 def nav2_tam_kapat():
     """TUM Nav2/kacinma yigini + RViz2'yi oldurur - launch dosyasindaki
@@ -314,8 +298,12 @@ def lidar_ac():
     (sensor init) birkac saniye surebilir - bu sure boyunca /scan/costmap
     hala bayat/bos kalir."""
     try:
+        proje_koku = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        baslatici = os.path.join(
+            proje_koku, "rust", "target", "release", "ogaca_lidar_launcher"
+        )
         subprocess.Popen(
-            ["ros2", "launch", "rslidar_sdk", "start.py"],
+            [baslatici],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
@@ -381,7 +369,7 @@ def main():
 
     # --- AYAR: Engel/tabela DUR-SERBEST kanali ---
     # Tabela dinleme + ZED kamera kontrolu artik AYRI bir surecte
-    # (engel_zed_gozlemci.py, arayuzden baslatilir) calisiyor - main.py'nin
+    # (C++ ZED gozlemcisi, arayuzden baslatilir) calisiyor - main.py'nin
     # surus dongusunu ZED kare islemesiyle yavaslatmamak icin. Burada sadece
     # o surecin bildirdigi DUR/SERBEST durumu localhost'tan dinlenir.
     ENGEL_DURUM_PORT = 5008
@@ -601,7 +589,7 @@ def main():
     engel_durum = EngelDurumSunucusu(ENGEL_DURUM_PORT).basla()
     serit_durum = SeritDurumSunucusu(SERIT_DURUM_PORT).basla()
 
-    # engel_zed_gozlemci.py'yi elle ayrica baslatmaya gerek kalmasin diye
+    # C++ ZED engel gozlemcisini elle ayrica baslatmaya gerek kalmasin diye
     # main.py kendisi arka planda baslatir. Zaten calisiyorsa (orn. arayuzden
     # ayrica baslatilmis) port 5003 dolu bulunur ve IKINCI bir kopya
     # baslatilmaz - iki surec ayni porta BIRDEN baglanmaya calisirsa cakisir.
@@ -615,14 +603,19 @@ def main():
 
     engel_zed_proc = None
     if _tabela_port_dolu:
-        print("[INFO] engel_zed_gozlemci.py zaten calisiyor gibi gorunuyor "
+        print("[INFO] C++ ZED engel gozlemcisi zaten calisiyor gibi gorunuyor "
               "(port 5003 dolu) -> ikinci bir kopya baslatilmiyor.")
     else:
         engel_zed_proc = subprocess.Popen(
-            [sys.executable, "engel_zed_gozlemci.py"],
+            [os.path.join(
+                os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                "install", "nav2_dry_run_cpp", "lib", "nav2_dry_run_cpp",
+                "zed_obstacle_observer",
+            )],
             cwd=os.path.dirname(os.path.abspath(__file__)),
         )
-        print(f"[INFO] engel_zed_gozlemci.py arka planda baslatildi (pid {engel_zed_proc.pid}).")
+        print(f"[INFO] C++ ZED engel gozlemcisi arka planda baslatildi "
+              f"(pid {engel_zed_proc.pid}).")
 
     # Baslangic ekraninda beklerken gelen BAYAT fix'i tuket ki dongu
     # eski bir konumla ise baslamasin (ROS'ta yalnizca EN SON fix tutulur)
@@ -749,7 +742,7 @@ def main():
             except BlockingIOError:
                 pass
 
-            # --- Engel/tabela DUR-SERBEST kontrolu: engel_zed_gozlemci.py
+            # --- Engel/tabela DUR-SERBEST kontrolu: C++ ZED gozlemcisi
             # (ayri surec) tabelayi gorup ZED ile dogruladiginda DUR
             # bildirir; burada sadece bu bayrak okunur ve arac durdurulur.
             # Nav2 kacis rotasi takip edilirken de kontrol edilir - guvenlik
@@ -1078,16 +1071,24 @@ def main():
                     else:
                         print(f"[AKSIYON] ({a_lat:.7f},{a_lon:.7f}) -> bilinmeyen tur {a_tur!r}, yoksayildi.")
 
-            # 1) Aracin rotadaki EN YAKIN noktasini bul.
-            idx, cross_track = find_closest_idx(waypoints, current_lat, current_lon, idx)
+            if nav2_rotada:
+                aktif_lookahead = NAV2_LOOKAHEAD_M
+            elif seride_donus_bitis is not None and time.time() < seride_donus_bitis:
+                aktif_lookahead = SERIDE_DONUS_LOOKAHEAD_M
+            else:
+                seride_donus_bitis = None
+                aktif_lookahead = LOOKAHEAD_M
+            (idx, cross_track, target_idx, dist, rota_duz_hesap,
+             finish_dist) = route_follow_step(
+                waypoints, current_lat, current_lon, idx, aktif_lookahead,
+                ROTA_VIRAJ_ILERI_BAKIS_M, ROTA_VIRAJ_ESIK_DERECE,
+            )
 
             # SERIT-ZED modu/guveni: ekranda GOSTERMEK ve asagidaki
             # direksiyon karisimida KULLANMAK icin TEK yerde hesaplanir -
             # "hangi anda hangi sistem soz sahibiydi" sorusu boylece hem
             # canli ekranda hem karar_gunlugu logunda AYNI degerle cevaplanir.
-            rota_duz_log = not nav2_rotada and rota_duz_mu(
-                waypoints, idx, ROTA_VIRAJ_ILERI_BAKIS_M, ROTA_VIRAJ_ESIK_DERECE
-            )
+            rota_duz_log = not nav2_rotada and rota_duz_hesap
             # "lidar_kapat" aksiyon noktasindan gecildiyse (lidar_manuel_kontrol)
             # OTOMATIK duz/viraj toggle'i devreden cikar - "lidar_ac" noktasina
             # kadar lidar KAPALI kalir, otomatik mantik onu geri ACAMAZ.
@@ -1107,25 +1108,8 @@ def main():
                 if serit_guven_log >= SERIT_GUVEN_ESIK:
                     serit_agirlik_log = min(SERIT_AGIRLIK_MAKS, serit_guven_log)
 
-            # 2) Rota uzerinde ilerideki noktayi hedef al. DIKKAT: Hedef her
-            #    zaman GERCEK rotadan secilir; ekrandaki duzlestirme sadece
-            #    gorsel efekttir. Nav2 rotasinda (nokta nokta pürüzlü olabilir)
-            #    daha uzun bir lookahead kullanilir (bkz. NAV2_LOOKAHEAD_M).
-            if nav2_rotada:
-                aktif_lookahead = NAV2_LOOKAHEAD_M
-            elif seride_donus_bitis is not None and time.time() < seride_donus_bitis:
-                aktif_lookahead = SERIDE_DONUS_LOOKAHEAD_M
-            else:
-                seride_donus_bitis = None
-                aktif_lookahead = LOOKAHEAD_M
-            target_idx = find_lookahead_target(waypoints, idx, aktif_lookahead)
-            target_idx = max(idx, target_idx - 1)  # odak noktasi bir nokta geriye alindi
+            # Rust yukarida rota hedefini ve mesafeleri tek geciste hesaplar.
             target_lat, target_lon, _ = waypoints[target_idx]
-
-            dist = haversine(current_lat, current_lon, target_lat, target_lon)
-
-            finish_dist = haversine(current_lat, current_lon,
-                                    waypoints[last_wp_i][0], waypoints[last_wp_i][1])
             # Kacis rotasinin (nav2_rotada) SON birkac noktasi, hedefi TAM
             # tetiklenme yonuyle bitirmeye zorlanan Nav2 planlayicisinin
             # keskin/ani donus yapabildigi kisim - araç oraya HIC girmeden,
@@ -1176,9 +1160,7 @@ def main():
 
             # Kullanilan yon (kirmizi ok)
             heading_len = 30
-            heading_rad = math.radians(current_heading)
-            hx = int(car_x + heading_len * math.sin(heading_rad))
-            hy = int(car_y - heading_len * math.cos(heading_rad))
+            hx, hy = heading_pixel_endpoint(car_x, car_y, current_heading, heading_len)
             cv2.line(img, (car_x, car_y), (hx, hy), (0, 0, 255), 2)
 
             cog_txt = f"{res.course:.0f}" if res.course is not None else "-"
@@ -1233,26 +1215,15 @@ def main():
                 STEER_MAX_ANGLE, STEER_MAX_DEVIATION, STEER_DEADBAND_DEG,
             )
 
-            # --- SERIT-ZED gorsel merkezleme: SADECE duz yolda (viraj ve
-            # nav2 kacis rotasinda DEGILken) ve yeterli guvenle GPS
-            # direksiyonuna EK bir duzeltme olarak karistirilir. Virajda/
-            # kacis rotasinda TAMAMEN GPS'e guvenilir, vizyon hic
-            # devreye girmez (bkz. dosya basindaki SERIT_* sabitleri ve
-            # rota_duz_mu()). SERIT_AGIRLIK_MAKS ile sinirlandigi icin
-            # guven=1.0 olsa bile GPS PAYI hicbir zaman sifira inmez. ---
-            # serit_agirlik_log yukarida (idx hesaplandiktan hemen sonra) TEK
-            # yerden dolduruldu, burada AYNEN kullanilir - boylece canli
-            # ekrandaki "MOD:" satiri ile burada uygulanan agirlik HER ZAMAN
-            # ayni degerdir (iki ayri formul degil).
-            if serit_agirlik_log is not None:
-                agirlik = serit_agirlik_log
-                goru_steering = 1301 + serit_offset_log * SERIT_DUZELTME_MAKS_PX
-                steering = steering * (1 - agirlik) + goru_steering * agirlik
+            steering, nihai_sn = mix_lane_steering(
+                steering, serit_agirlik_log is not None,
+                serit_offset_log or 0.0, serit_agirlik_log or 0.0,
+                SERIT_DUZELTME_MAKS_PX,
+            )
 
             # NOT: Buraya direksiyon yumusatmasi KOYMA. Sahada komut zaten
             # tutarli sekilde tam kilitteydi (23 karenin 19'u 1401) ve arac
             # yine donmedi; yumusatma donme yetkisini azaltip durumu kotulestirir.
-            nihai_sn = max(1201, min(1401, int(steering)))
             current_steering = nihai_sn
 
             # NOT: Nav2 STOPPING/PLANNING penceresinde araci durdurma denendi

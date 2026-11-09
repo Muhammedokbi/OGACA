@@ -49,7 +49,7 @@ ADIMLAR = [
     {
         "anahtar": "rslidar",
         "ad": "1. LiDAR sensörü",
-        "komut": "ros2 launch rslidar_sdk start.py",
+        "komut": "./rust/target/release/ogaca_lidar_launcher",
         "dizin": None,
         "topic": "/rslidar_points",
         "sure": 30,
@@ -126,7 +126,7 @@ GORUNTU_ISLEME_ADIMLARI = [
         "anahtar": "engel_zed",
         "ad": "Ön kamera · engel algılama",
         "aciklama": "ZED kamerasıyla öndeki engelleri ve trafik öğelerini izler.",
-        "komut": "python3 engel_zed_gozlemci.py",
+        "komut": "../install/nav2_dry_run_cpp/lib/nav2_dry_run_cpp/zed_obstacle_observer",
         "dizin": GPS_DIZIN,
         "topic": None,
         "sure": 0,

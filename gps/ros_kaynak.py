@@ -35,6 +35,11 @@ import threading
 import time
 
 import rclpy
+from drive_math import (
+    classify_odometry_anomaly,
+    enu_velocity_to_speed_course,
+    quaternion_to_compass_degrees,
+)
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy, DurabilityPolicy
 
@@ -98,8 +103,7 @@ AVOIDANCE_SEYIR_DURUMLARI = ("", "NORMAL", "COOLDOWN")
 ISTENEN_HZ = 5.0
 HIZLANDIRILACAK = ((24, "GPS_RAW_INT"), (33, "GLOBAL_POSITION_INT"))
 
-# Fiziksel olarak imkansiz sayilan yaw degisim hizi. Arac ~0.9 m/s gidiyor;
-# en dar donuste bile ~30 derece/s. 60 derece/s ustu = LIO-SAM sicramasi.
+# LIO odometri yeniden baslatma ve yaw sıçrama eşikleri.
 MAX_YAW_HIZI = 60.0        # derece/saniye
 RESTART_UZAKLIK = 1.0      # metre
 RESTART_ONCESI = 5.0       # metre
@@ -112,8 +116,7 @@ def quat_to_pusula(x, y, z, w):
     Seyrusefer acisi ise +Y (KUZEY) ekseninden saat yonunde artar.
         pusula = 90 - yaw_enu
     """
-    yaw_enu = math.atan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z))
-    return (90.0 - math.degrees(yaw_enu)) % 360.0
+    return quaternion_to_compass_degrees(x, y, z, w)
 
 
 class GpsFix:
@@ -294,21 +297,16 @@ class RosKaynak:
         simdi = time.monotonic()
 
         with self._lock:
-            eski, eski_t = self._yon, self._yon_t
-            eski_uzaklik = math.hypot(*self._pos)
-            yeni_uzaklik = math.hypot(p.x, p.y)
-
-            # (3) numarali not: LIO-SAM yeniden basladi mi?
-            if eski_uzaklik > RESTART_ONCESI and yeni_uzaklik < RESTART_UZAKLIK:
+            anomaly = classify_odometry_anomaly(
+                self._pos, self._yon, self._yon_t, (p.x, p.y), yeni, simdi,
+                MAX_YAW_HIZI, RESTART_ONCESI, RESTART_UZAKLIK,
+            )
+            if anomaly == 1:
                 self.restart_sayisi += 1
                 self.anormal_t = simdi
-            elif eski is not None:
-                dt = simdi - eski_t
-                if dt > 1e-3:
-                    dyaw = abs((yeni - eski + 540.0) % 360.0 - 180.0)
-                    if dyaw / dt > MAX_YAW_HIZI:
-                        self.sicrama_sayisi += 1
-                        self.anormal_t = simdi
+            elif anomaly == 2:
+                self.sicrama_sayisi += 1
+                self.anormal_t = simdi
 
             self._yon = yeni
             self._yon_t = simdi
@@ -339,12 +337,11 @@ class RosKaynak:
     def _vel_geldi(self, m):
         # ENU: linear.x = dogu, linear.y = kuzey
         ve, vn = m.twist.linear.x, m.twist.linear.y
-        hiz = math.hypot(ve, vn)
+        hiz, cog = enu_velocity_to_speed_course(ve, vn, self.cog_min_hiz)
         with self._lock:
             self._hiz = hiz
             # GPS Doppler hizindan gercek gidis yonu; konum turevinden cok daha temiz
-            self._cog = ((math.degrees(math.atan2(ve, vn)) + 360.0) % 360.0
-                         if hiz >= self.cog_min_hiz else None)
+            self._cog = cog
             self.vel_mesaj_sayisi += 1
 
     def _pusula_geldi(self, m):

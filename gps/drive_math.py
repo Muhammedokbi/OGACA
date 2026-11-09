@@ -22,13 +22,54 @@ def _load_rust_core():
 
 
 _RUST = _load_rust_core()
+_DOUBLE_POINTER = ctypes.POINTER(ctypes.c_double)
 _RUST.ogaca_haversine_m.argtypes = [ctypes.c_double] * 4
 _RUST.ogaca_haversine_m.restype = ctypes.c_double
 _RUST.ogaca_bearing_degrees.argtypes = [ctypes.c_double] * 4
 _RUST.ogaca_bearing_degrees.restype = ctypes.c_double
+_RUST.ogaca_quaternion_to_compass_degrees.argtypes = [
+    ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+    _DOUBLE_POINTER,
+]
+_RUST.ogaca_quaternion_to_compass_degrees.restype = ctypes.c_int
+_RUST.ogaca_enu_velocity_to_speed_course.argtypes = [
+    ctypes.c_double, ctypes.c_double, ctypes.c_double,
+    _DOUBLE_POINTER, _DOUBLE_POINTER, ctypes.POINTER(ctypes.c_bool),
+]
+_RUST.ogaca_enu_velocity_to_speed_course.restype = ctypes.c_int
+_RUST.ogaca_classify_odometry_anomaly.argtypes = [
+    ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+    ctypes.c_bool, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+    ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+    ctypes.POINTER(ctypes.c_uint32),
+]
+_RUST.ogaca_classify_odometry_anomaly.restype = ctypes.c_int
+_RUST.ogaca_map_latlon_to_pixel.argtypes = [
+    ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+    ctypes.c_double, ctypes.c_double, ctypes.c_int32, ctypes.c_int32,
+    ctypes.c_int32, ctypes.POINTER(ctypes.c_int32),
+]
+_RUST.ogaca_map_latlon_to_pixel.restype = ctypes.c_int
+_RUST.ogaca_heading_pixel_endpoint.argtypes = [
+    ctypes.c_int32, ctypes.c_int32, ctypes.c_double, ctypes.c_double,
+    ctypes.POINTER(ctypes.c_int32),
+]
+_RUST.ogaca_heading_pixel_endpoint.restype = ctypes.c_int
+_RUST.ogaca_mix_lane_steering.argtypes = [
+    ctypes.c_double, ctypes.c_bool, ctypes.c_double, ctypes.c_double,
+    ctypes.c_double, _DOUBLE_POINTER, ctypes.POINTER(ctypes.c_int32),
+]
+_RUST.ogaca_mix_lane_steering.restype = ctypes.c_int
+_RUST.ogaca_route_follow_step.argtypes = [
+    _DOUBLE_POINTER, ctypes.c_size_t, ctypes.c_double, ctypes.c_double,
+    ctypes.c_size_t, ctypes.c_size_t, ctypes.c_double, ctypes.c_double,
+    ctypes.c_double, ctypes.POINTER(ctypes.c_size_t), _DOUBLE_POINTER,
+    ctypes.POINTER(ctypes.c_size_t), _DOUBLE_POINTER,
+    ctypes.POINTER(ctypes.c_bool), _DOUBLE_POINTER,
+]
+_RUST.ogaca_route_follow_step.restype = ctypes.c_int
 _RUST.ogaca_calculate_steering.argtypes = [ctypes.c_double] * 8
 _RUST.ogaca_calculate_steering.restype = ctypes.c_int
-_DOUBLE_POINTER = ctypes.POINTER(ctypes.c_double)
 _RUST.ogaca_find_closest_idx.argtypes = [
     _DOUBLE_POINTER, ctypes.c_size_t, ctypes.c_double, ctypes.c_double,
     ctypes.c_size_t, ctypes.c_size_t, _DOUBLE_POINTER,
@@ -112,8 +153,84 @@ def haversine(lat1, lon1, lat2, lon2):
     return _RUST.ogaca_haversine_m(lat1, lon1, lat2, lon2)
 
 
+def map_latlon_to_pixel(lat, lon, bounds, image_width, image_height, margin=40):
+    xy = (ctypes.c_int32 * 2)()
+    status = _RUST.ogaca_map_latlon_to_pixel(
+        lat, lon, bounds[0], bounds[1], bounds[2], bounds[3],
+        image_width, image_height, margin, xy,
+    )
+    if status != 0:
+        raise ValueError(f"Rust map projection failed ({status})")
+    return xy[0], xy[1]
+
+
+def heading_pixel_endpoint(x, y, heading_deg, length):
+    xy = (ctypes.c_int32 * 2)()
+    status = _RUST.ogaca_heading_pixel_endpoint(
+        x, y, heading_deg, length, xy,
+    )
+    if status != 0:
+        raise ValueError(f"Rust heading projection failed ({status})")
+    return xy[0], xy[1]
+
+
+def mix_lane_steering(gps_steering, lane_active, lane_offset_px=0.0,
+                      lane_weight=0.0, correction_max_px=90.0):
+    steering = ctypes.c_double()
+    pwm = ctypes.c_int32()
+    status = _RUST.ogaca_mix_lane_steering(
+        gps_steering, lane_active, lane_offset_px, lane_weight,
+        correction_max_px, ctypes.byref(steering), ctypes.byref(pwm),
+    )
+    if status != 0:
+        raise ValueError(f"Rust steering fusion failed ({status})")
+    return steering.value, pwm.value
+
+
 def bearing_hesapla(lat1, lon1, lat2, lon2):
     return _RUST.ogaca_bearing_degrees(lat1, lon1, lat2, lon2)
+
+
+def quaternion_to_compass_degrees(x, y, z, w):
+    heading = ctypes.c_double()
+    status = _RUST.ogaca_quaternion_to_compass_degrees(
+        x, y, z, w, ctypes.byref(heading)
+    )
+    if status != 0:
+        raise ValueError(f"Rust quaternion conversion failed ({status})")
+    return heading.value
+
+
+def enu_velocity_to_speed_course(east_mps, north_mps, minimum_course_speed_mps):
+    speed = ctypes.c_double()
+    course = ctypes.c_double()
+    has_course = ctypes.c_bool()
+    status = _RUST.ogaca_enu_velocity_to_speed_course(
+        east_mps, north_mps, minimum_course_speed_mps,
+        ctypes.byref(speed), ctypes.byref(course), ctypes.byref(has_course),
+    )
+    if status != 0:
+        raise ValueError(f"Rust ENU velocity conversion failed ({status})")
+    return speed.value, course.value if has_course.value else None
+
+
+def classify_odometry_anomaly(previous_position, previous_heading,
+                              previous_time_s, position, heading, time_s,
+                              maximum_yaw_rate_deg_s=60.0,
+                              restart_distance_before_m=5.0,
+                              restart_distance_after_m=1.0):
+    anomaly = ctypes.c_uint32()
+    previous_heading_value = 0.0 if previous_heading is None else previous_heading
+    status = _RUST.ogaca_classify_odometry_anomaly(
+        previous_position[0], previous_position[1], previous_heading_value,
+        previous_time_s, previous_heading is not None,
+        position[0], position[1], heading, time_s,
+        maximum_yaw_rate_deg_s, restart_distance_before_m,
+        restart_distance_after_m, ctypes.byref(anomaly),
+    )
+    if status != 0:
+        raise ValueError(f"Rust odometry anomaly check failed ({status})")
+    return anomaly.value
 
 
 def calculate_steering_smooth(current_lat, current_lon, current_heading,
@@ -145,6 +262,31 @@ def find_lookahead_target(waypoints, start_idx, lookahead_m):
     if status != 0:
         raise ValueError(f"Rust lookahead lookup failed ({status})")
     return result.value
+
+
+def route_follow_step(waypoints, latitude, longitude, start_index, lookahead_m,
+                     straight_lookahead_m, straight_threshold_deg,
+                     search_window=200):
+    if not waypoints:
+        raise ValueError("GPS route is empty")
+    coordinates = _points_array(waypoints)
+    index = ctypes.c_size_t()
+    cross_track = ctypes.c_double()
+    target_index = ctypes.c_size_t()
+    target_distance = ctypes.c_double()
+    straight = ctypes.c_bool()
+    finish_distance = ctypes.c_double()
+    status = _RUST.ogaca_route_follow_step(
+        coordinates, len(waypoints), latitude, longitude, start_index,
+        search_window, lookahead_m, straight_lookahead_m,
+        straight_threshold_deg, ctypes.byref(index), ctypes.byref(cross_track),
+        ctypes.byref(target_index), ctypes.byref(target_distance),
+        ctypes.byref(straight), ctypes.byref(finish_distance),
+    )
+    if status != 0:
+        raise ValueError(f"Rust route-follow calculation failed ({status})")
+    return (index.value, cross_track.value, target_index.value,
+            target_distance.value, straight.value, finish_distance.value)
 
 
 def rota_duz_mu(waypoints, idx, ileri_bakis_m=8.0, esik_derece=8.0):

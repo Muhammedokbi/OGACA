@@ -3,7 +3,7 @@ karar_gunlugu.py
 
 main.py'nin ana karar döngüsünde, ESP32'ye giden nihai SN#### komutunun
 üretildiği yerde çağrılır ve logs/gps_YYYYMMDD_HHMMSS.csv dosyasına bir
-satır yazar. Mevcut gps_log.csv'ye (konum.py'nin çıktısı) dokunmaz, ayrı
+satır yazar. C++ GPS rota kaydedicisinin ürettiği gps_log.csv'ye dokunmaz, ayrı
 bir dosyadır.
 
 I/O ana döngüyü yavaşlatmasın diye satırlar bir Queue'ya atılır; diske

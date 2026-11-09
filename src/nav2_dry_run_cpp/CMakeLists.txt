@@ -18,6 +18,7 @@ find_package(sensor_msgs REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(ZED 5 REQUIRED)
+find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs)
 find_path(CUDA_DRIVER_INCLUDE_DIR cuda.h
   HINTS /usr/local/cuda /usr/local/cuda-12.8
   PATH_SUFFIXES include targets/x86_64-linux/include
@@ -31,15 +32,37 @@ endif()
 add_library(ogaca_ui_core SHARED IMPORTED GLOBAL)
 set_target_properties(ogaca_ui_core PROPERTIES
   IMPORTED_LOCATION "${OGACA_RUST_CORE_LIBRARY}")
+set(OGACA_RUST_TRAFFIC_SIGN_LIBRARY
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../rust/target/release/libtraffic_sign_core.so")
+if(NOT EXISTS "${OGACA_RUST_TRAFFIC_SIGN_LIBRARY}")
+  message(FATAL_ERROR "Build traffic_sign_core before this package: ${OGACA_RUST_TRAFFIC_SIGN_LIBRARY}")
+endif()
+add_library(ogaca_traffic_sign_core SHARED IMPORTED GLOBAL)
+set_target_properties(ogaca_traffic_sign_core PROPERTIES
+  IMPORTED_LOCATION "${OGACA_RUST_TRAFFIC_SIGN_LIBRARY}")
 
 add_library(ogaca_zed_camera SHARED src/zed_camera_adapter.cpp)
 target_compile_features(ogaca_zed_camera PUBLIC cxx_std_17)
 target_include_directories(ogaca_zed_camera PRIVATE
   ${ZED_INCLUDE_DIRS}
   ${CUDA_DRIVER_INCLUDE_DIR})
-target_link_libraries(ogaca_zed_camera ${ZED_LIBRARIES})
+target_link_libraries(ogaca_zed_camera PRIVATE ${ZED_LIBRARIES})
 set_target_properties(ogaca_zed_camera PROPERTIES
   INSTALL_RPATH "/usr/local/zed/lib")
+
+add_executable(zed_obstacle_observer src/zed_obstacle_observer.cpp)
+target_compile_features(zed_obstacle_observer PUBLIC cxx_std_17)
+target_include_directories(zed_obstacle_observer PRIVATE
+  ${OpenCV_INCLUDE_DIRS}
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../rust/include")
+target_link_libraries(zed_obstacle_observer
+  ogaca_zed_camera ogaca_traffic_sign_core ogaca_ui_core ${OpenCV_LIBS})
+set_target_properties(zed_obstacle_observer PROPERTIES
+  INSTALL_RPATH "$ORIGIN;$ORIGIN/../../../../rust/target/release;/usr/local/zed/lib")
+# ZED's shared library uses NVIDIA driver libraries supplied at GPU-container
+# runtime; those driver-only symbols are absent from the build container.
+set_property(TARGET zed_obstacle_observer APPEND_STRING PROPERTY LINK_FLAGS
+  " -Wl,--allow-shlib-undefined")
 
 add_executable(forward_only_filter src/forward_only_filter.cpp)
 target_compile_features(forward_only_filter PUBLIC cxx_std_17)
@@ -126,9 +149,15 @@ add_executable(operator_telemetry_bridge src/operator_telemetry_bridge.cpp)
 target_compile_features(operator_telemetry_bridge PUBLIC cxx_std_17)
 ament_target_dependencies(operator_telemetry_bridge rclcpp nav_msgs nav2_dry_run_msgs
   sensor_msgs std_msgs)
+target_include_directories(operator_telemetry_bridge PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../rust/include")
+target_link_libraries(operator_telemetry_bridge ogaca_ui_core)
+set_target_properties(operator_telemetry_bridge PROPERTIES
+  INSTALL_RPATH "$ORIGIN/../../../../rust/target/release")
 
 install(TARGETS
   ogaca_zed_camera
+  zed_obstacle_observer
   forward_only_filter
   remaining_plan_publisher
   command_reporter

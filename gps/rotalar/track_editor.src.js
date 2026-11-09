@@ -578,11 +578,11 @@ document.getElementById('exportBtn').addEventListener('click', () => {
   URL.revokeObjectURL(url);
 });
 
-// ---- Düz Aralık Ekle: 2 tıkla, aradaki düz çizgiyi konum.py'nin
-// MIN_ARALIK_M'i (0.5m) ile AYNI siklikta ara noktalarla doldurup
+// ---- Düz Aralık Ekle: 2 tıkla, aradaki düz çizgiyi 0.5 m aralıklarla
+// ara noktalarla doldurup
 // turuncu rotaya (drawnPoints) ekler. Uzun duz kesimleri tek tek tiklamak
 // yerine hizlica cizmek icin. ----
-const DUZ_ARALIK_M = 0.5; // konum.py MIN_ARALIK_M ile AYNI tutulmali
+const DUZ_ARALIK_M = 0.5;
 let duzCizgiMode = false;
 let duzCizgiPending = null; // {lat, lon} - ilk nokta secildi, ikinciyi bekliyor
 let duzCizgiPendingMarker = null;
