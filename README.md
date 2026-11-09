@@ -184,6 +184,6 @@ görünüm ve işlevler taşınana kadar varsayılan başlatıcı değildir. Tab
 ve `anthropic` Python paketleri Docker imajında kurulur; gereksinimler
 değiştiği için imajı yeniden oluşturun:
 
-```bash
+```bSash
 docker build -t ogaca:current .
 ```
