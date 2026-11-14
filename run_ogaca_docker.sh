@@ -44,9 +44,11 @@ docker run -it --rm \
   -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
   -v "$QWEN_DIR:/opt/ogaca/qwen/model" \
   -v "$YOLOP_WEIGHTS_DIR:/opt/ogaca/yolop/data/weights" \
+  --mount "type=bind,src=$PROJECT_DIR/gemma4:12b,dst=/opt/ogaca/gemma4:12b" \
   --mount "type=bind,src=$LOG_DIR,dst=/opt/ogaca/operator_ui/loglar" \
   --mount "type=bind,src=$GPS_KARAR_DIR,dst=/opt/ogaca/navigation/egitim_gps_kararlari" \
   -e OGACA_GPS_LOG_DIR="/opt/ogaca/navigation/egitim_gps_kararlari" \
+  --mount "type=bind,src=$PROJECT_DIR/src/nav2_dry_run/config/nav2_params.yaml,dst=/opt/ogaca/src/nav2_dry_run/config/nav2_params.yaml" \
   --mount "type=bind,src=$PROJECT_DIR/navigation/gebze.csv,dst=/opt/ogaca/navigation/gebze.csv,readonly" \
   --mount "type=bind,src=$GPS_DIR/gps_log.csv,dst=/opt/ogaca/navigation/gps_log.csv" \
   "$IMAGE" "$@"

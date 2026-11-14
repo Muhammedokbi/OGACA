@@ -93,11 +93,11 @@ TABELA_PANEL_YUKSEKLIK = 135
 TABELA_ZED_GORUNTU_DOSYASI = os.path.join(GPS_DIZIN, "logs", "tabela_zed_goruntu.jpg")
 TABELA_ZED_GORUNTU_BAYAT_S = 3.0
 
-# qwen/izleyici.py'nin her saniye ekledigi GOLGE karar kaydi (bkz. o dosyanin
+# gemma4:12b/izleyici.py'nin yazdigi canli yorum kaydi (bkz. o dosyanin
 # basindaki aciklama - araca HICBIR SEY GONDERMEZ, sadece gozlem/egitim
 # icin loglar). Buradaki panel sadece en son satiri gosterir.
-QWEN_KARAR_DOSYASI = os.path.join(OGACA_DIZIN, "qwen", "karar_loglari.jsonl")
-QWEN_KARAR_BAYAT_S = 5.0
+QWEN_KARAR_DOSYASI = os.path.join(OGACA_DIZIN, "gemma4:12b", "karar_loglari.jsonl")
+QWEN_KARAR_BAYAT_S = 60.0   # izleyici durum degismese de en az 20 sn'de bir yorum yazar
 
 ARKA = "#1e1e1e"
 KART = "#2b2b2b"
@@ -524,7 +524,7 @@ class Arayuz:
                                 ("kacinma", "Engelden kaçınma"),
                                 ("kopru", "Bağlantı durumu"),
                                 ("tabela", "Tabela"),
-                                ("qwen", "Yardımcı notu")):
+                                ("qwen", "LLM-Ogaca")):
             r = tk.Frame(tel, bg=KART)
             r.pack(fill="x", padx=10, pady=1)
             tk.Label(r, text=etiket, bg=KART, fg=SOLUK, font=self.kucuk_font,

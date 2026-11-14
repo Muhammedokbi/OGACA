@@ -145,6 +145,17 @@ GORUNTU_ISLEME_ADIMLARI = [
         "not": "Kamera görüntüsü sağ panelde gösterilir.",
     },
     {
+        "anahtar": "llm_ogaca",
+        "ad": "LLM-Ogaca yorumcu",
+        "aciklama": "gemma4:12b klasöründeki Gemma modeliyle araç, engel ve tabela durumunu izleyip yan panelde yorum yazar.",
+        "komut": "python3 izleyici.py",
+        "dizin": os.path.join(OGACA_DIZIN, "gemma4:12b"),
+        "topic": None,
+        "sure": 0,
+        "elle": False,
+        "not": "Araca komut göndermez. Yaklaşık 8 GB GPU belleği kullanır; kamera adımlarıyla aynı GPU'yu paylaşır.",
+    },
+    {
         "anahtar": "tabela_zed",
         "ad": "Trafik levhası algılama",
         "aciklama": "ZED görüntüsünden trafik levhalarını algılar.",
@@ -183,6 +194,14 @@ HARITALAR = [
         "anahtar": "zonguldak",
         "ad": "ZONGULDAK",
         "rota": _ilk_var_olan(os.path.join("rotalar", "--rota--zongudak.csv")),
+        "arka": None,
+    },
+    {
+        "anahtar": "balkon",
+        "ad": "BALKON",
+        # Rota dosyasi henuz yoksa arayuz acilir, haritada uyari yazar.
+        # Rotayi bu dosyaya (lat,lon sutunlari, diger rotalarla ayni bicim) koy.
+        "rota": _ilk_var_olan(os.path.join("rotalar", "--rota--balkon.csv")),
         "arka": None,
     },
     {

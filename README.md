@@ -20,6 +20,12 @@ mkdir -p ~/ogaca-models/yolop && curl -fL https://github.com/CAIC-AD/YOLOPv2/rel
 
 Klasör: `~/Desktop/OGACA` (`~/OGACA` değil). Loglar `gemma4:12b/egitim/` altına yazılır. Ayrıntı: [OGACA_CALISTIRMA.md](OGACA_CALISTIRMA.md)
 
+## LLM-Ogaca (canlı yorumcu)
+
+`gemma4:12b/` klasöründeki Gemma modeli, bilgisayarda olup biteni izleyip arayüzün sol alt panelinde kısa yorum yazar ("Araç yerinde duruyor", "Önde engel var, ZED durma bildirdi"...). Ollama veya internet gerekmez. Araca komut göndermez.
+
+Başlatmak için arayüzde sağ paneldeki **LLM-Ogaca yorumcu** adımını çalıştır. Elle: `cd gemma4:12b && python3 izleyici.py`. Model 4-bit çalışır, ~8 GB GPU belleği kullanır. Yorum yanlış bilgi vermesin diye her cümle gerçek verilerle kontrol edilir, çelişirse kurallı cümle gösterilir.
+
 # Donanım
 
 ## GPS

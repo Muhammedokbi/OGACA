@@ -1,162 +1,103 @@
-"""Arayuz icinde yerel Ollama modelleriyle sohbet terminali."""
+"""LLM-Ogaca canli yorum paneli.
+
+Sohbet terminali DEGIL: gemma4:12b/izleyici.py bilgisayarda olup biteni
+(arac konumu/hizi, ZED engel bildirimi, tabela) izleyip gemma4:12b/karar_loglari.jsonl
+dosyasina kisa yorumlar yazar. Bu panel o dosyanin son satirlarini gosterir.
+Araca hicbir sey gondermez; sadece okur.
+"""
 import json
-import threading
-import urllib.error
-import urllib.request
+import os
+import time
 import tkinter as tk
-from tkinter import ttk
 
+from adimlar import OGACA_DIZIN
 
-OLLAMA_URL = "http://127.0.0.1:11434"
+KARAR_DOSYASI = os.path.join(OGACA_DIZIN, "gemma4:12b", "karar_loglari.jsonl")
+CALISIYOR_BAYAT_S = 60.0     # izleyici en az 20 sn'de bir yorum yazar
+YENILEME_MS = 1000
+GOSTERILEN_YORUM = 12
+
 ARKA = "#1e1e1e"
 KART = "#2b2b2b"
 YAZI = "#e6e6e6"
 SOLUK = "#9a9a9a"
 MAVI = "#388bfd"
+YESIL = "#3fb950"
+KIRMIZI = "#f85149"
 
 
 class LlmTerminal:
-    """Yerel Ollama API'sine baglanan, robot surusunden bagimsiz terminal."""
+    """Gemma yorumlarini canli gosteren panel (sinif adi arayuz.py ile uyumlu)."""
 
     def __init__(self, ust, baslik_font, kucuk_font, mono_font):
-        self.gecmis = []
-        self.modeller = []
-        self.istek_suruyor = False
+        self._boyut = -1
 
         self.kart = tk.LabelFrame(
             ust, text="LLM-Ogaca", bg=ARKA, fg=MAVI,
             font=baslik_font, padx=8, pady=6)
         self.kart.pack(fill="both", expand=True, pady=(10, 0))
 
-        ust_satir = tk.Frame(self.kart, bg=ARKA)
-        ust_satir.pack(fill="x")
-        self.durum = tk.Label(ust_satir, text="Yerel modeller aranıyor…",
-                              bg=ARKA, fg=SOLUK, font=kucuk_font, anchor="w")
-        self.durum.pack(side="left", fill="x", expand=True)
-        self.model_secimi = ttk.Combobox(
-            ust_satir, state="disabled", width=24, font=kucuk_font)
-        self.model_secimi.pack(side="right")
+        self.durum = tk.Label(self.kart, text="Yorumcu kapalı", bg=ARKA,
+                              fg=SOLUK, font=kucuk_font, anchor="w")
+        self.durum.pack(fill="x")
 
         govde = tk.Frame(self.kart, bg=KART)
-        govde.pack(fill="both", expand=True, pady=(6, 4))
+        govde.pack(fill="both", expand=True, pady=(6, 0))
         kaydirma = tk.Scrollbar(govde)
         kaydirma.pack(side="right", fill="y")
         self.cikti = tk.Text(
-            govde, height=7, bg="#0d0d0d", fg=YAZI, font=mono_font,
+            govde, height=8, bg="#0d0d0d", fg=YAZI, font=mono_font,
             relief="flat", wrap="word", state="disabled",
             yscrollcommand=kaydirma.set)
         self.cikti.pack(side="left", fill="both", expand=True)
         kaydirma.config(command=self.cikti.yview)
 
-        alt = tk.Frame(self.kart, bg=ARKA)
-        alt.pack(fill="x")
-        self.girdi = tk.Entry(
-            alt, bg="#333", fg=YAZI, insertbackground=YAZI,
-            relief="flat", font=kucuk_font)
-        self.girdi.pack(side="left", fill="x", expand=True, ipady=5)
-        self.girdi.bind("<Return>", self._gonder)
-        self.gonder_btn = tk.Button(
-            alt, text="Gönder", command=self._gonder, bg=MAVI, fg="white",
-            relief="flat", padx=10, font=kucuk_font, state="disabled")
-        self.gonder_btn.pack(side="left", padx=(6, 0))
-        tk.Button(alt, text="Temizle", command=self._temizle,
-                  bg="#333", fg=YAZI, relief="flat", padx=8,
-                  font=kucuk_font).pack(side="left", padx=(6, 0))
+        self._yaz("Yorumları görmek için sağ paneldeki "
+                  "\"LLM-Ogaca yorumcu\" adımını başlat.")
+        self._yenile()
 
-        self._ekle("Sistem", "Yerel Ollama sohbeti. Robot kontrol komutu göndermez.")
-        threading.Thread(target=self._modelleri_bul, daemon=True).start()
-
-    @staticmethod
-    def _istek(yol, veri=None):
-        govde = None if veri is None else json.dumps(veri).encode("utf-8")
-        headers = {"Content-Type": "application/json"} if govde else {}
-        req = urllib.request.Request(OLLAMA_URL + yol, data=govde,
-                                     headers=headers)
-        with urllib.request.urlopen(req, timeout=4 if govde is None else 180) as yanit:
-            return json.loads(yanit.read().decode("utf-8"))
-
-    def _modelleri_bul(self):
-        try:
-            tags = self._istek("/api/tags").get("models", [])
-            ps = self._istek("/api/ps").get("models", [])
-            modeller = sorted({m.get("name") or m.get("model")
-                               for m in tags if m.get("name") or m.get("model")})
-            calisan = {m.get("name") or m.get("model")
-                       for m in ps if m.get("name") or m.get("model")}
-            self.kart.after(0, lambda: self._modeller_yuklendi(modeller, calisan))
-        except Exception as exc:
-            self.kart.after(0, lambda hata=str(exc): self._baglanti_yok(hata))
-
-    def _modeller_yuklendi(self, modeller, calisan):
-        self.modeller = modeller
-        if not modeller:
-            self.durum.config(text="Ollama bağlı · indirilmiş model yok", fg=SOLUK)
-            return
-        self.model_secimi.configure(values=modeller, state="readonly")
-        varsayilan = next((m for m in modeller if m.startswith("qwen2.5-coder:7b")),
-                          modeller[0])
-        self.model_secimi.set(varsayilan)
-        hazir = f"{len(modeller)} model kurulu"
-        if calisan:
-            hazir += " · bellekte: " + ", ".join(sorted(calisan))
-        else:
-            hazir += " · model ilk mesajda yüklenir"
-        self.durum.config(text=hazir, fg="#3fb950")
-        self.gonder_btn.config(state="normal")
-        self.girdi.focus_set()
-
-    def _baglanti_yok(self, hata):
-        self.durum.config(text="Ollama'ya bağlanılamadı", fg="#f85149")
-        self._ekle("Sistem", f"Yerel Ollama servisi erişilemiyor: {hata}")
-
-    def _ekle(self, kim, metin):
+    def _yaz(self, metin):
         self.cikti.configure(state="normal")
-        self.cikti.insert("end", f"{kim}: {metin}\n\n")
+        self.cikti.delete("1.0", "end")
+        self.cikti.insert("end", metin)
         self.cikti.see("end")
         self.cikti.configure(state="disabled")
 
-    def _temizle(self):
-        self.gecmis.clear()
-        self.cikti.configure(state="normal")
-        self.cikti.delete("1.0", "end")
-        self.cikti.configure(state="disabled")
+    def _son_yorumlar(self, boyut):
+        with open(KARAR_DOSYASI, "rb") as f:
+            f.seek(max(0, boyut - 16384))
+            kuyruk = f.read().decode("utf-8", errors="ignore")
+        yorumlar = []
+        for satir in kuyruk.splitlines():
+            try:
+                veri = json.loads(satir)
+            except json.JSONDecodeError:
+                continue
+            metin = veri.get("yorum") or veri.get("karar")
+            if metin:
+                yorumlar.append((veri.get("zaman", 0), metin))
+        return yorumlar[-GOSTERILEN_YORUM:]
 
-    def _gonder(self, _olay=None):
-        mesaj = self.girdi.get().strip()
-        model = self.model_secimi.get()
-        if not mesaj or not model or self.istek_suruyor:
-            return "break"
-        self.girdi.delete(0, "end")
-        self._ekle("Sen", mesaj)
-        self.gecmis.append({"role": "user", "content": mesaj})
-        self.istek_suruyor = True
-        self.gonder_btn.config(state="disabled", text="Yanıtlıyor…")
-        self.durum.config(text=f"{model} yanıt üretiyor…", fg="#d29922")
-        threading.Thread(target=self._sohbet, args=(model,), daemon=True).start()
-        return "break"
-
-    def _sohbet(self, model):
+    def _yenile(self):
         try:
-            sonuc = self._istek("/api/chat", {
-                "model": model,
-                "messages": self.gecmis.copy(),
-                "stream": False,
-            })
-            yanit = sonuc.get("message", {}).get("content", "").strip()
-            hata = None
-        except Exception as exc:
-            yanit, hata = "", str(exc)
-        self.kart.after(0, lambda: self._yanit_geldi(model, yanit, hata))
+            boyut = os.path.getsize(KARAR_DOSYASI)
+            yas = time.time() - os.path.getmtime(KARAR_DOSYASI)
+        except OSError:
+            boyut, yas = None, None
 
-    def _yanit_geldi(self, model, yanit, hata):
-        self.istek_suruyor = False
-        self.gonder_btn.config(state="normal", text="Gönder")
-        if hata:
-            if self.gecmis and self.gecmis[-1]["role"] == "user":
-                self.gecmis.pop()
-            self.durum.config(text="Model yanıtı alınamadı", fg="#f85149")
-            self._ekle("Sistem", hata)
-            return
-        self.gecmis.append({"role": "assistant", "content": yanit})
-        self._ekle(model, yanit or "(boş yanıt)")
-        self.durum.config(text=f"Hazır · {model}", fg="#3fb950")
+        if boyut is None or yas > CALISIYOR_BAYAT_S:
+            self.durum.config(text="Yorumcu kapalı", fg=SOLUK)
+        else:
+            self.durum.config(text=f"Çalışıyor · son yorum {int(yas)} sn önce",
+                              fg=YESIL)
+            if boyut != self._boyut:
+                self._boyut = boyut
+                try:
+                    yorumlar = self._son_yorumlar(boyut)
+                except OSError:
+                    yorumlar = []
+                if yorumlar:
+                    self._yaz("\n\n".join(
+                        f"[{time.strftime('%H:%M:%S', time.localtime(z))}] {m}"
+                        for z, m in yorumlar))
+        self.kart.after(YENILEME_MS, self._yenile)
