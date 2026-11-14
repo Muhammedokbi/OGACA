@@ -1,9 +1,3 @@
-[submodule "src/LIO-SAM-ROS2"]
-	path = src/LIO-SAM-ROS2
-	url = https://github.com/Muhammedokbi/LIO-SAM-ROS2.git
 [submodule "src/rslidar_msg"]
 	path = src/rslidar_msg
 	url = https://github.com/RoboSense-LiDAR/rslidar_msg.git
-[submodule "arayuz/haraket/servo (Copy)"]
-	path = arayuz/haraket/servo (Copy)
-	url = https://github.com/Muhammedokbi/servo.git
