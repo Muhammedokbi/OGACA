@@ -73,8 +73,10 @@ class LlmTerminal:
                 veri = json.loads(satir)
             except json.JSONDecodeError:
                 continue
-            metin = veri.get("yorum") or veri.get("karar")
-            if metin:
+            # Eski Qwen kayitlarinda ("karar": "YANINA_DON") "yorum" alani yok;
+            # onlar egitim verisi olarak dosyada kalir ama panelde gosterilmez.
+            metin = veri.get("yorum")
+            if metin and (not yorumlar or yorumlar[-1][1] != metin):
                 yorumlar.append((veri.get("zaman", 0), metin))
         return yorumlar[-GOSTERILEN_YORUM:]
 
@@ -88,7 +90,7 @@ class LlmTerminal:
         if boyut is None or yas > CALISIYOR_BAYAT_S:
             self.durum.config(text="Yorumcu kapalı", fg=SOLUK)
         else:
-            self.durum.config(text=f"Çalışıyor · son yorum {int(yas)} sn önce",
+            self.durum.config(text=f"Çalışıyor · son güncelleme {int(yas)} sn önce",
                               fg=YESIL)
             if boyut != self._boyut:
                 self._boyut = boyut
