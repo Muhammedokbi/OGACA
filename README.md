@@ -6,9 +6,8 @@ Sonra proje başlatılır:
 
 ```bash
 cd ~/Desktop/OGACA
-xhost +si:localuser:"$(id -u)"
 docker build -t ogaca:current .
-./run_ogaca_docker.sh
+OGACA_UI=cpp ./run_ogaca_docker.sh
 ```
 
 Yeni C++ arayüzünü denemek için `OGACA_UI=cpp ./run_ogaca_docker.sh` kullan. Varsayılan olarak mevcut arayüz açılır.
