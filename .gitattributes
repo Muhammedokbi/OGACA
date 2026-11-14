@@ -3,5 +3,5 @@ src/nav2_dry_run_msgs.zip filter=lfs diff=lfs merge=lfs -text
 NAV2_STABLE_GPS_PATH.zip filter=lfs diff=lfs merge=lfs -text
 *.pcd filter=lfs diff=lfs merge=lfs -text
 *.pcap filter=lfs diff=lfs merge=lfs -text
-arayuz/loglar/*.log filter=lfs diff=lfs merge=lfs -text
+operator_ui/loglar/*.log filter=lfs diff=lfs merge=lfs -text
 gemma4:12b/Gemma4:12b(HuggingFaca)/model.safetensors.part-* filter=lfs diff=lfs merge=lfs -text

@@ -27,9 +27,13 @@ _calisiyor = False
 _dosya = None
 _writer = None
 
+# Karar loglari egitim verisi olarak gemma4:12b/egitim/gps_kararlari altinda toplanir.
+# Baska bir yer icin OGACA_GPS_LOG_DIR ortam degiskeni kullanilir.
+LOG_KLASORU = os.environ.get("OGACA_GPS_LOG_DIR", "logs")
+
 
 def _dosya_adi():
-    return os.path.join("logs", time.strftime("gps_%Y%m%d_%H%M%S.csv"))
+    return os.path.join(LOG_KLASORU, time.strftime("gps_%Y%m%d_%H%M%S.csv"))
 
 
 def _yazici_dongusu():
@@ -49,7 +53,7 @@ def baslat():
     global _thread, _calisiyor, _dosya, _writer
     if _calisiyor:
         return
-    os.makedirs("logs", exist_ok=True)
+    os.makedirs(LOG_KLASORU, exist_ok=True)
     _dosya = open(_dosya_adi(), "a", newline="")
     _writer = csv.writer(_dosya)
     _writer.writerow(_KOLONLAR)

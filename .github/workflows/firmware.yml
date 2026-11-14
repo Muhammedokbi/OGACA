@@ -4,12 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - gomulu/**
+      - firmware/**
       - .github/workflows/firmware.yml
   pull_request:
     branches: [main]
     paths:
-      - gomulu/**
+      - firmware/**
       - .github/workflows/firmware.yml
   workflow_dispatch:
 
@@ -38,7 +38,7 @@ jobs:
           arduino-cli lib install PubSubClient
 
       - name: Compile ESP32-S3 main controller
-        run: arduino-cli compile --fqbn esp32:esp32:esp32s3 gomulu/anabeyin
+        run: arduino-cli compile --fqbn esp32:esp32:esp32s3 firmware/main_board
 
       - name: Compile ESP32 gateway
-        run: arduino-cli compile --fqbn esp32:esp32:esp32 gomulu/gateway_queue
+        run: arduino-cli compile --fqbn esp32:esp32:esp32 firmware/gateway_queue

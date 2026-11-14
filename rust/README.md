@@ -12,11 +12,11 @@ The main workspace contains two dependency-free crates:
   `geodesy` owns WGS84 ECEF and ENU conversions. The Nav2 package's
   `gps_convert.py` now acts only as a ctypes compatibility binding to this
   Rust implementation. C/C++ callers can use `include/ogaca_ui_core.h`.
-  `gps_filter` contains the GPS constant-velocity Kalman filter; `gps/gps_filter.py`
+  `gps_filter` contains the GPS constant-velocity Kalman filter; `navigation/gps_filter.py`
   is a temporary API binding used by the existing GPS driving process. The
   Nav2 collision geometry binding also routes its computation through Rust.
   GPS route distance, bearing, and steering calculations are exposed to
-  `gps/main.py` through `gps/drive_math.py`. The native C++ Nav2 forward-only
+  `navigation/main.py` through `navigation/drive_math.py`. The native C++ Nav2 forward-only
   velocity filter calls Rust for its speed/yaw-rate limiting calculation.
   The independent obstacle-stop reasons and DUR/SERBEST heartbeat are also
   owned by Rust; Python ZED observers use a temporary FFI adapter until their
@@ -28,10 +28,10 @@ camera-image previews, and explicit ROS 2/Nav2 status.
 Its system-status page labels the implementation language for each service
 button and shows a live percentage split by active service count (not CPU
 utilization). The map page can toggle between nearby route layers and every
-`gps/rotalar/--rota--*.csv` layer.
+`navigation/rotalar/--rota--*.csv` layer.
 
 The native Rust UI is not the default launcher while its screen is brought in
-line with the existing operator interface. `arayuz/baslat.sh` and the Docker
+line with the existing operator interface. `operator_ui/baslat.sh` and the Docker
 entrypoint keep the existing Tkinter control-center design visible during this
 work. The Rust UI remains buildable for ongoing migration and visual-parity
 work. GPS driving and several perception processes still use their existing

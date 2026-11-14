@@ -115,7 +115,7 @@ const DEFINITIONS: &[ServiceDefinition] = &[
         language: "Python GPS sürüş süreci",
         language_group: ServiceLanguage::Python,
         command: "python3 main.py",
-        working_directory: "gps",
+        working_directory: "navigation",
         requires_confirmation: true,
     },
     ServiceDefinition {
@@ -125,7 +125,7 @@ const DEFINITIONS: &[ServiceDefinition] = &[
         language: "C++ gözlemci + Rust derinlik filtresi",
         language_group: ServiceLanguage::Mixed,
         command: "../install/nav2_dry_run_cpp/lib/nav2_dry_run_cpp/zed_obstacle_observer",
-        working_directory: "gps",
+        working_directory: "navigation",
         requires_confirmation: false,
     },
     ServiceDefinition {
@@ -135,7 +135,7 @@ const DEFINITIONS: &[ServiceDefinition] = &[
         language: "Python model/gözlemci + Rust şerit hesabı",
         language_group: ServiceLanguage::Mixed,
         command: "python3 serit_zed_gozlemci.py",
-        working_directory: "gps",
+        working_directory: "navigation",
         requires_confirmation: false,
     },
     ServiceDefinition {
@@ -145,7 +145,7 @@ const DEFINITIONS: &[ServiceDefinition] = &[
         language: "Python çıkarım + Rust durma kanalı",
         language_group: ServiceLanguage::Mixed,
         command: "python3 zed_tabela.py",
-        working_directory: "tabela_algilama",
+        working_directory: "traffic_sign_detection",
         requires_confirmation: false,
     },
     ServiceDefinition {
@@ -193,7 +193,7 @@ pub struct ServiceManager {
 impl ServiceManager {
     pub fn new(project_root: impl Into<PathBuf>) -> Self {
         let project_root = project_root.into();
-        let log_directory = project_root.join("arayuz").join("loglar");
+        let log_directory = project_root.join("operator_ui").join("loglar");
         let services = DEFINITIONS
             .iter()
             .copied()

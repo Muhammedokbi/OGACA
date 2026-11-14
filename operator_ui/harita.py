@@ -19,12 +19,12 @@ ESCAPE_GPS_CSV = os.path.join(LOGLAR_DIZIN, "nav2_escape_gps.csv")
 # ONCEDEN sabit "~/OGACA/..." idi - ayni repo'nun ~/OGACA ve ~/Videos/OGACA
 # gibi birden fazla kopyasi oldugunda YANLIS kopyayi okuyup/yazabiliyordu
 # (bkz. adimlar.py'deki ayni sorunun GPS_DIZIN ile cozumu). Artik hangi
-# kopyadan calistirilirsa o kopyanin gps/ klasoru kullanilir.
-# gps/ dizininde - gps/main.py da AYNI dosyayi okuyup o noktalarda bekliyor.
+# kopyadan calistirilirsa o kopyanin navigation/ klasoru kullanilir.
+# navigation/ dizininde - navigation/main.py da AYNI dosyayi okuyup o noktalarda bekliyor.
 BEKLEME_CSV = os.path.join(GPS_DIZIN, "bekleme_noktalari.csv")
 # "engel_kapat"/"engel_ac"/"lidar_kapat"/"lidar_ac" turunde noktalar -
 # bekleme_noktalari ile AYNI desen, tek fark saniye yerine bir "tur" metni
-# tasimasi. gps/main.py bu noktalari okuyup gectiginde ZED-engel/rslidar'i
+# tasimasi. navigation/main.py bu noktalari okuyup gectiginde ZED-engel/rslidar'i
 # ACIP/KAPATIR (bkz. main.py read_aksiyon_noktalari).
 AKSIYON_CSV = os.path.join(GPS_DIZIN, "aksiyon_noktalari.csv")
 AKSIYON_RENK = {
@@ -54,7 +54,7 @@ HARITA_DONUS_DERECE = 130.0  # CANLI KONUM gorunumu bu kadar (saat yonunde) dond
 
 
 def _ayrac_algila(yol):
-    """gps/main.py'deki ayni isimli fonksiyonla ayni sebep: dosya bazen
+    """navigation/main.py'deki ayni isimli fonksiyonla ayni sebep: dosya bazen
     virgul yerine TAB ile ayrilmis geliyor, otomatik tespit ediyoruz."""
     try:
         with open(yol, newline="") as f:
@@ -65,7 +65,7 @@ def _ayrac_algila(yol):
 
 
 def csv_oku(yol):
-    """(lat, lon) listesi. Iki formati da destekler (bkz. gps/main.py)."""
+    """(lat, lon) listesi. Iki formati da destekler (bkz. navigation/main.py)."""
     noktalar = []
     try:
         with open(yol, newline="") as f:
@@ -303,7 +303,7 @@ class Harita(tk.Canvas):
 
     # ------------------------------------------------------ aksiyon noktalari
     # (ZED-engel / rslidar KAPAT-AC noktalari - bekleme_noktalari ile AYNI
-    # desen, bkz. AKSIYON_RENK/AKSIYON_KISA_AD ve gps/main.py'deki tuketici.)
+    # desen, bkz. AKSIYON_RENK/AKSIYON_KISA_AD ve navigation/main.py'deki tuketici.)
     @staticmethod
     def _aksiyon_noktalarini_oku():
         noktalar = []

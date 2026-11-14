@@ -1,4 +1,4 @@
-//! Fixed-size constant-velocity GPS Kalman filter translated from gps/gps_filter.py.
+//! Fixed-size constant-velocity GPS Kalman filter translated from navigation/gps_filter.py.
 
 use std::f64::consts::PI;
 

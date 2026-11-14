@@ -11,7 +11,7 @@ from utils.utils import letterbox
 
 # serit_zed.py OGACA/gps altinda, bu dosya OGACA/yolop/lane_detection altinda
 # - iki ayri proje klasoru oldugu icin import edebilmek adina yol eklenir.
-_GPS_DIR = Path(__file__).resolve().parents[2] / "gps"
+_GPS_DIR = Path(__file__).resolve().parents[2] / "navigation"
 if str(_GPS_DIR) not in sys.path:
     sys.path.insert(0, str(_GPS_DIR))
 

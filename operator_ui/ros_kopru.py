@@ -6,7 +6,7 @@ bir bash icinde ayri surec olarak calisir, topic'leri dinler ve her ~0.3 sn'de
 bir satir JSON basar. Arayuz bu satirlari okuyup sol paneli gunceller.
 
 Yalnizca DINLER; hicbir sey yayinlamaz, servis cagirmaz (yayin hizi istegini
-gps/main.py yapiyor, iki yerden istemeye gerek yok).
+navigation/main.py yapiyor, iki yerden istemeye gerek yok).
 
 Tek basina da calisir:  python3 ros_kopru.py
 """

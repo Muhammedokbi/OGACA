@@ -1,7 +1,7 @@
 """Compatibility binding for the Rust GPS Kalman filter.
 
 The former NumPy-based filter has moved to ``rust/crates/ogaca_ui_core``.
-This module preserves the API used by ``gps/main.py`` during the ROS node
+This module preserves the API used by ``navigation/main.py`` during the ROS node
 migration.
 """
 

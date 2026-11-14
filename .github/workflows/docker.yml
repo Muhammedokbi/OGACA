@@ -11,11 +11,11 @@ on:
       - entrypoint.sh
       - requirements-*.txt
       - src/**
-      - arayuz/**
-      - gps/**
+      - operator_ui/**
+      - navigation/**
       - yolop/**
       - qwen/**
-      - tabela_algilama/**
+      - traffic_sign_detection/**
   pull_request:
     branches: [main]
     paths:
@@ -26,11 +26,11 @@ on:
       - entrypoint.sh
       - requirements-*.txt
       - src/**
-      - arayuz/**
-      - gps/**
+      - operator_ui/**
+      - navigation/**
       - yolop/**
       - qwen/**
-      - tabela_algilama/**
+      - traffic_sign_detection/**
   workflow_dispatch:
 
 permissions:

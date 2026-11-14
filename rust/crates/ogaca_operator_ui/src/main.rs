@@ -265,9 +265,9 @@ impl OperatorApp {
             confirm_route_save: false,
             map_message: String::new(),
             camera_previews: vec![
-                CameraPreview::new("ENGEL ZED", "gps/logs/engel_zed_goruntu.jpg"),
-                CameraPreview::new("ŞERİT ZED", "gps/logs/serit_zed_goruntu.jpg"),
-                CameraPreview::new("TABELA ZED", "gps/logs/tabela_zed_goruntu.jpg"),
+                CameraPreview::new("ENGEL ZED", "navigation/logs/engel_zed_goruntu.jpg"),
+                CameraPreview::new("ŞERİT ZED", "navigation/logs/serit_zed_goruntu.jpg"),
+                CameraPreview::new("TABELA ZED", "navigation/logs/tabela_zed_goruntu.jpg"),
             ],
             telemetry: RosTelemetry::default(),
             service_manager: ServiceManager::new(project_root),
@@ -283,7 +283,7 @@ impl OperatorApp {
     }
 
     fn load_map(&mut self) {
-        let path = self.project_root.join("gps").join(self.map_kind.file_name());
+        let path = self.project_root.join("navigation").join(self.map_kind.file_name());
         self.map_points = read_route_csv(&path);
         self.map_message = if self.map_points.is_empty() {
             format!("Harita verisi yok: {}", path.display())
@@ -661,7 +661,7 @@ impl OperatorApp {
     }
 
     fn save_planned_route(&mut self) {
-        let target = self.project_root.join("gps/gps_log.csv");
+        let target = self.project_root.join("navigation/gps_log.csv");
         let temporary = target.with_extension("csv.tmp");
         let result = (|| -> std::io::Result<()> {
             use std::io::Write;
@@ -680,7 +680,7 @@ impl OperatorApp {
         if self.confirm_route_save {
             let mut save = false; let mut cancel = false;
             egui::Window::new("Sürüş rotasını kaydet").collapsible(false).resizable(false).show(context, |ui| {
-                ui.label(format!("{} A* noktası gps/gps_log.csv dosyasının üzerine yazılacak. Bu rota GPS sürüşünde kullanılabilir.", self.planned_route.len()));
+                ui.label(format!("{} A* noktası navigation/gps_log.csv dosyasının üzerine yazılacak. Bu rota GPS sürüşünde kullanılabilir.", self.planned_route.len()));
                 ui.horizontal(|ui| { save = ui.button("Rotayı kaydet").clicked(); cancel = ui.button("Vazgeç").clicked(); });
             });
             if save { self.save_planned_route(); } else if cancel { self.confirm_route_save = false; }
@@ -742,7 +742,7 @@ impl eframe::App for OperatorApp {
     fn update(&mut self, context: &egui::Context, _frame: &mut eframe::Frame) {
         context.request_repaint_after(Duration::from_millis(300));
         self.service_manager.refresh();
-        self.telemetry.refresh(&self.project_root.join("arayuz").join("ros_telemetry.csv"));
+        self.telemetry.refresh(&self.project_root.join("operator_ui").join("ros_telemetry.csv"));
         if context.input(|input| input.viewport().close_requested())
             && !self.close_after_stop
             && self.service_manager.has_active_services()
@@ -789,13 +789,13 @@ fn find_project_root() -> PathBuf {
         return PathBuf::from(root);
     }
     let current = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
-    if let Some(root) = current.ancestors().find(|path| path.join("gps").is_dir()) {
+    if let Some(root) = current.ancestors().find(|path| path.join("navigation").is_dir()) {
         return root.to_path_buf();
     }
     let executable = std::env::current_exe().unwrap_or(current);
     executable
         .ancestors()
-        .find(|path| path.join("gps").is_dir())
+        .find(|path| path.join("navigation").is_dir())
         .unwrap_or(Path::new("."))
         .to_path_buf()
 }
@@ -835,7 +835,7 @@ fn load_route_graph(
     project_root: &Path,
     reference: Option<[f64; 2]>,
 ) -> (Vec<Vec<[f64; 2]>>, Vec<Vec<[f64; 2]>>, Option<RouteGraph>) {
-    let Ok(entries) = std::fs::read_dir(project_root.join("gps/rotalar")) else {
+    let Ok(entries) = std::fs::read_dir(project_root.join("navigation/rotalar")) else {
         return (Vec::new(), Vec::new(), None);
     };
     let mut all_roads = Vec::new();

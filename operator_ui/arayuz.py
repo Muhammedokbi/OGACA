@@ -5,7 +5,7 @@ Uygulama açılınca robot servisleri çalışmaz. Kullanıcı servisleri tek te
 da sıralı olarak başlatır; süreç çıktıları arayüzdeki günlük panelinde izlenir.
 Sol panelde GPS haritası, araç durumu ve telemetri gösterilir.
 
-Calistirma:  ~/OGACA/arayuz/baslat.sh
+Calistirma:  ~/OGACA/operator_ui/baslat.sh
 """
 
 import atexit
@@ -112,7 +112,7 @@ MAVI = "#388bfd"
 
 # Telefon 1..PARK_SAYISI arasi bir rakam gonderince SON DURAK (park yeri)
 # degisir (bkz. Arayuz._hedef_degistir) - kac tane gercek park rotasi VARSA
-# (gps/rotalar/--rota--parkN1.csv) o kadar olmali, sadece bunu degistirmek
+# (navigation/rotalar/--rota--parkN1.csv) o kadar olmali, sadece bunu degistirmek
 # yeterli.
 PARK_SAYISI = 6
 
@@ -1047,7 +1047,7 @@ class Arayuz:
 
     @staticmethod
     def _park_dosya_yolu(rakam):
-        # park11 yerine sadece "park1.csv" olarak kayitli - gps/rotalar/
+        # park11 yerine sadece "park1.csv" olarak kayitli - navigation/rotalar/
         # klasorundeki dosya adlandirma tutarsizligi (bkz. o klasordeki
         # digerleri: park21, park31, ... park91).
         dosya_adi = "park1.csv" if rakam == 1 else f"park{rakam}1.csv"
@@ -1172,7 +1172,7 @@ class Arayuz:
         """Mevcut HTML editörünü bütün --rota-- katmanları açık şekilde aç."""
         rota_dizini = os.path.join(GPS_DIZIN, "rotalar")
         if not Harita._rota_havuzunu_oku():
-            messagebox.showinfo("Rotalar", "gps/rotalar içinde --rota--*.csv bulunamadı.", parent=self.kok)
+            messagebox.showinfo("Rotalar", "navigation/rotalar içinde --rota--*.csv bulunamadı.", parent=self.kok)
             return
         if self._rota_web_sunucusu is None or self._rota_web_sunucusu.poll() is not None:
             try:
@@ -1618,7 +1618,7 @@ class Arayuz:
         planlayici = YolAgi(yollar)
         if not planlayici.komsular:
             messagebox.showwarning(
-                "Rota çiz", "gps/rotalar içindeki yarış rotalarında kullanılabilir yol verisi yok.",
+                "Rota çiz", "navigation/rotalar içindeki yarış rotalarında kullanılabilir yol verisi yok.",
                 parent=self.kok)
             return
 

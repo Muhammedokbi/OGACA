@@ -24,5 +24,5 @@ jobs:
 
       - name: Check Python syntax
         run: >-
-          python -m compileall -q arayuz gps yolop qwen tabela_algilama
+          python -m compileall -q operator_ui navigation yolop qwen traffic_sign_detection
           src/nav2_dry_run simulasyon_test.py

@@ -15,7 +15,7 @@ nav2_auto_avoidance:
     # Nav2 kendi ic plani (RViz'de /plan olarak gorunur) basarili olsa
     # bile, _publish_escape_gps_path() o anki ham GPS fix'i (mavros ~1-2 Hz
     # yayinliyor) BAYATSA (varsayilan 1.0 sn) sessizce (sadece warn ile)
-    # yayini atliyordu - RViz'de rota gorunup gps/main.py'ye HIC ulasmama
+    # yayini atliyordu - RViz'de rota gorunup navigation/main.py'ye HIC ulasmama
     # sikayeti buradan geliyordu. Planlama birkac saniye surebildigi icin
     # 1.0 sn cok sikiydi, 3.0'a cikarildi.
     gps_max_age_s: 3.0

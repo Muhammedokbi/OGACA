@@ -5,9 +5,9 @@ GPS haritasi + telemetri gosteren ve engelden kacinma / surus koprusunu
 yoneten arayuz.
 
 ```bash
-~/OGACA/arayuz/baslat.sh
+~/OGACA/operator_ui/baslat.sh
 # veya
-python3 ~/OGACA/arayuz/arayuz.py
+python3 ~/OGACA/operator_ui/arayuz.py
 ```
 
 Arayuzu acmadan once ROS'u source etmene gerek yok; ortam hazirligi her
@@ -37,7 +37,7 @@ ZED görüntüleri bu bölümün altında yan yana kompakt önizlemelerde göste
 Her adim gizli bir arka plan sureci olarak (kendi surec grubunda) calisir.
 Ciktisini gormek icin **adimin uzerine tikla** — sag paneldeki terminal
 konsolunda canli akar. Konsol, ROTA HUD panelinin yerine yerlestirildi.
-Ayni cikti `arayuz/loglar/<anahtar>.log` dosyasina da yazilir.
+Ayni cikti `operator_ui/loglar/<anahtar>.log` dosyasina da yazilir.
 
 - **Durdur**: once SIGINT (ROS dugumleri duzgun kapansin), sonra SIGTERM,
   en son SIGKILL — tum surec grubuna.
@@ -115,9 +115,9 @@ Sol paneldeki **Ek guvenlik (LiDAR)** satiri durumu gosterir: `yol acik` /
 
   | Dugme | Dosya |
   |---|---|
-  | GEBZE | `gps/gebze.csv` |
-  | ZONGULDAK | `gps/rotalar/--rota--zongudak.csv` |
-  | KAYIT | `gps/gps_log.csv` — `gps/main.py`'nin takip ettigi rota |
+  | GEBZE | `navigation/gebze.csv` |
+  | ZONGULDAK | `navigation/rotalar/--rota--zongudak.csv` |
+  | KAYIT | `navigation/gps_log.csv` — `navigation/main.py`'nin takip ettigi rota |
 
   Harita degisince iz sifirlanir. Anlik konum secili haritanin 2 km'den
   fazla disindaysa harita esnetilmez, "konum bu haritanin disinda" yazar.
@@ -136,7 +136,7 @@ Arayuz ilk acildiginda Zonguldak haritasi secilidir.
 
 - **Rota çiz** akışında haritada sırayla başlangıç, üç ara nokta ve bitiş seçilir.
   Her bölüm rota CSV'lerinden kurulan yol ağında ayrı bir A* aramasıyla bulunur;
-  tamamlanan güzergâh `gps/gps_log.csv` dosyasına onayla kaydedilir.
+  tamamlanan güzergâh `navigation/gps_log.csv` dosyasına onayla kaydedilir.
 - **Rota davranışları** listesinden bekleme süresi ile engel/LiDAR açma-kapama
   türleri düzenlenebilir. **Hepsini Temizle**, davranış CSV'leriyle hedef rotayı
   siler; GPS servisi çalışıyorsa önce durdurulmasını ister.
@@ -163,7 +163,7 @@ isteğe bağlıdır; aynı ZED kamerayı kullanan servisleri birlikte başlatma.
 
 | Adim | Ne yapar |
 |---|---|
-| **GPS otonom surus** (`gps/main.py`) | Rota takibi. Once 1-3 calismali; arac hedefe **bakacak** sekilde park edilmeli. Pencerede tusa basinca kalkar, ESC durdurur |
+| **GPS otonom surus** (`navigation/main.py`) | Rota takibi. Once 1-3 calismali; arac hedefe **bakacak** sekilde park edilmeli. Pencerede tusa basinca kalkar, ESC durdurur |
 | **Surus koprusu - KURU** | `haraket/cpp` koprusu, `--kuru`: `/ogaca` komutlarini okur, MQTT'ye **basmaz**. Once bununla dogrula |
 | **Surus koprusu - GERCEK** | Ayni kopru, MQTT `/oGaca/surus` -> servo kart -> ESP-NOW -> ana kart. Baslatmadan once onay sorar |
 | **auto_avoidance_supervisor** | **Normalde gerekmez** — `nav2_dry_run.launch.py` supervizoru zaten baslatiyor. Ikinci kopya durumlari karistirir |

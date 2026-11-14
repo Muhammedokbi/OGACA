@@ -43,7 +43,7 @@ DIZIN = os.path.dirname(os.path.abspath(__file__))
 
 
 def _ayrac_algila(yol):
-    """gps/main.py ve arayuz/harita.py'deki ayni isimli fonksiyonla AYNI
+    """navigation/main.py ve operator_ui/harita.py'deki ayni isimli fonksiyonla AYNI
     sebep: bazi CSV'ler (ornegin QGIS'ten disari aktarilanlar) virgul
     yerine TAB ile ayrilmis geliyor - "--rota--fullsaidan (Copy).csv"
     boyleydi, otomatik tespit ediyoruz."""

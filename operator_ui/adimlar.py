@@ -8,12 +8,12 @@ import os
 from pathlib import Path
 
 # Sabit "~/OGACA" yerine bu dosyanin GERCEKTE bulundugu konumdan hesaplanir
-# (arayuz/adimlar.py -> ust klasor = proje koku). Boylece ayni repo'nun
+# (operator_ui/adimlar.py -> ust klasor = proje koku). Boylece ayni repo'nun
 # ~/OGACA ve ~/Videos/OGACA gibi birden fazla kopyasi olsa bile, arayuz
-# HANGI kopyadan calistirilirsa o kopyanin gps/ klasorunu kullanir.
+# HANGI kopyadan calistirilirsa o kopyanin navigation/ klasorunu kullanir.
 OGACA_DIZIN = str(Path(__file__).resolve().parent.parent)
-GPS_DIZIN = os.path.join(OGACA_DIZIN, "gps")
-TABELA_ZED_DIZIN = os.path.join(OGACA_DIZIN, "tabela_algilama")
+GPS_DIZIN = os.path.join(OGACA_DIZIN, "navigation")
+TABELA_ZED_DIZIN = os.path.join(OGACA_DIZIN, "traffic_sign_detection")
 
 # OGACA_NOTLAR.txt "ORTAM HAZIRLAMA" blogu - her terminalde ilk bu calisir
 #
@@ -188,7 +188,7 @@ HARITALAR = [
     {
         "anahtar": "kayit",
         "ad": "KAYIT",
-        # gps/main.py'nin takip ettigi rota
+        # navigation/main.py'nin takip ettigi rota
         "rota": _ilk_var_olan("gps_log.csv"),
         "arka": _ilk_var_olan("gebze.csv"),
     },

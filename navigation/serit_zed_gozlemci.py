@@ -35,7 +35,7 @@ from serit_zed import SeritZedDenetleyici, VARSAYILAN_SERI_NO
 from serit_durum_kanali import SeritDurumIstemcisi
 from traffic_sign_native import lane_offset as rust_lane_offset
 
-# yolop/ OGACA altinda gps/ ile kardes klasor - model/yardimci fonksiyonlari
+# yolop/ OGACA altinda navigation/ ile kardes klasor - model/yardimci fonksiyonlari
 # oradan import edebilmek icin yola eklenir.
 YOLOP_DIR = Path(__file__).resolve().parent.parent / "yolop"
 if str(YOLOP_DIR) not in sys.path:

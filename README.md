@@ -1,26 +1,24 @@
 # OGACA
 
-## Hızlı başlangıç
+## Nasıl çalıştırılır
 
-Sonra proje başlatılır:
-
-```bash
-cd ~/Desktop/OGACA
-docker build -t ogaca:current .
-OGACA_UI=cpp ./run_ogaca_docker.sh
-```
-
-Yeni C++ arayüzünü denemek için `OGACA_UI=cpp ./run_ogaca_docker.sh` kullan. Varsayılan olarak mevcut arayüz açılır.
-
-## Önemli not
-
-`cd ~/OGACA` yazma. Bu klasörün gerçek yolu:
+Tek komut (Docker ve NVIDIA runtime kurulu olmalı):
 
 ```bash
-cd ~/Desktop/OGACA
+cd ~/Desktop/OGACA && xhost +si:localuser:"$(id -u)" && docker build -t ogaca:current . && ./run_ogaca_docker.sh
 ```
 
-Bu dosya kısa tutularak sadece çalışma akışı anlatılıyor.
+Arayüz açılır. Sonraki çalıştırmalarda `docker build` gerekmez: `./run_ogaca_docker.sh`
+
+C++ arayüzü için: `OGACA_UI=cpp ./run_ogaca_docker.sh`
+
+**İlk kurulumda bir kez:** YOLOPv2 modelini indir.
+
+```bash
+mkdir -p ~/ogaca-models/yolop && curl -fL https://github.com/CAIC-AD/YOLOPv2/releases/download/V0.0.1/yolopv2.pt -o ~/ogaca-models/yolop/yolopv2.pt
+```
+
+Klasör: `~/Desktop/OGACA` (`~/OGACA` değil). Loglar `gemma4:12b/egitim/` altına yazılır. Ayrıntı: [OGACA_CALISTIRMA.md](OGACA_CALISTIRMA.md)
 
 # Donanım
 
@@ -61,3 +59,60 @@ LiDAR nokta bulutundan aracın önündeki olası çarpışma değerlendirilir. E
 
 GPS, aracın haritadaki konumunu belirleyip kayıtlı rotayı takip etmesi için kullanılır. MAVROS konum ve hız verilerini ROS 2'ye aktarır; sürüş yazılımı bu verileri rota noktalarıyla karşılaştırarak yön ve sürüş komutu üretir. GPS genel rota takibini sağlarken LiDAR yakındaki engelleri algılar. GPS verisi güncel değilse sistem güvenlik için aracı durdurur.
 ![ ](docs/img/rota-editoru.png) ![alt text](docs/img/rota-haritasi.png)
+
+# Proje dil dağılımı ve satır sayısı
+
+Ölçüm tarihi: 2026-11-14 (gereksiz dosyalar silindikten ve klasörler yeniden adlandırıldıktan sonra). Git'te takip edilen dosyalar sayıldı, boş satırlar ve yorumlar dahil.
+
+## Bizim yazdığımız kod
+
+| Dil | Dosya | Satır | Yüzde |
+|---|---:|---:|---:|
+| Python | 47 | 13.279 | %46.3 |
+| Rust | 27 | 5.378 | %18.8 |
+| JavaScript | 4 | 5.148 | %18.0 |
+| C++ (cpp + h) | 15 | 3.306 | %11.5 |
+| CSS | 2 | 1.046 | %3.7 |
+| HTML | 2 | 216 | %0.8 |
+| CMake | 3 | 206 | %0.7 |
+| Shell | 3 | 75 | %0.3 |
+| **Toplam** | **103** | **28.654** | **%100** |
+
+Dokümantasyon ve yapılandırma yüzdeye dahil değil: Markdown 1.656, YAML 785, Text 720, XML 157, TOML 71, ROS msg 64 satır.
+
+Önceki ölçüme göre Python 13.938'den 13.279 satıra indi (kullanılmayan 9 dosya silindi).
+
+## Dışarıdan gelen kod (bizim yazmadığımız)
+
+| Kaynak | Satır | Not |
+|---|---:|---|
+| `src/rslidar_sdk/` | 35.429 | RoboSense lidar sürücüsü (C++ 20.436, Markdown 13.016) |
+| `docs/route-editor/` içindeki Three.js ve veri dosyaları | 148.652 | `three.module.js`, `*_data.js`, `*.bundle.js` |
+| `yolop/clrnet/` | 7.983 | CLRNet şerit algılama (Python 7.471) |
+
+Dışarıdan gelenler dahil edilirse JavaScript ağırlıkta görünür, ama bu yanıltıcıdır. Gerçek proje boyutu yaklaşık 28.654 satırdır.
+
+## Klasör yapısı
+
+| Klasör | İçerik |
+|---|---|
+| `operator_ui/` | Operatör arayüzü (Python, Tkinter) |
+| `navigation/` | GPS, rota takibi, şerit ve engel algılama |
+| `traffic_sign_detection/` | Trafik levhası algılama |
+| `firmware/` | Gömülü yazılım (`main_board`, `gateway_queue`) |
+| `rust/` | Rust hesaplama çekirdeği |
+| `src/` | ROS 2 paketleri ve lidar sürücüsü |
+| `yolop/` | YOLOPv2 ve CLRNet |
+
+## Python'dan çıkış durumu (2026-11-14)
+
+| Parça | Durum |
+|---|---|
+| GPS filtresi, jeodezi, rota planlama, direksiyon hesabı, kaçınma kontrolcüsü, TCP sunucusu | Rust'ta (`rust/crates/ogaca_ui_core`). Python dosyaları (`drive_math.py`, `gps_filter.py`, `avoidance_geometry.py`) ince sarmalayıcı. |
+| `navigation/main.py` (1.361 satır), `navigation/ros_kaynak.py` (526) | **Python.** MQTT, UDP/TCP, OpenCV HUD ve rclpy iç içe. Araçta test edilmeden taşınmadı. |
+| `src/nav2_dry_run/.../auto_avoidance.py` (1.542) | **Python.** Taşınmadı. Aynı sebep. |
+| `traffic_sign_detection/zed_tabela.py`, `navigation/serit_zed_gozlemci.py` | **Python.** PyTorch/YOLO çalıştırıyor. Taşıma için model ONNX/TensorRT'ye çevrilmeli. |
+| `operator_ui/` | Python kalacak (tasarım). Rust ve C++ alternatifleri de var. |
+
+Ölçüm: Rust'ta derleyici uyarısı 0, test 13 adet (hepsi geçti), `unsafe` kullanımı 82 yerde (çoğu FFI sınırında). Rust kodu 5.400 satır, test sayısı bunun için az.
+Karar günlüğü kayıtları (223.139 satır) LLM eğitimi için `gemma4:12b/egitim/gps_kararlari/` altında saklanıyor.

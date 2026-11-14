@@ -196,8 +196,8 @@ class OperatorWindow final : public QMainWindow {
 
     buildServices();
     buildInterface();
-    selectedRoute_ = QDir(projectRoot_).filePath("gps/gebze.csv");
-    gpsRoute_ = QDir(projectRoot_).filePath("gps/gps_log.csv");
+    selectedRoute_ = QDir(projectRoot_).filePath("navigation/gebze.csv");
+    gpsRoute_ = QDir(projectRoot_).filePath("navigation/gps_log.csv");
     loadRoute(selectedRoute_);
     if (Service *telemetryService = serviceById("operator_telemetry")) {
       startService(*telemetryService);
@@ -279,17 +279,17 @@ class OperatorWindow final : public QMainWindow {
         ".");
     add("gps", "GPS rota takibi",
         "Araca sürüş komutu verebilir; güvenli test alanında kullanın.",
-        "python3 main.py", "gps", true);
+        "python3 main.py", "navigation", true);
     add("engel_zed", "Ön kamera · engel algılama",
         "ZED kameradan engel ve trafik öğelerini izler.",
         "../install/nav2_dry_run_cpp/lib/nav2_dry_run_cpp/zed_obstacle_observer",
-        "gps");
+        "navigation");
     add("serit_zed", "Şerit kamerası ve algılama",
         "Şerit kamerası görüntüsünü ve merkezleme verisini üretir.",
-        "python3 serit_zed_gozlemci.py", "gps");
+        "python3 serit_zed_gozlemci.py", "navigation");
     add("tabela_zed", "Trafik levhası algılama",
         "Kamera görüntüsündeki trafik levhalarını algılar.",
-        "python3 zed_tabela.py", "tabela_algilama");
+        "python3 zed_tabela.py", "traffic_sign_detection");
     add("operator_telemetry", "Telemetri köprüsü",
         "ROS konum, navigasyon ve güvenlik durumunu arayüze aktarır.",
         "ros2 run nav2_dry_run_cpp operator_telemetry_bridge", ".");
@@ -355,11 +355,11 @@ class OperatorWindow final : public QMainWindow {
 
     auto *cameraRow = new QHBoxLayout;
     addCameraPanel(cameraRow, QStringLiteral("Ön kamera · engel"),
-                   "gps/logs/engel_zed_goruntu.jpg");
+                   "navigation/logs/engel_zed_goruntu.jpg");
     addCameraPanel(cameraRow, QStringLiteral("Şerit kamerası"),
-                   "gps/logs/serit_zed_goruntu.jpg");
+                   "navigation/logs/serit_zed_goruntu.jpg");
     addCameraPanel(cameraRow, QStringLiteral("Tabela kamerası"),
-                   "gps/logs/tabela_zed_goruntu.jpg");
+                   "navigation/logs/tabela_zed_goruntu.jpg");
     layout->addLayout(cameraRow);
     return panel;
   }
@@ -419,7 +419,7 @@ class OperatorWindow final : public QMainWindow {
                       const QString &relativePath) {
     auto *button = new QPushButton(label);
     connect(button, &QPushButton::clicked, this, [this, relativePath] {
-      selectedRoute_ = QDir(projectRoot_).filePath("gps/" + relativePath);
+      selectedRoute_ = QDir(projectRoot_).filePath("navigation/" + relativePath);
       loadRoute(selectedRoute_);
       appendLog(QStringLiteral("Harita seçildi: %1").arg(relativePath));
     });
@@ -627,7 +627,7 @@ class OperatorWindow final : public QMainWindow {
   void appendServiceLog(const Service &service, const QByteArray &output) {
     const QString text = QString::fromLocal8Bit(output);
     const QString logPath =
-        QDir(projectRoot_).filePath("arayuz/loglar/" + service.id + ".log");
+        QDir(projectRoot_).filePath("operator_ui/loglar/" + service.id + ".log");
     QFile file(logPath);
     if (file.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text)) {
       file.write(output);
@@ -661,7 +661,7 @@ class OperatorWindow final : public QMainWindow {
 
   void refreshTelemetry() {
     const QString path =
-        QDir(projectRoot_).filePath("arayuz/ros_telemetry.csv");
+        QDir(projectRoot_).filePath("operator_ui/ros_telemetry.csv");
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
       map_->setTelemetry(telemetry_);

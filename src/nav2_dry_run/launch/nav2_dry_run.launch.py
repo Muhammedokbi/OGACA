@@ -287,7 +287,7 @@ def generate_launch_description():
                 "heading_source": "gps_cog",
                 "local_position_topic": "/mavros/local_position/pose",
                 "cog_min_speed_mps": 0.4,
-                # gps/main.py'deki COG_MIN_SPEED_KACINMA/HEADING_ALPHA_KACINMA
+                # navigation/main.py'deki COG_MIN_SPEED_KACINMA/HEADING_ALPHA_KACINMA
                 # ile ayni: /nav2_avoidance/state NAVIGATING oldugunda (yavas
                 # kacinma manevrasi) bu esiklere gecilir.
                 "avoidance_state_topic": "/nav2_avoidance/state",
@@ -318,7 +318,7 @@ def generate_launch_description():
                 "origin_settle_s": 2.0,
                 "origin_min_samples": 6,
                 "position_correction_gain": 0.35,
-                # gps/main.py HEADING_ALPHA: field-tuned so GPS/heading noise
+                # navigation/main.py HEADING_ALPHA: field-tuned so GPS/heading noise
                 # doesn't jerk the steering around.
                 "heading_filter_gain": 0.2,
                 "fix_timeout_s": 2.0,

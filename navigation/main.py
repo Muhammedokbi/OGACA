@@ -177,7 +177,7 @@ ROTA_VIRAJ_ILERI_BAKIS_M = 8.0
 #   hiz   : /mavros/global_position/raw/gps_vel   (COG bundan gelir, Doppler)
 
 def read_bekleme_noktalari(csv_path):
-    """arayuz/harita.py'nin yazdigi [(lat, lon, saniye), ...] listesini okur.
+    """operator_ui/harita.py'nin yazdigi [(lat, lon, saniye), ...] listesini okur.
     Dosya yoksa (hic nokta eklenmemis) bos liste doner."""
     noktalar = []
     try:
@@ -194,7 +194,7 @@ def read_bekleme_noktalari(csv_path):
     return noktalar
 
 def read_aksiyon_noktalari(csv_path):
-    """arayuz/harita.py'nin yazdigi [(lat, lon, tur), ...] listesini okur -
+    """operator_ui/harita.py'nin yazdigi [(lat, lon, tur), ...] listesini okur -
     tur "engel_kapat"/"engel_ac"/"lidar_kapat"/"lidar_ac". bekleme_noktalari
     ile AYNI dosya deseni, dosya yoksa bos liste doner."""
     noktalar = []
@@ -265,7 +265,7 @@ def nav2_tam_kapat():
     ayni engelde art arda NavigateToPose basarisiz/BLOCKED durumuna dustugu
     (sahada dogrulandi - araç planlama sirasinda hic yavaslamadigi icin kendi
     konumu "occupied" oluyor) gorulduyu icin Nav2'ye guvenmek yerine rota
-    alinir alinmaz devre disi birakilir - manevranin kendisi gps/main.py'nin
+    alinir alinmaz devre disi birakilir - manevranin kendisi navigation/main.py'nin
     yerel waypoint takibiyle Nav2'ye ihtiyac duymadan devam eder. GPS surus
     DURMAZ, orijinal rotada devam eder - sadece Nav2 tabanli kacinma bundan
     sonra calismaz."""
@@ -400,7 +400,7 @@ def main():
         print(f"[WARN] {PIST_CSV} bulunamadi, pist arka plani cizilmeyecek.")
 
     # Arayuzden ("Bekleme noktasi ekle") eklenen [(lat, lon, saniye), ...]
-    # ROUTE_CSV/PIST_CSV gibi duz dosya adi - calisma dizini zaten gps/
+    # ROUTE_CSV/PIST_CSV gibi duz dosya adi - calisma dizini zaten navigation/
     # (adimlar.py GPS_DIZIN'i "dizin" olarak veriyor), boylece hangi
     # kopyadan (~/OGACA, ~/Videos/OGACA...) calistirilirsa o kopyanin
     # dosyasi kullanilir.
@@ -877,7 +877,7 @@ def main():
                     idx = 0
                     nav2_rotada = True
                     # Tek seferlik: manevra BASLAMADAN Nav2/RViz2 TAMAMEN
-                    # kapatilacak - manevranin kendisi gps/main.py'nin yerel
+                    # kapatilacak - manevranin kendisi navigation/main.py'nin yerel
                     # waypoint takibiyle Nav2'ye ihtiyac duymadan devam eder.
                     # Nav2'nin ayni engelde art arda NavigateToPose basarisiz/
                     # BLOCKED verdigi sahada gorulduyu icin (arac planlama

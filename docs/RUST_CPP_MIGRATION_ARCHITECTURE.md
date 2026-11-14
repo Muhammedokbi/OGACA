@@ -9,7 +9,7 @@ prompt, not as authorization to begin implementation.
 
 Do not modify or delete source code, models, hardware configuration, ROS 2
 behavior, or driving behavior as part of this planning task. Keep
-`tabela_algilama/` until a replacement has been implemented, tested, and
+`traffic_sign_detection/` until a replacement has been implemented, tested, and
 accepted. The user will train and provide the traffic-sign model weights.
 Use the already installed Ollama model `gemma4:12b` as the fixed LLM selection
 in the future operator UI and local LLM integration. The user also intends to
@@ -42,15 +42,15 @@ ecosystem compatibility, maintainability, and measured performance.
 
 | Area | Existing paths | Current responsibility |
 |---|---|---|
-| Operator interface | `arayuz/arayuz.py`, `arayuz/harita.py`, `arayuz/telemetri.py`, `arayuz/ros_kopru.py` | Operator UI, map and telemetry presentation, and displaying ROS data |
-| UI configuration and process utilities | `arayuz/adimlar.py`, `arayuz/surec.py` | UI step definitions and process utilities; do not design their operational workflows here |
-| Main GPS driving logic | `gps/main.py`, `gps/ros_kaynak.py`, `gps/gps_filter.py` | GPS/IMU input, filtering, route tracking, and driving decisions |
-| Obstacle and lane perception | `src/nav2_dry_run_cpp/src/zed_obstacle_observer.cpp`, `src/nav2_dry_run_cpp/src/zed_camera_adapter.cpp`, `rust/crates/traffic_sign_core/`, `gps/serit_zed.py`, `gps/serit_zed_gozlemci.py` | C++ ZED obstacle observer with Rust depth rule; Python YOLOPv2 lane pipeline remains |
-| Existing traffic-sign perception | `tabela_algilama/zed_tabela.py`, `tabela_algilama/tabela_model.pt` | Python/Ultralytics detection, depth-based distance estimation, and optional LLM verification |
+| Operator interface | `operator_ui/arayuz.py`, `operator_ui/harita.py`, `operator_ui/telemetri.py`, `operator_ui/ros_kopru.py` | Operator UI, map and telemetry presentation, and displaying ROS data |
+| UI configuration and process utilities | `operator_ui/adimlar.py`, `operator_ui/surec.py` | UI step definitions and process utilities; do not design their operational workflows here |
+| Main GPS driving logic | `navigation/main.py`, `navigation/ros_kaynak.py`, `navigation/gps_filter.py` | GPS/IMU input, filtering, route tracking, and driving decisions |
+| Obstacle and lane perception | `src/nav2_dry_run_cpp/src/zed_obstacle_observer.cpp`, `src/nav2_dry_run_cpp/src/zed_camera_adapter.cpp`, `rust/crates/traffic_sign_core/`, `navigation/serit_zed.py`, `navigation/serit_zed_gozlemci.py` | C++ ZED obstacle observer with Rust depth rule; Python YOLOPv2 lane pipeline remains |
+| Existing traffic-sign perception | `traffic_sign_detection/zed_tabela.py`, `traffic_sign_detection/tabela_model.pt` | Python/Ultralytics detection, depth-based distance estimation, and optional LLM verification |
 | ROS 2 navigation packages | `src/nav2_dry_run/nav2_dry_run/` | Python ROS nodes for GPS/odometry bridges, safety gate, route, and avoidance utilities |
 | Custom ROS messages | `src/nav2_dry_run_msgs/` | OGACA-specific ROS message definitions |
 | RoboSense LiDAR | `src/rslidar_sdk/` | Vendor C++ driver, packet decoding, and ROS 2 `rclcpp` node |
-| Embedded firmware | `gomulu/` | Arduino-based board firmware and gateway/queue logic |
+| Embedded firmware | `firmware/` | Arduino-based board firmware and gateway/queue logic |
 | Build and runtime environment | `Dockerfile`, `entrypoint.sh`, `run_ogaca_docker.sh`, `OGACA_NOTLAR.txt` | Build and run ROS 2 Jazzy, ZED SDK, CUDA, and Python dependencies in a container |
 | Other perception/model code | `yolop/`, `qwen/` | YOLOPv2/CLRNet source and supporting LLM/model components |
 
@@ -66,7 +66,7 @@ ecosystem compatibility, maintainability, and measured performance.
   Python bindings remain in the lane and traffic-sign paths. Do not assume a
   supported Rust camera interface exists; verify SDK support before changing
   the adapter boundary.
-- `gps/main.py` can generate vehicle motion commands. It is a high-risk
+- `navigation/main.py` can generate vehicle motion commands. It is a high-risk
   component and must not be an early migration target.
 - Preserve current Python UI, GPS driving code, ROS Python nodes, and
   YOLOPv2/CLRNet code until individual replacements meet their acceptance
@@ -145,7 +145,7 @@ been verified.
 
 ### Embedded Arduino/C++
 
-- Keep `gomulu/` firmware in its current language while it remains compatible
+- Keep `firmware/` firmware in its current language while it remains compatible
   with the target board and protocol.
 - Treat any future firmware migration to Rust as a separate project requiring
   board/toolchain support, flash/deployment validation, and safety testing.
@@ -525,5 +525,5 @@ Resolve these with the user before beginning implementation:
   vision features required by the intended image task?
 - Which ROS 2 Rust client and maintenance/support level are acceptable?
 
-Do not start a broad code migration or delete `tabela_algilama/` until these
+Do not start a broad code migration or delete `traffic_sign_detection/` until these
 decisions are resolved and the replacement meets its acceptance criteria.

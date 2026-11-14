@@ -23,10 +23,14 @@ yolop/clrnet/.eggs/
 yolop/clrnet/*.egg-info/
 
 # calisma zamani loglari/verileri - volume ile baglanacak
-arayuz/loglar/*.log
-arayuz/loglar/*.csv
-gps/*.csv
-gps/logs/
+operator_ui/loglar/*.log
+operator_ui/loglar/*.csv
+navigation/*.csv
+navigation/logs/
 
 # zip arsivleri (LFS ile takip edilenler dahil, build context'e gerek yok)
 *.zip
+
+# egitim verisi ve 45 GB model klasoru imaja girmez (volume ile baglanir)
+gemma4:12b/
+graphify-out/

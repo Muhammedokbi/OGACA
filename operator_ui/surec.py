@@ -1,7 +1,7 @@
 """Adimlari ARKA PLANDA (gizli) calistiran surec yoneticisi.
 
 Terminal penceresi ACILMAZ. Her adim kendi oturumunda (setsid) baslatilir,
-ciktisi hem bellekte tutulur hem de arayuz/loglar/<anahtar>.log dosyasina
+ciktisi hem bellekte tutulur hem de operator_ui/loglar/<anahtar>.log dosyasina
 yazilir; arayuzden adima tiklayinca canli olarak izlenir.
 
 Durdurma: once tum surec grubuna SIGINT (ROS dugumleri boylece duzgun kapanir),

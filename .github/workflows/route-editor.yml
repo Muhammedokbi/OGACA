@@ -5,13 +5,13 @@ on:
     branches: [main]
     paths:
       - docs/route-editor/**
-      - gps/rotalar/**
+      - navigation/rotalar/**
       - .github/workflows/route-editor.yml
   pull_request:
     branches: [main]
     paths:
       - docs/route-editor/**
-      - gps/rotalar/**
+      - navigation/rotalar/**
       - .github/workflows/route-editor.yml
   workflow_dispatch:
 
@@ -36,4 +36,4 @@ jobs:
           while IFS= read -r -d '' file; do
             echo "Checking $file"
             node --check --input-type=module < "$file"
-          done < <(find docs/route-editor gps/rotalar -type f -name '*.js' -print0)
+          done < <(find docs/route-editor navigation/rotalar -type f -name '*.js' -print0)

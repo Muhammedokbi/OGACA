@@ -164,8 +164,8 @@ struct CameraDeleter {
 
 int run() {
   const auto root = project_root();
-  const auto image_path = root / "gps" / "logs" / "engel_zed_goruntu.jpg";
-  const auto sign_path = root / "gps" / "logs" / "tabela_durum.txt";
+  const auto image_path = root / "navigation" / "logs" / "engel_zed_goruntu.jpg";
+  const auto sign_path = root / "navigation" / "logs" / "tabela_durum.txt";
 
   int error = 0;
   const std::string allowed_signs =

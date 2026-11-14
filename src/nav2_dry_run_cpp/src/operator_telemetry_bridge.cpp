@@ -21,7 +21,7 @@ class OperatorTelemetryBridge final : public rclcpp::Node {
   OperatorTelemetryBridge() : Node("ogaca_operator_telemetry") {
     const char *root_env = std::getenv("OGACA_ROOT");
     const auto default_path = std::filesystem::path(root_env ? root_env : ".") /
-        "arayuz" / "ros_telemetry.csv";
+        "operator_ui" / "ros_telemetry.csv";
     output_path_ = declare_parameter<std::string>("output_file", default_path.string());
     gps_sub_ = create_subscription<sensor_msgs::msg::NavSatFix>(
         "/mavros/global_position/raw/fix", rclcpp::SensorDataQoS(),

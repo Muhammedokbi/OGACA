@@ -100,7 +100,7 @@ ultralytics
 # GPS konumunu sehre cevrimdisi esler; koordinatlari ag servisine gondermez.
 reverse_geocoder
 
-# tabela_algilama/zed_tabela.py'nin opsiyonel LLM tabela dogrulamasi
+# traffic_sign_detection/zed_tabela.py'nin opsiyonel LLM tabela dogrulamasi
 anthropic
 # END_DOCKER_REQUIREMENTS
 

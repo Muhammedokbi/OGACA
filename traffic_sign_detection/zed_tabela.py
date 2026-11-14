@@ -12,11 +12,11 @@ from pathlib import Path
 
 import anthropic
 
-# gps/'deki main.py'nin DUR/SERBEST kanali (engel_durum_kanali.py) ve
+# navigation/'deki main.py'nin DUR/SERBEST kanali (engel_durum_kanali.py) ve
 # yaya gecidinde "onden gecen var mi" kontrolu icin engel_zed.py'nin
 # derinlik-ROI mantigini burada TEKRAR YAZMAK yerine DOGRUDAN import
 # ediyoruz - iki yerde ayni mantigin birbirinden sapmasini onlemek icin.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "gps"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "navigation"))
 from engel_durum_kanali import EngelDurumBirlestiricisi      # noqa: E402
 from engel_zed import EngelZedDenetleyici                    # noqa: E402
 from zed_camera_native import NativeZedCamera                 # noqa: E402
@@ -38,7 +38,7 @@ TABELA_ZED_SERI_NO = 10026347
 # gozlemci.py'nin GORUNTU_DOSYASI yontemiyle AYNI sekilde calisiyor: her
 # karede son goruntu bu dosyaya yazilir, arayuz.py "TABELA ZED GORUNTUSU"
 # panelinde bu dosyayi okuyup gosterir. Ayri pencere YOK.
-GORUNTU_DOSYASI = Path(__file__).resolve().parent.parent / "gps" / "logs" / "tabela_zed_goruntu.jpg"
+GORUNTU_DOSYASI = Path(__file__).resolve().parent.parent / "navigation" / "logs" / "tabela_zed_goruntu.jpg"
 GORUNTU_GENISLIK = 480
 GORUNTU_YUKSEKLIK = 270
 
@@ -50,7 +50,7 @@ GORUNTU_YUKSEKLIK = 270
 # aracin gercekten DURMASINI saglayan DUR/SERBEST kanali (port 5008) hala
 # SADECE C++ ZED gozlemcisinde, o calismiyorsa arac bu tabelaya gore
 # durmaz.
-TABELA_DURUM_DOSYASI = Path(__file__).resolve().parent.parent / "gps" / "logs" / "tabela_durum.txt"
+TABELA_DURUM_DOSYASI = Path(__file__).resolve().parent.parent / "navigation" / "logs" / "tabela_durum.txt"
 
 
 def tabela_durumu_yaz(metin):
@@ -67,7 +67,7 @@ def tabela_durumu_yaz(metin):
 MESAFE_ESIGI = 13.0        # metre - bu degerin altinda tabela kabul edilir
 
 # --- Aracin GERCEKTEN durup gitmesini saglayan DUR/SERBEST kanali ---
-# main.py'nin ENGEL_DURUM_PORT'u (bkz. gps/main.py) -
+# main.py'nin ENGEL_DURUM_PORT'u (bkz. navigation/main.py) -
 # C++ gozlemci ile AYNI kanal. Bu makinede ikisi ayni anda ZED
 # kamerayi acamayacagi icin (bkz. arayuz.py main()), o calismazken bu
 # dogrudan main.py'ye DUR/SERBEST bildirir.

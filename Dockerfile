@@ -176,7 +176,7 @@ RUN python3 -m venv --system-site-packages /opt/ogaca/.venv \
     && rm /tmp/ogaca-requirements.txt
 
 # ---------------------------------------------------------------------------
-# 9) Projenin geri kalani (arayuz/, gps/, yolop/, qwen/, tabela_algilama/, ...)
+# 9) Projenin geri kalani (operator_ui/, navigation/, yolop/, qwen/, traffic_sign_detection/, ...)
 #    Bilerek EN SONA yakin - uygulama kodu degistikce yukaridaki pahali
 #    katmanlar cache'ten gelmeye devam etsin.
 # ---------------------------------------------------------------------------
@@ -201,6 +201,6 @@ RUN source /opt/ogaca/.venv/bin/activate \
 # 11) Giris noktasi
 # ---------------------------------------------------------------------------
 COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh /opt/ogaca/arayuz/baslat.sh 2>/dev/null || chmod +x /entrypoint.sh
+RUN chmod +x /entrypoint.sh /opt/ogaca/operator_ui/baslat.sh 2>/dev/null || chmod +x /entrypoint.sh
 
 ENTRYPOINT ["/entrypoint.sh"]
