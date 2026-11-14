@@ -32,3 +32,6 @@ qwen/model/model.safetensors
 # Gemma4 model is kept as sub-5 GB Git LFS parts; rebuild it locally when needed.
 gemma4:12b/Gemma4:12b(HuggingFaca)/model.safetensors
 *.crdownload
+gemma4:12b/
+*.safetensors
+*.crdownload
