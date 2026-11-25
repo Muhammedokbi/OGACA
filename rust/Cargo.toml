@@ -3,6 +3,8 @@ members = [
     "crates/traffic_sign_core",
     "crates/ogaca_ui_core",
     "crates/ogaca_lidar_launcher",
+    "crates/ogaca_ekran",
+    "crates/ogaca_sim",
 ]
 resolver = "2"
 

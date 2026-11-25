@@ -1,0 +1,1124 @@
+// OGACA araç ekranı: veri akışı ve arayüz durumu.
+
+import { Sahne } from './sahne.js';
+import { tabelaCiz, manevraCiz, TABELA_ADLARI } from './tabelalar.js';
+
+const $ = (s) => document.querySelector(s);
+const YOKLAMA_MS = 250;
+
+const FIX_ADLARI = { 0: 'Fix yok', 1: 'Fix yok', 2: '2D', 3: '3D', 4: 'DGPS', 5: 'RTK float', 6: 'RTK fixed' };
+const KACINMA = {
+  NORMAL: ['Normal seyir', 'iyi'],
+  COOLDOWN: ['Normal seyir', 'iyi'],
+  PLANNING: ['Rota işleniyor', 'uyari'],
+  NAVIGATING: ['Kaçınma manevrası', 'uyari'],
+  STOPPING: ['Duruluyor · engel', 'tehlike'],
+  BLOCKED: ['Engellendi · duruyor', 'tehlike'],
+};
+
+const durum = {
+  servisler: [],          // [{grup, ad, adimlar}]
+  servisDurum: {},
+  acikKart: null,
+  gunlukAnahtar: null,
+  gunlukUretim: -1,
+  sonVeri: 0,
+  harita: 'gebze',
+  rotaMtime: undefined,
+  calisan: 0,
+  hedefRota: [],          // [[lat, lon]] gps_log.csv
+  secim: null,            // haritaya dokunulunca ne yapılacak: 'astar' | 'davranis'
+  astar: { noktalar: [], rota: null },
+  davranislar: { bekleme: [], aksiyon: [], degisti: false },
+  canliYol: null,
+  tabelaTur: null,
+};
+try { durum.harita = localStorage.getItem('ogaca-harita') || 'gebze'; } catch { /* yok */ }
+
+// ------------------------------------------------------------ sahne
+const sahne = new Sahne($('#sahne'));
+sahne.aracModeliYukle('model/arac.obj');
+window.ogacaSahne = sahne;   // hata ayıklama için
+sahne.onHaritaTik = (lat, lon) => haritaTik(lat, lon);
+sahne.onTakipDegisti = (acik) => $('#btnOrtala').dataset.takip = acik ? 'acik' : 'kapali';
+$('#btnOrtala').dataset.takip = 'acik';
+
+let oncekiZaman = performance.now();
+function kare(simdi) {
+  const dt = Math.min(0.1, (simdi - oncekiZaman) / 1000);
+  oncekiZaman = simdi;
+  sahne.ciz({
+    arac: $('.arac').getBoundingClientRect(),
+    takip: $('#takipAlani').getBoundingClientRect(),
+    harita: $('#haritaAlani').getBoundingClientRect(),
+  }, dt);
+  requestAnimationFrame(kare);
+}
+requestAnimationFrame(kare);
+
+// ------------------------------------------------------------ yardımcılar
+async function api(yol, secenek) {
+  const yanit = await fetch(yol, { cache: 'no-store', ...secenek });
+  let veri = null;
+  try { veri = await yanit.json(); } catch { /* boş gövde */ }
+  if (!yanit.ok) {
+    const hata = new Error(veri?.hata || `${yanit.status} ${yanit.statusText}`);
+    hata.kod = yanit.status;
+    hata.veri = veri;
+    throw hata;
+  }
+  return veri;
+}
+
+function post(yol, govde = {}) {
+  return api(yol, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) });
+}
+
+let bildirimZaman;
+function bildir(metin, tur = 'bilgi') {
+  const el = $('#bildirim');
+  el.textContent = metin;
+  el.dataset.tur = tur;
+  el.hidden = false;
+  clearTimeout(bildirimZaman);
+  bildirimZaman = setTimeout(() => { el.hidden = true; }, 3600);
+}
+
+function yaz(sec, metin, renk) {
+  const el = typeof sec === 'string' ? $(sec) : sec;
+  if (el.textContent !== metin) el.textContent = metin;
+  if (renk === undefined) delete el.dataset.renk; else el.dataset.renk = renk;
+}
+
+function mesafe(m) {
+  if (m == null || !Number.isFinite(m)) return '–';
+  return m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m)} m`;
+}
+
+function sureMetni(sn) {
+  if (sn == null || !Number.isFinite(sn)) return '–';
+  sn = Math.round(sn);
+  if (sn < 60) return `${sn} sn`;
+  const dk = Math.floor(sn / 60);
+  if (dk < 60) return `${dk} dk ${String(sn % 60).padStart(2, '0')} sn`;
+  return `${Math.floor(dk / 60)} sa ${dk % 60} dk`;
+}
+
+function hzRenk(hz, iyi) {
+  if (hz == null) return 'soluk';
+  if (hz >= iyi) return 'iyi';
+  return hz > 0 ? 'uyari' : 'tehlike';
+}
+
+// ------------------------------------------------------------ saat
+function saatTazele() {
+  const t = new Date();
+  $('#saat').textContent = t.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+}
+saatTazele();
+setInterval(saatTazele, 5000);
+
+// ------------------------------------------------------------ telemetri
+function telemetriGoster(v) {
+  const t = v.telemetri || {};
+  const bos = !t || Object.keys(t).length === 0;
+
+  $('#demoRozet').hidden = !v.demo;
+
+  // Köprü
+  const kopru = $('#kopru');
+  if (v.ros_yok) {
+    kopru.dataset.durum = 'tehlike';
+    yaz('#kopruMetin', 'ROS 2 yok');
+    kopru.title = 'Bu bilgisayarda ROS 2 Jazzy yok; ekran araç bilgisayarında çalışmalı.';
+  } else if (v.kopru?.hata) {
+    kopru.dataset.durum = 'tehlike';
+    yaz('#kopruMetin', 'Köprü hatası');
+    kopru.title = v.kopru.hata;
+  } else if (v.kopru?.bagli) {
+    kopru.dataset.durum = 'iyi';
+    yaz('#kopruMetin', v.demo ? 'Benzetim' : 'ROS bağlı');
+    kopru.title = '';
+  } else {
+    kopru.dataset.durum = 'uyari';
+    yaz('#kopruMetin', 'Bağlanıyor');
+    kopru.title = 'ros_kopru.py veri göndermiyor';
+  }
+
+  // Telefon
+  const tel = v.telefon;
+  $('#telefon').hidden = !(tel && (tel.bt_bagli || tel.tcp_bagli));
+  $('#parkHedef').hidden = !tel;
+  if (tel) yaz('#telefonAdres', tel.tcp_adres ? `Telefon: ${tel.tcp_adres}` : '');
+
+  // Hedef rota dosyası değiştiyse (telefonla park hedefi) yeniden yükle
+  if (durum.rotaMtime !== undefined && v.rota_mtime !== durum.rotaMtime) {
+    api(`/api/parkur?harita=${encodeURIComponent(durum.harita)}`)
+      .then((p) => {
+        sahne.parkurYukle(p, { sadeceRota: true });
+        durum.hedefRota = p.hedef_rota;
+      })
+      .catch(() => {});
+  }
+  durum.rotaMtime = v.rota_mtime;
+
+  // Hız
+  const hiz = t.hiz;
+  yaz('#hizSayi', hiz == null ? '–' : String(Math.round(hiz * 3.6)));
+  yaz('#hizAlt', hiz == null ? ' ' : `${hiz.toFixed(2)} m/s`);
+
+  // Sürüş modu (/ogaca)
+  const og = t.ogaca;
+  const mod = $('#mod');
+  if (og) {
+    const aktif = og.durum === 'ACTIVE';
+    mod.dataset.durum = aktif ? 'aktif' : 'uyari';
+    yaz('#modMetin', `${aktif ? 'Otonom' : og.durum} · ${og.yon}`);
+  } else {
+    mod.dataset.durum = bos ? '' : 'uyari';
+    yaz('#modMetin', bos ? 'Veri yok' : 'Nav2 komutu yok');
+  }
+  if (t.kacinma === 'BLOCKED' || t.kacinma === 'STOPPING') mod.dataset.durum = 'tehlike';
+
+  // GPS
+  const gps = $('#gpsCip');
+  if (bos) {
+    gps.dataset.durum = 'yok';
+    yaz('#gpsMetin', 'GPS yok');
+  } else {
+    let metin = FIX_ADLARI[t.fix_type] ?? (t.fix_type == null ? 'GPS' : String(t.fix_type));
+    if (t.uydu != null) metin += ` · ${t.uydu} uydu`;
+    if (t.sigma != null) metin += ` · ±${t.sigma.toFixed(2)} m`;
+    gps.dataset.durum = t.fix_var ? (t.fix_type >= 5 ? 'iyi' : 'uyari') : 'yok';
+    yaz('#gpsMetin', metin);
+  }
+
+  // Direksiyon
+  const aci = og?.aci;
+  if (aci == null) {
+    yaz('#direksiyonAci', '–');
+    yaz('#direksiyonYon', 'direksiyon');
+    $('#direksiyonYay').setAttribute('d', 'M60 8 A50 50 0 0 1 60 8');
+  } else {
+    yaz('#direksiyonAci', `${Math.abs(aci).toFixed(1)}°`, og.gecerli ? undefined : 'tehlike');
+    yaz('#direksiyonYon', og.gecerli ? (og.direksiyon || 'direksiyon').toLowerCase() : 'ackermann geçersiz');
+    // OgacaCommand: pozitif açı = SOL. Yay tepe noktasından sapar; ±35° tam yay
+    const oran = Math.max(-1, Math.min(1, -aci / 35));
+    const bitis = (90 - oran * 90) * Math.PI / 180;
+    const x = 60 + 50 * Math.cos(bitis), y = 58 - 50 * Math.sin(bitis);
+    $('#direksiyonYay').setAttribute('d', `M60 8 A50 50 0 0 ${oran >= 0 ? 1 : 0} ${x.toFixed(1)} ${y.toFixed(1)}`);
+  }
+
+  // Ölçümler
+  const k = KACINMA[t.kacinma];
+  yaz('#kacinma', k ? k[0] : (bos ? '–' : (t.kacinma || 'Supervizör yok')), k ? k[1] : 'soluk');
+  yaz('#imuHz', t.imu_hz == null ? '–' : `${Math.round(t.imu_hz)} Hz`, hzRenk(t.imu_hz, 80));
+  yaz('#lioHz', t.lio_hz == null ? '–' : `${t.lio_hz.toFixed(1)} Hz`, hzRenk(t.lio_hz, 5));
+  tabelaGoster(v.tabela, v.tabela_gecmisi);
+
+  // Konum yok: araç rota başında park hâlinde gösterilir
+  const konumVar = t.lat != null && t.lon != null;
+  $('#konumYok').hidden = konumVar;
+  if (!konumVar) {
+    yaz('#konumYokNeden', v.ros_yok
+      ? 'bu bilgisayarda ROS 2 yok'
+      : bos ? 'telemetri yok · uçuş kontrolcüsünü başlatın' : 'GPS fix bekleniyor');
+  }
+
+  sahne.telemetri(t);
+  canliRotaGoster(v.canli_rota);
+
+  // Rota kartı
+  const il = sahne.rotaIlerleme();
+  const toplam = sahne.rotaToplam();
+  yaz('#rotaToplam', toplam ? mesafe(toplam) : '–');
+  if (il) {
+    // Yeniden rotalandıysa kalan mesafe yeni yoldan
+    if (v.canli_rota?.kalan != null) il.kalan = v.canli_rota.kalan;
+    yaz('#rotaKalan', mesafe(il.kalan));
+    yaz('#rotaSure', hiz > 0.2 ? sureMetni(il.kalan / hiz) : '–');
+    $('#rotaIlerleme').style.width = `${Math.max(0, Math.min(100, 100 * (1 - il.kalan / il.toplam)))}%`;
+    yaz('#rotaAlt', il.sapma > 5
+      ? `Rotadan ${il.sapma.toFixed(0)} m uzakta`
+      : `${t.lat.toFixed(6)}, ${t.lon.toFixed(6)}`);
+  } else if (toplam) {
+    yaz('#rotaKalan', '–');
+    yaz('#rotaSure', '–');
+    $('#rotaIlerleme').style.width = '0%';
+    yaz('#rotaAlt', 'Konum bekleniyor');
+  }
+
+  // Asistan
+  const llm = $('#llmYorum');
+  if (v.llm) {
+    llm.innerHTML = '';
+    const b = document.createElement('strong'); b.textContent = 'Son yorum';
+    const s = document.createElement('span'); s.textContent = v.llm;
+    s.style.color = 'var(--yazi)';
+    llm.append(b, s);
+    llm.dataset.dolu = '1';
+  } else if (llm.dataset.dolu) {
+    llm.innerHTML = '<strong>LLM yorumcu kapalı</strong><span>Servisler kartından “LLM-Ogaca yorumcu”yu başlatınca son yorum burada görünür.</span>';
+    delete llm.dataset.dolu;
+  }
+
+  // Kameralar (sadece kart açıkken çek)
+  if (durum.acikKart === 'kameralar') {
+    for (const fig of document.querySelectorAll('.kamera')) {
+      const ad = fig.dataset.kamera;
+      const img = fig.querySelector('img');
+      const yazi = fig.querySelector('span');
+      if (v.kameralar?.[ad]) {
+        img.src = `/api/kamera/${ad}?t=${Math.floor(Date.now() / 500)}`;
+        img.hidden = false; yazi.hidden = true;
+      } else {
+        img.hidden = true; img.removeAttribute('src'); yazi.hidden = false;
+      }
+    }
+  }
+
+  // Servis durumları
+  durum.servisDurum = v.servisler || {};
+  servisDurumlariniCiz();
+  yaz('#siraliDurum', v.sirali || '');
+}
+
+let yoklamaHata = 0;
+async function yokla() {
+  try {
+    const v = await api('/api/durum');
+    yoklamaHata = 0;
+    durum.sonVeri = Date.now();
+    telemetriGoster(v);
+  } catch {
+    yoklamaHata++;
+    if (yoklamaHata === 3) {
+      $('#kopru').dataset.durum = 'tehlike';
+      yaz('#kopruMetin', 'Sunucu yanıt vermiyor');
+    }
+  } finally {
+    setTimeout(yokla, yoklamaHata > 3 ? 2000 : YOKLAMA_MS);
+  }
+}
+
+// ------------------------------------------------------------ servisler
+function servisListesiCiz() {
+  const kap = $('#servisListesi');
+  kap.innerHTML = '';
+  const secim = $('#gunlukSecim');
+  secim.innerHTML = '<option value="arayuz">Araç olayları</option>';
+  for (const grup of durum.servisler) {
+    const g = document.createElement('div');
+    g.className = 'servis-grup';
+    const h = document.createElement('h3');
+    h.textContent = grup.ad;
+    g.append(h);
+    const og = document.createElement('optgroup');
+    og.label = grup.ad;
+    for (const a of grup.adimlar) {
+      const satir = document.createElement('div');
+      satir.className = 'servis';
+      satir.dataset.anahtar = a.anahtar;
+      satir.innerHTML = `
+        <span class="servis-nokta" aria-hidden="true"></span>
+        <div class="servis-metin">
+          <div class="servis-ad"></div>
+          <div class="servis-aciklama"></div>
+        </div>
+        <span class="servis-sure"></span>
+        <div class="servis-eylem" style="display:flex;gap:4px;align-items:center">
+          <button class="servis-gunluk" type="button">Günlük</button>
+          <button class="btn" type="button" data-islem>Başlat</button>
+        </div>`;
+      satir.querySelector('.servis-ad').textContent = a.ad;
+      const ac = satir.querySelector('.servis-aciklama');
+      ac.textContent = a.aciklama || a.komut;
+      if (a.not) {
+        const n = document.createElement('div');
+        n.className = 'servis-not';
+        n.textContent = a.not;
+        ac.after(n);
+      }
+      satir.querySelector('.servis-gunluk').addEventListener('click', () => gunlukAc(a.anahtar));
+      satir.querySelector('[data-islem]').addEventListener('click', (e) => servisTikla(a, e.currentTarget));
+      g.append(satir);
+
+      const o = document.createElement('option');
+      o.value = a.anahtar;
+      o.textContent = a.ad;
+      og.append(o);
+    }
+    kap.append(g);
+    secim.append(og);
+  }
+  servisDurumlariniCiz();
+}
+
+function parkDugmeleriCiz(sayi) {
+  const kap = $('#parkDugmeler');
+  kap.innerHTML = '';
+  for (let i = 1; i <= sayi; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = String(i);
+    b.setAttribute('aria-label', `Park hedefi ${i}`);
+    b.addEventListener('click', async () => {
+      try {
+        await post('/api/hedef', { rakam: i });
+        bildir(`Park hedefi ${i} istendi; sonuç Günlük › Araç olayları’nda`);
+      } catch (e) {
+        bildir(`Park hedefi: ${e.message}`, 'hata');
+      }
+    });
+    kap.append(b);
+  }
+}
+
+function servisDurumlariniCiz() {
+  let calisan = 0;
+  for (const satir of document.querySelectorAll('.servis')) {
+    const d = durum.servisDurum[satir.dataset.anahtar] || { durum: 'kapali' };
+    if (d.durum === 'calisiyor') calisan++;
+    if (satir.dataset.durum !== d.durum) {
+      satir.dataset.durum = d.durum;
+      const btn = satir.querySelector('[data-islem]');
+      if (!btn.dataset.bekliyor) {
+        btn.textContent = d.durum === 'calisiyor' ? 'Durdur' : 'Başlat';
+        btn.className = d.durum === 'calisiyor' ? 'btn btn-durdur' : 'btn';
+      }
+    }
+    yaz(satir.querySelector('.servis-sure'),
+      d.durum === 'calisiyor' ? sureMetni(d.sure) : d.durum === 'hata' ? `çıkış ${d.kod}` : '');
+  }
+  durum.calisan = calisan;
+  $('#otonomDugmeler').hidden = durum.servisDurum.gps?.durum !== 'calisiyor';
+  const rozet = $('#calisanSayi');
+  rozet.hidden = calisan === 0;
+  rozet.textContent = String(calisan);
+}
+
+function onayIste(metin, { baslik = 'Onay gerekli', eylem = 'Onayla' } = {}) {
+  const pencere = $('#onayPenceresi');
+  $('#onayBaslik').textContent = baslik;
+  $('#onayEvet').textContent = eylem;
+  $('#onayMetin').textContent = metin;
+  pencere.returnValue = '';
+  return new Promise((coz) => {
+    pencere.addEventListener('close', () => coz(pencere.returnValue === 'evet'), { once: true });
+    pencere.showModal();
+    pencere.querySelector('[value="iptal"]').focus();
+  });
+}
+
+async function servisTikla(adim, btn) {
+  const calisiyor = durum.servisDurum[adim.anahtar]?.durum === 'calisiyor';
+  btn.dataset.bekliyor = '1';
+  btn.disabled = true;
+  btn.textContent = calisiyor ? 'Durduruluyor' : 'Başlatılıyor';
+  try {
+    if (calisiyor) {
+      await post(`/api/servis/${adim.anahtar}/durdur`);
+    } else {
+      let onay = false;
+      if (adim.uyari) {
+        onay = await onayIste(adim.uyari, { baslik: adim.ad, eylem: 'Başlat' });
+        if (!onay) return;
+      }
+      await post(`/api/servis/${adim.anahtar}/baslat`, { onay });
+      bildir(`${adim.ad} başlatıldı`);
+    }
+  } catch (e) {
+    bildir(`${adim.ad}: ${e.message}`, 'hata');
+  } finally {
+    delete btn.dataset.bekliyor;
+    btn.disabled = false;
+    const sat = btn.closest('.servis');
+    if (sat) delete sat.dataset.durum;   // bir sonraki yoklamada yeniden çizilsin
+    servisDurumlariniCiz();
+  }
+}
+
+$('#btnSirali').addEventListener('click', async () => {
+  try {
+    const v = await post('/api/sirayla-baslat');
+    bildir(v.tamam ? 'Sıralı başlatma başladı: LiDAR → Nav2 → RViz' : 'Sıralı başlatma zaten sürüyor');
+  } catch (e) {
+    bildir(`Sıralı başlatma: ${e.message}`, 'hata');
+  }
+});
+
+$('#btnHepsiniDurdur').addEventListener('click', async () => {
+  try {
+    await post('/api/hepsini-durdur');
+    bildir('Tüm servislere durdurma sinyali gönderildi');
+  } catch (e) {
+    bildir(`Durdurulamadı: ${e.message}`, 'hata');
+  }
+});
+
+// Otonom sürüş: GPS rota takibi servisi açıkken başlat/bitir
+$('#btnOtonomSur').addEventListener('click', async () => {
+  const tamam = await onayIste(
+    'Araç hedef rotayı izleyerek HAREKET EDECEK. Çevrenin boş olduğundan, aracın OTONOM modda ve acil durdurmanın erişilebilir olduğundan emin olun.',
+    { baslik: 'Otonom sürüşü başlat', eylem: 'Sürüşe başla' });
+  if (!tamam) return;
+  try {
+    await post('/api/otonom/basla');
+    bildir('Otonom sürüş komutu verildi');
+  } catch (e) {
+    bildir(e.message, 'hata');
+  }
+});
+$('#btnOtonomBitir').addEventListener('click', async () => {
+  try {
+    await post('/api/otonom/dur');
+    bildir('Sürüş bitiriliyor; araç durur');
+  } catch (e) {
+    bildir(e.message, 'hata');
+  }
+});
+
+// Asistan: yazılı komut → güvenli eylem (hareket ettirenler onay ister)
+$('#asistanForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const metin = $('#asistanMetin').value.trim();
+  if (!metin) return;
+  try {
+    let v = await post('/api/asistan', { metin });
+    if (v.onay_gerekli) {
+      const tamam = await onayIste(v.yanit, { baslik: 'Asistan komutu', eylem: 'Uygula' });
+      if (!tamam) { yaz('#asistanYanit', 'Vazgeçildi.'); return; }
+      v = await post('/api/asistan', { metin, onay: true });
+    }
+    yaz('#asistanYanit', v.yanit, v.anlasildi === false || v.tamam === false ? 'tehlike' : 'iyi');
+    if (v.tamam) $('#asistanMetin').value = '';
+  } catch (err) {
+    yaz('#asistanYanit', err.message, 'tehlike');
+  }
+});
+
+// ------------------------------------------------------------ günlük
+function gunlukAc(anahtar) {
+  durum.gunlukAnahtar = anahtar;
+  durum.gunlukUretim = -1;
+  $('#gunlukSecim').value = anahtar;
+  kartAc('gunluk');
+  gunlukTazele();
+}
+
+$('#gunlukSecim').addEventListener('change', (e) => gunlukAc(e.target.value));
+
+async function gunlukTazele() {
+  if (durum.acikKart !== 'gunluk') return;
+  const anahtar = durum.gunlukAnahtar || $('#gunlukSecim').value;
+  if (!anahtar) return;
+  durum.gunlukAnahtar = anahtar;
+  try {
+    const v = await api(`/api/log?anahtar=${encodeURIComponent(anahtar)}&son=400`);
+    if (v.uretim === durum.gunlukUretim) return;
+    durum.gunlukUretim = v.uretim;
+    const konsol = $('#konsol');
+    konsol.textContent = v.satirlar.length ? v.satirlar.join('\n') : 'Bu servis henüz çıktı üretmedi.';
+    if ($('#gunlukTakip').checked) konsol.scrollTop = konsol.scrollHeight;
+  } catch (e) {
+    $('#konsol').textContent = `Günlük okunamadı: ${e.message}`;
+  }
+}
+setInterval(gunlukTazele, 700);
+
+// ------------------------------------------------------------ kartlar
+function kartAc(ad) {
+  const ayni = durum.acikKart === ad;
+  durum.acikKart = ayni ? null : ad;
+  for (const k of document.querySelectorAll('.kart')) k.hidden = k.dataset.kart !== durum.acikKart;
+  $('#kartKatmani').hidden = !durum.acikKart;
+  for (const b of document.querySelectorAll('.dok-btn[data-ac]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.ac === durum.acikKart));
+  }
+  if (durum.acikKart === 'gunluk') {
+    if (!durum.gunlukAnahtar) durum.gunlukAnahtar = $('#gunlukSecim').value;
+    durum.gunlukUretim = -1;
+    gunlukTazele();
+  }
+  rotaKartiDurumu();
+  if (durum.acikKart === 'ayarlar') ayarlariYukle();
+}
+
+for (const b of document.querySelectorAll('.dok-btn[data-ac]')) {
+  b.addEventListener('click', () => kartAc(b.dataset.ac));
+}
+for (const b of document.querySelectorAll('[data-kapat]')) {
+  b.addEventListener('click', () => kartAc(durum.acikKart));
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && durum.acikKart && !$('#onayPenceresi').open) kartAc(durum.acikKart);
+});
+
+// ------------------------------------------------------------ harita düğmeleri
+$('#btnBoyut').addEventListener('click', (e) => {
+  const uc = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  e.currentTarget.setAttribute('aria-pressed', String(uc));
+  e.currentTarget.textContent = uc ? '3D' : '2D';
+  sahne.boyutAyarla(uc);
+});
+$('#btnOrtala').addEventListener('click', () => sahne.ortala());
+$('#btnYakin').addEventListener('click', () => sahne.yakinlastir(0.7));
+$('#btnUzak').addEventListener('click', () => sahne.yakinlastir(1.4));
+
+// ------------------------------------------------------------ tema
+function temaMetni() {
+  const t = sahne.temaAdi;
+  $('#temaMetin').textContent = t === 'acik' ? 'Açık' : 'Koyu';
+}
+$('#btnTema').addEventListener('click', () => {
+  const yeni = sahne.temaAdi === 'acik' ? 'koyu' : 'acik';
+  document.documentElement.dataset.tema = yeni;
+  try { localStorage.setItem('ogaca-tema', yeni); } catch { /* gizli pencere */ }
+  sahne.temaUygula();
+  temaMetni();
+});
+window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+  sahne.temaUygula();
+  temaMetni();
+});
+temaMetni();
+
+// ------------------------------------------------------------ harita seçimi
+async function haritaYukle(anahtar) {
+  durum.harita = anahtar;
+  try { localStorage.setItem('ogaca-harita', anahtar); } catch { /* yok */ }
+  for (const b of document.querySelectorAll('#haritaSecim button')) {
+    b.setAttribute('aria-checked', String(b.dataset.harita === anahtar));
+  }
+  try {
+    const p = await api(`/api/parkur?harita=${encodeURIComponent(anahtar)}`);
+    sahne.parkurYukle(p);
+    durum.hedefRota = p.hedef_rota;
+    davranisPinleri();
+    const baslik = p.anahtar === 'gebze' ? 'Gebze parkuru'
+      : p.anahtar === 'kayit' ? 'Kayıtlı rota' : p.ad.charAt(0) + p.ad.slice(1).toLocaleLowerCase('tr');
+    yaz('#rotaBaslik', baslik);
+    if (!p.kenarlar.length) {
+      yaz('#rotaAlt', 'Bu harita için dosya yok');
+    } else {
+      yaz('#rotaAlt', p.hedef_rota.length ? 'Hedef rota: gps_log.csv' : 'Hedef rota yok (gps_log.csv boş)');
+    }
+  } catch (e) {
+    bildir(`Harita yüklenemedi: ${e.message}`, 'hata');
+  }
+}
+
+// Servis çalışırken pencere kapatılırsa uyar (kapanınca servisler durur)
+window.addEventListener('beforeunload', (e) => {
+  if (durum.calisan > 0) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// ------------------------------------------------------------ açılış
+(async function ac() {
+  try {
+    const [haritalar, servisler] = await Promise.all([api('/api/haritalar'), api('/api/servisler')]);
+    const kap = $('#haritaSecim');
+    for (const h of haritalar.haritalar) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.dataset.harita = h.anahtar;
+      b.textContent = h.ad;
+      b.addEventListener('click', () => haritaYukle(h.anahtar));
+      kap.append(b);
+    }
+    if (!haritalar.haritalar.some((h) => h.anahtar === durum.harita)) durum.harita = 'gebze';
+    durum.servisler = servisler.gruplar;
+    servisListesiCiz();
+    parkDugmeleriCiz(servisler.park_sayisi || 0);
+    durum.gunlukAnahtar = 'arayuz';
+    await haritaYukle(durum.harita);
+  } catch (e) {
+    bildir(`Açılış verisi alınamadı: ${e.message}`, 'hata');
+  }
+  yokla();
+})();
+
+// ------------------------------------------------------------ tabela
+function tabelaGoster(tabela, gecmis) {
+  const kutu = $('#tabelaGosterge');
+  const tur = tabela?.tur ?? null;
+  if (!tabela) {
+    kutu.hidden = true;
+    sahne.tabelaGoster(null);
+  } else {
+    kutu.hidden = false;
+    kutu.dataset.eski = tabela.yas > 10 ? '1' : '0';
+    if (tur !== durum.tabelaTur) {
+      const c = $('#tabelaTuval').getContext('2d');
+      if (!tur || !tabelaCiz(c, tur, 112)) {
+        tabelaCiz(c, 'engel', 112);
+      }
+      durum.tabelaTur = tur;
+    }
+    yaz('#tabelaAd', tur ? TABELA_ADLARI[tur] : tabela.metin.split(' - ')[0]);
+    const parca = [];
+    if (tabela.mesafe != null) parca.push(`${tabela.mesafe.toFixed(1)} m`);
+    if (tabela.asama) parca.push(tabela.asama);
+    yaz('#tabelaDetay', parca.join(' · '));
+    // 3D sahnede yalnızca taze tabela gösterilir
+    sahne.tabelaGoster(tabela.yas <= 10 ? tur : null, tabela.mesafe);
+  }
+
+  const liste = $('#tabelaGecmisi');
+  const anahtar = JSON.stringify(gecmis || []);
+  if (liste.dataset.anahtar === anahtar) return;
+  liste.dataset.anahtar = anahtar;
+  liste.innerHTML = '';
+  if (!gecmis?.length) {
+    liste.innerHTML = '<li class="bos-satir">Henüz tabela algılanmadı.</li>';
+    return;
+  }
+  for (const g of gecmis) {
+    const li = document.createElement('li');
+    const c = document.createElement('canvas');
+    c.width = c.height = 56;
+    if (!g.tur || !tabelaCiz(c.getContext('2d'), g.tur, 56)) tabelaCiz(c.getContext('2d'), 'engel', 56);
+    const ad = document.createElement('span');
+    ad.textContent = g.metin;
+    const zaman = document.createElement('time');
+    zaman.textContent = new Date(g.zaman * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    li.append(c, ad, zaman);
+    liste.append(li);
+  }
+}
+
+// ------------------------------------------------------------ anlık rotalama
+const MANEVRA_METNI = {
+  saga: 'Sağa dönün',
+  sola: 'Sola dönün',
+  duz: 'Düz devam edin',
+  varis: 'Varış noktası',
+  geri_don: 'Geri dönün',
+};
+
+function canliRotaGoster(cr) {
+  const yeniden = cr?.mod === 'yeniden';
+  sahne.rotaKatmani('canli', yeniden ? cr.yol : null, 0x22c3ee, 1.1, 0.1);
+  durum.canliYol = yeniden ? cr.yol : null;
+  $('#yeniRota').hidden = !yeniden;
+  $('#lejantCanli').hidden = !yeniden;
+  if (yeniden) yaz('#yeniRotaMetin', `Rotadan ${cr.sapma.toFixed(0)} m çıkıldı · A* ile yeni rota`);
+
+  const m = cr?.manevra;
+  const kutu = $('#manevra');
+  kutu.hidden = !m;
+  if (!m) return;
+  if (kutu.dataset.tur !== m.tur) {
+    manevraCiz($('#manevraOk').getContext('2d'), m.tur, 112, '#ffffff');
+    kutu.dataset.tur = m.tur;
+  }
+  yaz('#manevraMesafe', m.tur === 'duz' && m.mesafe >= 250 ? '250+ m' : mesafe(m.mesafe));
+  yaz('#manevraAciklama', MANEVRA_METNI[m.tur] || m.tur);
+}
+
+$('#btnYeniRotaKaydet').addEventListener('click', async () => {
+  const yol = durum.canliYol;
+  if (!yol) return;
+  const tamam = await onayIste(
+    `Yeni rota (${yol.length} nokta) navigation/gps_log.csv dosyasına hedef rota olarak yazılsın mı? GPS rota takibi çalışıyorsa yeni rotayı hemen kullanır.`,
+    { baslik: 'Yeni rotayı kaydet', eylem: 'Kaydet' });
+  if (!tamam) return;
+  try {
+    await post('/api/rota/kaydet', { rota: yol });
+    bildir('Yeni rota hedef rota olarak kaydedildi');
+  } catch (e) {
+    bildir(`Kaydedilemedi: ${e.message}`, 'hata');
+  }
+});
+
+// ------------------------------------------------------------ rota kartı (A* ve davranışlar)
+const DAVRANIS = {
+  bekle: { ad: 'Bekle', renk: '#8b5cf6' },
+  engel_kapat: { ad: 'Engel algılama kapalı', renk: '#ef4444' },
+  engel_ac: { ad: 'Engel algılama açık', renk: '#22a35a' },
+  lidar_kapat: { ad: 'LiDAR kapalı', renk: '#f59e0b' },
+  lidar_ac: { ad: 'LiDAR açık', renk: '#0891b2' },
+  geri_vites: { ad: 'Geri vites', renk: '#db2777' },
+  ileri_vites: { ad: 'İleri vites', renk: '#2563eb' },
+};
+let rotaSekme = 'astar';
+let yolAgiCizgileri = null;
+
+for (const b of document.querySelectorAll('[data-sekme]')) {
+  b.addEventListener('click', () => {
+    rotaSekme = b.dataset.sekme;
+    for (const x of document.querySelectorAll('[data-sekme]')) x.setAttribute('aria-selected', String(x === b));
+    for (const x of document.querySelectorAll('[data-sekme-icerik]')) x.hidden = x.dataset.sekmeIcerik !== rotaSekme;
+    rotaKartiDurumu();
+  });
+}
+
+async function rotaKartiDurumu() {
+  const acik = durum.acikKart === 'rota';
+  const astar = acik && rotaSekme === 'astar';
+  durum.secim = astar ? 'astar' : (durum.secim === 'davranis' && acik ? 'davranis' : null);
+  if (astar) {
+    if (!yolAgiCizgileri) {
+      yaz('#astarIpucu', 'Yol ağı hazırlanıyor…');
+      try {
+        yolAgiCizgileri = (await api('/api/yol-agi')).cizgiler;
+        yaz('#astarIpucu', 'Başlangıç aracın bulunduğu yer. Haritada gitmek istediğiniz yere dokunun; rota A* ile hemen çizilir. Araya uğramak istediğiniz yer varsa önce ona, en son bitişe dokunun.');
+      } catch (e) {
+        yaz('#astarIpucu', `Yol ağı yüklenemedi: ${e.message}`);
+        return;
+      }
+    }
+    if (durum.acikKart === 'rota' && rotaSekme === 'astar') sahne.yolAgiGoster(yolAgiCizgileri);
+  } else {
+    sahne.yolAgiGoster(null);
+  }
+  astarCiz();
+  if (acik && rotaSekme === 'davranis' && !durum.davranislar.yuklendi) await davranislariYukle();
+}
+
+// Kolay rota: başlangıç her zaman aracın şu anki konumu (GPS yoksa park yeri).
+// Kullanıcı yalnızca bitişe dokunur; araya dokunduğu her nokta ara nokta olur,
+// son dokunulan nokta bitiştir. Her dokunuşta A* kendiliğinden yeniden hesaplanır.
+function aracKonumu() {
+  return sahne.aracKonumu();
+}
+
+function astarPinleri() {
+  const { noktalar } = durum.astar;
+  const n = noktalar.length;
+  const arac = aracKonumu();
+  const pinler = [{ lat: arac.lat, lon: arac.lon, etiket: 'Araç', renk: '#16a34a' }];
+  noktalar.forEach(([lat, lon], i) => pinler.push({
+    lat, lon,
+    etiket: i === n - 1 ? 'Bitiş' : String(i + 1),
+    renk: i === n - 1 ? '#dc2626' : '#2563eb',
+  }));
+  return pinler;
+}
+
+function astarCiz() {
+  const { noktalar, rota } = durum.astar;
+  const goster = durum.acikKart === 'rota' && rotaSekme === 'astar';
+  const n = noktalar.length;
+  sahne.pinlerGoster('astarPin', goster && n ? astarPinleri() : null);
+  sahne.rotaKatmani('astar', goster ? rota : null, 0xf97316, 1.0, 0.11);
+  const liste = $('#astarNoktalar');
+  liste.innerHTML = '';
+  if (n) {
+    const ogeler = [['Araç (başlangıç)', '#16a34a'], ...noktalar.map((_, i) => (
+      i === n - 1 ? ['Bitiş', '#dc2626'] : [`${i + 1}. ara nokta`, '#2563eb']))];
+    for (const [ad, renk] of ogeler) {
+      const li = document.createElement('li');
+      const nokta = document.createElement('i');
+      nokta.style.background = renk;
+      li.append(nokta, document.createTextNode(ad));
+      liste.append(li);
+    }
+  }
+  $('#btnAstarGeri').disabled = n === 0;
+  $('#btnAstarTemizle').disabled = n === 0;
+  $('#btnAstarKaydet').disabled = !rota;
+  yaz('#astarUzunluk', durum.astar.hesaplaniyor ? 'Hesaplanıyor…'
+    : rota ? `${mesafe(durum.astar.uzunluk)} · ${rota.length} nokta` : (durum.astar.hata || ''));
+}
+
+let astarSira = 0;
+async function astarHesapla() {
+  const { noktalar } = durum.astar;
+  if (!noktalar.length) {
+    durum.astar.rota = null;
+    durum.astar.hata = '';
+    astarCiz();
+    return;
+  }
+  const sira = ++astarSira;
+  const arac = aracKonumu();
+  durum.astar.hesaplaniyor = true;
+  durum.astar.hata = '';
+  astarCiz();
+  try {
+    const v = await post('/api/rota/planla', { noktalar: [[arac.lat, arac.lon], ...noktalar] });
+    if (sira !== astarSira) return;   // daha yeni bir dokunuş var
+    durum.astar.rota = v.rota;
+    durum.astar.uzunluk = v.uzunluk;
+  } catch (err) {
+    if (sira !== astarSira) return;
+    durum.astar.rota = null;
+    durum.astar.hata = err.message;
+    bildir(err.message, 'hata');
+  } finally {
+    if (sira === astarSira) {
+      durum.astar.hesaplaniyor = false;
+      astarCiz();
+    }
+  }
+}
+
+function haritaTik(lat, lon) {
+  if (durum.secim === 'astar') {
+    durum.astar.noktalar.push([lat, lon]);
+    durum.astar.rota = null;
+    astarHesapla();
+  } else if (durum.secim === 'davranis') {
+    davranisNoktasiEkle(lat, lon);
+  }
+}
+
+$('#btnAstarGeri').addEventListener('click', () => {
+  durum.astar.noktalar.pop();
+  durum.astar.rota = null;
+  astarHesapla();
+});
+$('#btnAstarTemizle').addEventListener('click', () => {
+  durum.astar = { noktalar: [], rota: null };
+  astarCiz();
+});
+$('#btnAstarKaydet').addEventListener('click', async () => {
+  const rota = durum.astar.rota;
+  if (!rota) return;
+  const tamam = await onayIste(
+    `${rota.length} noktalık A* rotası (${mesafe(durum.astar.uzunluk)}) navigation/gps_log.csv dosyasına hedef rota olarak kaydedilsin mi? Önceki hedef rotanın yerine geçer.`,
+    { baslik: 'Rotayı kaydet', eylem: 'Kaydet' });
+  if (!tamam) return;
+  try {
+    await post('/api/rota/kaydet', { rota });
+    bildir('A* rotası hedef rota olarak kaydedildi');
+    durum.astar = { noktalar: [], rota: null };
+    astarCiz();
+  } catch (e) {
+    bildir(`Kaydedilemedi: ${e.message}`, 'hata');
+  }
+});
+
+// Davranışlar
+async function davranislariYukle() {
+  try {
+    const v = await api('/api/davranislar');
+    durum.davranislar = { bekleme: v.bekleme, aksiyon: v.aksiyon, degisti: false, yuklendi: true };
+  } catch (e) {
+    bildir(`Davranışlar okunamadı: ${e.message}`, 'hata');
+  }
+  davranisListesiCiz();
+}
+
+function davranisSatirlari() {
+  const d = durum.davranislar;
+  return [
+    ...d.bekleme.map(([lat, lon, sn], i) => ({ tur: 'bekle', lat, lon, sn, dizi: 'bekleme', i })),
+    ...d.aksiyon.map(([lat, lon, tur], i) => ({ tur, lat, lon, dizi: 'aksiyon', i })),
+  ];
+}
+
+function davranisPinleri() {
+  sahne.pinlerGoster('davranis', davranisSatirlari().map((s) => ({
+    lat: s.lat, lon: s.lon, renk: DAVRANIS[s.tur]?.renk || '#64748b',
+    etiket: s.tur === 'bekle' ? `Bekle ${s.sn} sn` : (DAVRANIS[s.tur]?.ad || s.tur),
+  })));
+}
+
+function davranisListesiCiz() {
+  const kap = $('#davranisListesi');
+  kap.innerHTML = '';
+  const satirlar = davranisSatirlari();
+  $('#btnDavranisKaydet').disabled = !durum.davranislar.degisti;
+  davranisPinleri();
+  if (!satirlar.length) {
+    kap.innerHTML = '<p class="bos-satir">Henüz davranış noktası yok.</p>';
+    return;
+  }
+  for (const s of satirlar) {
+    const satir = document.createElement('div');
+    satir.className = 'davranis';
+    const nokta = document.createElement('i');
+    nokta.style.background = DAVRANIS[s.tur]?.renk || '#64748b';
+    const sol = document.createElement('div');
+    const secim = document.createElement('select');
+    secim.setAttribute('aria-label', 'Davranış türü');
+    for (const [k, d] of Object.entries(DAVRANIS)) secim.add(new Option(d.ad, k, false, k === s.tur));
+    secim.addEventListener('change', () => davranisTuruDegistir(s, secim.value));
+    const konum = document.createElement('span');
+    konum.className = 'konum';
+    konum.textContent = ` ${s.lat.toFixed(6)}, ${s.lon.toFixed(6)}`;
+    sol.append(secim, konum);
+    const sure = document.createElement('span');
+    if (s.tur === 'bekle') {
+      const g = document.createElement('input');
+      g.type = 'number'; g.min = '0'; g.max = '3600'; g.step = '1'; g.value = String(s.sn);
+      g.setAttribute('aria-label', 'Bekleme süresi (sn)');
+      g.addEventListener('change', () => {
+        const deger = Number(g.value);
+        if (!(deger >= 0 && deger <= 3600)) { g.value = String(s.sn); return; }
+        durum.davranislar.bekleme[s.i][2] = deger;
+        durum.davranislar.degisti = true;
+        davranisListesiCiz();
+      });
+      sure.append(g, document.createTextNode(' sn'));
+    }
+    const git = document.createElement('button');
+    git.type = 'button'; git.className = 'servis-gunluk'; git.textContent = 'Göster';
+    git.addEventListener('click', () => sahne.konumaOdakla?.(s.lat, s.lon));
+    const sil = document.createElement('button');
+    sil.type = 'button'; sil.className = 'sil'; sil.textContent = 'Sil';
+    sil.addEventListener('click', () => {
+      durum.davranislar[s.dizi].splice(s.i, 1);
+      durum.davranislar.degisti = true;
+      davranisListesiCiz();
+    });
+    satir.append(nokta, sol, sure, git, sil);
+    kap.append(satir);
+  }
+}
+
+function davranisTuruDegistir(s, yeni) {
+  const d = durum.davranislar;
+  d[s.dizi].splice(s.i, 1);
+  if (yeni === 'bekle') d.bekleme.push([s.lat, s.lon, 5]);
+  else d.aksiyon.push([s.lat, s.lon, yeni]);
+  d.degisti = true;
+  davranisListesiCiz();
+}
+
+// Dokunulan yeri hedef rotanın en yakın noktasına yapıştır
+function rotayaYapistir(lat, lon) {
+  let enIyi = null, enIyiM = Infinity;
+  const k = Math.cos(lat * Math.PI / 180) * 111320;
+  for (const [la, lo] of durum.hedefRota) {
+    const m = Math.hypot((la - lat) * 111320, (lo - lon) * k);
+    if (m < enIyiM) { enIyiM = m; enIyi = [la, lo]; }
+  }
+  return enIyiM <= 15 ? enIyi : null;
+}
+
+function davranisNoktasiEkle(lat, lon) {
+  durum.secim = null;
+  $('#btnDavranisEkle').setAttribute('aria-pressed', 'false');
+  yaz('#davranisIpucu', 'Noktalar hedef rotanın üzerine yerleşir. Araç bu noktalara 1 m yaklaşınca davranış uygulanır.');
+  const p = durum.hedefRota.length ? rotayaYapistir(lat, lon) : null;
+  if (!p) {
+    bildir('Dokunduğunuz yer hedef rotadan 15 m’den uzak; rotanın üzerine dokunun.', 'hata');
+    return;
+  }
+  const tur = $('#davranisTuru').value;
+  if (tur === 'bekle') durum.davranislar.bekleme.push([p[0], p[1], 5]);
+  else durum.davranislar.aksiyon.push([p[0], p[1], tur]);
+  durum.davranislar.degisti = true;
+  davranisListesiCiz();
+}
+
+$('#btnDavranisEkle').addEventListener('click', (e) => {
+  if (!durum.hedefRota.length) {
+    bildir('Önce bir hedef rota oluşturun (A* rota çiz).', 'hata');
+    return;
+  }
+  durum.secim = 'davranis';
+  e.currentTarget.setAttribute('aria-pressed', 'true');
+  yaz('#davranisIpucu', `Haritada hedef rotanın üzerine dokunun: “${DAVRANIS[$('#davranisTuru').value].ad}” eklenecek.`);
+});
+$('#btnDavranisKaydet').addEventListener('click', async () => {
+  try {
+    await post('/api/davranislar', { bekleme: durum.davranislar.bekleme, aksiyon: durum.davranislar.aksiyon });
+    durum.davranislar.degisti = false;
+    davranisListesiCiz();
+    bildir('Davranışlar kaydedildi');
+  } catch (e) {
+    bildir(`Kaydedilemedi: ${e.message}`, 'hata');
+  }
+});
+$('#btnDavranisTemizle').addEventListener('click', async () => {
+  const tamam = await onayIste(
+    'Tüm bekleme/aksiyon noktaları ve gps_log.csv hedef rotası silinecek. Bu geri alınamaz.',
+    { baslik: 'Hepsini temizle', eylem: 'Temizle' });
+  if (!tamam) return;
+  try {
+    await post('/api/davranislar/temizle');
+    durum.davranislar = { bekleme: [], aksiyon: [], degisti: false, yuklendi: true };
+    davranisListesiCiz();
+    bildir('Davranışlar ve hedef rota temizlendi');
+  } catch (e) {
+    bildir(e.message, 'hata');
+  }
+});
+
+// ------------------------------------------------------------ ayarlar (Nav2 + servo)
+let servoZamanlayici = null;
+
+async function ayarlariYukle() {
+  try {
+    const v = await api('/api/nav2-ayarlar');
+    const kap = $('#nav2Alanlar');
+    kap.innerHTML = '';
+    for (const a of v.ayarlar) {
+      const l = document.createElement('label');
+      const ad = document.createElement('span');
+      ad.textContent = a.etiket;
+      const g = document.createElement('input');
+      g.type = 'number'; g.step = '0.05'; g.min = '0.01'; g.value = String(a.deger);
+      g.dataset.anahtar = a.anahtar;
+      l.append(ad, g);
+      kap.append(l);
+    }
+  } catch (e) {
+    bildir(`Nav2 ayarları okunamadı: ${e.message}`, 'hata');
+  }
+  await servoTazele(true);
+  clearInterval(servoZamanlayici);
+  servoZamanlayici = setInterval(() => {
+    if (durum.acikKart !== 'ayarlar') { clearInterval(servoZamanlayici); return; }
+    servoTazele(false);
+  }, 1500);
+}
+
+$('#btnNav2Kaydet').addEventListener('click', async () => {
+  const govde = {};
+  for (const g of document.querySelectorAll('#nav2Alanlar input')) {
+    const d = Number(g.value);
+    if (!(d > 0)) { bildir('Değerler sıfırdan büyük olmalı.', 'hata'); g.focus(); return; }
+    govde[g.dataset.anahtar] = d;
+  }
+  try {
+    await post('/api/nav2-ayarlar', govde);
+    bildir('Nav2 ayarları kaydedildi; Nav2 yeniden başlatılınca uygulanır');
+  } catch (e) {
+    bildir(`Kaydedilemedi: ${e.message}`, 'hata');
+  }
+});
+
+async function servoTazele(listeKur) {
+  let v;
+  try { v = await api('/api/servo'); } catch (e) { yaz('#servoDurum', e.message, 'tehlike'); return; }
+  yaz('#servoDurum', v.durum, v.bagli ? 'iyi' : 'uyari');
+  if (!listeKur) return;
+  const kap = $('#servoListesi');
+  kap.innerHTML = '';
+  for (const s of v.servolar) {
+    const satir = document.createElement('div');
+    satir.className = 'servo';
+    const ad = document.createElement('strong');
+    ad.innerHTML = `S${s.no}<small>GPIO ${s.pin}</small>`;
+    const kay = document.createElement('input');
+    kay.type = 'range'; kay.min = String(v.min); kay.max = String(v.max); kay.step = '1'; kay.value = String(s.baslangic);
+    kay.setAttribute('aria-label', `S${s.no} konumu`);
+    const sayi = document.createElement('input');
+    sayi.type = 'number'; sayi.min = String(v.min); sayi.max = String(v.max); sayi.step = '1'; sayi.value = String(s.baslangic);
+    sayi.setAttribute('aria-label', `S${s.no} µs`);
+    const gonder = document.createElement('button');
+    gonder.type = 'button'; gonder.className = 'btn'; gonder.textContent = 'Gönder';
+    kay.addEventListener('input', () => { sayi.value = kay.value; });
+    sayi.addEventListener('input', () => { kay.value = sayi.value; });
+    const yolla = async () => {
+      const deger = Number(sayi.value);
+      if (!(deger >= v.min && deger <= v.max)) { bildir(`S${s.no}: ${v.min}–${v.max} µs arasında olmalı.`, 'hata'); return; }
+      try {
+        await post('/api/servo', { no: s.no, deger });
+        servoTazele(false);
+      } catch (e) {
+        bildir(e.message, 'hata');
+      }
+    };
+    kay.addEventListener('change', yolla);
+    gonder.addEventListener('click', yolla);
+    satir.append(ad, kay, sayi, gonder);
+    kap.append(satir);
+  }
+}

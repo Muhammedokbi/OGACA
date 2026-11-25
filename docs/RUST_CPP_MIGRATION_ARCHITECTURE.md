@@ -42,7 +42,7 @@ ecosystem compatibility, maintainability, and measured performance.
 
 | Area | Existing paths | Current responsibility |
 |---|---|---|
-| Operator interface | `operator_ui/arayuz.py`, `operator_ui/harita.py`, `operator_ui/telemetri.py`, `operator_ui/ros_kopru.py` | Operator UI, map and telemetry presentation, and displaying ROS data |
+| Operator interface | `rust/crates/ogaca_ekran` (Rust server), `operator_ui/web` (screen), `src/nav2_dry_run_cpp/src/operator_telemetry_bridge.cpp` (C++ telemetry) | Done: operator screen, telemetry and service control run in Rust/C++; only the Bluetooth D-Bus bridge stays Python |
 | UI configuration and process utilities | `operator_ui/adimlar.py`, `operator_ui/surec.py` | UI step definitions and process utilities; do not design their operational workflows here |
 | Main GPS driving logic | `navigation/main.py`, `navigation/ros_kaynak.py`, `navigation/gps_filter.py` | GPS/IMU input, filtering, route tracking, and driving decisions |
 | Obstacle and lane perception | `src/nav2_dry_run_cpp/src/zed_obstacle_observer.cpp`, `src/nav2_dry_run_cpp/src/zed_camera_adapter.cpp`, `rust/crates/traffic_sign_core/`, `navigation/serit_zed.py`, `navigation/serit_zed_gozlemci.py` | C++ ZED obstacle observer with Rust depth rule; Python YOLOPv2 lane pipeline remains |

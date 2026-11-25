@@ -1,1 +1,0 @@
-{"nodes": [{"id": "pkg_ogaca_ui_core", "label": "ogaca_ui_core", "file_type": "code", "type": "package", "ecosystem": "cargo", "source_file": "rust/crates/ogaca_ui_core/Cargo.toml", "source_location": "L1", "version": "0.1.0"}], "edges": []}

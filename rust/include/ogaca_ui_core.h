@@ -18,6 +18,13 @@ int ogaca_heading_pixel_endpoint(int32_t x, int32_t y, double heading_deg,
 int ogaca_mix_lane_steering(double gps_steering, bool lane_active,
     double lane_offset_px, double lane_weight, double lane_correction_max_px,
     double *output_steering, int32_t *output_pwm);
+/* GPS + şerit birleştirme. output_mode: 0 GPS+şerit, 1 GPS, 2 şerit, 3 dur. */
+int ogaca_fuse_drive(bool gps_valid, double gps_steering, bool on_turn,
+    double lane_offset, double lane_confidence, double gps_lost_s,
+    double lane_threshold, double lane_weight_max, double lane_correction_max_px,
+    double steering_max_deviation, double lane_only_max_s, double lane_only_speed,
+    int32_t *output_mode, int32_t *output_steering_pwm,
+    double *output_speed_scale, double *output_lane_weight);
 int ogaca_route_follow_step(const double *coordinates, size_t point_count,
     double latitude, double longitude, size_t start_index, size_t search_window,
     double lookahead_m, double straight_lookahead_m,
@@ -37,6 +44,15 @@ typedef struct HeadingEstimatorHandle HeadingEstimatorHandle;
 HeadingEstimatorHandle *ogaca_heading_estimator_create(double starting_heading_deg,
     double minimum_movement_m);
 void ogaca_heading_estimator_free(HeadingEstimatorHandle *handle);
+/* Pencere yön kestiricisi: son window_m yolun doğrultusu (düşük gecikme). */
+typedef struct WindowHeadingHandle WindowHeadingHandle;
+WindowHeadingHandle *ogaca_window_heading_create(double starting_heading_deg, double window_m);
+void ogaca_window_heading_free(WindowHeadingHandle *handle);
+int ogaca_window_heading_update(WindowHeadingHandle *handle, double latitude,
+    double longitude, double *output_heading, uint32_t *output_source);
+int32_t ogaca_pure_pursuit_steering(double current_lat, double current_lon,
+    double current_heading, double target_lat, double target_lon,
+    double wheelbase_m, double max_wheel_deg, double max_deviation);
 int ogaca_heading_estimator_update(HeadingEstimatorHandle *handle,
     double latitude_deg, double longitude_deg, double alpha,
     double *output_heading_deg, uint32_t *output_source);

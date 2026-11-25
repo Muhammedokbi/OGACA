@@ -118,3 +118,26 @@ class _RfcommProfili(dbus.service.Object):
     @dbus.service.method("org.bluez.Profile1", in_signature="o", out_signature="")
     def RequestDisconnection(self, cihaz_yolu):
         pass
+
+
+if __name__ == "__main__":
+    # ogaca_ekran (Rust) bu dosyayi ayri surec olarak calistirir ve satirlari okur:
+    #   "K <komut>"  telefondan gelen komut
+    #   "B 1" / "B 0" baglanti acildi / kapandi
+    #   "H <hata>"   sunucu baslatilamadi
+    import sys
+    import time
+
+    def _yaz(satir):
+        sys.stdout.write(satir + "\n")
+        sys.stdout.flush()
+
+    sunucu = BluetoothSunucusu(
+        mesaj_geldi=lambda komut: _yaz(f"K {komut}"),
+        baglanti_degisti=lambda bagli: _yaz(f"B {1 if bagli else 0}"),
+    ).baslat()
+    while True:
+        time.sleep(1.0)
+        if sunucu.son_hata:
+            _yaz(f"H {sunucu.son_hata}")
+            break

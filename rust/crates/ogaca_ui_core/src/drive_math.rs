@@ -107,6 +107,21 @@ pub fn calculate_steering(current_lat: f64, current_lon: f64, current_heading: f
     steering.clamp((1301.0 - max_deviation) as i32, (1301.0 + max_deviation) as i32)
 }
 
+/// Pure pursuit direksiyonu (PWM, 1301 merkez, sağa büyür).
+/// Teker açısı = atan(2·L·sin(α) / Ld); α hedef doğrultusuyla yön farkı,
+/// Ld hedefe uzaklık. `max_wheel_deg` ±`max_deviation` PWM'e karşılık gelir.
+#[allow(clippy::too_many_arguments)]
+pub fn pure_pursuit_steering(current_lat: f64, current_lon: f64, current_heading: f64,
+    target_lat: f64, target_lon: f64, wheelbase_m: f64, max_wheel_deg: f64,
+    max_deviation: f64) -> i32 {
+    let target_bearing = bearing_degrees(current_lat, current_lon, target_lat, target_lon);
+    let alpha = ((target_bearing - current_heading + 540.0).rem_euclid(360.0) - 180.0).to_radians();
+    let lookahead = haversine_m(current_lat, current_lon, target_lat, target_lon).max(1.0);
+    let wheel = (2.0 * wheelbase_m * alpha.sin() / lookahead).atan().to_degrees();
+    let ratio = (wheel / max_wheel_deg.max(1.0)).clamp(-1.0, 1.0);
+    (1301.0 + ratio * max_deviation).round() as i32
+}
+
 pub fn filter_forward_command(linear_x: f64, angular_z: f64, minimum_turning_radius_m: f64) -> (f64, f64) {
     let safe_linear_x = linear_x.max(0.0);
     if safe_linear_x <= 1.0e-4 { return (0.0, 0.0); }

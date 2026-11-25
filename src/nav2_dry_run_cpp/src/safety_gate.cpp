@@ -53,12 +53,22 @@ class SafetyGateNode final : public rclcpp::Node {
     timer_ = create_timer(std::chrono::duration_cast<std::chrono::nanoseconds>(
         std::chrono::duration<double>(std::max(0.01, 1.0 / std::max(rate, 1.0)))),
         std::bind(&SafetyGateNode::tick, this));
+    // Kapanırken son bir "dur" yayımla. Bu, ROS bağlamı kapanmadan ÖNCE
+    // yapılmalı: rclcpp::shutdown() sonrasında yıkıcıdan publish() istisna
+    // fırlatır ve noexcept yıkıcıda süreci std::terminate ile çökertirdi.
+    pre_shutdown_ = get_node_base_interface()->get_context()->add_pre_shutdown_callback(
+        [this]() { publish_stop(true); });
     RCLCPP_INFO(get_logger(), "Independent LiDAR safety gate active: cloud=%s corridor=%.2fm horizon=%.2fm",
                 cloud_topic.c_str(), 2.0 * half_width_, horizon_);
   }
 
   ~SafetyGateNode() override {
-    publish_stop(true);
+    try {
+      get_node_base_interface()->get_context()->remove_pre_shutdown_callback(pre_shutdown_);
+      if (rclcpp::ok()) publish_stop(true);
+    } catch (...) {
+      // Yıkıcıdan istisna kaçmamalı; "dur" zaten pre-shutdown'da yayımlandı.
+    }
     ogaca_safety_gate_free(gate_);
   }
 
@@ -143,6 +153,7 @@ class SafetyGateNode final : public rclcpp::Node {
   rclcpp::Publisher<geometry_msgs::msg::PointStamped>::SharedPtr point_pub_;
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr state_pub_;
   rclcpp::TimerBase::SharedPtr timer_;
+  rclcpp::PreShutdownCallbackHandle pre_shutdown_;
 };
 
 int main(int argc, char **argv) {

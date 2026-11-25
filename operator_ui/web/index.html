@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>OGACA Araç Ekranı</title>
+<link rel="stylesheet" href="app.css">
+<script>
+  // Tema, ilk boyamadan once uygulanir (yanip sonme olmasin)
+  try {
+    var t = localStorage.getItem('ogaca-tema');
+    if (t === 'acik' || t === 'koyu') document.documentElement.dataset.tema = t;
+  } catch (e) {}
+</script>
+</head>
+<body>
+<canvas id="sahne" aria-hidden="true"></canvas>
+
+<div class="ekran">
+  <!-- ============ SOL: ARAC SUTUNU ============ -->
+  <section class="arac" aria-label="Araç durumu">
+    <header class="arac-ust">
+      <div class="mod" id="mod" aria-live="polite">
+        <span class="mod-nokta" aria-hidden="true"></span>
+        <span id="modMetin">Komut yok</span>
+      </div>
+      <div class="ust-cip" id="gpsCip" title="GPS durumu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+        <span id="gpsMetin">GPS yok</span>
+      </div>
+    </header>
+
+    <div class="tabela-gosterge" id="tabelaGosterge" hidden aria-live="polite">
+      <canvas id="tabelaTuval" width="112" height="112" aria-hidden="true"></canvas>
+      <div class="tabela-bilgi">
+        <strong id="tabelaAd"></strong>
+        <span id="tabelaDetay"></span>
+      </div>
+    </div>
+
+    <div class="hiz" aria-label="Hız">
+      <div class="hiz-sayi" id="hizSayi">–</div>
+      <div class="hiz-birim">km/h</div>
+      <div class="hiz-alt" id="hizAlt">&nbsp;</div>
+    </div>
+
+    <div class="takip-alani" id="takipAlani">
+      <div class="park-cip" id="konumYok" hidden>
+        <span class="nokta" aria-hidden="true"></span>
+        <span><strong>Park hâlinde</strong> · <span id="konumYokNeden">GPS bekleniyor</span></span>
+      </div>
+    </div>
+
+    <div class="arac-alt">
+      <div class="direksiyon" aria-label="Direksiyon">
+        <svg viewBox="0 0 120 64" class="direksiyon-yay" aria-hidden="true">
+          <path class="yay-arka" d="M10 58 A50 50 0 0 1 110 58"/>
+          <path class="yay-on" id="direksiyonYay" d="M60 8 A50 50 0 0 1 60 8"/>
+          <line class="yay-orta" x1="60" y1="4" x2="60" y2="14"/>
+        </svg>
+        <div class="direksiyon-deger"><span id="direksiyonAci">–</span><small id="direksiyonYon">direksiyon</small></div>
+      </div>
+      <dl class="olcumler">
+        <div><dt>Kaçınma</dt><dd id="kacinma">–</dd></div>
+        <div><dt>IMU</dt><dd id="imuHz">–</dd></div>
+        <div><dt>LIO-SAM</dt><dd id="lioHz">–</dd></div>
+        <div><dt>Tabela</dt><dd id="tabela">–</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ SAG: HARITA ============ -->
+  <section class="harita" id="haritaAlani" aria-label="Gebze parkuru 3D harita">
+    <div class="harita-ust">
+      <div class="sol-kartlar">
+      <div class="manevra" id="manevra" hidden aria-live="polite">
+        <canvas id="manevraOk" width="112" height="112" aria-hidden="true"></canvas>
+        <div class="manevra-metin">
+          <div class="manevra-mesafe" id="manevraMesafe"></div>
+          <div id="manevraAciklama"></div>
+        </div>
+      </div>
+      <div class="yeni-rota" id="yeniRota" hidden>
+        <span id="yeniRotaMetin">Rotadan çıkıldı · yeni rota</span>
+        <button class="btn btn-birincil" type="button" id="btnYeniRotaKaydet">Hedef rota yap</button>
+      </div>
+      <div class="rota-kart" id="rotaKart">
+        <div class="rota-kart-ust">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-6 14-6 14-12"/><circle cx="5" cy="20" r="2"/><circle cx="19" cy="6" r="2"/></svg>
+          <div>
+            <div class="rota-baslik" id="rotaBaslik">Gebze parkuru</div>
+            <div class="rota-alt" id="rotaAlt">Parkur yükleniyor</div>
+          </div>
+        </div>
+        <div class="ilerleme" aria-hidden="true"><span id="rotaIlerleme"></span></div>
+        <div class="rota-sayilar">
+          <div><span id="rotaKalan">–</span><small>kalan</small></div>
+          <div><span id="rotaSure">–</span><small>tahmini</small></div>
+          <div><span id="rotaToplam">–</span><small>toplam</small></div>
+        </div>
+        <div class="harita-secim" id="haritaSecim" role="radiogroup" aria-label="Harita"></div>
+      </div>
+      </div>
+
+      <div class="durum-cubugu">
+        <span class="demo-rozet" id="demoRozet" hidden title="Telemetri benzetimdir; hiçbir süreç başlatılmaz">DEMO</span>
+        <span class="telefon" id="telefon" hidden title="Telefon bağlı">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Telefon
+        </span>
+        <span class="kopru" id="kopru"><span class="nokta" aria-hidden="true"></span><span id="kopruMetin">Bağlanıyor</span></span>
+        <time id="saat">--:--</time>
+      </div>
+    </div>
+
+    <div class="harita-kontrol" role="group" aria-label="Harita görünümü">
+      <button class="yuvarlak" id="btnBoyut" type="button" aria-pressed="true" title="2D / 3D">3D</button>
+      <button class="yuvarlak" id="btnOrtala" type="button" title="Aracı ortala" aria-label="Aracı ortala">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 20 12 16 5 20Z"/></svg>
+      </button>
+      <button class="yuvarlak" id="btnYakin" type="button" aria-label="Yakınlaştır">+</button>
+      <button class="yuvarlak" id="btnUzak" type="button" aria-label="Uzaklaştır">−</button>
+    </div>
+
+    <div class="lejant" aria-label="Harita açıklaması">
+      <span><i class="l-hedef"></i>Hedef rota</span>
+      <span><i class="l-nav2"></i>Nav2 yolu</span>
+      <span><i class="l-kacis"></i>Kaçış yolu</span>
+      <span id="lejantCanli" hidden><i class="l-canli"></i>Yeni rota</span>
+    </div>
+
+    <!-- Alt kartlar (sheet) -->
+    <div class="kart-katmani" id="kartKatmani" hidden>
+      <section class="kart" id="kart-servisler" data-kart="servisler" hidden aria-labelledby="ksb">
+        <header class="kart-ust">
+          <h2 id="ksb">Servisler</h2>
+          <div class="kart-eylem">
+            <span class="sirali-durum" id="siraliDurum"></span>
+            <button class="btn btn-birincil" id="btnSirali" type="button">Sırayla başlat</button>
+            <button class="kapat" type="button" data-kapat aria-label="Kapat">×</button>
+          </div>
+        </header>
+        <div class="park-hedef" id="parkHedef" hidden>
+          <span>Park hedefi</span>
+          <div class="park-dugmeler" id="parkDugmeler"></div>
+          <small id="telefonAdres"></small>
+        </div>
+        <div class="kart-icerik" id="servisListesi">
+          <p class="bos-satir">Servis listesi yükleniyor…</p>
+        </div>
+      </section>
+
+      <section class="kart" id="kart-gunluk" data-kart="gunluk" hidden aria-labelledby="kgb">
+        <header class="kart-ust">
+          <h2 id="kgb">Günlük</h2>
+          <div class="kart-eylem">
+            <select id="gunlukSecim" aria-label="Günlüğü gösterilecek servis"></select>
+            <label class="anahtar"><input type="checkbox" id="gunlukTakip" checked> Sona kaydır</label>
+            <button class="kapat" type="button" data-kapat aria-label="Kapat">×</button>
+          </div>
+        </header>
+        <pre class="konsol" id="konsol" tabindex="0" aria-live="off">Bir servis seçin.</pre>
+      </section>
+
+      <section class="kart" id="kart-kameralar" data-kart="kameralar" hidden aria-labelledby="kkb">
+        <header class="kart-ust">
+          <h2 id="kkb">Kameralar</h2>
+          <div class="kart-eylem"><button class="kapat" type="button" data-kapat aria-label="Kapat">×</button></div>
+        </header>
+        <div class="kart-icerik kameralar">
+          <figure class="kamera" data-kamera="engel"><div class="kamera-kare"><img alt="Engel algılama ZED görüntüsü" hidden><span>Görüntü yok · engel algılama kapalı</span></div><figcaption>Engel algılama</figcaption></figure>
+          <figure class="kamera" data-kamera="serit"><div class="kamera-kare"><img alt="Şerit kamerası görüntüsü" hidden><span>Görüntü yok · şerit kamerası kapalı</span></div><figcaption>Şerit</figcaption></figure>
+          <figure class="kamera" data-kamera="tabela"><div class="kamera-kare"><img alt="Trafik levhası görüntüsü" hidden><span>Görüntü yok · levha algılama kapalı</span></div><figcaption>Trafik levhası</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="kart" id="kart-rota" data-kart="rota" hidden aria-labelledby="krb">
+        <header class="kart-ust">
+          <h2 id="krb">Rota</h2>
+          <div class="sekmeler" role="tablist" aria-label="Rota araçları">
+            <button type="button" role="tab" data-sekme="astar" aria-selected="true">Rota oluştur</button>
+            <button type="button" role="tab" data-sekme="davranis" aria-selected="false">Davranışlar</button>
+          </div>
+          <div class="kart-eylem"><button class="kapat" type="button" data-kapat aria-label="Kapat">×</button></div>
+        </header>
+
+        <div class="kart-icerik sekme-icerik" data-sekme-icerik="astar">
+          <p class="ipucu" id="astarIpucu">Başlangıç aracın bulunduğu yer. Haritada gitmek istediğiniz yere dokunun; rota A* ile hemen çizilir. Araya uğramak istediğiniz yer varsa önce ona, en son bitişe dokunun.</p>
+          <ol class="nokta-listesi" id="astarNoktalar"></ol>
+          <div class="eylem-satiri">
+            <button class="btn" type="button" id="btnAstarGeri" disabled>Son noktayı sil</button>
+            <button class="btn" type="button" id="btnAstarTemizle" disabled>Temizle</button>
+            <span class="bosluk"></span>
+            <span class="rota-uzunluk" id="astarUzunluk"></span>
+            <button class="btn btn-birincil" type="button" id="btnAstarKaydet" disabled>Hedef rota olarak kaydet</button>
+          </div>
+        </div>
+
+        <div class="kart-icerik sekme-icerik" data-sekme-icerik="davranis" hidden>
+          <div class="eylem-satiri">
+            <label class="alan-etiket" for="davranisTuru">Tür</label>
+            <select id="davranisTuru">
+              <option value="bekle">Bekle</option>
+              <option value="engel_kapat">Engel algılama kapalı</option>
+              <option value="engel_ac">Engel algılama açık</option>
+              <option value="lidar_kapat">LiDAR kapalı</option>
+              <option value="lidar_ac">LiDAR açık</option>
+              <option value="geri_vites">Geri vites</option>
+              <option value="ileri_vites">İleri vites</option>
+            </select>
+            <button class="btn" type="button" id="btnDavranisEkle">Haritada ekle</button>
+            <span class="bosluk"></span>
+            <button class="btn btn-durdur" type="button" id="btnDavranisTemizle">Hepsini temizle</button>
+            <button class="btn btn-birincil" type="button" id="btnDavranisKaydet" disabled>Kaydet</button>
+          </div>
+          <p class="ipucu" id="davranisIpucu">Noktalar hedef rotanın üzerine yerleşir. Araç bu noktalara 1 m yaklaşınca davranış uygulanır.</p>
+          <div class="davranis-listesi" id="davranisListesi"></div>
+        </div>
+      </section>
+
+      <section class="kart" id="kart-ayarlar" data-kart="ayarlar" hidden aria-labelledby="kyb">
+        <header class="kart-ust">
+          <h2 id="kyb">Ayarlar</h2>
+          <div class="kart-eylem"><button class="kapat" type="button" data-kapat aria-label="Kapat">×</button></div>
+        </header>
+        <div class="kart-icerik ayarlar">
+          <section class="ayar-bolum" aria-labelledby="nav2Baslik">
+            <h3 id="nav2Baslik">Nav2 sürüş ayarları</h3>
+            <div class="ayar-izgara" id="nav2Alanlar"></div>
+            <div class="eylem-satiri">
+              <span class="ipucu">Yeni değerler Nav2 yeniden başlatılınca uygulanır.</span>
+              <span class="bosluk"></span>
+              <button class="btn btn-birincil" type="button" id="btnNav2Kaydet">Kaydet</button>
+            </div>
+          </section>
+          <section class="ayar-bolum" aria-labelledby="servoBaslik">
+            <h3 id="servoBaslik">Servo konumları <small>500–2500 µs</small></h3>
+            <p class="ipucu" id="servoDurum">MQTT bağlanıyor…</p>
+            <div class="servo-listesi" id="servoListesi"></div>
+            <p class="ipucu">Kart açılınca komut gönderilmez; kaydırıcı bırakılınca ya da Gönder'e basılınca gider.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="kart" id="kart-asistan" data-kart="asistan" hidden aria-labelledby="kab">
+        <header class="kart-ust">
+          <h2 id="kab">Asistan</h2>
+          <div class="kart-eylem"><button class="kapat" type="button" data-kapat aria-label="Kapat">×</button></div>
+        </header>
+        <div class="kart-icerik asistan">
+          <form class="asistan-komut" id="asistanForm" autocomplete="off">
+            <input type="text" id="asistanMetin" placeholder="Komut yazın: dur · otonom sür · park 3 · LiDAR'ı başlat · durum" aria-label="Asistan komutu">
+            <button class="btn btn-birincil" type="submit">Gönder</button>
+          </form>
+          <p class="asistan-yanit" id="asistanYanit" aria-live="polite"></p>
+          <div class="asistan-yorum" id="llmYorum">
+            <strong>LLM yorumcu kapalı</strong>
+            <span>Servisler kartından “LLM-Ogaca yorumcu”yu başlatınca son yorum burada görünür.</span>
+          </div>
+          <p class="asistan-not">Yorumcu yalnızca gözlem yapar; araca komut göndermez.</p>
+          <h3 class="alt-baslik">Son tabelalar</h3>
+          <ul class="tabela-gecmisi" id="tabelaGecmisi"><li class="bos-satir">Henüz tabela algılanmadı.</li></ul>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ ALT DOK ============ -->
+  <nav class="dok" aria-label="Uygulamalar">
+    <button class="dok-btn" type="button" data-ac="servisler" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><circle cx="7" cy="7" r=".8"/><circle cx="7" cy="17" r=".8"/></svg>
+      <span>Servisler</span><b class="dok-sayi" id="calisanSayi" hidden>0</b>
+    </button>
+    <button class="dok-btn" type="button" data-ac="gunluk" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg>
+      <span>Günlük</span>
+    </button>
+    <button class="dok-btn" type="button" data-ac="rota" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6" transform="translate(0 2) scale(1 .85)"/></svg>
+      <span>Rota</span>
+    </button>
+    <button class="dok-btn" type="button" data-ac="kameralar" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>
+      <span>Kameralar</span>
+    </button>
+    <button class="dok-btn" type="button" data-ac="asistan" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4Z"/><path d="M8 10h8"/></svg>
+      <span>Asistan</span>
+    </button>
+    <button class="dok-btn" type="button" data-ac="ayarlar" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      <span>Ayarlar</span>
+    </button>
+    <button class="dok-btn" type="button" id="btnTema" aria-label="Temayı değiştir">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10Z"/></svg>
+      <span id="temaMetin">Tema</span>
+    </button>
+    <span class="dok-bosluk"></span>
+    <div class="otonom-dugmeler" id="otonomDugmeler" hidden>
+      <button class="btn btn-birincil" type="button" id="btnOtonomSur">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7Z"/></svg>
+        Otonom sür
+      </button>
+      <button class="btn btn-durdur" type="button" id="btnOtonomBitir">Sürüşü bitir</button>
+    </div>
+    <button class="btn btn-tehlike" type="button" id="btnHepsiniDurdur">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+      Tümünü durdur
+    </button>
+  </nav>
+</div>
+
+<dialog id="onayPenceresi" aria-labelledby="onayBaslik">
+  <form method="dialog">
+    <h2 id="onayBaslik">Onay gerekli</h2>
+    <p id="onayMetin"></p>
+    <div class="dialog-eylem">
+      <button class="btn" value="iptal" type="submit">Vazgeç</button>
+      <button class="btn btn-tehlike" value="evet" type="submit" id="onayEvet">Onayla</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="bildirim" id="bildirim" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

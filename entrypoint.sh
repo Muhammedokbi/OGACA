@@ -6,8 +6,8 @@ export VIRTUAL_ENV="/opt/ogaca/.venv"
 export PATH="/opt/ogaca/.venv/bin:$PATH"
 
 export OGACA_ROOT="/opt/ogaca"
-if [[ "${OGACA_UI:-python}" == "cpp" ]]; then
-  exec /opt/ogaca/install/operator_ui_cpp/lib/operator_ui_cpp/ogaca_operator_ui_cpp "$@"
-fi
 
-exec /opt/ogaca/.venv/bin/python /opt/ogaca/operator_ui/arayuz.py "$@"
+# Araç ekranı: Rust sunucu (ogaca_ekran) + operator_ui/web. Konteynerde
+# tarayıcı yoksa adres günlüğe yazılır; --net=host ile host tarayıcısından
+# http://127.0.0.1:8765/ açılır.
+exec /opt/ogaca/rust/target/release/ogaca_ekran "$@"

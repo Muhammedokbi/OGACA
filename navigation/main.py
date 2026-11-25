@@ -11,6 +11,57 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+
+# --- EKRANSIZ SURUS (arayuz/pencere olmadan) ---
+# OGACA_EKRANSIZ=1 ile calisinca hicbir OpenCV penceresi acilmaz:
+#  - "BASLAMAK ICIN TUSA BAS" kapisi, logs/otonom_basla dosyasini bekler
+#    (arac ekranindaki "Otonom başlat" dugmesi bu dosyayi yazar).
+#    OGACA_OTOMATIK_BASLA=1 verilirse beklemeden baslar.
+#  - Surus sirasinda logs/otonom_dur dosyasi gorulurse ESC'ye basilmis gibi
+#    arac durur ve surus biter ("Otonom durdur" dugmesi).
+# Diger tum guvenlik yollari (UDP DUR, engel/tabela DUR, GPS kaybi) aynen calisir.
+EKRANSIZ = os.environ.get("OGACA_EKRANSIZ") == "1"
+_KOMUT_DIZIN = Path(__file__).resolve().parent / "logs"
+OTONOM_BASLA_DOSYA = _KOMUT_DIZIN / "otonom_basla"
+OTONOM_DUR_DOSYA = _KOMUT_DIZIN / "otonom_dur"
+
+
+def _komut_al(dosya):
+    """Komut dosyasi varsa siler ve True doner (tek seferlik tetik)."""
+    try:
+        dosya.unlink()
+        return True
+    except FileNotFoundError:
+        return False
+
+
+if EKRANSIZ:
+    _KOMUT_DIZIN.mkdir(parents=True, exist_ok=True)
+    # Eski bir oturumdan kalan tetikler yanlislikla aracı kaldirmasin
+    _komut_al(OTONOM_BASLA_DOSYA)
+    _komut_al(OTONOM_DUR_DOSYA)
+
+    def _ekransiz_waitkey(ms=0):
+        if ms <= 0:
+            # Baslama kapisi: tetik ya da iptal bekle
+            if os.environ.get("OGACA_OTOMATIK_BASLA") == "1":
+                return ord(" ")
+            print("[EKRANSIZ] Baslamak icin arac ekranindan 'Otonom başlat'a basin "
+                  f"(ya da {OTONOM_BASLA_DOSYA} dosyasini olusturun).")
+            while True:
+                if _komut_al(OTONOM_DUR_DOSYA):
+                    return 27
+                if _komut_al(OTONOM_BASLA_DOSYA):
+                    return ord(" ")
+                time.sleep(0.1)
+        time.sleep(ms / 1000.0)
+        return 27 if _komut_al(OTONOM_DUR_DOSYA) else -1
+
+    cv2.imshow = lambda *a, **k: None
+    cv2.namedWindow = lambda *a, **k: None
+    cv2.moveWindow = lambda *a, **k: None
+    cv2.destroyAllWindows = lambda *a, **k: None
+    cv2.waitKey = _ekransiz_waitkey
 import paho.mqtt.client as mqtt
 
 import json
@@ -18,6 +69,8 @@ import karar_gunlugu
 from gps_filter import GpsKalman
 from drive_math import (
     HeadingEstimator,
+    WindowHeadingEstimator,
+    pure_pursuit_direksiyon,
     bearing_hesapla,
     calculate_steering_smooth,
     find_closest_idx,
@@ -34,6 +87,10 @@ from drive_math import (
     heading_pixel_endpoint,
     mix_lane_steering,
     route_follow_step,
+    surus_birlestir,
+    SURUS_DUR,
+    SURUS_SERIT,
+    SURUS_MOD_ADI,
 )
 from engel_durum_kanali import EngelDurumSunucusu
 from serit_durum_kanali import SeritDurumSunucusu
@@ -111,6 +168,21 @@ COG_MIN_SPEED = 0.4             # m/s, bu hizin ustunde COG guvenilir sayilir
 # "pusula hep ayni yone bakiyor" sikayetinin sebebi buydu. SADECE nav2_rotada
 # aktifken bu dusuk esik kullanilir, normal surus ETKILENMEZ.
 COG_MIN_SPEED_KACINMA = 0.10
+# YON KESTIRICI: "pencere" = son YON_PENCERE_M metrelik yolun dogrultusu
+# (dusuk gecikme; ogaca_sim'de duzlukteki yilan gibi salinimi ortalama
+# 0,71 m -> 0,49 m sapmaya indirdi). "ussel" = eski 0,5 m'de bir olcup
+# HEADING_ALPHA ile yumusatan kestirici. Sahada sorun olursa "ussel" yapin.
+YON_KESTIRICI = "pencere"
+YON_PENCERE_M = 1.5
+
+# DIREKSIYON YONTEMI: "oransal" = mevcut (aci farki / STEER_MAX_ANGLE).
+# "pure_pursuit" = teker acisi atan(2*L*sin(a)/Ld); simde en iyi sonucu
+# verdi (0,18 m) ama DINGIL_MESAFESI_M ve TEKER_ACISI_MAKS_DEG aracta
+# OLCULMEDEN acmayin - yanlis deger direksiyonu fazla/az kirar.
+DIREKSIYON_YONTEMI = "oransal"
+DINGIL_MESAFESI_M = 1.57          # OGACA v2 modelinden (on-arka teker merkezleri)
+TEKER_ACISI_MAKS_DEG = 28.0       # +-100 PWM'de on teker acisi - OLCULUP guncellenmeli
+
 HEADING_ALPHA = 0.2             # yon yumusatma katsayisi (0.4 -> 0.2: konum/pusula gurultusune
                                 # daha yavas tepki, direksiyon daha az savruluyor)
 # Nav2 kacis rotasinda (aktif donus) 0.2 COK YAVAS kalip yon gercek
@@ -546,7 +618,10 @@ def main():
                                          waypoints[_hedef_i][0], waypoints[_hedef_i][1])
         print(f"[INFO] Arac hedefe bakiyor kabul edildi -> gercek yon {baslangic_yonu:.1f} derece "
               f"({_hedef_i+1}. noktaya dogru).")
-    heading_estimator = HeadingEstimator(baslangic_yonu, POS_HDG_MIN_DIST_M)
+    if YON_KESTIRICI == "pencere":
+        heading_estimator = WindowHeadingEstimator(baslangic_yonu, YON_PENCERE_M)
+    else:
+        heading_estimator = HeadingEstimator(baslangic_yonu, POS_HDG_MIN_DIST_M)
 
     # =====================================================================
     # BASLAMADAN ONCE TUS BEKLE
@@ -650,6 +725,29 @@ def main():
     def kilit_sil():
         if os.path.exists(GPS_KILIT_DOSYA):
             os.remove(GPS_KILIT_DOSYA)
+
+    serit_kayip = {"mod": None}
+
+    def serit_kayip_surusu(gps_kayip_s):
+        """GPS gecersiz/bayatken: serit guvenilirse kisa sure yavas ve yalniz
+        seritle devam, degilse DUR. Karari Rust surus_birlestir verir."""
+        nonlocal current_speed, current_steering
+        serit = serit_durum.son_durum()
+        mod, pwm, hiz_carpani, _ = surus_birlestir(
+            False, 1301.0, False, serit["offset"], serit["guven"], gps_kayip_s,
+            SERIT_GUVEN_ESIK, SERIT_AGIRLIK_MAKS, SERIT_DUZELTME_MAKS_PX,
+        )
+        if geri_vites_aktif or mod != SURUS_SERIT:
+            mod = SURUS_DUR
+        if mod == SURUS_DUR:
+            current_speed = 500
+            current_steering = 1301
+        else:
+            current_steering = pwm
+            current_speed = int(round(500 + (speed_forward - 500) * hiz_carpani))
+        if serit_kayip["mod"] != mod:
+            serit_kayip["mod"] = mod
+            print(f"[SURUS] GPS yok ({gps_kayip_s:.1f} sn) -> {SURUS_MOD_ADI[mod]}")
 
     def publisher_loop():
         # DIKKAT: hiz ve direksiyon ARKA ARKAYA (aralıksiz) gonderilmemeli!
@@ -916,9 +1014,10 @@ def main():
                 # Olcum yok: filtreyi ilerlet. Komut yayini thread'de devam
                 # ettigi icin arac durmaz; ama uzun surerse guvenlik icin durur.
                 kf.predict_to(time.monotonic())
-                if now - last_good_t > GPS_STALE_S and current_speed != 500:
-                    current_speed = 500
-                    print(f"[WARN] {GPS_STALE_S}s'dir GPS yok -> arac durduruluyor.")
+                if now - last_good_t > GPS_STALE_S:
+                    # GPS hic gelmiyor: serit guvenilirse kisa sure yavas
+                    # seritle devam, degilse DUR (Rust surus_birlestir).
+                    serit_kayip_surusu(now - last_good_t)
                 # Pencere donmasin, ESC calissin diye olay dongusunu besle
                 if (cv2.waitKey(20) & 0xFF) == 27:
                     current_steering = 1301
@@ -932,6 +1031,7 @@ def main():
                 if now - last_warn_t > 1.0:
                     print("[WARN] GPS fix gecersiz, veri atlaniyor.")
                     last_warn_t = now
+                serit_kayip_surusu(now - last_good_t)
                 continue
 
             # --- KALMAN FILTRESI: sicramalari reddet, konumu yumusat ---
@@ -948,9 +1048,10 @@ def main():
                     print(f"[WARN] GPS sicramasi reddedildi: {res.reason} "
                           f"(toplam {rejected_total}). Tahminle devam ediliyor.")
                     last_warn_t = now
-                if now - last_good_t > GPS_STALE_S and current_speed != 500:
-                    current_speed = 500
-                    print("[WARN] Uzun suredir gecerli GPS yok -> arac durduruluyor.")
+                if now - last_good_t > GPS_STALE_S:
+                    # GPS uzun suredir yok: serit guvenilirse kisa sure yavas
+                    # seritle devam, degilse DUR (Rust surus_birlestir karar verir).
+                    serit_kayip_surusu(now - last_good_t)
             else:
                 last_good_t = now
                 hedef_hiz = speed_reverse if geri_vites_aktif else speed_forward
@@ -1210,16 +1311,24 @@ def main():
                 current_speed = 500
                 break
 
-            steering = calculate_steering_smooth(
-                current_lat, current_lon, current_heading, target_lat, target_lon,
-                STEER_MAX_ANGLE, STEER_MAX_DEVIATION, STEER_DEADBAND_DEG,
-            )
+            if DIREKSIYON_YONTEMI == "pure_pursuit":
+                steering = pure_pursuit_direksiyon(
+                    current_lat, current_lon, current_heading, target_lat, target_lon,
+                    DINGIL_MESAFESI_M, TEKER_ACISI_MAKS_DEG, STEER_MAX_DEVIATION,
+                )
+            else:
+                steering = calculate_steering_smooth(
+                    current_lat, current_lon, current_heading, target_lat, target_lon,
+                    STEER_MAX_ANGLE, STEER_MAX_DEVIATION, STEER_DEADBAND_DEG,
+                )
 
-            steering, nihai_sn = mix_lane_steering(
-                steering, serit_agirlik_log is not None,
-                serit_offset_log or 0.0, serit_agirlik_log or 0.0,
-                SERIT_DUZELTME_MAKS_PX,
+            # GPS gecerli: duz yolda GPS+serit, virajda yalniz GPS (Rust).
+            _mod, nihai_sn, _hiz, _agirlik = surus_birlestir(
+                True, steering, not rota_duz_log,
+                serit_offset_log or 0.0, serit_guven_log or 0.0, 0.0,
+                SERIT_GUVEN_ESIK, SERIT_AGIRLIK_MAKS, SERIT_DUZELTME_MAKS_PX,
             )
+            steering = float(nihai_sn)
 
             # NOT: Buraya direksiyon yumusatmasi KOYMA. Sahada komut zaten
             # tutarli sekilde tam kilitteydi (23 karenin 19'u 1401) ve arac

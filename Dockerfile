@@ -131,7 +131,7 @@ RUN cargo build --release --manifest-path /opt/ogaca/rust/Cargo.toml \
     && cargo build --release \
         --manifest-path /opt/ogaca/rust/Cargo.toml -p ogaca_lidar_launcher \
     && cargo build --release \
-        --manifest-path /opt/ogaca/rust/crates/ogaca_operator_ui/Cargo.toml
+        --manifest-path /opt/ogaca/rust/Cargo.toml -p ogaca_ekran
 
 COPY src/ /opt/ogaca/src/
 

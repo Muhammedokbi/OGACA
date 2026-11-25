@@ -1,1 +1,0 @@
-{"nodes": [{"id": "pkg_ogaca_lidar_launcher", "label": "ogaca_lidar_launcher", "file_type": "code", "type": "package", "ecosystem": "cargo", "source_file": "rust/crates/ogaca_lidar_launcher/Cargo.toml", "source_location": "L1", "version": "0.1.0"}], "edges": []}

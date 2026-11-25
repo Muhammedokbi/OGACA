@@ -114,7 +114,9 @@ const DEFINITIONS: &[ServiceDefinition] = &[
         description: "Araca sürüş komutu verebilir; güvenli test alanı gerekir.",
         language: "Python GPS sürüş süreci",
         language_group: ServiceLanguage::Python,
-        command: "python3 main.py",
+        // Pencere açmadan çalışır; başlatma tetiği araç ekranındaki "Otonom sür"
+        // düğmesinden (navigation/logs/otonom_basla) gelir.
+        command: "env OGACA_EKRANSIZ=1 python3 main.py",
         working_directory: "navigation",
         requires_confirmation: true,
     },
@@ -146,6 +148,26 @@ const DEFINITIONS: &[ServiceDefinition] = &[
         language_group: ServiceLanguage::Mixed,
         command: "python3 zed_tabela.py",
         working_directory: "traffic_sign_detection",
+        requires_confirmation: false,
+    },
+    ServiceDefinition {
+        id: "lio_sam",
+        name: "LIO-SAM haritalama",
+        description: "LiDAR + IMU ile parkurun 3B haritasını çıkarır; durunca ~/ogaca-haritalar/ altına kaydeder.",
+        language: "C++ ROS düğümleri",
+        language_group: ServiceLanguage::Cpp,
+        command: "./harita_baslat.sh",
+        working_directory: "navigation/haritalama",
+        requires_confirmation: false,
+    },
+    ServiceDefinition {
+        id: "llm_ogaca",
+        name: "LLM-Ogaca yorumcu",
+        description: "Gemma modeliyle araç, engel ve tabela durumunu izleyip yorum yazar; araca komut göndermez.",
+        language: "Python LLM çıkarımı",
+        language_group: ServiceLanguage::Python,
+        command: "python3 izleyici.py",
+        working_directory: "gemma4:12b",
         requires_confirmation: false,
     },
     ServiceDefinition {

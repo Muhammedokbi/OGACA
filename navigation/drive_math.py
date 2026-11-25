@@ -60,6 +60,15 @@ _RUST.ogaca_mix_lane_steering.argtypes = [
     ctypes.c_double, _DOUBLE_POINTER, ctypes.POINTER(ctypes.c_int32),
 ]
 _RUST.ogaca_mix_lane_steering.restype = ctypes.c_int
+_RUST.ogaca_fuse_drive.argtypes = [
+    ctypes.c_bool, ctypes.c_double, ctypes.c_bool,
+    ctypes.c_double, ctypes.c_double, ctypes.c_double,
+    ctypes.c_double, ctypes.c_double, ctypes.c_double,
+    ctypes.c_double, ctypes.c_double, ctypes.c_double,
+    ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_int32),
+    _DOUBLE_POINTER, _DOUBLE_POINTER,
+]
+_RUST.ogaca_fuse_drive.restype = ctypes.c_int
 _RUST.ogaca_route_follow_step.argtypes = [
     _DOUBLE_POINTER, ctypes.c_size_t, ctypes.c_double, ctypes.c_double,
     ctypes.c_size_t, ctypes.c_size_t, ctypes.c_double, ctypes.c_double,
@@ -124,6 +133,17 @@ _RUST.ogaca_heading_estimator_update.argtypes = [
     ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_uint32),
 ]
 _RUST.ogaca_heading_estimator_update.restype = ctypes.c_int
+_RUST.ogaca_window_heading_create.argtypes = [ctypes.c_double, ctypes.c_double]
+_RUST.ogaca_window_heading_create.restype = ctypes.c_void_p
+_RUST.ogaca_window_heading_free.argtypes = [ctypes.c_void_p]
+_RUST.ogaca_window_heading_free.restype = None
+_RUST.ogaca_window_heading_update.argtypes = [
+    ctypes.c_void_p, ctypes.c_double, ctypes.c_double,
+    _DOUBLE_POINTER, ctypes.POINTER(ctypes.c_uint32),
+]
+_RUST.ogaca_window_heading_update.restype = ctypes.c_int
+_RUST.ogaca_pure_pursuit_steering.argtypes = [ctypes.c_double] * 8
+_RUST.ogaca_pure_pursuit_steering.restype = ctypes.c_int32
 _RUST.ogaca_table_event_filter_create.argtypes = []
 _RUST.ogaca_table_event_filter_create.restype = ctypes.c_void_p
 _RUST.ogaca_table_event_filter_free.argtypes = [ctypes.c_void_p]
@@ -185,6 +205,37 @@ def mix_lane_steering(gps_steering, lane_active, lane_offset_px=0.0,
     if status != 0:
         raise ValueError(f"Rust steering fusion failed ({status})")
     return steering.value, pwm.value
+
+
+# Rust surus_birlestirme modlari
+SURUS_GPS_SERIT, SURUS_GPS, SURUS_SERIT, SURUS_DUR = 0, 1, 2, 3
+SURUS_MOD_ADI = {0: "GPS+SERIT", 1: "GPS", 2: "SADECE SERIT", 3: "DUR"}
+
+
+def surus_birlestir(gps_gecerli, gps_direksiyon, virajda, serit_ofset,
+                    serit_guven, gps_kayip_s, serit_guven_esik=0.3,
+                    serit_agirlik_maks=0.85, serit_duzeltme_maks_px=90.0,
+                    direksiyon_sapma_maks=100.0, serit_tek_maks_s=8.0,
+                    serit_tek_hiz=0.6):
+    """GPS ve şerit sürüşünü birleştirir (Rust). (mod, pwm, hiz_carpani, serit_agirligi) döner.
+
+    Düz yolda iki kaynak ağırlıklı karışır, virajda yalnız GPS kullanılır,
+    GPS kaybında şerit güvenilirse kısa süre yavaş şeritle gidilir, hiçbiri
+    yoksa DUR."""
+    mod = ctypes.c_int32()
+    pwm = ctypes.c_int32()
+    hiz = ctypes.c_double()
+    agirlik = ctypes.c_double()
+    status = _RUST.ogaca_fuse_drive(
+        bool(gps_gecerli), float(gps_direksiyon), bool(virajda),
+        float(serit_ofset), float(serit_guven), float(gps_kayip_s),
+        serit_guven_esik, serit_agirlik_maks, serit_duzeltme_maks_px,
+        direksiyon_sapma_maks, serit_tek_maks_s, serit_tek_hiz,
+        ctypes.byref(mod), ctypes.byref(pwm), ctypes.byref(hiz), ctypes.byref(agirlik),
+    )
+    if status != 0:
+        raise ValueError(f"Rust drive fusion failed ({status})")
+    return mod.value, pwm.value, hiz.value, agirlik.value
 
 
 def bearing_hesapla(lat1, lon1, lat2, lon2):
@@ -426,6 +477,52 @@ class HeadingEstimator:
             self.close()
         except Exception:
             pass
+
+
+class WindowHeadingEstimator:
+    """Rust pencere yön kestiricisi; HeadingEstimator ile aynı arayüz.
+
+    Yön, son `pencere_m` metrelik yolun doğrultusudur (üstel yumuşatma yok);
+    simülasyonda düzlükteki salınımı belirgin azalttı. `alpha` yok sayılır."""
+
+    def __init__(self, starting_heading, pencere_m=1.5):
+        initial = float("nan") if starting_heading is None else float(starting_heading)
+        self._handle = _RUST.ogaca_window_heading_create(initial, float(pencere_m))
+        if not self._handle:
+            raise RuntimeError("Rust window heading estimator could not be created")
+
+    def update(self, latitude, longitude, alpha=None):
+        heading = ctypes.c_double()
+        source = ctypes.c_uint32()
+        status = _RUST.ogaca_window_heading_update(
+            self._handle, float(latitude), float(longitude),
+            ctypes.byref(heading), ctypes.byref(source),
+        )
+        if status != 0:
+            raise ValueError(f"Rust window heading estimator failed ({status})")
+        value = heading.value if heading.value == heading.value else None
+        return value, source.value
+
+    def close(self):
+        if self._handle:
+            _RUST.ogaca_window_heading_free(self._handle)
+            self._handle = None
+
+    def __del__(self):
+        try:
+            self.close()
+        except Exception:
+            pass
+
+
+def pure_pursuit_direksiyon(current_lat, current_lon, current_heading,
+                            target_lat, target_lon, dingil_mesafesi_m,
+                            teker_acisi_maks_deg, max_deviation=90):
+    """Pure pursuit direksiyon PWM'i (Rust). 1301 merkez, sağa büyür."""
+    return _RUST.ogaca_pure_pursuit_steering(
+        current_lat, current_lon, current_heading, target_lat, target_lon,
+        dingil_mesafesi_m, teker_acisi_maks_deg, max_deviation,
+    )
 
 
 class TableEventFilter:

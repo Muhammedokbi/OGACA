@@ -1,0 +1,25 @@
+# Aracın açılışta arayüzsüz çalışması için systemd kullanıcı servisi.
+# Kurulum (araç bilgisayarında, proje ~/Desktop/OGACA ise):
+#   mkdir -p ~/.config/systemd/user
+#   cp operator_ui/ogaca-surus.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now ogaca-surus.service
+#   journalctl --user -u ogaca-surus -f        # günlük
+# Araç "Otonom sür" komutu gelmeden hareket etmez.
+[Unit]
+Description=OGACA otonom sürüş (arayüzsüz)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Desktop/OGACA
+# Ekrana başka cihazdan bağlanmak için sonuna --host 0.0.0.0 ekleyin; bu,
+# aynı ağdaki herkesin servisleri başlatabilmesi demektir.
+ExecStart=%h/Desktop/OGACA/operator_ui/surus_baslat.sh
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

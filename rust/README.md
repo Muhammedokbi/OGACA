@@ -22,22 +22,11 @@ The main workspace contains two dependency-free crates:
   owned by Rust; Python ZED observers use a temporary FFI adapter until their
   camera and inference loops are migrated.
 
-`crates/ogaca_operator_ui` is a separate native Rust desktop app workspace. It
-uses a pinned eframe release and has map selection, route drawing,
-camera-image previews, and explicit ROS 2/Nav2 status.
-Its system-status page labels the implementation language for each service
-button and shows a live percentage split by active service count (not CPU
-utilization). The map page can toggle between nearby route layers and every
-`navigation/rotalar/--rota--*.csv` layer.
-
-The native Rust UI is not the default launcher while its screen is brought in
-line with the existing operator interface. `operator_ui/baslat.sh` and the Docker
-entrypoint keep the existing Tkinter control-center design visible during this
-work. The Rust UI remains buildable for ongoing migration and visual-parity
-work. GPS driving and several perception processes still use their existing
-Python implementations and remain migration work. ROS 2 launch descriptions
-also remain Python because that is the ROS 2 launch interface, while the robot
-nodes they start are being moved to C++/Rust.
+`crates/ogaca_ekran` is the operator screen server (std-only HTTP). It serves
+`operator_ui/web`, manages services through `ogaca_ui_core::ServiceManager`,
+reads JSON telemetry from the C++ `operator_telemetry_bridge`, runs the phone
+TCP listener, and opens the screen as an app window. Start it with
+`operator_ui/baslat.sh`. The former egui and Qt operator UIs were retired.
 
 `src/nav2_dry_run_cpp` is the native ROS 2 C++ package. It currently provides
 the forward-only command filter (which calls the Rust core for velocity
@@ -56,8 +45,8 @@ adapter remain open. The migrated depth function uses pixel coordinates and
 meters; the obstacle function carries over the current ROI, sampling,
 patch-median, and near-sample threshold.
 
-The workspace is pinned to Rust 1.85.0 because the operator UI's current
-transitive dependencies use the Rust 2024 edition. From this directory, run
+The workspace is pinned to Rust 1.90.0 because the screen window (wry/tao,
+feature `pencere`) needs it. From this directory, run
 `cargo check --workspace` to compile the libraries and `cargo test --workspace`
 to run hardware-independent regression tests for migrated behavior. The Docker
 image builds `ogaca_ui_core` as `libogaca_ui_core.so` for the Python

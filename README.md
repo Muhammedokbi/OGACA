@@ -10,7 +10,7 @@ cd ~/Desktop/OGACA && xhost +si:localuser:"$(id -u)" && docker build -t ogaca:cu
 
 Arayüz açılır. Sonraki çalıştırmalarda `docker build` gerekmez: `./run_ogaca_docker.sh`
 
-C++ arayüzü için: `OGACA_UI=cpp ./run_ogaca_docker.sh`
+Arayüz araç ekranıdır (Rust sunucu `ogaca_ekran` + `operator_ui/web`). Konteyner içinde tarayıcı yoksa host tarayıcısından http://127.0.0.1:8765/ adresini açın.
 
 **İlk kurulumda bir kez:** YOLOPv2 modelini indir.
 
@@ -20,11 +20,74 @@ mkdir -p ~/ogaca-models/yolop && curl -fL https://github.com/CAIC-AD/YOLOPv2/rel
 
 Klasör: `~/Desktop/OGACA` (`~/OGACA` değil). Loglar `gemma4:12b/egitim/` altına yazılır. Ayrıntı: [OGACA_CALISTIRMA.md](OGACA_CALISTIRMA.md)
 
+## Araç ekranı
+
+![Araç ekranı](docs/img/arac-ekrani.jpg)
+
+Tek arayüz: Rust sunucu (`rust/crates/ogaca_ekran`) + `operator_ui/web`, kendi
+penceresinde (WebKitGTK) açılır. Solda hız, sürüş modu, GPS/RTK, direksiyon, tabela
+ve aracı (OGACA v2 modeli) arkadan izleyen 3D görünüm; sağda Gebze yarışma
+parkurunun 3D haritası, hedef rota, Nav2 yolları ve LiDAR noktaları.
+
+```bash
+./operator_ui/baslat.sh            # ekran (gerekirse Rust ikilisini derler)
+./operator_ui/surus_baslat.sh      # EKRANSIZ sürüş: servisleri sırayla başlatır
+```
+
+| Kolay rota (A*) | Asistan |
+|---|---|
+| ![Rota](docs/img/arac-ekrani-rota.jpg) | ![Asistan](docs/img/arac-ekrani-asistan.jpg) |
+| Başlangıç aracın konumu; bitişe dokunmak yeter, ara noktalar isteğe bağlı. | “dur”, “otonom sür”, “park 3”, “LiDAR'ı başlat”, “durum”. Aracı hareket ettirenler onay ister. |
+
+| Araç modeli | Tabelalar | Açık tema |
+|---|---|---|
+| ![Model](docs/img/arac-ekrani-model.jpg) | ![Tabelalar](docs/img/arac-ekrani-tabelalar.png) | ![Açık](docs/img/arac-ekrani-acik-tema.jpg) |
+
+Ayrıntılar: [operator_ui/README.md](operator_ui/README.md).
+
+## Sürüş: GPS + şerit
+
+GPS ve şerit kamerası tek başına zorunlu değil (`rust/crates/ogaca_ui_core/src/surus_birlestirme.rs`):
+
+| Durum | Ne yapılır |
+|---|---|
+| GPS + şerit, düz yol | Şerit güvenine göre ağırlıklı karışım |
+| Viraj / dönüş yeri | Yalnız GPS |
+| GPS yok, şerit güvenilir | En çok 8 sn, %60 hızla yalnız şerit |
+| İkisi de yok | DUR |
+
+Yön, son 1,5 m yolun doğrultusundan hesaplanır (`yon_kestirimi.rs`; eski üstel
+kestirici `navigation/main.py` içinde `YON_KESTIRICI = "ussel"` ile geri alınabilir).
+
+## Simülasyon
+
+```bash
+cd rust && cargo run --release -p ogaca_sim
+```
+
+ROS gerektirmez; aracın gerçekte çalıştırdığı Rust karar kodunu (rota izleme,
+direksiyon, GPS+şerit, LiDAR güvenlik kapısı, A*) kinematik araç modeliyle Gebze
+rotalarında çalıştırır: yalnız GPS, GPS+şerit, gürültülü GPS, GPS kesintisi (şeritli
+ve şeritsiz), yolda engel. Sonuç (2026-11-25):
+
+- A* ile üretilen parkur rotası: 6 senaryonun 6'sı geçti (ort. sapma 0,14–0,35 m,
+  engelden 1,36 m önce durdu, engel kalkınca devam etti).
+- Kayıtlı `gps_log.csv`: rota aracın dönüş yarıçapından dar köşeler içerdiği için
+  sapma sınırını aşıyor (ort. 0,49 m, %95 2,75 m). Bu rota yeniden çizilmeli ya da
+  A* ile oluşturulmalı.
+- Sonuçlar teker açısına çok duyarlı: aracın ±100 PWM'deki gerçek teker açısı
+  ölçülüp `navigation/main.py` içindeki `TEKER_ACISI_MAKS_DEG` güncellenmeli.
+
+## Haritalama (LIO-SAM)
+
+`navigation/haritalama/` — ayar dosyası, `harita_baslat.sh` ve kurulum notları.
+Ekranda *Servisler › Haritalama* satırından da başlatılır.
+
 ## LLM-Ogaca (canlı yorumcu)
 
 `gemma4:12b/` klasöründeki Gemma modeli, bilgisayarda olup biteni izleyip arayüzün sol alt panelinde kısa yorum yazar ("Araç yerinde duruyor", "Önde engel var, ZED durma bildirdi"...). Ollama veya internet gerekmez. Araca komut göndermez.
 
-Başlatmak için arayüzde sağ paneldeki **LLM-Ogaca yorumcu** adımını çalıştır. Elle: `cd gemma4:12b && python3 izleyici.py`. Model 4-bit çalışır, ~8 GB GPU belleği kullanır. Yorum yanlış bilgi vermesin diye her cümle gerçek verilerle kontrol edilir, çelişirse kurallı cümle gösterilir.
+Başlatmak için ekranda *Servisler › LLM-Ogaca yorumcu* satırını çalıştır; yorum *Asistan* kartında görünür. Elle: `cd gemma4:12b && python3 izleyici.py`. Model 4-bit çalışır, ~8 GB GPU belleği kullanır. Yorum yanlış bilgi vermesin diye her cümle gerçek verilerle kontrol edilir, çelişirse kurallı cümle gösterilir.
 
 # Donanım
 
@@ -102,11 +165,11 @@ Dışarıdan gelenler dahil edilirse JavaScript ağırlıkta görünür, ama bu 
 
 | Klasör | İçerik |
 |---|---|
-| `operator_ui/` | Operatör arayüzü (Python, Tkinter) |
+| `operator_ui/` | Araç ekranı (web arayüzü, başlatma betikleri) |
 | `navigation/` | GPS, rota takibi, şerit ve engel algılama |
 | `traffic_sign_detection/` | Trafik levhası algılama |
 | `firmware/` | Gömülü yazılım (`main_board`, `gateway_queue`) |
-| `rust/` | Rust hesaplama çekirdeği |
+| `rust/` | Rust çekirdek, ekran sunucusu (`ogaca_ekran`), simülatör (`ogaca_sim`) |
 | `src/` | ROS 2 paketleri ve lidar sürücüsü |
 | `yolop/` | YOLOPv2 ve CLRNet |
 
@@ -118,7 +181,7 @@ Dışarıdan gelenler dahil edilirse JavaScript ağırlıkta görünür, ama bu 
 | `navigation/main.py` (1.361 satır), `navigation/ros_kaynak.py` (526) | **Python.** MQTT, UDP/TCP, OpenCV HUD ve rclpy iç içe. Araçta test edilmeden taşınmadı. |
 | `src/nav2_dry_run/.../auto_avoidance.py` (1.542) | **Python.** Taşınmadı. Aynı sebep. |
 | `traffic_sign_detection/zed_tabela.py`, `navigation/serit_zed_gozlemci.py` | **Python.** PyTorch/YOLO çalıştırıyor. Taşıma için model ONNX/TensorRT'ye çevrilmeli. |
-| `operator_ui/` | Python kalacak (tasarım). Rust ve C++ alternatifleri de var. |
+| `operator_ui/` | Rust'a taşındı (2026-11-25): sunucu `ogaca_ekran`, ekran HTML/JS. Yalnız Bluetooth köprüsü Python. |
 
 Ölçüm: Rust'ta derleyici uyarısı 0, test 13 adet (hepsi geçti), `unsafe` kullanımı 82 yerde (çoğu FFI sınırında). Rust kodu 5.400 satır, test sayısı bunun için az.
 Karar günlüğü kayıtları (223.139 satır) LLM eğitimi için `gemma4:12b/egitim/gps_kararlari/` altında saklanıyor.

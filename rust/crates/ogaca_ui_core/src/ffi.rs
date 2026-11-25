@@ -656,7 +656,9 @@ pub extern "C" fn ogaca_smooth_heading(previous: f64, new_heading: f64, alpha: f
     crate::gps_filter::smooth_heading((!previous.is_nan()).then_some(previous), (!new_heading.is_nan()).then_some(new_heading), alpha).unwrap_or(f64::NAN)
 }
 
-pub struct TcpServerHandle(crate::tcp_server::TcpServer);
+/// C tarafına verilen tutamaç. Sunucu hiç okunmaz; yalnızca yaşaması ve
+/// `ogaca_tcp_server_stop` ile bırakılınca Drop'ta durması için tutulur.
+pub struct TcpServerHandle(#[allow(dead_code)] crate::tcp_server::TcpServer);
 
 #[no_mangle]
 pub unsafe extern "C" fn ogaca_tcp_server_start(port: u16, message_callback: Option<crate::tcp_server::MessageCallback>, connection_callback: Option<crate::tcp_server::ConnectionCallback>, user_data: *mut std::ffi::c_void, output_error: *mut i32) -> *mut TcpServerHandle {
@@ -1135,4 +1137,92 @@ unsafe fn set_error(error_code: *mut i32, code: i32) {
     if !error_code.is_null() {
         *error_code = code;
     }
+}
+
+/// GPS ve şerit sürüşünü birleştirir (bkz. `surus_birlestirme`).
+/// Çıktı modu: 0 GPS+şerit, 1 yalnız GPS, 2 yalnız şerit, 3 dur.
+#[no_mangle]
+pub unsafe extern "C" fn ogaca_fuse_drive(
+    gps_valid: bool, gps_steering: f64, on_turn: bool,
+    lane_offset: f64, lane_confidence: f64, gps_lost_s: f64,
+    lane_threshold: f64, lane_weight_max: f64, lane_correction_max_px: f64,
+    steering_max_deviation: f64, lane_only_max_s: f64, lane_only_speed: f64,
+    output_mode: *mut i32, output_steering_pwm: *mut i32,
+    output_speed_scale: *mut f64, output_lane_weight: *mut f64,
+) -> i32 {
+    if output_mode.is_null() || output_steering_pwm.is_null()
+        || output_speed_scale.is_null() || output_lane_weight.is_null()
+        || !lane_threshold.is_finite() || !(0.0..=1.0).contains(&lane_weight_max)
+        || !lane_correction_max_px.is_finite() || lane_correction_max_px < 0.0
+        || !steering_max_deviation.is_finite() || steering_max_deviation < 0.0
+        || !lane_only_max_s.is_finite() || !lane_only_speed.is_finite()
+    {
+        return ERROR_INVALID_ARGUMENT;
+    }
+    let karar = crate::surus_birlestirme::birlestir(
+        &crate::surus_birlestirme::BirlestirmeGirdisi {
+            gps_gecerli: gps_valid,
+            gps_direksiyon: gps_steering,
+            virajda: on_turn,
+            serit_ofset: lane_offset,
+            serit_guven: lane_confidence,
+            gps_kayip_s: if gps_lost_s.is_finite() { gps_lost_s } else { f64::INFINITY },
+        },
+        &crate::surus_birlestirme::BirlestirmeAyari {
+            serit_guven_esik: lane_threshold,
+            serit_agirlik_maks: lane_weight_max,
+            serit_duzeltme_maks_px: lane_correction_max_px,
+            direksiyon_sapma_maks: steering_max_deviation,
+            serit_tek_maks_s: lane_only_max_s,
+            serit_tek_hiz: lane_only_speed,
+        },
+    );
+    *output_mode = karar.mod_ as i32;
+    *output_steering_pwm = karar.direksiyon_pwm;
+    *output_speed_scale = karar.hiz_carpani;
+    *output_lane_weight = karar.serit_agirlik;
+    0
+}
+
+/// Düşük gecikmeli pencere yön kestiricisi (bkz. `yon_kestirimi`).
+pub struct WindowHeadingHandle(crate::yon_kestirimi::PencereYonKestirici);
+
+#[no_mangle]
+pub extern "C" fn ogaca_window_heading_create(starting_heading_deg: f64, window_m: f64) -> *mut WindowHeadingHandle {
+    if !window_m.is_finite() || window_m <= 0.0 {
+        return std::ptr::null_mut();
+    }
+    let mut k = crate::yon_kestirimi::PencereYonKestirici::new(window_m);
+    if starting_heading_deg.is_finite() {
+        k.baslangic_yonu(starting_heading_deg);
+    }
+    Box::into_raw(Box::new(WindowHeadingHandle(k)))
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn ogaca_window_heading_free(handle: *mut WindowHeadingHandle) {
+    if !handle.is_null() {
+        drop(Box::from_raw(handle));
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn ogaca_window_heading_update(handle: *mut WindowHeadingHandle,
+    latitude: f64, longitude: f64, output_heading: *mut f64, output_source: *mut u32) -> i32 {
+    if handle.is_null() || output_heading.is_null() || output_source.is_null()
+        || !latitude.is_finite() || !longitude.is_finite() {
+        return ERROR_INVALID_ARGUMENT;
+    }
+    let (yon, kaynak) = (*handle).0.guncelle_kaynakli(latitude, longitude);
+    *output_heading = yon.unwrap_or(f64::NAN);
+    *output_source = kaynak;
+    0
+}
+
+#[no_mangle]
+pub extern "C" fn ogaca_pure_pursuit_steering(current_lat: f64, current_lon: f64,
+    current_heading: f64, target_lat: f64, target_lon: f64, wheelbase_m: f64,
+    max_wheel_deg: f64, max_deviation: f64) -> i32 {
+    crate::drive_math::pure_pursuit_steering(current_lat, current_lon, current_heading,
+        target_lat, target_lon, wheelbase_m, max_wheel_deg, max_deviation)
 }

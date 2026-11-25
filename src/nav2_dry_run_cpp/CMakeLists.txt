@@ -17,12 +17,20 @@ find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(tf2 REQUIRED)
-find_package(ZED 5 REQUIRED)
-find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs)
-find_path(CUDA_DRIVER_INCLUDE_DIR cuda.h
-  HINTS /usr/local/cuda /usr/local/cuda-12.8
-  PATH_SUFFIXES include targets/x86_64-linux/include
-  REQUIRED)
+# ZED SDK + CUDA yalnizca kamera gozlemcisi icin gerekir. Bulunamazsa
+# kamera hedefleri atlanir; Nav2, guvenlik ve telemetri dugumleri yine derlenir.
+option(OGACA_WITH_ZED "ZED kamera engel gozlemcisini derle" ON)
+if(OGACA_WITH_ZED)
+  find_package(ZED 5 QUIET)
+  find_package(OpenCV QUIET COMPONENTS core imgproc imgcodecs)
+  find_path(CUDA_DRIVER_INCLUDE_DIR cuda.h
+    HINTS /usr/local/cuda /usr/local/cuda-12.8
+    PATH_SUFFIXES include targets/x86_64-linux/include)
+  if(NOT ZED_FOUND OR NOT OpenCV_FOUND OR NOT CUDA_DRIVER_INCLUDE_DIR)
+    message(WARNING "ZED SDK / OpenCV / CUDA bulunamadi: zed_obstacle_observer derlenmeyecek")
+    set(OGACA_WITH_ZED OFF)
+  endif()
+endif()
 
 set(OGACA_RUST_CORE_LIBRARY
     "${CMAKE_CURRENT_SOURCE_DIR}/../../rust/target/release/libogaca_ui_core.so")
@@ -41,6 +49,7 @@ add_library(ogaca_traffic_sign_core SHARED IMPORTED GLOBAL)
 set_target_properties(ogaca_traffic_sign_core PROPERTIES
   IMPORTED_LOCATION "${OGACA_RUST_TRAFFIC_SIGN_LIBRARY}")
 
+if(OGACA_WITH_ZED)
 add_library(ogaca_zed_camera SHARED src/zed_camera_adapter.cpp)
 target_compile_features(ogaca_zed_camera PUBLIC cxx_std_17)
 target_include_directories(ogaca_zed_camera PRIVATE
@@ -63,6 +72,8 @@ set_target_properties(zed_obstacle_observer PROPERTIES
 # runtime; those driver-only symbols are absent from the build container.
 set_property(TARGET zed_obstacle_observer APPEND_STRING PROPERTY LINK_FLAGS
   " -Wl,--allow-shlib-undefined")
+install(TARGETS ogaca_zed_camera zed_obstacle_observer DESTINATION lib/${PROJECT_NAME})
+endif()
 
 add_executable(forward_only_filter src/forward_only_filter.cpp)
 target_compile_features(forward_only_filter PUBLIC cxx_std_17)
@@ -147,8 +158,8 @@ set_target_properties(gps_route_recorder PROPERTIES
 
 add_executable(operator_telemetry_bridge src/operator_telemetry_bridge.cpp)
 target_compile_features(operator_telemetry_bridge PUBLIC cxx_std_17)
-ament_target_dependencies(operator_telemetry_bridge rclcpp nav_msgs nav2_dry_run_msgs
-  sensor_msgs std_msgs)
+ament_target_dependencies(operator_telemetry_bridge rclcpp geometry_msgs nav_msgs
+  nav2_dry_run_msgs sensor_msgs std_msgs mavros_msgs)
 target_include_directories(operator_telemetry_bridge PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/../../rust/include")
 target_link_libraries(operator_telemetry_bridge ogaca_ui_core)
@@ -156,8 +167,6 @@ set_target_properties(operator_telemetry_bridge PROPERTIES
   INSTALL_RPATH "$ORIGIN/../../../../rust/target/release")
 
 install(TARGETS
-  ogaca_zed_camera
-  zed_obstacle_observer
   forward_only_filter
   remaining_plan_publisher
   command_reporter
