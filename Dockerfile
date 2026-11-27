@@ -122,6 +122,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 #    Not: repodaki build/ ve install/ KASITLI olarak kopyalanmiyor
 #    (.dockerignore) - workspace src/'ten sifirdan derlenir.
 # ---------------------------------------------------------------------------
+# Arayuz uygulama penceresi (WebKitGTK) bagimliliklari
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev libxdo-dev \
+        libayatana-appindicator3-dev pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+# rust/rust-toolchain.toml 1.90.0'i sabitliyor (bagimliliklar >= 1.88 ister)
+RUN rustup toolchain install 1.90.0 --profile minimal && rustup default 1.90.0
+
 WORKDIR /opt/ogaca
 COPY rust/ /opt/ogaca/rust/
 RUN cargo build --release --manifest-path /opt/ogaca/rust/Cargo.toml \
@@ -131,7 +140,7 @@ RUN cargo build --release --manifest-path /opt/ogaca/rust/Cargo.toml \
     && cargo build --release \
         --manifest-path /opt/ogaca/rust/Cargo.toml -p ogaca_lidar_launcher \
     && cargo build --release \
-        --manifest-path /opt/ogaca/rust/Cargo.toml -p ogaca_ekran
+        --manifest-path /opt/ogaca/rust/Cargo.toml -p ogaca_ekran --features pencere
 
 COPY src/ /opt/ogaca/src/
 
