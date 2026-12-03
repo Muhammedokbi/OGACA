@@ -867,3 +867,35 @@ input[type="number"], input[type="text"] {
 
 .kayit-dugmeler { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .kayit-dugmeler .btn[hidden] { display: none; }
+
+/* ------------------------------------------------------------ açılışta mod seçimi */
+#modPenceresi { width: min(560px, calc(100vw - 32px)); }
+.mod-secim { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mod-kart {
+  display: flex; flex-direction: column; gap: 6px; text-align: left;
+  padding: 16px; border: 1px solid var(--cizgi, rgba(128, 128, 128, .35)); border-radius: 12px;
+  background: var(--yuzey-2, transparent); color: var(--yazi); cursor: pointer; font: inherit;
+}
+.mod-kart strong { font-size: 16px; }
+.mod-kart span { font-size: 13px; color: var(--yazi-2); line-height: 1.4; }
+.mod-kart:hover:not(:disabled), .mod-kart:focus-visible { border-color: var(--vurgu); outline: none; }
+.mod-kart:disabled { opacity: .5; cursor: not-allowed; }
+.mod-hata { margin: 12px 0 0; color: var(--tehlike); font-size: 13px; }
+.mod-hata[hidden] { display: none; }
+@media (max-width: 520px) { .mod-secim { grid-template-columns: 1fr; } }
+
+/* ------------------------------------------------------------ paneli gizle/göster oku */
+.daralt {
+  width: 36px; height: 36px;
+  border: 0; border-radius: 10px;
+  background: var(--yuzey-2);
+  font-size: 18px; line-height: 1;
+  cursor: pointer;
+  flex: none;
+}
+.daralt:hover, .kapat:hover { filter: brightness(1.15); }
+/* Daralmış panel: yalnız başlık çubuğu kalır, harita görünür; seçili işlem (rota çizimi) sürer */
+.kart[data-daralmis] > :not(.kart-ust) { display: none; }
+.kart[data-daralmis] .kart-ust { border-bottom: 0; }
+/* Çok nokta konunca panel haritayı kaplamasın: liste kendi içinde kayar */
+#astarNoktalar { max-height: 96px; overflow: auto; }

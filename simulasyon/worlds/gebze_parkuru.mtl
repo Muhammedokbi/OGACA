@@ -1,0 +1,23 @@
+newmtl asfalt
+Ka 0.13 0.13 0.14
+Kd 0.13 0.13 0.14
+Ks 0 0 0
+d 1
+
+newmtl cizgi
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+d 1
+
+newmtl ada
+Ka 0.71 0.72 0.74
+Kd 0.71 0.72 0.74
+Ks 0 0 0
+d 1
+
+newmtl ada_yan
+Ka 0.45 0.46 0.48
+Kd 0.45 0.46 0.48
+Ks 0 0 0
+d 1

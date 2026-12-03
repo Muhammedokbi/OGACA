@@ -97,6 +97,17 @@ extern "C" {
 }
 
 static SINYAL: AtomicBool = AtomicBool::new(false);
+/// Çıkış kodu: 0 normal; 42 = "Simülasyon seçildi, bu bilgisayarda aç"; 43 = "Normal seçildi, Docker'da aç"
+/// (kısayol betiği ogaca_baslat.sh bunlara göre doğru pencereyi açar)
+static CIKIS: AtomicI32 = AtomicI32::new(0);
+const CIKIS_SIM_DEVRET: i32 = 42;
+const CIKIS_NORMAL_DEVRET: i32 = 43;
+
+/// Kısayol betiği OGACA_SIM_DEVRET=1 verirse, bu ortamda olmayan mod seçilince pencere kapanıp
+/// betik uygun ortamı açar (Docker'da Gazebo, bilgisayarda ROS yoktur).
+fn devret_acik() -> bool {
+    env::var("OGACA_SIM_DEVRET").is_ok_and(|v| v == "1")
+}
 
 extern "C" fn sinyal_yakala(_: i32) {
     SINYAL.store(true, Ordering::SeqCst);
@@ -298,6 +309,11 @@ struct Uygulama {
     kok: PathBuf,
     web: PathBuf,
     ros_var: bool,
+    /// Açılışta seçilir: None = henüz seçilmedi, "normal" = araç (ROS), "sim" = Gazebo simülasyonu
+    mod_: Mutex<Option<&'static str>>,
+    /// Simülasyon durum yazısı (arayüzde gösterilir) ve kontrolcü süreci canlı mı
+    sim_durum: Mutex<String>,
+    sim_surus_canli: AtomicBool,
     servisler: Mutex<ServiceManager>,
     baslangic: Mutex<HashMap<&'static str, Instant>>,
     gunluk: Gunluk,
@@ -332,6 +348,14 @@ impl Uygulama {
         .iter()
         .map(|g| self.yol(g))
         .find(|p| p.is_file())
+    }
+
+    fn mod_adi(&self) -> Option<&'static str> {
+        *self.mod_.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn sim_mi(&self) -> bool {
+        self.mod_adi() == Some("sim")
     }
 
     fn telemetri_satiri(&self) -> Option<String> {
@@ -546,6 +570,367 @@ fn telemetri_dongusu(app: Arc<Uygulama>) {
     }
 }
 
+// ---------------------------------------------------------------- mod ve simülasyon
+
+fn sim_mumkun(kok: &Path) -> bool {
+    let gz_var = env::var_os("PATH")
+        .is_some_and(|p| env::split_paths(&p).any(|d| d.join("gz").is_file()));
+    gz_var && kok.join("simulasyon/worlds/gebze_parkuru.sdf").is_file()
+}
+
+/// Açılışta bir kez: "normal" (araç, ROS) ya da "sim" (Gazebo). Seçim sonradan değişmez.
+fn mod_sec(app: &Arc<Uygulama>, secim: &'static str) -> Result<(), String> {
+    {
+        let mut m = app.mod_.lock().unwrap_or_else(|e| e.into_inner());
+        if m.is_some() {
+            return Err("Mod zaten seçildi; değiştirmek için uygulamayı yeniden açın.".into());
+        }
+        if secim == "sim" && !sim_mumkun(&app.kok) {
+            if devret_acik() {
+                // Bu ortamda Gazebo yok: pencereyi kapat, kısayol betiği simülasyonu bilgisayarda açsın
+                CIKIS.store(CIKIS_SIM_DEVRET, Ordering::SeqCst);
+                SINYAL.store(true, Ordering::SeqCst);
+                return Ok(());
+            }
+            return Err("Gazebo kurulu değil ya da simulasyon/ klasörü eksik (sudo apt install gz-harmonic).".into());
+        }
+        if secim == "normal" && !app.ros_var && devret_acik() {
+            CIKIS.store(CIKIS_NORMAL_DEVRET, Ordering::SeqCst);
+            SINYAL.store(true, Ordering::SeqCst);
+            return Ok(());
+        }
+        *m = Some(secim);
+    }
+    if secim == "sim" {
+        app.gunluk.yaz("Mod: SİMÜLASYON (Gazebo). Başlamak için \"Otonom sür\"e basın.");
+        let a = Arc::clone(app);
+        thread::spawn(move || sim_baslat(a));
+        return Ok(());
+    }
+    app.gunluk.yaz("Mod: NORMAL (araç).");
+    if !app.ros_var {
+        app.gunluk.yaz("UYARI: /opt/ros/jazzy bulunamadı; servisler başlatılamaz, telemetri yok.");
+    } else {
+        let a = Arc::clone(app);
+        thread::spawn(move || telemetri_dongusu(a));
+        let a = Arc::clone(app);
+        thread::spawn(move || kayit_dongusu(a));
+    }
+    Ok(())
+}
+
+/// Snap kütüphane yollarını (VS Code terminali) Gazebo gibi harici programlardan uzak tutar.
+fn sim_ortami(komut: &mut Command) {
+    temiz_ortam(komut);
+    if let Some(ld) = env::var_os("LD_LIBRARY_PATH") {
+        let temiz: Vec<PathBuf> = env::split_paths(&ld).filter(|p| !p.to_string_lossy().contains("/snap/")).collect();
+        match env::join_paths(temiz) {
+            Ok(v) if !v.is_empty() => {
+                komut.env("LD_LIBRARY_PATH", v);
+            }
+            _ => {
+                komut.env_remove("LD_LIBRARY_PATH");
+            }
+        }
+    }
+    for a in ["XDG_DATA_HOME", "XDG_DATA_DIRS", "XDG_CONFIG_DIRS"] {
+        if env::var(a).is_ok_and(|v| v.contains("/snap/")) {
+            komut.env_remove(a);
+        }
+    }
+}
+
+/// Bu projenin Gazebo/kontrolcü süreçlerini bulur ve kapatır. Gazebo'nun "sunucu" ve "arayüz" alt süreçleri
+/// üst süreç kapanınca yetim kalıp arkada çalışmayı sürdürür: yeni açılan pencere o eski sunucuya
+/// (eski araç konumu, eski durum) bağlanır ve hiç sıfırlanmamış görünürdü. Süreçler, bu projenin
+/// simulasyon/models yolunu taşıyan ortamlarından tanınır; başka Gazebo oturumlarına dokunulmaz.
+fn eski_sim_surecleri_kapat(app: &Uygulama) {
+    let isaret = format!("GZ_SIM_RESOURCE_PATH={}", app.yol("simulasyon/models").display());
+    let benim = std::process::id();
+    let mut bulunan: Vec<u32> = vec![];
+    if let Ok(dizin) = fs::read_dir("/proc") {
+        for girdi in dizin.flatten() {
+            let Some(pid) = girdi.file_name().to_str().and_then(|a| a.parse::<u32>().ok()) else { continue };
+            if pid == benim {
+                continue;
+            }
+            let komut = fs::read(format!("/proc/{pid}/cmdline")).map(|c| String::from_utf8_lossy(&c).replace('\0', " ")).unwrap_or_default();
+            let surus = komut.contains("simulasyon/kontrolcu/build/surus");
+            let gz = komut.starts_with("gz ") || komut.contains("/gz sim") || komut.contains("ruby") && komut.contains("gz");
+            if !(surus || gz) {
+                continue;
+            }
+            let ortam = fs::read(format!("/proc/{pid}/environ")).map(|e| String::from_utf8_lossy(&e).replace('\0', "\n")).unwrap_or_default();
+            if surus || ortam.lines().any(|s| s == isaret) {
+                bulunan.push(pid);
+            }
+        }
+    }
+    if bulunan.is_empty() {
+        return;
+    }
+    app.gunluk.yaz(format!("Önceki oturumdan kalan {} simülasyon süreci kapatılıyor.", bulunan.len()));
+    for pid in &bulunan {
+        grup_sinyali(*pid, SIGINT);
+        // Tek süreç (grup lideri değilse) için de gönder
+        // SAFETY: yalnızca sinyal gönderir; başarısızlık yok sayılır.
+        unsafe { kill(*pid as i32, SIGINT) };
+    }
+    thread::sleep(Duration::from_millis(1500));
+    for pid in &bulunan {
+        grup_sinyali(*pid, SIGKILL);
+        // SAFETY: yalnızca sinyal gönderir; başarısızlık yok sayılır.
+        unsafe { kill(*pid as i32, SIGKILL) };
+    }
+    thread::sleep(Duration::from_millis(500));
+}
+
+const SIM_SERIT_KONTEYNER: &str = "ogaca-sim-serit";
+
+/// Mevcut şerit gözlemcisini (navigation/serit_zed_gozlemci.py, YOLOPv2) DEĞİŞTİRMEDEN
+/// Docker image'ında çalıştırır. ZED kamera kütüphanesi yerine Gazebo görüntüsünü veren
+/// simulasyon/zed_kamera_sim kütüphanesi yüklenir (OGACA_ZED_CAMERA_LIBRARY). Gözlemci
+/// çizimli görüntüyü navigation/logs/serit_zed_goruntu.jpg'ye yazar ve şerit sapmasını
+/// 5009 portundan kontrolcüye yollar. Docker/image yoksa şerit kullanılmaz (yalnız GPS).
+fn sim_serit_gozlemcisi(app: Arc<Uygulama>) {
+    let docker_var = env::var_os("PATH").is_some_and(|p| env::split_paths(&p).any(|d| d.join("docker").is_file()));
+    let imaj = env::var("OGACA_IMAGE").unwrap_or_else(|_| "ogaca:current".into());
+    let hesap = |k: &mut Command| k.stdout(Stdio::null()).stderr(Stdio::null()).stdin(Stdio::null()).status();
+    if !docker_var || !hesap(Command::new("docker").args(["image", "inspect", &imaj])).is_ok_and(|s| s.success()) {
+        app.gunluk.yaz(format!("Şerit gözlemcisi başlatılamadı: Docker ya da '{imaj}' image'ı yok; yalnız GPS ile sürülür."));
+        return;
+    }
+    let kutuphane_dizini = app.yol("simulasyon/zed_kamera_sim");
+    if !kutuphane_dizini.join("libogaca_zed_camera.so").is_file() {
+        let mut k = Command::new("gcc");
+        k.args(["-O2", "-shared", "-fPIC", "-o", "libogaca_zed_camera.so", "zed_kamera_sim.c"]).current_dir(&kutuphane_dizini);
+        if !hesap(&mut k).is_ok_and(|s| s.success()) {
+            app.gunluk.yaz("Şerit gözlemcisi başlatılamadı: simulasyon/zed_kamera_sim derlenemedi (gcc).");
+            return;
+        }
+    }
+    let agirlik = env::var("OGACA_YOLOP_WEIGHTS_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| PathBuf::from(env::var_os("HOME").unwrap_or_default()).join("ogaca-models/yolop"));
+    if !agirlik.join("yolopv2.pt").is_file() {
+        app.gunluk.yaz(format!("Şerit gözlemcisi başlatılamadı: {}/yolopv2.pt yok.", agirlik.display()));
+        return;
+    }
+    let mut args: Vec<String> = ["-e", "NVIDIA_DRIVER_CAPABILITIES=all", "-e", "OGACA_ZED_CAMERA_LIBRARY=/sim/libogaca_zed_camera.so"]
+        .map(String::from)
+        .into();
+    args.extend(["--runtime=nvidia".into(), "-v".into(), format!("{}:/sim:ro", kutuphane_dizini.display())]);
+    args.extend(["-v".into(), format!("{}:/opt/ogaca/yolop/data/weights:ro", agirlik.display())]);
+    args.extend(["-v".into(), format!("{}:/opt/ogaca/navigation/logs", app.yol("navigation/logs").display())]);
+    args.extend(["-w", "/opt/ogaca/navigation", "--entrypoint", "/opt/ogaca/.venv/bin/python3"].map(String::from));
+    args.extend([imaj, "-u".into(), "serit_zed_gozlemci.py".into()]);
+    sim_konteyner(&app, SIM_SERIT_KONTEYNER, "Şerit", args);
+}
+
+const SIM_ENGEL_KONTEYNER: &str = "ogaca-sim-engel";
+
+/// Mevcut engel gözlemcisini (C++ zed_obstacle_observer, derinlik + Rust filtresi) DEĞİŞTİRMEDEN
+/// Docker image'ında çalıştırır. ZED adaptör kütüphanesinin yerine Gazebo renk+derinlik görüntüsünü
+/// veren simulasyon/zed_kamera_sim kütüphanesi bağlanır. Gözlemci 1.5 m'den yakın engel görürse
+/// 5008 portundan kontrolcüye DUR, kalkınca SERBEST yollar; çizimli görüntüyü engel_zed_goruntu.jpg'ye yazar.
+fn sim_engel_gozlemcisi(app: Arc<Uygulama>) {
+    let docker_var = env::var_os("PATH").is_some_and(|p| env::split_paths(&p).any(|d| d.join("docker").is_file()));
+    let imaj = env::var("OGACA_IMAGE").unwrap_or_else(|_| "ogaca:current".into());
+    let sessiz = |k: &mut Command| k.stdout(Stdio::null()).stderr(Stdio::null()).stdin(Stdio::null()).status();
+    if !docker_var || !sessiz(Command::new("docker").args(["image", "inspect", &imaj])).is_ok_and(|s| s.success()) {
+        app.gunluk.yaz(format!("Engel gözlemcisi başlatılamadı: Docker ya da '{imaj}' image'ı yok; engelde durulmaz."));
+        return;
+    }
+    let kutuphane = app.yol("simulasyon/zed_kamera_sim/libogaca_zed_camera.so");
+    if !kutuphane.is_file() {
+        app.gunluk.yaz("Engel gözlemcisi başlatılamadı: sim kamera kütüphanesi yok (serit gözlemcisi derlemeyi dener).");
+        return;
+    }
+    let mut args: Vec<String> = vec!["-e".into(), "OGACA_ROOT=/opt/ogaca".into()];
+    // Gözlemci ZED adaptörünü RUNPATH'ten (/opt/ogaca/build/nav2_dry_run_cpp) yükler: yerine sim kütüphanesi bağlanır
+    args.extend(["-v".into(), format!("{}:/opt/ogaca/build/nav2_dry_run_cpp/libogaca_zed_camera.so:ro", kutuphane.display())]);
+    args.extend(["-v".into(), format!("{}:/opt/ogaca/navigation/logs", app.yol("navigation/logs").display())]);
+    args.extend([
+        "-w".into(),
+        "/opt/ogaca/navigation".into(),
+        "--entrypoint".into(),
+        "/opt/ogaca/install/nav2_dry_run_cpp/lib/nav2_dry_run_cpp/zed_obstacle_observer".into(),
+        imaj,
+    ]);
+    sim_konteyner(&app, SIM_ENGEL_KONTEYNER, "Engel", args);
+}
+
+/// Ortak: docker konteyneri başlatır, çıktısını günlüğe etiketle aktarır, bitene kadar bekler.
+fn sim_konteyner(app: &Arc<Uygulama>, ad: &str, etiket: &str, args: Vec<String>) {
+    let sessiz = |k: &mut Command| k.stdout(Stdio::null()).stderr(Stdio::null()).stdin(Stdio::null()).status();
+    let _ = sessiz(Command::new("docker").args(["rm", "-f", ad]));
+    let mut k = Command::new("docker");
+    k.args(["run", "--rm", "--init", "--name", ad, "--net=host"])
+        .args(&args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .process_group(0);
+    sim_ortami(&mut k);
+    let mut cocuk = match k.spawn() {
+        Ok(c) => c,
+        Err(e) => return app.gunluk.yaz(format!("{etiket} gözlemcisi çalıştırılamadı: {e}")),
+    };
+    let pid = cocuk.id();
+    app.yan_surecler.lock().unwrap_or_else(|e| e.into_inner()).push(pid);
+    app.gunluk.yaz(format!("{etiket} gözlemcisi başlatılıyor."));
+    for akis in [
+        cocuk.stdout.take().map(|o| Box::new(o) as Box<dyn Read + Send>),
+        cocuk.stderr.take().map(|o| Box::new(o) as Box<dyn Read + Send>),
+    ]
+    .into_iter()
+    .flatten()
+    {
+        let a = Arc::clone(app);
+        let etiket = etiket.to_owned();
+        thread::spawn(move || {
+            let mut son = String::new();
+            let mut sayac = 0u32;
+            for satir in BufReader::new(akis).lines().map_while(Result::ok) {
+                // Aynı satır saniyede onlarca kez gelebilir: tekrarları sustur
+                if satir == son {
+                    sayac += 1;
+                    continue;
+                }
+                if sayac > 0 {
+                    a.gunluk.yaz(format!("{etiket}: (önceki satır {sayac} kez daha)"));
+                    sayac = 0;
+                }
+                a.gunluk.yaz(format!("{etiket}: {satir}"));
+                son = satir;
+            }
+        });
+    }
+    let _ = cocuk.wait();
+    app.yan_surecler.lock().unwrap_or_else(|e| e.into_inner()).retain(|p| *p != pid);
+}
+
+fn sim_baslat(app: Arc<Uygulama>) {
+    let durum = |m: &str| *app.sim_durum.lock().unwrap_or_else(|e| e.into_inner()) = m.to_owned();
+    let hata = |m: String| {
+        app.gunluk.yaz(format!("Simülasyon başlatılamadı: {m}"));
+        *app.sim_durum.lock().unwrap_or_else(|e| e.into_inner()) = format!("Hata: {m}");
+    };
+    let rust = app.yol("rust");
+    let cekirdek = app.yol("rust/target/release/libogaca_ui_core.so");
+    if !cekirdek.is_file() {
+        durum("Sürüş çekirdeği derleniyor…");
+        let mut k = Command::new("cargo");
+        k.args(["build", "--release", "-p", "ogaca_ui_core"]).current_dir(&rust);
+        sim_ortami(&mut k);
+        if !k.status().is_ok_and(|s| s.success()) || !cekirdek.is_file() {
+            return hata("sürüş çekirdeği (libogaca_ui_core.so) derlenemedi".into());
+        }
+    }
+    let surus = app.yol("simulasyon/kontrolcu/build/surus");
+    if !surus.is_file() {
+        durum("Simülasyon kontrolcüsü derleniyor…");
+        let dizin = app.yol("simulasyon/kontrolcu/build");
+        let _ = fs::create_dir_all(&dizin);
+        let ok = |k: &mut Command| {
+            sim_ortami(k);
+            k.current_dir(&dizin).stdout(Stdio::null()).stderr(Stdio::null());
+            k.status().is_ok_and(|s| s.success())
+        };
+        let cm = ok(Command::new("cmake").args(["..", "-DCMAKE_BUILD_TYPE=Release"]));
+        let mk = cm && ok(&mut Command::new("make"));
+        if !mk || !surus.is_file() {
+            return hata("kontrolcü derlenemedi (cmake, libgz-transport13-dev, libjpeg-dev gerekir)".into());
+        }
+    }
+    if app.kapaniyor.load(Ordering::SeqCst) {
+        return;
+    }
+
+    // Her açılışta temiz başlangıç: önceki oturumdan kalan Gazebo ve kontrolcü varsa kapat
+    let _ = fs::create_dir_all(app.yol("navigation/logs"));
+    eski_sim_surecleri_kapat(&app);
+    durum("Gazebo açılıyor…");
+    let kayit = app.yol("navigation/logs/sim_gazebo.log");
+    let log = fs::File::create(&kayit).ok();
+    let mut gz = Command::new("gz");
+    // OGACA_SIM_PENCERESIZ=1: Gazebo arayüzü açılmaz (deneme/otomasyon için); varsayılan pencereli
+    if env::var("OGACA_SIM_PENCERESIZ").is_ok_and(|v| v == "1") {
+        gz.args(["sim", "-s", "-r", "--headless-rendering"]);
+    } else {
+        gz.args(["sim", "-r"]);
+    }
+    gz.arg(app.yol("simulasyon/worlds/gebze_parkuru.sdf"))
+        .env("GZ_SIM_RESOURCE_PATH", app.yol("simulasyon/models"))
+        .stdin(Stdio::null())
+        .process_group(0);
+    match log.as_ref().and_then(|f| Some((f.try_clone().ok()?, f.try_clone().ok()?))) {
+        Some((o, e)) => gz.stdout(o).stderr(e),
+        None => gz.stdout(Stdio::null()).stderr(Stdio::null()),
+    };
+    sim_ortami(&mut gz);
+    let gz_pid = match gz.spawn() {
+        Ok(c) => c.id(),
+        Err(e) => return hata(format!("gz çalıştırılamadı: {e}")),
+    };
+    app.yan_surecler.lock().unwrap_or_else(|e| e.into_inner()).push(gz_pid);
+
+    durum("Kontrolcü bağlanıyor…");
+    let mut k = Command::new(&surus);
+    k.args(["--sunucu", "--dunya", "gebze_parkuru", "--kok"])
+        .arg(&app.kok)
+        .arg("--rota")
+        // Varsayılan: arayüzden kaydedilen hedef rota; OGACA_SIM_ROTA ile (deneme için) başka dosya verilebilir
+        .arg(env::var_os("OGACA_SIM_ROTA").map(PathBuf::from).unwrap_or_else(|| app.yol("navigation/gps_log.csv")))
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .process_group(0);
+    sim_ortami(&mut k);
+    let mut cocuk = match k.spawn() {
+        Ok(c) => c,
+        Err(e) => return hata(format!("kontrolcü çalıştırılamadı: {e}")),
+    };
+    let pid = cocuk.id();
+    app.yan_surecler.lock().unwrap_or_else(|e| e.into_inner()).push(pid);
+    app.sim_surus_canli.store(true, Ordering::SeqCst);
+    {
+        let a = Arc::clone(&app);
+        thread::spawn(move || sim_serit_gozlemcisi(a));
+        let a = Arc::clone(&app);
+        thread::spawn(move || sim_engel_gozlemcisi(a));
+    }
+    if let Some(hata_akisi) = cocuk.stderr.take() {
+        let a = Arc::clone(&app);
+        thread::spawn(move || {
+            for satir in BufReader::new(hata_akisi).lines().map_while(Result::ok) {
+                a.gunluk.yaz(format!("Simülasyon: {satir}"));
+            }
+        });
+    }
+    let Some(cikti) = cocuk.stdout.take() else { return };
+    for satir in BufReader::new(cikti).lines().map_while(Result::ok) {
+        let satir = satir.trim();
+        if satir.starts_with('{') && satir.ends_with('}') {
+            let mut t = app.tele.lock().unwrap_or_else(|e| e.into_inner());
+            t.satir = Some(satir.to_owned());
+            t.zaman = Some(Instant::now());
+            t.hata = None;
+            drop(t);
+            durum("Hazır");
+        } else if !satir.is_empty() {
+            app.gunluk.yaz(format!("Simülasyon: {satir}"));
+        }
+    }
+    let _ = cocuk.wait();
+    app.sim_surus_canli.store(false, Ordering::SeqCst);
+    app.yan_surecler.lock().unwrap_or_else(|e| e.into_inner()).retain(|p| *p != pid);
+    if !app.kapaniyor.load(Ordering::SeqCst) {
+        durum("Kontrolcü kapandı");
+        app.gunluk.yaz("Simülasyon kontrolcüsü kapandı (Gazebo kapatılmış olabilir).");
+    }
+}
+
 // ---------------------------------------------------------------- sıralı başlatma
 
 fn sirali_baslat(app: Arc<Uygulama>) -> bool {
@@ -584,7 +969,11 @@ fn sirali_baslat(app: Arc<Uygulama>) -> bool {
 /// (güvenlik kapısı ve sürüş köprüsü kendi güvenli durumlarına geçer).
 /// navigation/main.py ekransızken bu dosyaları komut olarak okur.
 fn otonom_komut(app: &Uygulama, ad: &str) -> Result<(), String> {
-    if !app.calisiyor_mu("gps") {
+    if app.sim_mi() {
+        if !app.sim_surus_canli.load(Ordering::SeqCst) {
+            return Err("Simülasyon kontrolcüsü çalışmıyor; Gazebo açılışını bekleyin.".into());
+        }
+    } else if !app.calisiyor_mu("gps") {
         return Err("GPS rota takibi çalışmıyor; önce Servisler'den başlatın.".into());
     }
     let dizin = app.yol("navigation/logs");
@@ -881,6 +1270,13 @@ fn baglanti_isle(app: Arc<Uygulama>, mut akis: TcpStream) {
 fn get_isle(app: &Arc<Uygulama>, istek: &Istek, akis: &mut TcpStream) {
     match istek.yol.as_str() {
         "/api/durum" => json_yanit(akis, 200, &durum_json(app)),
+        "/api/mod" => json_yanit(akis, 200, &format!(
+            "{{\"mod\":{},\"sim_mumkun\":{},\"ros_var\":{},\"devret\":{}}}",
+            js_secenek(app.mod_adi()),
+            sim_mumkun(&app.kok),
+            app.ros_var,
+            devret_acik()
+        )),
         "/api/haritalar" => {
             let ogeler: Vec<String> = HARITALAR
                 .iter()
@@ -982,6 +1378,21 @@ fn statik_dosya(app: &Uygulama, yol: &str, akis: &mut TcpStream) {
 fn post_isle(app: &Arc<Uygulama>, istek: &Istek, akis: &mut TcpStream) {
     let parcalar: Vec<&str> = istek.yol.trim_matches('/').split('/').collect();
     match parcalar.as_slice() {
+        ["api", "mod"] => {
+            let govde = match json::coz(&istek.govde) {
+                Ok(j) => j,
+                Err(e) => return hata_yanit(akis, 400, &e),
+            };
+            let secim = match govde.al("mod").and_then(json::Json::metin) {
+                Some("normal") => "normal",
+                Some("sim") => "sim",
+                _ => return hata_yanit(akis, 400, "mod 'normal' ya da 'sim' olmalı"),
+            };
+            match mod_sec(app, secim) {
+                Ok(()) => json_yanit(akis, 200, &format!("{{\"mod\":{}}}", js(secim))),
+                Err(e) => hata_yanit(akis, 409, &e),
+            }
+        }
         ["api", "hepsini-durdur"] => {
             app.hepsini_durdur();
             json_yanit(akis, 200, "{\"tamam\":true}");
@@ -1014,7 +1425,10 @@ fn post_isle(app: &Arc<Uygulama>, istek: &Istek, akis: &mut TcpStream) {
                         js_noktalar(&yapisik)
                     ));
                 }
-                Err(e) => hata_yanit(akis, 409, &e),
+                Err((e, hatali)) => {
+                    let hatali = hatali.map_or("null".to_string(), |i| i.to_string());
+                    json_yanit(akis, 409, &format!("{{\"hata\":{},\"hatali\":{hatali}}}", js(&e)));
+                }
             }
         }
         ["api", "rota", "kayit", "baslat"] => {
@@ -1185,6 +1599,9 @@ fn durum_json(app: &Uygulama) -> String {
         (tele.is_some(), t.hata.clone())
     };
 
+    let sim = app.sim_mi();
+    let mod_json = js_secenek(app.mod_adi());
+    let sim_durum = app.sim_durum.lock().unwrap_or_else(|e| e.into_inner()).clone();
     let servisler = {
         let mut yonetici = app.servisler.lock().unwrap_or_else(|e| e.into_inner());
         yonetici.refresh();
@@ -1192,6 +1609,8 @@ fn durum_json(app: &Uygulama) -> String {
         yonetici
             .statuses()
             .into_iter()
+            // Simülasyonda "GPS rota takibi" yerine simülasyon kontrolcüsü geçerlidir (aşağıda eklenir)
+            .filter(|s| !(sim && s.definition.id == "gps"))
             .map(|s| {
                 let (durum, sure) = match s.state {
                     ServiceState::Starting | ServiceState::Running | ServiceState::Stopping => (
@@ -1210,6 +1629,13 @@ fn durum_json(app: &Uygulama) -> String {
             })
             .collect::<Vec<_>>()
             .join(",")
+    };
+    let servisler = if sim {
+        let durum = if app.sim_surus_canli.load(Ordering::SeqCst) { "calisiyor" } else { "kapali" };
+        let ek = format!("\"gps\":{{\"durum\":\"{durum}\",\"sure\":0,\"kod\":null}}");
+        if servisler.is_empty() { ek } else { format!("{servisler},{ek}") }
+    } else {
+        servisler
     };
 
     let tabela = {
@@ -1260,8 +1686,9 @@ fn durum_json(app: &Uygulama) -> String {
     let zaman = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0);
 
     format!(
-        "{{\"demo\":false,\"ros_yok\":{},\"zaman\":{zaman:.3},\"telemetri\":{},\"kopru\":{{\"bagli\":{bagli},\"hata\":{}}},\"servisler\":{{{servisler}}},\"sirali\":{},\"tabela\":{tabela_json},\"tabela_gecmisi\":{tabela_gecmisi},\"canli_rota\":{canli_rota},\"llm\":{},\"rota_mtime\":{rota_mtime},\"kameralar\":{{{kameralar}}}}}",
-        !app.ros_var,
+        "{{\"demo\":false,\"mod\":{mod_json},\"sim_durum\":{},\"ros_yok\":{},\"zaman\":{zaman:.3},\"telemetri\":{},\"kopru\":{{\"bagli\":{bagli},\"hata\":{}}},\"servisler\":{{{servisler}}},\"sirali\":{},\"tabela\":{tabela_json},\"tabela_gecmisi\":{tabela_gecmisi},\"canli_rota\":{canli_rota},\"llm\":{},\"rota_mtime\":{rota_mtime},\"kameralar\":{{{kameralar}}}}}",
+        js(&sim_durum),
+        !app.ros_var && !sim,
         tele.as_deref().unwrap_or("{}"),
         js_secenek(hata.as_deref()),
         js_secenek(sirali.as_deref()),
@@ -1339,6 +1766,8 @@ struct Ayarlar {
     baslat: Vec<String>,
     /// Servisler hazır olunca otonom sürüşü de başlat (yalnız bilerek verilir)
     otonom_basla: bool,
+    /// Başlangıç modu (normal | sim); verilmezse pencerede sorulur
+    mod_: Option<&'static str>,
 }
 
 fn ayarlari_oku() -> Result<Ayarlar, String> {
@@ -1348,6 +1777,7 @@ fn ayarlari_oku() -> Result<Ayarlar, String> {
         tam_ekran: false,
         baslat: Vec::new(),
         otonom_basla: false,
+        mod_: None,
     };
     let mut args = env::args().skip(1);
     while let Some(arg) = args.next() {
@@ -1367,9 +1797,16 @@ fn ayarlari_oku() -> Result<Ayarlar, String> {
                 }
             }
             "--otonom-basla" => a.otonom_basla = true,
+            "--mod" => {
+                a.mod_ = match args.next().as_deref() {
+                    Some("normal") => Some("normal"),
+                    Some("sim") => Some("sim"),
+                    _ => return Err("--mod değeri normal ya da sim olmalı".into()),
+                }
+            }
             "-h" | "--help" => {
                 println!(
-                    "ogaca_ekran [--port 8765] [--tam-ekran]
+                    "ogaca_ekran [--port 8765] [--tam-ekran] [--mod normal|sim]
                                  [--ekransiz] [--baslat mavros,rslidar,nav2,gps]
 
                      --ekransiz      pencere açmadan çalış (araçta arayüzsüz sürüş)
@@ -1421,6 +1858,9 @@ fn main() {
         kok,
         web,
         ros_var,
+        mod_: Mutex::new(None),
+        sim_durum: Mutex::default(),
+        sim_surus_canli: AtomicBool::new(false),
         baslangic: Mutex::default(),
         gunluk: Gunluk::default(),
         tele: Mutex::default(),
@@ -1456,13 +1896,13 @@ fn main() {
         }
     }
 
-    if !app.ros_var {
-        app.gunluk.yaz("UYARI: /opt/ros/jazzy bulunamadı; servisler başlatılamaz, telemetri yok.");
-    } else {
-        let a = Arc::clone(&app);
-        thread::spawn(move || telemetri_dongusu(a));
-        let a = Arc::clone(&app);
-        thread::spawn(move || kayit_dongusu(a));
+    // Mod: ekransız/otomatik başlatmada araç (normal); pencerede açılışta kullanıcıya sorulur
+    let on_mod = ayarlar.mod_.or(if !ayarlar.baslat.is_empty() || !ayarlar.pencere { Some("normal") } else { None });
+    if let Some(m) = on_mod {
+        if let Err(e) = mod_sec(&app, m) {
+            eprintln!("Mod seçilemedi: {e}");
+            std::process::exit(1);
+        }
     }
     if !ayarlar.baslat.is_empty() {
         let app = Arc::clone(&app);
@@ -1535,7 +1975,8 @@ fn main() {
     }
 
     kapat(&app);
-    std::process::exit(cikis_kodu.load(Ordering::SeqCst));
+    let kod = cikis_kodu.load(Ordering::SeqCst);
+    std::process::exit(if kod != 0 { kod } else { CIKIS.load(Ordering::SeqCst) });
 }
 
 // ---------------------------------------------------------------- asistan
@@ -1712,7 +2153,7 @@ fn canli_rota_dongusu(app: Arc<Uygulama>) {
 
 #[cfg(feature = "pencere")]
 mod pencere {
-    use super::{kapat, Uygulama, SINYAL};
+    use super::{kapat, Uygulama, CIKIS, SINYAL};
     use std::sync::atomic::Ordering;
     use std::sync::Arc;
     use std::time::{Duration, Instant};
@@ -1755,14 +2196,20 @@ mod pencere {
                 || matches!(olay, Event::WindowEvent { event: WindowEvent::CloseRequested, .. });
             if kapat_istendi {
                 kapat(&app);
-                std::process::exit(0);
+                std::process::exit(CIKIS.load(Ordering::SeqCst));
             }
         });
     }
 }
 
-/// /dev/urandom'dan 128 bitlik anahtar (onaltılık).
+/// /dev/urandom'dan 128 bitlik anahtar (onaltılık). Test için OGACA_EKRAN_ANAHTAR
+/// (en az 16 karakter) verilirse o kullanılır; normal çalışmada ayarlanmaz.
 fn rastgele_anahtar() -> String {
+    if let Ok(a) = env::var("OGACA_EKRAN_ANAHTAR") {
+        if a.len() >= 16 && a.bytes().all(|c| c.is_ascii_alphanumeric()) {
+            return a;
+        }
+    }
     let mut b = [0u8; 16];
     let ok = fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut b)).is_ok();
     if !ok {
@@ -1796,6 +2243,18 @@ fn kapat(app: &Uygulama) {
     }
     for pid in app.yan_surecler.lock().unwrap_or_else(|e| e.into_inner()).iter() {
         grup_sinyali(*pid, SIGKILL);
+    }
+    if app.sim_mi() {
+        // docker CLI öldürülse bile şerit gözlemcisi konteyneri arkada kalmasın
+        eski_sim_surecleri_kapat(app);
+        for ad in [SIM_SERIT_KONTEYNER, SIM_ENGEL_KONTEYNER] {
+            let _ = Command::new("docker")
+                .args(["rm", "-f", ad])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        }
     }
 }
 

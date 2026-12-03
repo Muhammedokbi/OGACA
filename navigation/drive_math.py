@@ -213,8 +213,8 @@ SURUS_MOD_ADI = {0: "GPS+SERIT", 1: "GPS", 2: "SADECE SERIT", 3: "DUR"}
 
 
 def surus_birlestir(gps_gecerli, gps_direksiyon, virajda, serit_ofset,
-                    serit_guven, gps_kayip_s, serit_guven_esik=0.3,
-                    serit_agirlik_maks=0.85, serit_duzeltme_maks_px=90.0,
+                    serit_guven, gps_kayip_s, serit_guven_esik=0.5,
+                    serit_agirlik_maks=0.30, serit_duzeltme_maks_px=90.0,
                     direksiyon_sapma_maks=100.0, serit_tek_maks_s=8.0,
                     serit_tek_hiz=0.6):
     """GPS ve şerit sürüşünü birleştirir (Rust). (mod, pwm, hiz_carpani, serit_agirligi) döner.

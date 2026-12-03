@@ -326,6 +326,22 @@
   </form>
 </dialog>
 
+<dialog id="modPenceresi" aria-labelledby="modBaslik">
+  <h2 id="modBaslik">Nasıl çalışsın?</h2>
+  <p>Aracı gerçek donanımla mı sürmek istiyorsunuz, yoksa simülasyonda mı denemek?</p>
+  <div class="mod-secim">
+    <button class="mod-kart" id="modNormal" type="button">
+      <strong>Normal</strong>
+      <span id="modNormalNot">Gerçek araç: ROS 2, LiDAR, ZED kamera, GPS. Servisleri siz başlatırsınız.</span>
+    </button>
+    <button class="mod-kart" id="modSim" type="button">
+      <strong>Simülasyon</strong>
+      <span id="modSimNot">Gazebo açılır; araç sanal Gebze parkurunda sürülür.</span>
+    </button>
+  </div>
+  <p class="mod-hata" id="modHata" hidden></p>
+</dialog>
+
 <div class="bildirim" id="bildirim" role="status" aria-live="polite" hidden></div>
 
 <script type="module" src="app.js"></script>

@@ -49,8 +49,8 @@ pub struct BirlestirmeAyari {
 impl Default for BirlestirmeAyari {
     fn default() -> Self {
         Self {
-            serit_guven_esik: 0.3,
-            serit_agirlik_maks: 0.85,
+            serit_guven_esik: 0.5,
+            serit_agirlik_maks: 0.30,
             serit_duzeltme_maks_px: 90.0,
             direksiyon_sapma_maks: 100.0,
             serit_tek_maks_s: 8.0,
@@ -106,9 +106,9 @@ mod testler {
     fn duz_yolda_iki_kaynak_karisir() {
         let k = birlestir(&BirlestirmeGirdisi { gps_direksiyon: 1341.0, serit_ofset: -0.5, serit_guven: 1.0, ..g() }, &Default::default());
         assert_eq!(k.mod_, SurusModu::GpsSerit);
-        assert!((k.serit_agirlik - 0.85).abs() < 1e-9);
-        // 1341*0.15 + (1301-45)*0.85
-        assert!((k.direksiyon - (1341.0 * 0.15 + 1256.0 * 0.85)).abs() < 1e-6);
+        assert!((k.serit_agirlik - 0.30).abs() < 1e-9);
+        // GPS ağırlıklı: 1341*0.70 + (1301-45)*0.30
+        assert!((k.direksiyon - (1341.0 * 0.70 + 1256.0 * 0.30)).abs() < 1e-6);
     }
 
     #[test]

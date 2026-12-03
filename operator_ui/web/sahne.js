@@ -180,7 +180,7 @@ export class Sahne {
     this.planGrubu.remove(eski);
     eski.traverse((o) => {
       o.geometry?.dispose();
-      if (o.material) {
+      if (o.material && !o.material.userData?.ortak) {   // ortak etiket malzemeleri korunur
         o.material.map?.dispose();
         o.material.dispose();
       }
@@ -962,7 +962,17 @@ function objModeli(metin) {
 }
 
 // Haritada okunaklı kalan, ekranda sabit boyutlu etiket (pin).
+const etiketOnbellek = new Map();   // "renk|metin" -> ortak SpriteMaterial (yok edilmez)
+
 function etiketSprite(metin, renk) {
+  const anahtar = `${renk}|${metin}`;
+  const var_ = etiketOnbellek.get(anahtar);
+  if (var_) {
+    const sprite = new THREE.Sprite(var_.malzeme);
+    sprite.scale.copy(var_.olcek);
+    sprite.center.set(0.5, 0);
+    return sprite;
+  }
   const olcek = 2;
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d');
@@ -987,12 +997,15 @@ function etiketSprite(metin, renk) {
   ctx.fillText(metin, w / 2, h / 2 + olcek);
   const doku = new THREE.CanvasTexture(c);
   doku.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+  const malzeme = new THREE.SpriteMaterial({
     map: doku, depthTest: false, sizeAttenuation: false, transparent: true,
-  }));
+  });
+  malzeme.userData.ortak = true;
+  const sprite = new THREE.Sprite(malzeme);
   const yukseklik = 0.045;
   sprite.scale.set(yukseklik * c.width / c.height, yukseklik, 1);
   sprite.center.set(0.5, 0);
+  etiketOnbellek.set(anahtar, { malzeme, olcek: sprite.scale.clone() });
   return sprite;
 }
 

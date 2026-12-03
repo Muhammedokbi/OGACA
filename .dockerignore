@@ -34,3 +34,7 @@ navigation/logs/
 # egitim verisi ve 45 GB model klasoru imaja girmez (volume ile baglanir)
 gemma4:12b/
 graphify-out/
+
+# Gazebo simülasyonu bilgisayarda çalışır, image'a girmez
+simulasyon/
+navigation/logs/*.jpg

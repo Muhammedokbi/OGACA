@@ -1,0 +1,24 @@
+libEGL warning: pci id for fd 92: 10de:24b0, driver (null)
+
+pci id for fd 93: 10de:24b0, driver (null)
+pci id for fd 94: 10de:24b0, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 92: 10de:24b0, driver (null)
+
+pci id for fd 93: 10de:24b0, driver (null)
+pci id for fd 94: 10de:24b0, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 92: 10de:24b0, driver (null)
+
+libEGL warning: pci id for fd 60: 10de:24b0, driver (null)
+
+pci id for fd 61: 10de:24b0, driver (null)
+pci id for fd 62: 10de:24b0, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 60: 10de:24b0, driver (null)
+
+pci id for fd 61: 10de:24b0, driver (null)
+pci id for fd 62: 10de:24b0, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 60: 10de:24b0, driver (null)
+

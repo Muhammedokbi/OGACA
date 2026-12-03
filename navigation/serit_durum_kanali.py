@@ -8,6 +8,11 @@ import time
 # eski bir mesaj main.py'de "yok sayilir" - serit_zed_gozlemci.py surecinin
 # coktugu/kapandigi durumda GPS'e SESSIZCE geri donulsun diye.
 DURUM_STALE_S = 1.0
+# Tek karelik hatali okumalar (golge, ada kenari, tek cizgi) direksiyonu bir an saga/sola
+# sicratiyordu. Gozlemci ~10 Hz gonderir: son 5 olcumun ORTANCASI alinir, boylece 2 ardisik
+# hatali kare elenir. Gecikme en cok ~0.2 sn. (Direksiyon CIKISINA yumusatma konmaz - bkz. main.py;
+# burada yalniz gurultulu SENSOR girdisi suzulur.)
+MEDYAN_PENCERE = 5
 
 
 class SeritDurumSunucusu:
@@ -21,6 +26,8 @@ class SeritDurumSunucusu:
         self._offset = 0.0
         self._guven = 0.0
         self._alinma_zamani = 0.0
+        self._son_offsetler = []
+        self._son_guvenler = []
         self._calisiyor = True
         self._sunucu_soket = None
 
@@ -91,9 +98,17 @@ class SeritDurumSunucusu:
             guven = float(veri["guven"])
         except (KeyError, TypeError, ValueError):
             return
+        offset = max(-1.0, min(1.0, offset))
+        guven = max(0.0, min(1.0, guven))
         with self._kilit:
-            self._offset = max(-1.0, min(1.0, offset))
-            self._guven = max(0.0, min(1.0, guven))
+            # Mesajlar arasi bosluk uzunsa (gozlemci yeniden basladi) eski olcumleri atip bastan basla
+            if time.time() - self._alinma_zamani > DURUM_STALE_S:
+                self._son_offsetler.clear()
+                self._son_guvenler.clear()
+            self._son_offsetler = (self._son_offsetler + [offset])[-MEDYAN_PENCERE:]
+            self._son_guvenler = (self._son_guvenler + [guven])[-MEDYAN_PENCERE:]
+            self._offset = sorted(self._son_offsetler)[len(self._son_offsetler) // 2]
+            self._guven = sorted(self._son_guvenler)[len(self._son_guvenler) // 2]
             self._alinma_zamani = time.time()
 
     def son_durum(self):

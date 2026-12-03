@@ -1,0 +1,663 @@
+// OGACA simülasyon kontrolcüsü (Gazebo gz-transport).
+//
+// Gerçek aracın karar kodunu kullanır: Rust çekirdeği (libogaca_ui_core.so)
+//   - ogaca_route_follow_step  : rotada ilerleme + hedef nokta
+//   - ogaca_calculate_steering : GPS'e göre direksiyon (PWM, 1301 merkez)
+//   - ogaca_fuse_drive         : GPS + şerit birleştirme
+// Girdiler: /ogaca/gps (NavSat), /world/<dünya>/dynamic_pose/info, /ogaca/kamera_on.
+// Çıktı: /ogaca/cmd_vel.
+//
+// İki kullanım:
+//   - tek seferlik (varsayılan): hemen sürer, rota bitince sonuç yazıp çıkar (baslat.sh)
+//   - --sunucu: araç ekranı başlatır (ogaca_ekran). Ekranın "Otonom sür" düğmesini
+//     (navigation/logs/otonom_basla dosyası) bekler, "Sürüşü bitir"i (otonom_dur) dinler.
+//     stdout'a ekranın okuduğu telemetri JSON'unu (operator_telemetry_bridge ile aynı
+//     alanlar) basar ve ön kamerayı navigation/logs/*_zed_goruntu.jpg dosyalarına yazar.
+//
+// ŞERİT: şerit sapması yer gerçeğinden hesaplanır (kusursuz algılayıcı yerine).
+// Kamera görüntüsünden gerçek şerit algılama bağlanana kadar böyle.
+#include <gz/msgs/image.pb.h>
+#include <gz/msgs/boolean.pb.h>
+#include <gz/msgs/clock.pb.h>
+#include <gz/msgs/navsat.pb.h>
+#include <gz/msgs/pose.pb.h>
+#include <gz/msgs/pose_v.pb.h>
+#include <gz/msgs/twist.pb.h>
+#include <gz/transport/Node.hh>
+
+#include <arpa/inet.h>
+#include <jpeglib.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <sys/socket.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <functional>
+#include <mutex>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <vector>
+
+extern "C" {
+int32_t ogaca_route_follow_step(const double *coordinates, size_t point_count, double latitude,
+    double longitude, size_t start_index, size_t search_window, double lookahead_m,
+    double straight_lookahead_m, double straight_threshold_deg, size_t *output_index,
+    double *output_cross_track_m, size_t *output_target_index, double *output_target_distance_m,
+    bool *output_straight, double *output_finish_distance_m);
+int32_t ogaca_calculate_steering(double lat, double lon, double heading, double tlat, double tlon,
+    double max_angle, double max_deviation, double deadband_deg);
+int32_t ogaca_fuse_drive(bool gps_valid, double gps_steering, bool on_turn, double lane_offset,
+    double lane_confidence, double gps_lost_s, double lane_threshold, double lane_weight_max,
+    double lane_correction_max_px, double steering_max_deviation, double lane_only_max_s,
+    double lane_only_speed, int32_t *output_mode, int32_t *output_steering_pwm,
+    double *output_speed_scale, double *output_lane_weight);
+}
+
+// ogaca_sim ve main.py ile aynı sabitler
+static const double STEER_MAX_ANGLE = 40.0, STEER_MAX_DEVIATION = 90.0, STEER_DEADBAND_DEG = 7.0;
+static const double LOOKAHEAD_M = 3.0, VIRAJ_ILERI_BAKIS_M = 8.0, VIRAJ_ESIK_DERECE = 8.0;
+static const double TEKER_ACISI_MAKS_DEG = 28.0;  // ±100 PWM
+static const double DINGIL_MESAFESI_M = 1.57;
+static const double HIZ_MPS = 1.2;
+static const double SERIT_YARIM_GENISLIK_M = 1.75;
+// navigation/main.py ile AYNI: şerit güvenilir değil, GPS ağırlıklı
+static const double SERIT_GUVEN_ESIK = 0.5, SERIT_AGIRLIK_MAKS = 0.30;
+static const double FINISH_DIST_M = 1.0;
+static const double R_ENLEM = 111132.92, R_BOYLAM = 111412.84;
+// Yaya geçidi (park girişinin 6 m öncesi) — rust/crates/ogaca_sim/src/bin/dunya_uret.rs ile AYNI değerler
+static const double CW_CX = 18.0, CW_CY = -21.6, CW_YAW_DEG = 43.6;   // merkez (m) ve yol yönü
+static const double CW_BASLANGIC_T = -3.8, CW_BITIS_T = 4.4;          // yaya başlangıç / karşı kaldırım (yola dik, sol +)
+static const double YAYA_TETIK_M = 11.0;                              // araç yaya geçidine bu kadar yaklaşınca yaya atılır
+static const double YAYA_KOSU_MPS = 3.0, YAYA_YURUME_MPS = 1.3;
+static const double LAT0 = 40.7903189, LON0 = 29.5089511;  // dünya orijini (gebze.csv ilk nokta)
+
+static std::mutex kilit;
+static double g_lat = 0, g_lon = 0, g_x = 0, g_y = 0, g_yaw = 0;
+static std::chrono::steady_clock::time_point g_gps_t{};
+static bool g_gps_var = false, g_poz_var = false;
+
+static double now_s() {
+  return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+static bool dosya_var(const std::string &yol) { struct stat st; return stat(yol.c_str(), &st) == 0; }
+// Arayüzün bıraktığı komut dosyasını tüketir (main.py'deki _komut_al ile aynı)
+static bool komut_al(const std::string &yol) { return dosya_var(yol) && unlink(yol.c_str()) == 0; }
+
+// ---- ön kamera → JPEG (arayüzün Kameralar bölümü navigation/logs/*_zed_goruntu.jpg okur)
+static std::string g_goruntu_dizin;
+static std::atomic<double> g_son_goruntu{0};
+
+// RGB kareyi bellekte JPEG'e kodlar (1280x720 için iki kez kodlamak gereksizdi)
+static std::vector<unsigned char> jpeg_kodla(const unsigned char *rgb, int w, int h) {
+  unsigned char *cikti = nullptr; unsigned long boyut = 0;
+  jpeg_compress_struct c; jpeg_error_mgr e;
+  c.err = jpeg_std_error(&e);
+  jpeg_create_compress(&c);
+  jpeg_mem_dest(&c, &cikti, &boyut);
+  c.image_width = w; c.image_height = h; c.input_components = 3; c.in_color_space = JCS_RGB;
+  jpeg_set_defaults(&c); jpeg_set_quality(&c, 75, TRUE);
+  jpeg_start_compress(&c, TRUE);
+  while (c.next_scanline < c.image_height) {
+    JSAMPROW satir = const_cast<unsigned char *>(rgb + (size_t)c.next_scanline * w * 3);
+    jpeg_write_scanlines(&c, &satir, 1);
+  }
+  jpeg_finish_compress(&c);
+  std::vector<unsigned char> v(cikti, cikti + boyut);
+  jpeg_destroy_compress(&c); free(cikti);
+  return v;
+}
+
+// Arayüzün okuduğu dosyaya atomik yaz (yarım dosya okunmasın)
+static void dosyaya_yaz(const std::string &yol, const std::vector<unsigned char> &veri) {
+  const std::string gecici = yol + ".tmp";
+  FILE *f = fopen(gecici.c_str(), "wb");
+  if (!f) return;
+  fwrite(veri.data(), 1, veri.size(), f);
+  fclose(f);
+  rename(gecici.c_str(), yol.c_str());
+}
+
+// Şerit gözlemcisi (serit_zed_gozlemci.py) sonucu
+static std::mutex g_serit_kilit;
+static double g_serit_offset = 0, g_serit_guven = 0;
+static double g_serit_zaman = -1e9;
+static const double SERIT_BAYAT_S = 1.0;  // serit_durum_kanali.py DURUM_STALE_S ile aynı
+
+// Son kare (BGR) ve sıra numarası: kare sunucusu istemcilere gönderir
+static std::mutex g_kare_kilit;
+static std::vector<unsigned char> g_kare_bgr;
+static uint32_t g_kare_w = 0, g_kare_h = 0;
+static std::atomic<uint64_t> g_kare_sira{0};
+static std::atomic<int> g_kare_istemci{0};
+static std::vector<float> g_derinlik;                  // son derinlik karesi (m), g_kare_kilit ile korunur
+static std::atomic<int> g_derinlik_istemci{0};
+
+// Engel gözlemcisi (zed_obstacle_observer) DUR/SERBEST gönderir; 3 sn bayatsa yok sayılır
+static std::mutex g_engel_kilit;
+static bool g_engel_dur = false;
+static std::string g_engel_sebep;
+static double g_engel_zaman = -1e9;
+static const double ENGEL_BAYAT_S = 3.0;
+
+// Gazebo'da ↻ (sıfırla) basılırsa benzetim saati geriye gider: kontrolcü de sıfırlanır
+static std::atomic<bool> g_dunya_sifirlandi{false};
+static double g_sim_t = 0;
+
+// Yaya (Gazebo modeli "yaya") konumu
+static double g_yx = 0, g_yy = 0, g_yyaw = 0;
+static bool g_yaya_var = false;
+
+static void kamera_geldi(const gz::msgs::Image &m) {
+  if (m.pixel_format_type() != gz::msgs::PixelFormatType::RGB_INT8) return;
+  const double t = now_s();
+  if (t - g_son_goruntu.load() < 0.1) return;  // en çok 10 görüntü/sn
+  g_son_goruntu = t;
+  const auto *v = reinterpret_cast<const unsigned char *>(m.data().data());
+  const size_t n = (size_t)m.width() * m.height();
+  if (g_kare_istemci.load() > 0) {  // şerit/engel gözlemcisi bağlıysa BGR kareyi sun
+    std::lock_guard<std::mutex> l(g_kare_kilit);
+    g_kare_bgr.resize(n * 3);
+    for (size_t i = 0; i < n; ++i) { g_kare_bgr[i * 3] = v[i * 3 + 2]; g_kare_bgr[i * 3 + 1] = v[i * 3 + 1]; g_kare_bgr[i * 3 + 2] = v[i * 3]; }
+    g_kare_w = m.width(); g_kare_h = m.height();
+    ++g_kare_sira;
+  }
+  if (g_goruntu_dizin.empty()) return;
+  // Gerçek araçta şerit ve engel algılama aynı ön kameradan beslenir. Şerit görüntüsünü
+  // gözlemci (YOLOPv2 çizimli) yazıyorsa ona dokunma.
+  bool serit_gozlemci_var, engel_gozlemci_var;
+  { std::lock_guard<std::mutex> l(g_serit_kilit); serit_gozlemci_var = t - g_serit_zaman < 3.0; }
+  { std::lock_guard<std::mutex> l(g_engel_kilit); engel_gozlemci_var = t - g_engel_zaman < 3.0; }
+  const auto jpg = jpeg_kodla(v, m.width(), m.height());
+  if (!serit_gozlemci_var) dosyaya_yaz(g_goruntu_dizin + "/serit_zed_goruntu.jpg", jpg);
+  if (!engel_gozlemci_var) dosyaya_yaz(g_goruntu_dizin + "/engel_zed_goruntu.jpg", jpg);
+}
+
+static void derinlik_geldi(const gz::msgs::Image &m) {
+  if (m.pixel_format_type() != gz::msgs::PixelFormatType::R_FLOAT32 || g_derinlik_istemci.load() == 0) return;
+  const size_t n = (size_t)m.width() * m.height();
+  if (m.data().size() != n * 4) return;
+  std::lock_guard<std::mutex> l(g_kare_kilit);
+  g_derinlik.resize(n);
+  memcpy(g_derinlik.data(), m.data().data(), n * 4);
+}
+
+static void saat_geldi(const gz::msgs::Clock &m) {
+  const double t = m.sim().sec() + m.sim().nsec() * 1e-9;
+  if (t < g_sim_t - 0.5) g_dunya_sifirlandi = true;   // zaman geri sardı: dünya sıfırlandı
+  g_sim_t = t;
+}
+
+static int dinle(int port) {
+  int s = socket(AF_INET, SOCK_STREAM, 0);
+  int bir = 1; setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &bir, sizeof bir);
+  sockaddr_in a{}; a.sin_family = AF_INET; a.sin_port = htons((uint16_t)port); inet_pton(AF_INET, "127.0.0.1", &a.sin_addr);
+  if (bind(s, (sockaddr *)&a, sizeof a) != 0 || listen(s, 4) != 0) { close(s); return -1; }
+  return s;
+}
+
+// 5601: kare sunucusu (simulasyon/zed_kamera_sim kütüphanesi bağlanır)
+static void kare_sunucusu(int sunucu_fd, bool derinlikli) {
+  while (true) {
+    int fd = accept(sunucu_fd, nullptr, nullptr);
+    if (fd < 0) continue;
+    std::thread([fd, derinlikli] {
+      int bir = 1; setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &bir, sizeof bir);
+      ++g_kare_istemci;
+      if (derinlikli) ++g_derinlik_istemci;
+      uint64_t gorulen = g_kare_sira.load();
+      while (true) {
+        if (g_kare_sira.load() == gorulen) { std::this_thread::sleep_for(std::chrono::milliseconds(10)); continue; }
+        std::vector<unsigned char> kopya; uint32_t w, h;
+        {
+          std::lock_guard<std::mutex> l(g_kare_kilit); kopya = g_kare_bgr; w = g_kare_w; h = g_kare_h; gorulen = g_kare_sira.load();
+          if (derinlikli) {  // derinlik de aynı mesajda: BGR'nin ardından w*h float32 (m)
+            if (g_derinlik.size() != (size_t)w * h) continue;
+            const unsigned char *d = reinterpret_cast<const unsigned char *>(g_derinlik.data());
+            kopya.insert(kopya.end(), d, d + g_derinlik.size() * 4);
+          }
+        }
+        uint32_t baslik[2] = {w, h};
+        if (send(fd, baslik, sizeof baslik, MSG_NOSIGNAL) != (ssize_t)sizeof baslik) break;
+        size_t gonderilen = 0; bool hata = false;
+        while (gonderilen < kopya.size()) {
+          ssize_t r = send(fd, kopya.data() + gonderilen, kopya.size() - gonderilen, MSG_NOSIGNAL);
+          if (r <= 0) { hata = true; break; }
+          gonderilen += (size_t)r;
+        }
+        if (hata) break;
+      }
+      --g_kare_istemci; if (derinlikli) --g_derinlik_istemci; close(fd);
+    }).detach();
+  }
+}
+
+// 5008: engel gözlemcisinin DUR/SERBEST durumu; satır satır {"durum":"DUR","sebep":"mesafe<1.5m"}
+// (rust/crates/ogaca_ui_core/src/status_channel.rs ile aynı protokol)
+static void engel_sunucusu(int sunucu_fd) {
+  while (true) {
+    int fd = accept(sunucu_fd, nullptr, nullptr);
+    if (fd < 0) continue;
+    std::thread([fd] {
+      std::string tampon; char b[512];
+      while (true) {
+        ssize_t r = recv(fd, b, sizeof b, 0);
+        if (r <= 0) break;
+        tampon.append(b, (size_t)r);
+        size_t p;
+        while ((p = tampon.find('\n')) != std::string::npos) {
+          const std::string satir = tampon.substr(0, p); tampon.erase(0, p + 1);
+          const bool dur = satir.find("\"DUR\"") != std::string::npos;
+          if (!dur && satir.find("\"SERBEST\"") == std::string::npos) continue;
+          std::string sebep;
+          const size_t k = satir.find("\"sebep\"");
+          if (k != std::string::npos) {
+            const size_t q1 = satir.find('"', satir.find(':', k) + 1);
+            const size_t q2 = q1 == std::string::npos ? q1 : satir.find('"', q1 + 1);
+            if (q2 != std::string::npos) sebep = satir.substr(q1 + 1, q2 - q1 - 1);
+          }
+          std::lock_guard<std::mutex> l(g_engel_kilit);
+          g_engel_dur = dur; g_engel_sebep = sebep; g_engel_zaman = now_s();
+        }
+      }
+      close(fd);
+    }).detach();
+  }
+}
+
+// 5009: şerit gözlemcisinin sonucu; satır satır {"offset":..,"guven":..}
+// (navigation/serit_durum_kanali.py ile aynı protokol)
+static void serit_sunucusu(int sunucu_fd) {
+  while (true) {
+    int fd = accept(sunucu_fd, nullptr, nullptr);
+    if (fd < 0) continue;
+    std::thread([fd] {
+      std::string tampon; char b[512];
+      while (true) {
+        ssize_t r = recv(fd, b, sizeof b, 0);
+        if (r <= 0) break;
+        tampon.append(b, (size_t)r);
+        size_t p;
+        while ((p = tampon.find('\n')) != std::string::npos) {
+          const std::string satir = tampon.substr(0, p); tampon.erase(0, p + 1);
+          const size_t o = satir.find("\"offset\""), g = satir.find("\"guven\"");
+          if (o == std::string::npos || g == std::string::npos) continue;
+          const double off = atof(satir.c_str() + satir.find(':', o) + 1), gv = atof(satir.c_str() + satir.find(':', g) + 1);
+          std::lock_guard<std::mutex> l(g_serit_kilit);
+          // navigation/serit_durum_kanali.py ile aynı: son 5 ölçümün ortancası (tek karelik sıçramaları eler)
+          static std::vector<double> offs, guvs;
+          if (now_s() - g_serit_zaman > 1.0) { offs.clear(); guvs.clear(); }
+          offs.push_back(std::fmax(-1.0, std::fmin(1.0, off))); guvs.push_back(std::fmax(0.0, std::fmin(1.0, gv)));
+          if (offs.size() > 5) { offs.erase(offs.begin()); guvs.erase(guvs.begin()); }
+          auto medyan = [](std::vector<double> v) { std::sort(v.begin(), v.end()); return v[v.size() / 2]; };
+          g_serit_offset = medyan(offs); g_serit_guven = medyan(guvs);
+          g_serit_zaman = now_s();
+        }
+      }
+      close(fd);
+    }).detach();
+  }
+}
+
+// ---- rota
+struct Rota {
+  std::vector<double> latlon;  // [lat, lon, lat, lon...]
+  std::vector<double> xy;      // yerel düzlem (m)
+  double uzunluk = 0;
+  size_t nokta() const { return latlon.size() / 2; }
+};
+
+static void rota_xy_hesapla(Rota &r) {
+  const double r_boylam = R_BOYLAM * std::cos(LAT0 * M_PI / 180.0);
+  r.xy.clear(); r.uzunluk = 0;
+  for (size_t i = 0; i < r.nokta(); ++i) {
+    r.xy.push_back((r.latlon[i * 2 + 1] - LON0) * r_boylam);
+    r.xy.push_back((r.latlon[i * 2] - LAT0) * R_ENLEM);
+    if (i) r.uzunluk += std::hypot(r.xy[i * 2] - r.xy[i * 2 - 2], r.xy[i * 2 + 1] - r.xy[i * 2 - 1]);
+  }
+}
+
+static bool rota_duz(Rota &r, double metre) {
+  const double r_boylam = R_BOYLAM * std::cos(LAT0 * M_PI / 180.0);
+  r.latlon.clear();
+  for (double x = 0; x <= metre; x += 1.0) { r.latlon.push_back(LAT0); r.latlon.push_back(LON0 + x / r_boylam); }
+  rota_xy_hesapla(r);
+  return true;
+}
+
+// CSV: enlem/boylam sütunları başlıktan bulunur (latitude,longitude | lat,lon)
+static bool rota_csv(Rota &r, const std::string &dosya, std::string &hata) {
+  std::ifstream f(dosya);
+  if (!f) { hata = "rota dosyası açılamadı: " + dosya; return false; }
+  std::string satir; std::getline(f, satir);
+  std::vector<std::string> bas; { std::stringstream ss(satir); std::string h; while (std::getline(ss, h, ',')) bas.push_back(h); }
+  int la = -1, lo = -1;
+  for (size_t i = 0; i < bas.size(); ++i) {
+    if (bas[i] == "lat" || bas[i] == "latitude") la = (int)i;
+    if (bas[i] == "lon" || bas[i] == "longitude") lo = (int)i;
+  }
+  if (la < 0 || lo < 0) { hata = "rota dosyasında enlem/boylam sütunu yok"; return false; }
+  r.latlon.clear();
+  while (std::getline(f, satir)) {
+    std::vector<std::string> a; std::stringstream ss(satir); std::string h;
+    while (std::getline(ss, h, ',')) a.push_back(h);
+    if ((int)a.size() <= std::max(la, lo)) continue;
+    r.latlon.push_back(atof(a[la].c_str())); r.latlon.push_back(atof(a[lo].c_str()));
+  }
+  if (r.nokta() < 2) { hata = "rotada yeterli nokta yok"; return false; }
+  rota_xy_hesapla(r);
+  return true;
+}
+
+static std::string json_sayi(double v, int n) {
+  if (!std::isfinite(v)) return "null";
+  char b[48]; snprintf(b, sizeof b, "%.*f", n, v); return b;
+}
+
+int main(int argc, char **argv) {
+  double gps_sapma_m = 0.0;   // GPS'e eklenen yanal hata (şeridin etkisini görmek için)
+  bool serit_acik = true, sunucu = false;
+  bool serit_yer_gercegi = false;  // gözlemci yerine yer gerçeği (tek seferlik testte)
+  double sure_s = 90.0, rota_m = 100.0;
+  std::string rota_dosya;                 // boşsa düz hat
+  std::string dunya = "duz_yol";          // Gazebo dünya adı (poz konusu buradan)
+  std::string kok;                        // proje kökü (--sunucu için)
+  for (int i = 1; i < argc; ++i) {
+    if (!strcmp(argv[i], "--gps-sapma") && i + 1 < argc) gps_sapma_m = atof(argv[++i]);
+    else if (!strcmp(argv[i], "--serit-kapali")) serit_acik = false;
+    else if (!strcmp(argv[i], "--sure") && i + 1 < argc) sure_s = atof(argv[++i]);
+    else if (!strcmp(argv[i], "--rota-m") && i + 1 < argc) rota_m = atof(argv[++i]);
+    else if (!strcmp(argv[i], "--rota") && i + 1 < argc) rota_dosya = argv[++i];
+    else if (!strcmp(argv[i], "--dunya") && i + 1 < argc) dunya = argv[++i];
+    else if (!strcmp(argv[i], "--kok") && i + 1 < argc) kok = argv[++i];
+    else if (!strcmp(argv[i], "--sunucu")) sunucu = true;
+    else if (!strcmp(argv[i], "--serit-yer-gercegi")) serit_yer_gercegi = true;
+    else {
+      fprintf(stderr, "kullanım: surus [--gps-sapma m] [--serit-kapali] [--sure s] [--rota-m m] "
+                      "[--rota dosya.csv] [--dunya ad] [--serit-yer-gercegi] [--sunucu --kok dizin]\n");
+      return 2;
+    }
+  }
+  if (sunucu && kok.empty()) { fprintf(stderr, "HATA: --sunucu için --kok gerekli\n"); return 2; }
+  const std::string komut_dizin = kok + "/navigation/logs";
+  if (sunucu) { g_goruntu_dizin = komut_dizin; mkdir(komut_dizin.c_str(), 0755); }
+  else serit_yer_gercegi = true;  // tek seferlik testte gözlemci yok
+  if (sunucu) {  // kare ve şerit sunucuları: Docker'daki mevcut şerit gözlemcisi buraya bağlanır
+    const int kare_fd = dinle(5601), serit_fd = dinle(5009), derinlik_fd = dinle(5602), engel_fd = dinle(5008);
+    if (kare_fd < 0 || serit_fd < 0 || derinlik_fd < 0 || engel_fd < 0) { fprintf(stderr, "HATA: 5601/5602/5008/5009 portları açılamadı (başka bir kontrolcü açık olabilir)\n"); return 1; }
+    std::thread(kare_sunucusu, kare_fd, false).detach();     // 5601: renk (şerit gözlemcisi)
+    std::thread(kare_sunucusu, derinlik_fd, true).detach();  // 5602: renk + derinlik (engel gözlemcisi)
+    std::thread(engel_sunucusu, engel_fd).detach();
+    std::thread(serit_sunucusu, serit_fd).detach();
+  }
+  setvbuf(stdout, nullptr, _IOLBF, 0);
+
+  gz::transport::Node node;
+  std::function<void(const gz::msgs::NavSat &)> gps_cb = [](const gz::msgs::NavSat &m) {
+    std::lock_guard<std::mutex> l(kilit);
+    g_lat = m.latitude_deg(); g_lon = m.longitude_deg();
+    g_gps_t = std::chrono::steady_clock::now(); g_gps_var = true;
+  };
+  node.Subscribe("/ogaca/gps", gps_cb);
+  std::function<void(const gz::msgs::Pose_V &)> poz_cb = [](const gz::msgs::Pose_V &m) {
+    for (const auto &p : m.pose()) {
+      if (p.name() == "yaya") {
+        const auto &q = p.orientation();
+        std::lock_guard<std::mutex> l(kilit);
+        g_yx = p.position().x(); g_yy = p.position().y();
+        g_yyaw = std::atan2(2.0 * (q.w() * q.z() + q.x() * q.y()), 1.0 - 2.0 * (q.y() * q.y() + q.z() * q.z()));
+        g_yaya_var = true;
+        continue;
+      }
+      if (p.name() != "ogaca") continue;
+      const auto &q = p.orientation();
+      std::lock_guard<std::mutex> l(kilit);
+      g_x = p.position().x(); g_y = p.position().y();
+      g_yaw = std::atan2(2.0 * (q.w() * q.z() + q.x() * q.y()), 1.0 - 2.0 * (q.y() * q.y() + q.z() * q.z()));
+      g_poz_var = true;
+    }
+  };
+  node.Subscribe("/world/" + dunya + "/dynamic_pose/info", poz_cb);
+  std::function<void(const gz::msgs::Image &)> kam_cb = kamera_geldi;
+  std::function<void(const gz::msgs::Image &)> der_cb = derinlik_geldi;
+  if (sunucu) { node.Subscribe("/ogaca/kamera_on/image", kam_cb); node.Subscribe("/ogaca/kamera_on/depth_image", der_cb); }
+  auto yaya_cmd = node.Advertise<gz::msgs::Twist>("/yaya/cmd_vel");
+  std::function<void(const gz::msgs::Clock &)> saat_cb = saat_geldi;
+  node.Subscribe("/clock", saat_cb);
+  auto cmd = node.Advertise<gz::msgs::Twist>("/ogaca/cmd_vel");
+  auto gonder = [&](double v, double w) {
+    gz::msgs::Twist t; t.mutable_linear()->set_x(v); t.mutable_angular()->set_z(w); cmd.Publish(t);
+  };
+
+  // Gazebo'dan veri bekle (sunucu modunda Gazebo birkaç saniye geç açılabilir)
+  printf("Gazebo'dan veri bekleniyor...\n");
+  const double bekleme_s = sunucu ? 120.0 : 15.0;
+  for (double t0 = now_s(); now_s() - t0 < bekleme_s;) {
+    { std::lock_guard<std::mutex> l(kilit); if (g_gps_var && g_poz_var) break; }
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  }
+  if (!sunucu) {
+    // Tek seferlik mod eski Gazebo oturumlarında poz konusunu hareketle tetikler
+    for (double t0 = now_s(); now_s() - t0 < 5.0;) {
+      { std::lock_guard<std::mutex> l(kilit); if (g_poz_var) break; }
+      gonder(0.2, 0.0);
+      std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+  }
+  { std::lock_guard<std::mutex> l(kilit);
+    if (!g_gps_var || !g_poz_var) { fprintf(stderr, "HATA: GPS/poz verisi yok. Gazebo çalışıyor mu?\n"); return 1; } }
+  printf("Gazebo bağlandı.\n");
+
+  Rota rota;
+  size_t idx = 0;
+  bool suruyor = false;
+  double son_gps = now_s(), max_hata = 0.0, toplam_hata = 0.0, son_sol = 0.0;
+  long n = 0;
+  double son_yaz = 0, son_tele = 0, bas = 0;
+  double v_kom = 0, teker_deg = 0;
+  int32_t son_mod = 3;
+  // Yaya: 0 bekliyor, 1 araca atıldı, 2 karşıya geçiyor, 3 geçti
+  int yaya_durum = 0;
+  double engel_baslangic = -1;     // aracın engel yüzünden durduğu an
+  bool engel_durdu = false;
+  std::string engel_sebep_son;
+  const double CW_UX = std::cos(CW_YAW_DEG * M_PI / 180), CW_UY = std::sin(CW_YAW_DEG * M_PI / 180);
+  const double CW_VX = -CW_UY, CW_VY = CW_UX;  // yola dik (sol)
+  int cikis = 1;
+
+  auto yaya_komut = [&](double v, double w) {
+    gz::msgs::Twist t; t.mutable_linear()->set_x(v); t.mutable_angular()->set_z(w); yaya_cmd.Publish(t);
+  };
+  auto yaya_sifirla = [&]() {  // yayayı kaldırıma geri koy
+    yaya_durum = 0; yaya_komut(0, 0);
+    const double yaw = (CW_YAW_DEG + 90.0) * M_PI / 180;
+    gz::msgs::Pose p; p.set_name("yaya");
+    p.mutable_position()->set_x(CW_CX + CW_VX * CW_BASLANGIC_T); p.mutable_position()->set_y(CW_CY + CW_VY * CW_BASLANGIC_T);
+    p.mutable_position()->set_z(0.02);
+    p.mutable_orientation()->set_z(std::sin(yaw / 2)); p.mutable_orientation()->set_w(std::cos(yaw / 2));
+    gz::msgs::Boolean cevap; bool ok = false;
+    node.Request("/world/" + dunya + "/set_pose", p, 1000, cevap, ok);
+  };
+  auto surus_baslat = [&]() -> bool {
+    std::string hata;
+    rota = Rota();
+    if (rota_dosya.empty()) rota_duz(rota, rota_m);
+    else if (!rota_csv(rota, rota_dosya, hata)) { printf("Sürüş başlatılamadı: %s\n", hata.c_str()); return false; }
+    idx = 0; max_hata = toplam_hata = 0; n = 0; bas = now_s(); son_yaz = 0;
+    if (sunucu) yaya_sifirla();
+    printf("Sürüş başladı: rota %.0f m (%zu nokta)%s, şerit %s, GPS sapması %.2f m\n", rota.uzunluk, rota.nokta(),
+           rota_dosya.empty() ? "" : " [dosya]", serit_acik ? "açık" : "kapalı", gps_sapma_m);
+    return true;
+  };
+  auto surus_durdur = [&](const char *neden) {
+    suruyor = false; v_kom = 0; teker_deg = 0; gonder(0, 0);
+    const double x = [&] { std::lock_guard<std::mutex> l(kilit); return g_x; }();
+    printf("%s: x=%.1f m, rotaya son sapma=%+.2f m, ortalama |yanal|=%.2f m, en büyük |yanal|=%.2f m\n",
+           neden, x, son_sol, n ? toplam_hata / n : 0.0, max_hata);
+  };
+
+  if (!sunucu) { suruyor = surus_baslat(); if (!suruyor) return 1; }
+  else {  // eski komut dosyalarını temizle: açılışta kendiliğinden sürmesin
+    komut_al(komut_dizin + "/otonom_basla"); komut_al(komut_dizin + "/otonom_dur");
+    printf("Hazır: arayüzden \"Otonom sür\" ile başlatın.\n");
+  }
+
+  while (true) {
+    double lat, lon, x, y, yaw; bool gps_taze;
+    {
+      std::lock_guard<std::mutex> l(kilit);
+      lat = g_lat; lon = g_lon; x = g_x; y = g_y; yaw = g_yaw;
+      gps_taze = std::chrono::duration<double>(std::chrono::steady_clock::now() - g_gps_t).count() < 2.0;
+    }
+    if (gps_taze) son_gps = now_s();
+    const double yon = std::fmod(std::fmod(90.0 - yaw * 180.0 / M_PI, 360.0) + 360.0, 360.0);  // pusula
+
+    if (g_dunya_sifirlandi.exchange(false)) {
+      // Gazebo dünyayı başa aldı: araç/yaya ilk konumda ama eski hız komutları (VelocityControl) ve sürüş durumu takılı kalır
+      printf("Gazebo sıfırlandı: kontrolcü başa alındı\n");
+      suruyor = false; v_kom = 0; teker_deg = 0; engel_durdu = false; yaya_durum = 0; idx = 0;
+      gonder(0, 0); yaya_komut(0, 0);
+      { std::lock_guard<std::mutex> l(g_engel_kilit); g_engel_dur = false; g_engel_zaman = -1e9; }
+    }
+    if (sunucu) {
+      if (komut_al(komut_dizin + "/otonom_dur") && suruyor) surus_durdur("Sürüş bitirildi");
+      else if (komut_al(komut_dizin + "/otonom_basla") && !suruyor) suruyor = surus_baslat();
+    } else if (now_s() - bas > sure_s) { surus_durdur("SÜRE DOLDU"); return cikis; }
+
+    if (suruyor) {
+      const double glat = lat + gps_sapma_m / R_ENLEM;  // GPS'e yanal hata (kuzey = +y)
+      size_t yeni_idx, hedef_i; double capraz, hedef_mesafe, bitis; bool duz;
+      if (ogaca_route_follow_step(rota.latlon.data(), rota.nokta(), glat, lon, idx, 200, LOOKAHEAD_M,
+                                  VIRAJ_ILERI_BAKIS_M, VIRAJ_ESIK_DERECE, &yeni_idx, &capraz, &hedef_i,
+                                  &hedef_mesafe, &duz, &bitis) != 0) {
+        fprintf(stderr, "route_follow_step hata\n"); suruyor = false; continue;
+      }
+      idx = yeni_idx;
+      if (bitis < FINISH_DIST_M && idx + 2 >= rota.nokta() - 1) {
+        cikis = 0; engel_durdu = false; surus_durdur("BİTTİ");
+        if (!sunucu) return 0;
+        continue;
+      }
+      const int gps_pwm = ogaca_calculate_steering(glat, lon, yon, rota.latlon[hedef_i * 2], rota.latlon[hedef_i * 2 + 1],
+                                                    STEER_MAX_ANGLE, STEER_MAX_DEVIATION, STEER_DEADBAND_DEG);
+      // Şerit: aracın rota eksenine göre yanal sapması (solda kalırsa +) → sağa düzeltme (+)
+      double sol_m = 0, en_yakin = 1e18;
+      for (size_t i = 0; i + 1 < rota.nokta(); ++i) {
+        const double ax = rota.xy[i * 2], ay = rota.xy[i * 2 + 1], bx = rota.xy[i * 2 + 2], by = rota.xy[i * 2 + 3];
+        const double dx = bx - ax, dy = by - ay, u2 = dx * dx + dy * dy;
+        if (u2 < 1e-9) continue;
+        const double t = std::fmax(0.0, std::fmin(1.0, ((x - ax) * dx + (y - ay) * dy) / u2));
+        const double mesafe = std::hypot(x - (ax + t * dx), y - (ay + t * dy));
+        if (mesafe < en_yakin) { en_yakin = mesafe; sol_m = (dx * (y - ay) - dy * (x - ax)) / std::sqrt(u2); }
+      }
+      son_sol = sol_m;
+      double serit_ofset = std::fmax(-1.0, std::fmin(1.0, sol_m / SERIT_YARIM_GENISLIK_M));
+      double serit_guven = serit_acik ? 0.9 : 0.0;
+      if (!serit_yer_gercegi) {
+        // Mevcut şerit gözlemcisinin (YOLOPv2) sonucu; bayatsa güven 0 → yalnız GPS (main.py ile aynı)
+        std::lock_guard<std::mutex> l(g_serit_kilit);
+        const bool taze = now_s() - g_serit_zaman < SERIT_BAYAT_S;
+        serit_ofset = taze ? g_serit_offset : 0.0;
+        serit_guven = (taze && serit_acik) ? g_serit_guven : 0.0;
+      }
+      int32_t mod = 0, pwm = 1301; double hiz_c = 0, w = 0;
+      ogaca_fuse_drive(gps_taze, gps_pwm, !duz, serit_ofset, serit_guven, gps_taze ? 0.0 : now_s() - son_gps,
+                       SERIT_GUVEN_ESIK, SERIT_AGIRLIK_MAKS, 90.0, STEER_MAX_DEVIATION, 8.0, 0.6, &mod, &pwm, &hiz_c, &w);
+      son_mod = mod;
+      // PWM → teker açısı (sağa +) → bisiklet modeli: angular.z = -v·tan(δ)/L (sol +)
+      const double delta = (pwm - 1301) / 100.0 * TEKER_ACISI_MAKS_DEG * M_PI / 180.0;
+      v_kom = HIZ_MPS * hiz_c; teker_deg = delta * 180.0 / M_PI;
+      // Engel gözlemcisi (zed_obstacle_observer, derinlik) DUR derse dur; SERBEST/bayatsa devam (main.py ile aynı)
+      bool e_dur; std::string e_sebep;
+      { std::lock_guard<std::mutex> l(g_engel_kilit); e_dur = now_s() - g_engel_zaman < ENGEL_BAYAT_S && g_engel_dur; e_sebep = g_engel_sebep; }
+      if (e_dur && !engel_durdu) { engel_baslangic = now_s(); printf("ENGEL: araç durdu (%s)\n", e_sebep.c_str()); }
+      if (!e_dur && engel_durdu) printf("ENGEL kalktı: araç devam ediyor\n");
+      engel_durdu = e_dur; engel_sebep_son = e_sebep;
+      if (e_dur) v_kom = 0;
+      gonder(v_kom, -v_kom * std::tan(delta) / DINGIL_MESAFESI_M);
+
+      max_hata = std::fmax(max_hata, en_yakin); toplam_hata += en_yakin; ++n;
+      if (now_s() - son_yaz >= 2.0) {
+        static const char *ad[] = {"GPS+şerit", "yalnız GPS", "yalnız şerit", "DUR"};
+        printf("x=%6.1f y=%6.1f  yanal=%+.2f m  yön=%5.1f°  mod=%s  direksiyon=%d\n", x, y, sol_m, yon, ad[mod & 3], pwm);
+        son_yaz = now_s();
+      }
+    }
+
+    // Yaya: araç yaya geçidine yaklaşınca aracın üstüne koşar; araç (ZED engel algısıyla) durursa
+    // o andan itibaren aracın önünden karşıya geçer
+    double yx, yy, yyaw; bool yaya_var;
+    { std::lock_guard<std::mutex> l(kilit); yx = g_yx; yy = g_yy; yyaw = g_yyaw; yaya_var = g_yaya_var; }
+    if (sunucu && yaya_var) {
+      auto yaya_git = [&](double hedef_yaw, double hiz) {
+        double e = std::fmod(hedef_yaw - yyaw + 3 * M_PI, 2 * M_PI) - M_PI;
+        yaya_komut(std::fabs(e) < 0.6 ? hiz : 0.0, std::fmax(-6.0, std::fmin(6.0, 5.0 * e)));
+      };
+      const double a = (x - CW_CX) * CW_UX + (y - CW_CY) * CW_UY, l = (x - CW_CX) * CW_VX + (y - CW_CY) * CW_VY;
+      const double yl = (yx - CW_CX) * CW_VX + (yy - CW_CY) * CW_VY;
+      if (yaya_durum == 0) {
+        yaya_komut(0, 0);
+        if (suruyor && a > -YAYA_TETIK_M && a < 1.0 && std::fabs(l) < 4.0) { yaya_durum = 1; printf("YAYA: araca doğru koşuyor\n"); }
+      } else if (yaya_durum == 1) {
+        const double d = std::hypot(x - yx, y - yy);
+        if (d < 2.6) yaya_komut(0, 0); else yaya_git(std::atan2(y - yy, x - yx), YAYA_KOSU_MPS);
+        if (engel_durdu && now_s() - engel_baslangic >= 0.4 && d < 10.0) { yaya_durum = 2; printf("YAYA: araç durdu, yaya karşıya geçiyor\n"); }
+      } else if (yaya_durum == 2) {
+        if (yl >= CW_BITIS_T - 0.15) { yaya_durum = 3; yaya_komut(0, 0); printf("YAYA: karşıya geçti\n"); }
+        else yaya_git(std::atan2(CW_VY, CW_VX), YAYA_YURUME_MPS);
+      } else {
+        yaya_komut(0, 0);
+        if (std::hypot(x - CW_CX, y - CW_CY) > 45.0) yaya_sifirla();
+      }
+    }
+
+    // Arayüz telemetrisi (operator_telemetry_bridge ile aynı alanlar), 5 Hz
+    if (sunucu && now_s() - son_tele >= 0.2) {
+      son_tele = now_s();
+      // GPS yolu: aracın önündeki rota parçası (arayüz bunu "Nav2 sabit yol" katmanı olarak çizer)
+      // Aracın ~10 m önündeki yaya: araç çerçevesinde [ileri, sol] (arayüz engel noktası olarak çizer)
+      std::string engel_json = "[";
+      if (yaya_var) {
+        const double dx = yx - x, dy = yy - y, ileri = dx * std::cos(yaw) + dy * std::sin(yaw), sol = -dx * std::sin(yaw) + dy * std::cos(yaw);
+        if (ileri > 0 && ileri < 10 && std::fabs(sol) < 6) { char b[64]; snprintf(b, sizeof b, "[%.2f,%.2f]", ileri, sol); engel_json += b; }
+      }
+      engel_json += "]";
+      std::string gps_yolu = "[";
+      if (suruyor && rota.nokta() > idx) {
+        const size_t son = std::min(rota.nokta(), idx + 60);
+        for (size_t i = idx; i < son; ++i) {
+          char b[64]; snprintf(b, sizeof b, "%s[%.7f,%.7f]", i == idx ? "" : ",", rota.latlon[i * 2], rota.latlon[i * 2 + 1]);
+          gps_yolu += b;
+        }
+      }
+      gps_yolu += "]";
+      const char *yon_ad = teker_deg > 3 ? "sağ" : (teker_deg < -3 ? "sol" : "düz");
+      std::ostringstream o;
+      o << "{\"t\":" << json_sayi(std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count(), 3)
+        << ",\"imu_hz\":50.0,\"gps_hz\":10.0,\"lio_hz\":0.0,\"imu_toplam\":0"
+        << ",\"lat\":" << (gps_taze ? json_sayi(lat, 8) : "null") << ",\"lon\":" << (gps_taze ? json_sayi(lon, 8) : "null")
+        << ",\"fix_var\":" << (gps_taze ? "true" : "false") << ",\"sigma\":0.02"
+        << ",\"hiz\":" << json_sayi(v_kom, 2) << ",\"cog\":" << json_sayi(yon, 1) << ",\"yon\":" << json_sayi(yon, 1)
+        << ",\"fix_type\":4,\"uydu\":20,\"ogaca\":{\"durum\":\"" << (suruyor ? "ACTIVE" : "BEKLIYOR")
+        << "\",\"yon\":\"ileri\",\"hiz\":" << json_sayi(v_kom, 2) << ",\"direksiyon\":\"" << yon_ad
+        << "\",\"aci\":" << json_sayi(teker_deg, 1) << ",\"gecerli\":true,\"komut_var\":" << (suruyor ? "true" : "false") << "}"
+        << ",\"ogaca_hz\":10.0,\"stable_gps\":" << gps_yolu << ",\"stable_gps_id\":" << (suruyor ? std::to_string(idx / 4) : "null")
+        << ",\"escape_gps\":[],\"escape_gps_id\":null"
+        << ",\"kacinma\":null,\"guvenlik\":\"" << (engel_durdu ? "ENGEL" : "SERBEST") << "\",\"guvenlik_dur\":" << (engel_durdu ? "true" : "false")
+        << ",\"lidar\":[],\"engel\":" << engel_json << "}";
+      (void)son_mod;
+      printf("%s\n", o.str().c_str());
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  }
+}

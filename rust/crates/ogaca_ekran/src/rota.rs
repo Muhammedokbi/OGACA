@@ -79,21 +79,33 @@ impl YolAgi {
     }
 
     /// Seçilen noktaları yola yapıştırır ve sırayla A* ile birleştirir (0,5 m sıklıkta).
-    pub fn planla(&self, secilen: &[(f64, f64)]) -> Result<(Vec<(f64, f64)>, Vec<(f64, f64)>), String> {
+    /// Hata olursa (mesaj, sorunlu_nokta_indeksi): indeks `secilen` içindedir (0 = ilk nokta).
+    /// Sorunlu nokta, bir öncekine yol üzerinden bağlanamayan ya da yola çok uzak olan noktadır.
+    pub fn planla(&self, secilen: &[(f64, f64)]) -> Result<(Vec<(f64, f64)>, Vec<(f64, f64)>), (String, Option<usize>)> {
         if secilen.len() < 2 {
-            return Err("En az başlangıç ve bitiş noktası gerekir.".into());
+            return Err(("En az başlangıç ve bitiş noktası gerekir.".into(), None));
         }
         let mut yapisik = Vec::with_capacity(secilen.len());
         for (i, p) in secilen.iter().enumerate() {
             let y = self.graf.nearest(nokta(*p), YAKALAMA_M).ok_or_else(|| {
-                format!("{}. nokta kayıtlı yol çizgilerinden {YAKALAMA_M:.0} m'den uzak; çizgilerin üzerine koyun.", i + 1)
+                (format!("Bu nokta yol çizgilerinden {YAKALAMA_M:.0} m'den uzak; nokta eklenmedi. Yolun üzerine dokunun."), Some(i))
             })?;
             yapisik.push(y);
         }
-        let yol = self.graf.sequential_path(&yapisik).ok_or(
-            "Ardışık iki nokta arasında yol bağlantısı bulunamadı. Noktaları yol çizgilerine daha yakın seçin.",
-        )?;
-        let sik = densify_route(&yol, 0.5).map_err(|e| e.to_string())?;
+        // Her ardışık çiftin yol üzerinden bağlanabildiğini tek tek doğrula
+        for i in 1..yapisik.len() {
+            if self.graf.shortest_path(yapisik[i - 1], yapisik[i]).is_none() {
+                return Err((
+                    "Bu nokta bir önceki noktaya yolla bağlanamıyor (ayrı bir yol parçasında); nokta eklenmedi.".into(),
+                    Some(i),
+                ));
+            }
+        }
+        let yol = self
+            .graf
+            .sequential_path(&yapisik)
+            .ok_or(("Noktalar yolla birleştirilemedi.".to_string(), None))?;
+        let sik = densify_route(&yol, 0.5).map_err(|e| (e.to_string(), None))?;
         Ok((sik.into_iter().map(cift).collect(), yapisik.into_iter().map(cift).collect()))
     }
 

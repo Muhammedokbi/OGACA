@@ -1,0 +1,70 @@
+# OGACA aracı renkleri (arayüzle aynı); .obj dosyası mtl'siz geldiği için eklendi
+newmtl Toz_Boya_(Mavi)
+Ka 0.141 0.349 0.784
+Kd 0.141 0.349 0.784
+Ks 0.2 0.2 0.2
+Ns 40
+d 1.0
+
+newmtl Toz_Boya_(Yeşil)
+Ka 0.184 0.620 0.333
+Kd 0.184 0.620 0.333
+Ks 0.2 0.2 0.2
+Ns 40
+d 1.0
+
+newmtl Toz_Boya_(Siyah)
+Ka 0.106 0.114 0.125
+Kd 0.106 0.114 0.125
+Ks 0.2 0.2 0.2
+Ns 40
+d 1.0
+
+newmtl Toz_Boya_(Sarı)
+Ka 0.949 0.761 0.188
+Kd 0.949 0.761 0.188
+Ks 0.2 0.2 0.2
+Ns 40
+d 1.0
+
+newmtl Toz_Boya_(Kırmızı)
+Ka 0.847 0.196 0.176
+Kd 0.847 0.196 0.176
+Ks 0.2 0.2 0.2
+Ns 40
+d 1.0
+
+newmtl Plastik_-_Yarı_Saydam_Mat_(Gri)
+Ka 0.604 0.639 0.678
+Kd 0.604 0.639 0.678
+Ks 0.2 0.2 0.2
+Ns 40
+d 0.45
+
+newmtl Kumaş_(Açık_Kahverengi)
+Ka 0.788 0.690 0.541
+Kd 0.788 0.690 0.541
+Ks 0.2 0.2 0.2
+Ns 40
+d 1.0
+
+newmtl Çelik_-_Saten
+Ka 0.722 0.745 0.776
+Kd 0.722 0.745 0.776
+Ks 0.2 0.2 0.2
+Ns 40
+d 1.0
+
+newmtl Demir_-_Cilalanmış
+Ka 0.722 0.745 0.776
+Kd 0.722 0.745 0.776
+Ks 0.2 0.2 0.2
+Ns 40
+d 1.0
+
+newmtl Opaque(202,209,238)
+Ka 0.792 0.820 0.933
+Kd 0.792 0.820 0.933
+Ks 0.2 0.2 0.2
+Ns 40
+d 1.0

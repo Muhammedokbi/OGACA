@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<!-- v1: tek gövde, ön yön +x. Hareket VelocityControl ile (linear.x, angular.z);
+     kontrolcü direksiyon açısını bisiklet modeliyle angular.z'ye çevirir.
+     Tekerler yalnız görsel. Gerçek tekerlek/Ackermann fiziği sonraki adım. -->
+<sdf version="1.9">
+  <model name="ogaca_arac">
+    <link name="govde">
+      <gravity>false</gravity>
+      <inertial><mass>600</mass>
+        <inertia><ixx>80</ixx><iyy>200</iyy><izz>220</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <collision name="c"><pose>0 0 0.7 0 0 0</pose><geometry><box><size>2.38 1.28 1.4</size></box></geometry></collision>
+      <!-- Gerçek araç modeli (arayüzdekiyle aynı dosya): cm→m, merkezlenir, taban zemine oturur, ön +x -->
+      <visual name="govde">
+        <pose>0.8980 -0.6316 -0.1044 0 0 0</pose>
+        <geometry><mesh><uri>../../../operator_ui/web/model/arac.obj</uri><scale>0.01 0.01 0.01</scale></mesh></geometry>
+      </visual>
+      <visual name="teker_on_sol"><pose>0.785 0.5 0.27 1.5708 0 0</pose><geometry><cylinder><radius>0.27</radius><length>0.18</length></cylinder></geometry>
+        <material><ambient>0.08 0.09 0.1 1</ambient><diffuse>0.08 0.09 0.1 1</diffuse></material></visual>
+      <visual name="jant_on_sol"><pose>0.785 0.5 0.27 1.5708 0 0</pose><geometry><cylinder><radius>0.13</radius><length>0.19</length></cylinder></geometry>
+        <material><ambient>0.6 0.63 0.66 1</ambient><diffuse>0.6 0.63 0.66 1</diffuse></material></visual>
+      <visual name="teker_on_sag"><pose>0.785 -0.5 0.27 1.5708 0 0</pose><geometry><cylinder><radius>0.27</radius><length>0.18</length></cylinder></geometry>
+        <material><ambient>0.08 0.09 0.1 1</ambient><diffuse>0.08 0.09 0.1 1</diffuse></material></visual>
+      <visual name="jant_on_sag"><pose>0.785 -0.5 0.27 1.5708 0 0</pose><geometry><cylinder><radius>0.13</radius><length>0.19</length></cylinder></geometry>
+        <material><ambient>0.6 0.63 0.66 1</ambient><diffuse>0.6 0.63 0.66 1</diffuse></material></visual>
+      <visual name="teker_arka_sol"><pose>-0.785 0.5 0.27 1.5708 0 0</pose><geometry><cylinder><radius>0.27</radius><length>0.18</length></cylinder></geometry>
+        <material><ambient>0.08 0.09 0.1 1</ambient><diffuse>0.08 0.09 0.1 1</diffuse></material></visual>
+      <visual name="jant_arka_sol"><pose>-0.785 0.5 0.27 1.5708 0 0</pose><geometry><cylinder><radius>0.13</radius><length>0.19</length></cylinder></geometry>
+        <material><ambient>0.6 0.63 0.66 1</ambient><diffuse>0.6 0.63 0.66 1</diffuse></material></visual>
+      <visual name="teker_arka_sag"><pose>-0.785 -0.5 0.27 1.5708 0 0</pose><geometry><cylinder><radius>0.27</radius><length>0.18</length></cylinder></geometry>
+        <material><ambient>0.08 0.09 0.1 1</ambient><diffuse>0.08 0.09 0.1 1</diffuse></material></visual>
+      <visual name="jant_arka_sag"><pose>-0.785 -0.5 0.27 1.5708 0 0</pose><geometry><cylinder><radius>0.13</radius><length>0.19</length></cylinder></geometry>
+        <material><ambient>0.6 0.63 0.66 1</ambient><diffuse>0.6 0.63 0.66 1</diffuse></material></visual>
+
+      <!-- GPS (RTK benzeri, gürültüsüz v1) -->
+      <sensor name="gps" type="navsat">
+        <always_on>1</always_on><update_rate>10</update_rate><topic>/ogaca/gps</topic>
+      </sensor>
+      <!-- IMU -->
+      <sensor name="imu" type="imu">
+        <always_on>1</always_on><update_rate>50</update_rate><topic>/ogaca/imu</topic>
+      </sensor>
+      <!-- Ön kamera (ZED benzeri, HD720): renk + derinlik. Şerit gözlemcisi rengi, engel gözlemcisi
+           (zed_obstacle_observer) derinliği kullanır. -->
+      <sensor name="kamera_on" type="rgbd_camera">
+        <pose>1.0 0 1.5 0 0.15 0</pose>
+        <always_on>1</always_on><update_rate>10</update_rate><topic>/ogaca/kamera_on</topic>
+        <camera><horizontal_fov>1.57</horizontal_fov>
+          <image><width>1280</width><height>720</height><format>R8G8B8</format></image>
+          <clip><near>0.1</near><far>60</far></clip>
+          <depth_camera><clip><near>0.3</near><far>20</far></clip></depth_camera></camera>
+      </sensor>
+    </link>
+
+    <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
+      <topic>/ogaca/cmd_vel</topic>
+    </plugin>
+  </model>
+</sdf>

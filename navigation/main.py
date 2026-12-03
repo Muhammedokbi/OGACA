@@ -227,14 +227,12 @@ STEER_MAX_DEVIATION = 90
 # GPS direksiyonuna EK bir duzeltme olarak karistirilir - virajlarda /
 # nav2 kacis rotasinda tamamen GPS'e guvenilir (bkz. rota_duz_mu()).
 SERIT_DURUM_PORT = 5009            # serit_zed_gozlemci.py'deki SERIT_DURUM_PORT ile AYNI olmali
-SERIT_GUVEN_ESIK = 0.3             # bu guvenin altindaki vizyon verisi yok sayilir (tek cizgi gorulmesi guven=0.15 verir, bu esigin altinda kalir)
-# guven dusuk-orta iken (tek cizgi/belirsiz) vizyon hala HAFIF bir agirlik
-# alir; guven YUKSEKKEN (iki cizgi de net gorulduyse, guven=1.0) vizyon
-# GPS'i buyuk olcude ezebilir - "araç seride/uzerine cikiyorsa direksiyonu
-# gercekten duzeltsin" istegi bunu gerektiriyordu (eskiden %50 tavan cok
-# zayif kaliyordu, araç seritten cikarken bile duzeltme hissedilmiyordu).
-# Yine de GPS payi hicbir zaman TAM sifira inmez (agirlik hep < 1.0).
-SERIT_AGIRLIK_MAKS = 0.85          # guven=1.0 iken vizyonun alabilecegi EN FAZLA agirlik
+SERIT_GUVEN_ESIK = 0.5             # bu guvenin altindaki vizyon verisi yok sayilir (belirsiz/tek cizgi guven<0.5 verir; serit tek basina guvenilir degildir)
+# GPS AGIRLIKLIDIR: sürüsün ana kaynagi GPS rotasidir. Sert algilama (YOLOPv2) golge, parlama,
+# cizgisiz yol, ada kenari gibi durumlarda yaniliyor; gercek araçta da simülasyonda da vizyon
+# GPS'i ezmemeli, yalnizca hafifce duzeltmeli. (Eskiden 0.85'ti: sahada serit yanlis okununca arac
+# rotadan 2-3 m sapiyordu.) GPS payi her zaman en az %70'tir.
+SERIT_AGIRLIK_MAKS = 0.30          # guven=1.0 iken vizyonun alabilecegi EN FAZLA agirlik (GPS agirlikli)
 SERIT_DUZELTME_MAKS_PX = 90        # STEER_MAX_DEVIATION ile AYNI - guven yuksekken vizyon da tam kilide kadar duzeltebilsin
 
 # Rota DUZ mu VIRAJ mi: ileri_bakis_m boyunca rotanin baslangic ve bitis

@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<!-- dunya_uret ile üretildi: Gebze yarışma parkuru (navigation/gebze.csv). Elle düzenlemeyin. -->
+<sdf version="1.9">
+  <world name="gebze_parkuru">
+    <physics name="fizik" type="dart"><max_step_size>0.004</max_step_size><real_time_factor>1.0</real_time_factor></physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-navsat-system" name="gz::sim::systems::NavSat"/>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>40.7903189</latitude_deg><longitude_deg>29.5089511</longitude_deg>
+      <elevation>0</elevation><heading_deg>0</heading_deg>
+    </spherical_coordinates>
+    <light type="directional" name="gunes">
+      <cast_shadows>true</cast_shadows><pose>0 0 30 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse><specular>0.2 0.2 0.2 1</specular><direction>-0.4 0.2 -0.9</direction>
+    </light>
+    <model name="zemin"><static>true</static><link name="link">
+      <collision name="c"><geometry><plane><normal>0 0 1</normal><size>2000 2000</size></plane></geometry></collision>
+      <visual name="cim"><pose>0 0 -0.02 0 0 0</pose><geometry><box><size>2000 2000 0.02</size></box></geometry>
+        <material><ambient>0.25 0.45 0.25 1</ambient><diffuse>0.25 0.45 0.25 1</diffuse></material></visual>
+    </link></model>
+    <model name="parkur"><static>true</static><link name="link">
+      <visual name="yuzey"><geometry><mesh><uri>gebze_parkuru.obj</uri></mesh></geometry></visual>
+    </link></model>
+    <include><uri>model://ogaca_arac</uri><name>ogaca</name><pose>-0.295 -1.611 0.02 0 0 -2.48893</pose></include>
+    <!-- Yaya: yaya geçidinin sağ kaldırımında bekler; davranışı simulasyon/kontrolcu/surus.cpp yönetir -->
+    <model name="yaya">
+      <pose>20.621 -24.352 0.02 0 0 2.33176</pose>
+      <link name="govde">
+        <gravity>false</gravity>
+        <inertial><mass>70</mass><inertia><ixx>12</ixx><iyy>12</iyy><izz>2</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name="c"><pose>0 0 0.85 0 0 0</pose><geometry><cylinder><radius>0.25</radius><length>1.7</length></cylinder></geometry></collision>
+        <visual name="bacak_sol"><pose>0 0.09 0.42 0 0 0</pose><geometry><cylinder><radius>0.08</radius><length>0.84</length></cylinder></geometry>
+          <material><ambient>0.1 0.15 0.35 1</ambient><diffuse>0.1 0.15 0.35 1</diffuse></material></visual>
+        <visual name="bacak_sag"><pose>0 -0.09 0.42 0 0 0</pose><geometry><cylinder><radius>0.08</radius><length>0.84</length></cylinder></geometry>
+          <material><ambient>0.1 0.15 0.35 1</ambient><diffuse>0.1 0.15 0.35 1</diffuse></material></visual>
+        <visual name="govde"><pose>0 0 1.17 0 0 0</pose><geometry><cylinder><radius>0.2</radius><length>0.66</length></cylinder></geometry>
+          <material><ambient>1 0.45 0 1</ambient><diffuse>1 0.45 0 1</diffuse></material></visual>
+        <visual name="kol_sol"><pose>0 0.26 1.15 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.6</length></cylinder></geometry>
+          <material><ambient>1 0.45 0 1</ambient><diffuse>1 0.45 0 1</diffuse></material></visual>
+        <visual name="kol_sag"><pose>0 -0.26 1.15 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.6</length></cylinder></geometry>
+          <material><ambient>1 0.45 0 1</ambient><diffuse>1 0.45 0 1</diffuse></material></visual>
+        <visual name="kafa"><pose>0 0 1.62 0 0 0</pose><geometry><sphere><radius>0.13</radius></sphere></geometry>
+          <material><ambient>0.9 0.72 0.58 1</ambient><diffuse>0.9 0.72 0.58 1</diffuse></material></visual>
+      </link>
+      <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
+        <topic>/yaya/cmd_vel</topic>
+      </plugin>
+    </model>
+    <!-- Tünel: iki ada arasındaki koridor, duvarlar ve tavan; içinde lambalar (gün ışığı girmez) -->
+    <model name="tunel">
+      <static>true</static>
+      <pose>-13.714 -56.033 0 0 0 -0.82030</pose>
+      <link name="yapi">
+        <collision name="tavan"><pose>0 0 4.250 0 0 0</pose><geometry><box><size>16 6.8 0.5</size></box></geometry></collision>
+        <visual name="tavan"><pose>0 0 4.250 0 0 0</pose><geometry><box><size>16 6.8 0.5</size></box></geometry>
+          <material><ambient>0.62 0.63 0.65 1</ambient><diffuse>0.62 0.63 0.65 1</diffuse></material></visual>
+        <collision name="duvar_sol"><pose>0 3.150 2.000 0 0 0</pose><geometry><box><size>16 0.5 4</size></box></geometry></collision>
+        <visual name="duvar_sol"><pose>0 3.150 2.000 0 0 0</pose><geometry><box><size>16 0.5 4</size></box></geometry>
+          <material><ambient>0.5 0.51 0.53 1</ambient><diffuse>0.5 0.51 0.53 1</diffuse></material></visual>
+        <collision name="duvar_sag"><pose>0 -3.150 2.000 0 0 0</pose><geometry><box><size>16 0.5 4</size></box></geometry></collision>
+        <visual name="duvar_sag"><pose>0 -3.150 2.000 0 0 0</pose><geometry><box><size>16 0.5 4</size></box></geometry>
+          <material><ambient>0.5 0.51 0.53 1</ambient><diffuse>0.5 0.51 0.53 1</diffuse></material></visual>
+      <light type="point" name="lamba1"><pose>-5 0 3.9 0 0 0</pose><diffuse>1 0.92 0.7 1</diffuse><specular>0.1 0.1 0.1 1</specular><attenuation><range>14</range><constant>0.4</constant><linear>0.05</linear><quadratic>0.01</quadratic></attenuation><cast_shadows>false</cast_shadows></light>
+      <light type="point" name="lamba2"><pose>0 0 3.9 0 0 0</pose><diffuse>1 0.92 0.7 1</diffuse><specular>0.1 0.1 0.1 1</specular><attenuation><range>14</range><constant>0.4</constant><linear>0.05</linear><quadratic>0.01</quadratic></attenuation><cast_shadows>false</cast_shadows></light>
+      <light type="point" name="lamba3"><pose>5 0 3.9 0 0 0</pose><diffuse>1 0.92 0.7 1</diffuse><specular>0.1 0.1 0.1 1</specular><attenuation><range>14</range><constant>0.4</constant><linear>0.05</linear><quadratic>0.01</quadratic></attenuation><cast_shadows>false</cast_shadows></light>
+      </link>
+    </model>
+  </world>
+</sdf>

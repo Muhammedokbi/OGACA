@@ -123,7 +123,11 @@ function telemetriGoster(v) {
   const t = v.telemetri || {};
   const bos = !t || Object.keys(t).length === 0;
 
-  $('#demoRozet').hidden = !v.demo;
+  const sim = v.mod === 'sim';
+  durum.mod = v.mod;
+  $('#demoRozet').hidden = !(v.demo || sim);
+  yaz('#demoRozet', sim ? 'SİMÜLASYON' : 'DEMO');
+  $('#demoRozet').title = sim ? (v.sim_durum || 'Gazebo simülasyonu') : 'Telemetri benzetimdir; hiçbir süreç başlatılmaz';
 
   // Köprü
   const kopru = $('#kopru');
@@ -137,12 +141,12 @@ function telemetriGoster(v) {
     kopru.title = v.kopru.hata;
   } else if (v.kopru?.bagli) {
     kopru.dataset.durum = 'iyi';
-    yaz('#kopruMetin', v.demo ? 'Benzetim' : 'ROS bağlı');
+    yaz('#kopruMetin', sim ? 'Gazebo bağlı' : (v.demo ? 'Benzetim' : 'ROS bağlı'));
     kopru.title = '';
   } else {
-    kopru.dataset.durum = 'uyari';
-    yaz('#kopruMetin', 'Bağlanıyor');
-    kopru.title = 'ros_kopru.py veri göndermiyor';
+    kopru.dataset.durum = sim && /^Hata/.test(v.sim_durum || '') ? 'tehlike' : 'uyari';
+    yaz('#kopruMetin', sim ? (v.sim_durum || 'Bağlanıyor') : (v.mod ? 'Bağlanıyor' : 'Mod seçin'));
+    kopru.title = sim ? 'Gazebo simülasyonu' : 'ros_kopru.py veri göndermiyor';
   }
 
   $('#parkHedef').hidden = false;
@@ -258,17 +262,15 @@ function telemetriGoster(v) {
     delete llm.dataset.dolu;
   }
 
-  // Kameralar (sadece kart açıkken çek)
+  // Kameralar: hangi kamera canlı (kareleri aşağıdaki kameraDongusu çeker)
+  durum.kameralar = v.kameralar || {};
   if (durum.acikKart === 'kameralar') {
     for (const fig of document.querySelectorAll('.kamera')) {
-      const ad = fig.dataset.kamera;
-      const img = fig.querySelector('img');
-      const yazi = fig.querySelector('span');
-      if (v.kameralar?.[ad]) {
-        img.src = `/api/kamera/${ad}?t=${Math.floor(Date.now() / 500)}`;
-        img.hidden = false; yazi.hidden = true;
-      } else {
-        img.hidden = true; img.removeAttribute('src'); yazi.hidden = false;
+      const canli = !!durum.kameralar[fig.dataset.kamera];
+      if (!canli) {
+        fig.querySelector('img').hidden = true;
+        fig.querySelector('img').removeAttribute('src');
+        fig.querySelector('span').hidden = false;
       }
     }
   }
@@ -523,8 +525,17 @@ async function gunlukTazele() {
 setInterval(gunlukTazele, 700);
 
 // ------------------------------------------------------------ kartlar
+function kartlariGenislet() {
+  for (const k of document.querySelectorAll('.kart')) k.removeAttribute('data-daralmis');
+  for (const b of document.querySelectorAll('.daralt')) { b.textContent = '⌄'; b.setAttribute('aria-label', 'Paneli gizle'); }
+}
+
 function kartAc(ad) {
   const ayni = durum.acikKart === ad;
+  kartlariGenislet();
+  if (ayni && ad === 'rota' && durum.astar.noktalar.length) {
+    bildir('Çizilen rota haritada duruyor; kaydetmek veya silmek için Rota panelini açın.');
+  }
   durum.acikKart = ayni ? null : ad;
   for (const k of document.querySelectorAll('.kart')) k.hidden = k.dataset.kart !== durum.acikKart;
   $('#kartKatmani').hidden = !durum.acikKart;
@@ -795,10 +806,10 @@ function astarPinleri() {
 
 function astarCiz() {
   const { noktalar, rota } = durum.astar;
-  const goster = durum.acikKart === 'rota' && rotaSekme === 'astar';
   const n = noktalar.length;
-  sahne.pinlerGoster('astarPin', goster && n ? astarPinleri() : null);
-  sahne.rotaKatmani('astar', goster ? rota : null, 0xf97316, 1.0, 0.11);
+  // Panel (X ile) kapansa da çizilen rota ve noktalar haritada kalır; kaydedilince ya da temizlenince silinir
+  sahne.pinlerGoster('astarPin', n ? astarPinleri() : null);
+  sahne.rotaKatmani('astar', rota || null, 0xf97316, 1.0, 0.11);
   const liste = $('#astarNoktalar');
   liste.innerHTML = '';
   if (n) {
@@ -840,6 +851,18 @@ async function astarHesapla() {
     durum.astar.uzunluk = v.uzunluk;
   } catch (err) {
     if (sira !== astarSira) return;
+    // Sunucu hangi noktanın bağlanamadığını söyler (0 = araç): o nokta eklenmez, önceki rota kalır
+    const hatali = err.veri?.hatali;
+    if (Number.isInteger(hatali) && hatali >= 1 && hatali <= durum.astar.noktalar.length) {
+      durum.astar.noktalar.splice(hatali - 1, 1);
+      durum.astar.hata = '';
+      bildir(err.message, 'hata');
+      durum.astar.hesaplaniyor = false;
+      astarCiz();
+      if (durum.astar.noktalar.length) astarHesapla();
+      else { durum.astar.rota = null; astarCiz(); }
+      return;
+    }
     durum.astar.rota = null;
     durum.astar.hata = err.message;
     bildir(err.message, 'hata');
@@ -851,8 +874,14 @@ async function astarHesapla() {
   }
 }
 
+const ASTAR_NOKTA_MAKS = 100;
+
 function haritaTik(lat, lon) {
   if (durum.secim === 'astar') {
+    if (durum.astar.noktalar.length >= ASTAR_NOKTA_MAKS) {
+      bildir(`En fazla ${ASTAR_NOKTA_MAKS} nokta konabilir. Rotayı kaydedin ya da noktaları temizleyin.`, 'hata');
+      return;
+    }
     durum.astar.noktalar.push([lat, lon]);
     durum.astar.rota = null;
     astarHesapla();
@@ -1156,3 +1185,97 @@ $('#btnKayitIptal').addEventListener('click', async () => {
   kayitTazele();
 });
 kayitTazele();
+
+// ------------------------------------------------------------ açılışta mod seçimi (normal / simülasyon)
+async function modSor() {
+  let m;
+  try { m = await api('/api/mod'); } catch { return; }
+  durum.mod = m.mod;
+  if (m.mod) return;          // komut satırından ya da ekransız zaten seçilmiş
+  const pencere = $('#modPenceresi');
+  const hata = $('#modHata');
+  // Her ortamda yalnız çalışabilen seçenek açık: Docker'da ROS var Gazebo yok, bilgisayarda tersi
+  // Bu ortamda olmayan seçenek, kısayol betiği varsa (devret) yine seçilebilir: pencere kapanıp doğrusu açılır
+  const simAcik = m.sim_mumkun || m.devret, normalAcik = m.ros_var || m.devret;
+  $('#modSim').disabled = !simAcik;
+  $('#modNormal').disabled = !normalAcik;
+  if (!m.sim_mumkun) yaz('#modSimNot', m.devret
+    ? 'Gazebo bu bilgisayarda açılır; bu pencere kapanıp simülasyon penceresi açılır.'
+    : 'Bu ortamda Gazebo yok. Simülasyon için "OGACA Simülasyon" kısayolunu açın.');
+  if (!m.ros_var) yaz('#modNormalNot', m.devret
+    ? 'ROS 2 Docker içinde çalışır; bu pencere kapanıp Docker penceresi açılır.'
+    : 'Bu ortamda ROS 2 yok. Normal mod için "OGACA" kısayolunu (Docker) açın.');
+  pencere.addEventListener('cancel', (e) => e.preventDefault());   // Esc ile geçilemez: seçim şart
+  const sec = async (mod) => {
+    $('#modNormal').disabled = $('#modSim').disabled = true;
+    hata.hidden = true;
+    try {
+      await post('/api/mod', { mod });
+      const baskaOrtam = (mod === 'sim' && !m.sim_mumkun) || (mod === 'normal' && !m.ros_var);
+      if (baskaOrtam) {          // pencere birazdan kapanır, doğru ortam kendiliğinden açılır
+        $('#modBaslik').textContent = mod === 'sim' ? 'Simülasyon açılıyor…' : 'Normal mod açılıyor…';
+        return;
+      }
+      pencere.close();
+      bildir(mod === 'sim'
+        ? 'Simülasyon açılıyor; hazır olunca "Otonom sür" ile başlatın.'
+        : 'Normal mod: servisleri Servisler bölümünden başlatın.');
+    } catch (e) {
+      hata.textContent = e.message;
+      hata.hidden = false;
+      $('#modNormal').disabled = !normalAcik;
+      $('#modSim').disabled = !simAcik;
+    }
+  };
+  $('#modNormal').addEventListener('click', () => sec('normal'));
+  $('#modSim').addEventListener('click', () => sec('sim'));
+  pencere.showModal();
+  (normalAcik ? $('#modNormal') : $('#modSim')).focus();
+}
+modSor();
+
+// ------------------------------------------------------------ kamera görüntüleri
+// Her kamera kendi hızında akar: kare inince hemen sonrakini ister (eskiden sabit 500 ms'de bir
+// src değişiyordu: saniyede 2 kare ve titreme). Kart kapalıyken ya da pencere gizliyken çekilmez.
+const kameraMesgul = new Set();
+async function kameraKaresi(fig) {
+  const ad = fig.dataset.kamera;
+  if (kameraMesgul.has(ad)) return;
+  kameraMesgul.add(ad);
+  try {
+    const yanit = await fetch(`/api/kamera/${ad}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!yanit.ok) return;
+    const url = URL.createObjectURL(await yanit.blob());
+    const img = fig.querySelector('img');
+    const eski = img.src;
+    img.onload = () => { img.hidden = false; fig.querySelector('span').hidden = true; };
+    img.src = url;
+    if (eski.startsWith('blob:')) URL.revokeObjectURL(eski);
+  } catch { /* sunucu yoksa sonraki turda tekrar */ } finally {
+    kameraMesgul.delete(ad);
+  }
+}
+setInterval(() => {
+  if (durum.acikKart !== 'kameralar' || document.hidden) return;
+  for (const fig of document.querySelectorAll('.kamera')) {
+    if (durum.kameralar?.[fig.dataset.kamera]) kameraKaresi(fig);
+  }
+}, 50);
+
+// ------------------------------------------------------------ paneli gizle/göster oku
+// Her panelin kapat (×) düğmesinin yanına ok eklenir: paneli başlık çubuğuna daraltır, haritayı açar.
+// Panel açık kaldığı için rota çizimi sürer; noktalar eklendikçe harita panelin altında kalmaz.
+for (const kapat of document.querySelectorAll('.kart-eylem .kapat')) {
+  const ok = document.createElement('button');
+  ok.className = 'daralt';
+  ok.type = 'button';
+  ok.title = 'Paneli gizle / göster';
+  ok.setAttribute('aria-label', 'Paneli gizle');
+  ok.textContent = '⌄';
+  ok.addEventListener('click', () => {
+    const daraldi = ok.closest('.kart').toggleAttribute('data-daralmis');
+    ok.textContent = daraldi ? '⌃' : '⌄';
+    ok.setAttribute('aria-label', daraldi ? 'Paneli göster' : 'Paneli gizle');
+  });
+  kapat.before(ok);
+}
