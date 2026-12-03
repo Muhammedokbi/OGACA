@@ -141,8 +141,9 @@ class StableGpsPathPublisher final : public rclcpp::Node {
     const auto odom_frame = frame_or(latest_odom_->header.frame_id, "odom");
     if (plan_frame == odom_frame) return point;
     try {
-      const auto transform = tf_buffer_.lookupTransform(plan_frame, odom_frame,
-          tf2::TimePointZero, tf2::durationFromSec(tf_timeout_s_));
+      // Dinleyici ayrı iş parçacığında çalışmıyor; zaman aşımlı lookupTransform her
+      // seferinde boşuna bekleyip hata verir. Zaman aşımsız en son dönüşüm alınır.
+      const auto transform = tf_buffer_.lookupTransform(plan_frame, odom_frame, tf2::TimePointZero);
       const auto &t = transform.transform.translation;
       const auto &q = transform.transform.rotation;
       double input[3]{point[0], point[1], point[2]};

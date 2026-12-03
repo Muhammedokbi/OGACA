@@ -63,7 +63,7 @@ RUN export ROS_APT_SOURCE_VERSION=$(curl -s https://api.github.com/repos/ros-inf
         python3-venv \
     && rosdep init \
     && rosdep update \
-    && (ros2 run mavros install_geographiclib_datasets.sh || true) \
+    && (source /opt/ros/jazzy/setup.bash && ros2 run mavros install_geographiclib_datasets.sh && test -s /usr/share/GeographicLib/geoids/egm96-5.pgm) \
     && rm -rf /var/lib/apt/lists/*
 
 # ---------------------------------------------------------------------------

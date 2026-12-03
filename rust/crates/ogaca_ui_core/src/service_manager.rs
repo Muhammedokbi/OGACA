@@ -94,7 +94,7 @@ const DEFINITIONS: &[ServiceDefinition] = &[
         description: "Nav2 GPS TF çerçevelerini görüntüler.",
         language: "C++ ROS uygulaması",
         language_group: ServiceLanguage::Cpp,
-        command: "ros2 run rviz2 rviz2 --ros-args -r /tf:=/nav2_gps/tf -r /tf_static:=/nav2_gps/tf_static",
+        command: "ros2 run rviz2 rviz2 -d nav2.rviz --ros-args -r /tf:=/nav2_gps/tf -r /tf_static:=/nav2_gps/tf_static",
         working_directory: ".",
         requires_confirmation: false,
     },

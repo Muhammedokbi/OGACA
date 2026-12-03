@@ -3,7 +3,7 @@
 # Ekran uygulama penceresi olarak açılır; pencere kapanınca servisler durur.
 #   ./baslat.sh                 normal
 #   ./baslat.sh --tam-ekran     araç ekranında tam ekran
-#   ./baslat.sh --tarayici-acma sadece sunucu (http://127.0.0.1:8765/)
+#   ./baslat.sh --ekransiz      pencere açmadan (ekransız sürüş)
 set -euo pipefail
 ARAYUZ_DIZINI="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJE_KOKU="$(cd -- "$ARAYUZ_DIZINI/.." && pwd)"
@@ -13,12 +13,12 @@ export OGACA_ROOT="$PROJE_KOKU"
 export VIRTUAL_ENV="$PROJE_KOKU/.venv"
 export PATH="$VIRTUAL_ENV/bin:$HOME/.cargo/bin:$PATH"
 
-# Masaüstü penceresi için WebKitGTK gerekir; yoksa ekran tarayıcıda açılır.
+# Masaüstü penceresi için WebKitGTK gerekir; tarayıcıdan açma yoktur.
 OZELLIK=()
 if pkg-config --exists webkit2gtk-4.1 2>/dev/null; then
   OZELLIK=(--features pencere)
 else
-  echo "Not: webkit2gtk-4.1 yok; ekran tarayıcıda açılacak." >&2
+  echo "Not: webkit2gtk-4.1 yok; pencere açılamaz (yalnız --ekransiz çalışır)." >&2
   echo "     Kurmak için: sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev libxdo-dev" >&2
 fi
 

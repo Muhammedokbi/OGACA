@@ -21,6 +21,10 @@ import numpy as np
 #    arac durur ve surus biter ("Otonom durdur" dugmesi).
 # Diger tum guvenlik yollari (UDP DUR, engel/tabela DUR, GPS kaybi) aynen calisir.
 EKRANSIZ = os.environ.get("OGACA_EKRANSIZ") == "1"
+# ZED derinlik engel gozlemcisi yanlis alarm verdigi icin varsayilan KAPALI:
+# gozlemci baslatilmaz, mesafe-tabanli ENGEL DUR yoktur. Acmak icin
+# OGACA_ENGEL_KAPALI=0 verin.
+ENGEL_KAPALI = os.environ.get("OGACA_ENGEL_KAPALI", "1") == "1"
 _KOMUT_DIZIN = Path(__file__).resolve().parent / "logs"
 OTONOM_BASLA_DOSYA = _KOMUT_DIZIN / "otonom_basla"
 OTONOM_DUR_DOSYA = _KOMUT_DIZIN / "otonom_dur"
@@ -489,7 +493,7 @@ def main():
     aksiyon_noktalari = read_aksiyon_noktalari(AKSIYON_CSV)
     aksiyon_ziyaret = [False] * len(aksiyon_noktalari)
     AKSIYON_ESIK_M = 1.0
-    engel_devre_disi = False   # True iken mesafe-tabanli ENGEL DUR'lar yoksayilir
+    engel_devre_disi = ENGEL_KAPALI   # True iken mesafe-tabanli ENGEL DUR'lar yoksayilir
     lidar_manuel_kontrol = False  # True iken asagidaki OTOMATIK duz/viraj lidar toggle'i devre disi
     if aksiyon_noktalari:
         print(f"[INFO] {len(aksiyon_noktalari)} aksiyon noktasi yuklendi.")
@@ -677,7 +681,10 @@ def main():
         _test_soket.close()
 
     engel_zed_proc = None
-    if _tabela_port_dolu:
+    if ENGEL_KAPALI:
+        print("[UYARI] ZED engel gozlemcisi KAPALI (OGACA_ENGEL_KAPALI=1): "
+              "mesafe-tabanli engel durusu yok!")
+    elif _tabela_port_dolu:
         print("[INFO] C++ ZED engel gozlemcisi zaten calisiyor gibi gorunuyor "
               "(port 5003 dolu) -> ikinci bir kopya baslatilmiyor.")
     else:
@@ -798,7 +805,7 @@ def main():
         orijinal_waypoints = waypoints    # CSV'den yuklenen tam rota (referans, hic degismez)
         orijinal_last_wp_i = last_wp_i
 
-        # Arayuz/telefon hedef degisikligi gps_log.csv'yi guncellerse rotayi
+        # Arayuz hedef degisikligi gps_log.csv'yi guncellerse rotayi
         # yeniden yuklemek icin dosya degisim bilgisi.
         try:
             route_mtime = os.path.getmtime(ROUTE_CSV)
@@ -1147,7 +1154,7 @@ def main():
                         print(f"[AKSIYON] ({a_lat:.7f},{a_lon:.7f}) -> ENGEL KAPAT "
                               "(mesafe-tabanli ENGEL DUR'lar bu noktadan sonra yoksayilir).")
                     elif a_tur == "engel_ac":
-                        engel_devre_disi = False
+                        engel_devre_disi = ENGEL_KAPALI
                         print(f"[AKSIYON] ({a_lat:.7f},{a_lon:.7f}) -> ENGEL AC.")
                     elif a_tur == "lidar_kapat":
                         lidar_manuel_kontrol = True

@@ -7,7 +7,6 @@ export PATH="/opt/ogaca/.venv/bin:$PATH"
 
 export OGACA_ROOT="/opt/ogaca"
 
-# Araç ekranı: Rust sunucu (ogaca_ekran) + operator_ui/web. Konteynerde
-# tarayıcı yoksa adres günlüğe yazılır; --net=host ile host tarayıcısından
-# http://127.0.0.1:8765/ açılır.
+# Araç ekranı: Rust sunucu (ogaca_ekran) + operator_ui/web, yalnız uygulama
+# penceresinde açılır (tarayıcıdan erişim anahtarla kapalı).
 exec /opt/ogaca/rust/target/release/ogaca_ekran "$@"

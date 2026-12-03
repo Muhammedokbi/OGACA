@@ -13,8 +13,7 @@ After=network-online.target
 [Service]
 Type=simple
 WorkingDirectory=%h/Desktop/OGACA
-# Ekrana başka cihazdan bağlanmak için sonuna --host 0.0.0.0 ekleyin; bu,
-# aynı ağdaki herkesin servisleri başlatabilmesi demektir.
+# Sunucu yalnız 127.0.0.1'de dinler ve tarayıcıdan açılmaz.
 ExecStart=%h/Desktop/OGACA/operator_ui/surus_baslat.sh
 Restart=on-failure
 RestartSec=5

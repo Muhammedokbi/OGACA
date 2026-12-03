@@ -1,24 +1,13 @@
 # OGACA
 
-## Nasıl çalıştırılır
+## Nasıl çalıştırılır 
 
-Tek komut (Docker ve NVIDIA runtime kurulu olmalı):
-
-```bash
-cd ~/Desktop/OGACA && xhost +si:localuser:"$(id -u)" && docker build -t ogaca:current . && ./run_ogaca_docker.sh
-```
-
-Arayüz açılır. Sonraki çalıştırmalarda `docker build` gerekmez: `./run_ogaca_docker.sh`
-
-Arayüz araç ekranıdır (Rust sunucu `ogaca_ekran` + `operator_ui/web`). Konteyner içinde tarayıcı yoksa host tarayıcısından http://127.0.0.1:8765/ adresini açın.
-
-**İlk kurulumda bir kez:** YOLOPv2 modelini indir.
+**1. Model (yalnız ilk kez):**
 
 ```bash
-mkdir -p ~/ogaca-models/yolop && curl -fL https://github.com/CAIC-AD/YOLOPv2/releases/download/V0.0.1/yolopv2.pt -o ~/ogaca-models/yolop/yolopv2.pt
+cd ~/Desktop/OGACA
+xhost +si:localuser:"$(id -u)" && ./run_ogaca_docker.sh
 ```
-
-Klasör: `~/Desktop/OGACA` (`~/OGACA` değil). Loglar `gemma4:12b/egitim/` altına yazılır. Ayrıntı: [OGACA_CALISTIRMA.md](OGACA_CALISTIRMA.md)
 
 ## Araç ekranı
 
@@ -156,7 +145,7 @@ Dokümantasyon ve yapılandırma yüzdeye dahil değil: Markdown 1.656, YAML 785
 | Kaynak | Satır | Not |
 |---|---:|---|
 | `src/rslidar_sdk/` | 35.429 | RoboSense lidar sürücüsü (C++ 20.436, Markdown 13.016) |
-| `docs/route-editor/` içindeki Three.js ve veri dosyaları | 148.652 | `three.module.js`, `*_data.js`, `*.bundle.js` |
+| `navigation/rotalar/` içindeki Three.js ve veri dosyaları | 148.652 | `three.module.js`, `*_data.js`, `*.bundle.js` |
 | `yolop/clrnet/` | 7.983 | CLRNet şerit algılama (Python 7.471) |
 
 Dışarıdan gelenler dahil edilirse JavaScript ağırlıkta görünür, ama bu yanıltıcıdır. Gerçek proje boyutu yaklaşık 28.654 satırdır.
@@ -181,7 +170,7 @@ Dışarıdan gelenler dahil edilirse JavaScript ağırlıkta görünür, ama bu 
 | `navigation/main.py` (1.361 satır), `navigation/ros_kaynak.py` (526) | **Python.** MQTT, UDP/TCP, OpenCV HUD ve rclpy iç içe. Araçta test edilmeden taşınmadı. |
 | `src/nav2_dry_run/.../auto_avoidance.py` (1.542) | **Python.** Taşınmadı. Aynı sebep. |
 | `traffic_sign_detection/zed_tabela.py`, `navigation/serit_zed_gozlemci.py` | **Python.** PyTorch/YOLO çalıştırıyor. Taşıma için model ONNX/TensorRT'ye çevrilmeli. |
-| `operator_ui/` | Rust'a taşındı (2026-11-25): sunucu `ogaca_ekran`, ekran HTML/JS. Yalnız Bluetooth köprüsü Python. |
+| `operator_ui/` | Rust'a taşındı (2026-11-25): sunucu `ogaca_ekran`, ekran HTML/JS. |
 
 Ölçüm: Rust'ta derleyici uyarısı 0, test 13 adet (hepsi geçti), `unsafe` kullanımı 82 yerde (çoğu FFI sınırında). Rust kodu 5.400 satır, test sayısı bunun için az.
 Karar günlüğü kayıtları (223.139 satır) LLM eğitimi için `gemma4:12b/egitim/gps_kararlari/` altında saklanıyor.

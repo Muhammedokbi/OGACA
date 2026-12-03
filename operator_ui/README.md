@@ -12,7 +12,8 @@ Araç ekran açık olmadan da sürebilir; ekran yalnızca izleme ve ayar içindi
 
 `baslat.sh` Rust ikilisini gerekirse derler (`cargo`, ilk sefer ~2 dk). Pencere için
 `sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev libxdo-dev`;
-bu kütüphaneler yoksa ekran tarayıcıda açılır (http://127.0.0.1:8765/).
+bu kütüphaneler yoksa pencere açılmaz (yalnız `--ekransiz` çalışır). Ekran
+tarayıcıdan açılmaz: sunucu her açılışta rastgele bir anahtar üretir, yalnız pencere bilir.
 
 ## Ekran
 
@@ -38,8 +39,7 @@ her birinin hazır olmasını bekler. GPS takibi (`navigation/main.py`) pencere 
 asistan, ya da `--otonom-basla` (yalnız güvenli alanda). Açılışta çalışması için
 `ogaca-surus.service` dosyasındaki adımlar.
 
-Sunucu yalnız `127.0.0.1`'i dinler. Başka cihazdan bağlanmak için `--host 0.0.0.0`
-(aynı ağdaki herkes servis başlatabilir).
+Sunucu yalnız `127.0.0.1`'i dinler ve anahtarsız hiçbir isteğe (tarayıcı dahil) yanıt vermez.
 
 ## Güvenlik katmanları
 
@@ -53,6 +53,5 @@ Sunucu yalnız `127.0.0.1`'i dinler. Başka cihazdan bağlanmak için `--host 0.
 
 - `baslat.sh`, `surus_baslat.sh`, `ogaca-surus.service` — başlatma
 - `web/` — ekran (`index.html`, `app.js`, `sahne.js` 3D, `tabelalar.js`, `model/arac.obj`)
-- `bluetooth_sunucu.py` — telefondan Bluetooth ile park hedefi (BlueZ D-Bus köprüsü)
 - Sunucu: `rust/crates/ogaca_ekran` · telemetri: `src/nav2_dry_run_cpp/src/operator_telemetry_bridge.cpp`
 - Simülasyon: `cd rust && cargo run --release -p ogaca_sim`

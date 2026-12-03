@@ -101,13 +101,19 @@
         </div>
         <div class="harita-secim" id="haritaSecim" role="radiogroup" aria-label="Harita"></div>
       </div>
+      <div class="rota-kart" id="kayitKart">
+        <div class="rota-baslik">Elle sür, rotayı kaydet</div>
+        <div class="rota-alt" id="kayitDurum">Kayıt kapalı · aracı elle sürerken GPS izi kaydedilir</div>
+        <div class="kayit-dugmeler">
+          <button class="btn btn-birincil" type="button" id="btnKayitBaslat">Kaydı başlat</button>
+          <button class="btn btn-birincil" type="button" id="btnKayitDurdur" hidden>Bitir · hedef rota yap</button>
+          <button class="btn" type="button" id="btnKayitIptal" hidden>İptal</button>
+        </div>
+      </div>
       </div>
 
       <div class="durum-cubugu">
         <span class="demo-rozet" id="demoRozet" hidden title="Telemetri benzetimdir; hiçbir süreç başlatılmaz">DEMO</span>
-        <span class="telefon" id="telefon" hidden title="Telefon bağlı">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Telefon
-        </span>
         <span class="kopru" id="kopru"><span class="nokta" aria-hidden="true"></span><span id="kopruMetin">Bağlanıyor</span></span>
         <time id="saat">--:--</time>
       </div>
@@ -143,7 +149,6 @@
         <div class="park-hedef" id="parkHedef" hidden>
           <span>Park hedefi</span>
           <div class="park-dugmeler" id="parkDugmeler"></div>
-          <small id="telefonAdres"></small>
         </div>
         <div class="kart-icerik" id="servisListesi">
           <p class="bos-satir">Servis listesi yükleniyor…</p>

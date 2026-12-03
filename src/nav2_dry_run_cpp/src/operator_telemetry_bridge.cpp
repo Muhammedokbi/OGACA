@@ -27,6 +27,7 @@
 #include <vector>
 
 #include "geometry_msgs/msg/twist_stamped.hpp"
+#include "sensor_msgs/msg/laser_scan.hpp"
 #include "mavros_msgs/msg/gpsraw.hpp"
 #include "nav2_dry_run_msgs/msg/ogaca_command.hpp"
 #include "nav2_dry_run_msgs/msg/stable_gps_path.hpp"
@@ -237,6 +238,12 @@ class OperatorTelemetryBridge final : public rclcpp::Node {
         lidar_topic_, rclcpp::SensorDataQoS(),
         [this](sensor_msgs::msg::PointCloud2::ConstSharedPtr msg) { on_cloud(*msg); });
 
+    // Nav2'nin engel olarak gördüğü noktalar: Nav2 engel katmanını besleyen /scan
+    // (nav2_base_link çerçevesi, x ileri, y sol). Ekranda kırmızı gösterilir.
+    scan_sub_ = create_subscription<sensor_msgs::msg::LaserScan>(
+        declare_parameter<std::string>("scan_topic", "/scan"), rclcpp::SensorDataQoS(),
+        [this](sensor_msgs::msg::LaserScan::ConstSharedPtr msg) { on_scan(*msg); });
+
     avoidance_sub_ = create_subscription<std_msgs::msg::String>(
         "/nav2_avoidance/state", 10,
         [this](std_msgs::msg::String::ConstSharedPtr msg) {
@@ -304,6 +311,29 @@ class OperatorTelemetryBridge final : public rclcpp::Node {
     lidar_zaman_ = simdi;
   }
 
+  void on_scan(const sensor_msgs::msg::LaserScan &msg) {
+    const auto simdi = Clock::now();
+    if (scan_son_islem_ && std::chrono::duration<double>(simdi - *scan_son_islem_).count() < 0.3) return;
+    scan_son_islem_ = simdi;
+    std::vector<std::array<float, 2>> noktalar;
+    std::unordered_set<std::int64_t> dolu;
+    constexpr double hucre = 0.2;
+    for (std::size_t i = 0; i < msg.ranges.size(); ++i) {
+      const double r = msg.ranges[i];
+      if (!std::isfinite(r) || r < msg.range_min || r > std::min<double>(msg.range_max, lidar_menzil_)) continue;
+      const double a = msg.angle_min + static_cast<double>(i) * msg.angle_increment;
+      const double x = r * std::cos(a), y = r * std::sin(a);
+      const auto ix = static_cast<std::int64_t>(std::floor(x / hucre));
+      const auto iy = static_cast<std::int64_t>(std::floor(y / hucre));
+      if (!dolu.insert((ix << 32) ^ (iy & 0xffffffff)).second) continue;
+      noktalar.push_back({static_cast<float>(x), static_cast<float>(y)});
+      if (noktalar.size() >= 1500) break;
+    }
+    std::lock_guard<std::mutex> l(m_);
+    engel_ = std::move(noktalar);
+    engel_zaman_ = simdi;
+  }
+
   void on_fix(const sensor_msgs::msg::NavSatFix &msg) {
     std::lock_guard<std::mutex> l(m_);
     fix_hz_.hit();
@@ -368,10 +398,24 @@ class OperatorTelemetryBridge final : public rclcpp::Node {
       << ",\"guvenlik\":" << json_string(safety_state_)
       << ",\"guvenlik_dur\":" << (safety_stop_ ? "true" : "false")
       << ",\"lidar\":" << lidar_json()
+      << ",\"engel\":" << engel_json()
       << "}\n";
     const std::string line = o.str();
     std::fwrite(line.data(), 1, line.size(), stdout);
     std::fflush(stdout);
+  }
+
+  // [[x,y], ...] Nav2'nin gördüğü engel noktaları (m, araç çerçevesi); bayatsa boş
+  std::string engel_json() const {
+    if (!engel_zaman_ || std::chrono::duration<double>(Clock::now() - *engel_zaman_).count() > 2.0) return "[]";
+    std::string out = "[";
+    char buf[48];
+    for (std::size_t i = 0; i < engel_.size(); ++i) {
+      std::snprintf(buf, sizeof(buf), "%s[%.2f,%.2f]", i ? "," : "", engel_[i][0], engel_[i][1]);
+      out += buf;
+    }
+    out += ']';
+    return out;
   }
 
   // [[x,y,z], ...] (m, araç çerçevesi); bayatsa boş
@@ -440,6 +484,8 @@ class OperatorTelemetryBridge final : public rclcpp::Node {
   double lidar_x_{0.0}, lidar_y_{0.0}, lidar_yaw_{0.0}, lidar_menzil_{25.0}, lidar_hucre_{0.25};
   std::size_t lidar_en_cok_{2500};
   std::vector<std::array<float, 3>> lidar_;
+  std::vector<std::array<float, 2>> engel_;
+  std::optional<Clock::time_point> engel_zaman_, scan_son_islem_;
   std::optional<Clock::time_point> lidar_zaman_, lidar_son_islem_;
   bool safety_stop_{true};  // veri yoksa güvenli taraf: dur
 
@@ -453,6 +499,7 @@ class OperatorTelemetryBridge final : public rclcpp::Node {
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr avoidance_sub_, safety_state_sub_;
   rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr stop_sub_;
   rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr lidar_sub_;
+  rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
   rclcpp::TimerBase::SharedPtr timer_;
 };
 

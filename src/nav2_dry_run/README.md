@@ -117,6 +117,6 @@ Son komutun boş dönmesi beklenir.
 ros2 run nav2_dry_run gps_route_viewer
 ```
 
-Tarayıcıdan `http://127.0.0.1:8765` açılır. Uygulama stable GPS rotasını,
+Uygulama stable GPS rotasını,
 kaçış GPS rotasını ve anlık RTK/GPS konumunu gösterir; internet harita servisine
 bağımlı değildir.

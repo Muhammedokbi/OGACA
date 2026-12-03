@@ -177,7 +177,14 @@ pub fn atomik_yaz(yol: &Path, metin: &str) -> Result<(), String> {
         fs::create_dir_all(dizin).map_err(|e| e.to_string())?;
     }
     let gecici = yol.with_extension("tmp");
-    fs::write(&gecici, metin).and_then(|_| fs::rename(&gecici, yol)).map_err(|e| e.to_string())
+    fs::write(&gecici, metin).map_err(|e| e.to_string())?;
+    if fs::rename(&gecici, yol).is_err() {
+        // Dosya konteynere tek dosya olarak bağlıysa rename yapılamaz (EBUSY): doğrudan yaz.
+        let sonuc = fs::write(yol, metin).map_err(|e| e.to_string());
+        let _ = fs::remove_file(&gecici);
+        return sonuc;
+    }
+    Ok(())
 }
 
 // ---------------------------------------------------------------- anlık rota ve manevra

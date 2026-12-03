@@ -642,7 +642,7 @@ dialog p { margin: 0 0 18px; color: var(--yazi-2); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ------------------------------------------------------------ harita seçimi, park hedefi, telefon */
+/* ------------------------------------------------------------ harita seçimi, park hedefi */
 .harita-secim {
   display: flex;
   gap: 4px;
@@ -684,8 +684,6 @@ dialog p { margin: 0 0 18px; color: var(--yazi-2); }
   cursor: pointer;
 }
 .park-dugmeler button:hover { background: var(--vurgu); color: var(--vurgu-yazi); }
-.telefon { display: inline-flex; align-items: center; gap: 4px; color: var(--iyi); }
-.telefon svg { width: 15px; height: 15px; }
 
 /* ------------------------------------------------------------ tabela göstergesi */
 .arac { position: relative; }
@@ -866,3 +864,6 @@ input[type="number"], input[type="text"] {
   .sekmeler { margin-left: 0; }
   .tabela-gosterge { left: 14px; }
 }
+
+.kayit-dugmeler { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.kayit-dugmeler .btn[hidden] { display: none; }

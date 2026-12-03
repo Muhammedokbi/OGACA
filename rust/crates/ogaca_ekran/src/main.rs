@@ -3,7 +3,6 @@
 //! `operator_ui/web/` altındaki araç ekranını sunar ve ona veri/komut sağlar:
 //! - servisler: `ogaca_ui_core::ServiceManager` (ayrı süreç grupları, SIGINT→TERM→KILL)
 //! - telemetri: C++ `operator_telemetry_bridge` düğümünün JSON satırları
-//! - telefon: Rust TCP sunucusu (5050) + isteğe bağlı Bluetooth köprüsü
 //! - park hedefi: `navigation/gps_log.csv` güncellemesi (main.py yeniden yükler)
 //!
 //! Harici crate kullanılmaz; yalnızca standart kütüphane ve ogaca_ui_core.
@@ -16,10 +15,9 @@ use std::io::{self, BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::net::{TcpListener, TcpStream};
 use std::os::unix::process::CommandExt;
 use std::path::{Component, Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
-use std::sync::mpsc::{self, Sender};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -28,13 +26,11 @@ mod json;
 mod mqtt;
 mod rota;
 
-use ogaca_ui_core::tcp_server::{local_ip_addresses, TcpServer};
 use ogaca_ui_core::{distance_m, service_definitions, GpsPoint, ServiceManager, ServiceState};
 
 // ---------------------------------------------------------------- sabitler
 
 const VARSAYILAN_PORT: u16 = 8765;
-const TELEFON_PORT: u16 = 5050;
 const PARK_SAYISI: u32 = 6;
 const TELEMETRI_BAYAT: Duration = Duration::from_secs(3);
 const KOPRU_YENIDEN: Duration = Duration::from_secs(5);
@@ -296,15 +292,9 @@ struct Telemetri {
     hata: Option<String>,
 }
 
-#[derive(Default)]
-struct TelefonDurum {
-    bt_bagli: bool,
-    bt_var: bool,
-    tcp_bagli: bool,
-    tcp_adres: Option<String>,
-}
-
 struct Uygulama {
+    /// Her açılışta üretilen rastgele anahtar; yalnız uygulama penceresi bilir
+    anahtar: String,
     kok: PathBuf,
     web: PathBuf,
     ros_var: bool,
@@ -314,11 +304,12 @@ struct Uygulama {
     tele: Mutex<Telemetri>,
     sirali: Mutex<Option<String>>,
     sirali_calisiyor: AtomicBool,
-    telefon: Mutex<TelefonDurum>,
     yan_surecler: Mutex<Vec<u32>>,
     kapaniyor: AtomicBool,
     yol_agi: Arc<rota::YolAgiOnbellek>,
     canli_rota: Mutex<Option<String>>,
+    /// Elle sürüş rota kaydı: Some = kayıt açık, içinde (lat, lon) noktaları.
+    kayit: Mutex<Option<Vec<(f64, f64)>>>,
     tabela_gecmisi: Mutex<VecDeque<(f64, String)>>,
     mqtt: mqtt::Mqtt,
 }
@@ -464,11 +455,52 @@ fn topic_var_mi(kok: &Path, topic: &str, sure: u32) -> bool {
 
 // ---------------------------------------------------------------- telemetri köprüsü
 
+/// Kayıt açıkken GPS izini örnekler: her 0,5 m'de bir nokta eklenir.
+fn kayit_dongusu(app: Arc<Uygulama>) {
+    const ARALIK_M: f64 = 0.5;
+    while !app.kapaniyor.load(Ordering::SeqCst) {
+        thread::sleep(Duration::from_millis(200));
+        let aktif = app.kayit.lock().map(|k| k.is_some()).unwrap_or(false);
+        if !aktif {
+            continue;
+        }
+        let Some(satir) = app.telemetri_satiri() else { continue };
+        if !satir.contains("\"fix_var\":true") {
+            continue;
+        }
+        let (Some(lat), Some(lon)) = (json_sayi(&satir, "lat"), json_sayi(&satir, "lon")) else { continue };
+        let Ok(yeni) = GpsPoint::new(lat, lon) else { continue };
+        if let Ok(mut k) = app.kayit.lock() {
+            if let Some(noktalar) = k.as_mut() {
+                let uzak = noktalar.last().is_none_or(|&(la, lo)| {
+                    GpsPoint::new(la, lo).is_ok_and(|son| distance_m(son, yeni) >= ARALIK_M)
+                });
+                if uzak {
+                    noktalar.push((lat, lon));
+                }
+            }
+        }
+    }
+}
+
+fn kayit_ozeti(app: &Uygulama) -> (bool, usize, f64) {
+    let k = app.kayit.lock().unwrap_or_else(|e| e.into_inner());
+    match k.as_ref() {
+        None => (false, 0, 0.0),
+        Some(n) => {
+            let mesafe = n.windows(2).filter_map(|w| {
+                Some(distance_m(GpsPoint::new(w[0].0, w[0].1).ok()?, GpsPoint::new(w[1].0, w[1].1).ok()?))
+            }).sum();
+            (true, n.len(), mesafe)
+        }
+    }
+}
+
 fn telemetri_dongusu(app: Arc<Uygulama>) {
     while !app.kapaniyor.load(Ordering::SeqCst) {
         let mut komut = ros_komutu(
             &app.kok,
-            "ros2 run nav2_dry_run_cpp operator_telemetry_bridge --ros-args -p json_stdout:=true -p output_file:=''",
+            "ros2 run nav2_dry_run_cpp operator_telemetry_bridge --ros-args -p json_stdout:=true -p 'output_file:=\"\"'",
         );
         komut.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut cocuk = match komut.spawn() {
@@ -636,124 +668,16 @@ fn hazir_bekle(app: &Uygulama, id: &str) -> bool {
     }
 }
 
-// ---------------------------------------------------------------- telefon ve park hedefi
+// ---------------------------------------------------------------- park hedefi
 
-enum TelefonOlay {
-    Komut(String),
-    Tcp(bool),
-    Bt(bool),
-    BtHata(String),
-}
-
-static TELEFON_KANALI: OnceLock<Mutex<Sender<TelefonOlay>>> = OnceLock::new();
-
-fn telefon_gonder(olay: TelefonOlay) {
-    if let Some(k) = TELEFON_KANALI.get() {
-        if let Ok(k) = k.lock() {
-            let _ = k.send(olay);
-        }
-    }
-}
-
-unsafe extern "C" fn tcp_mesaj(_: *mut std::ffi::c_void, veri: *const u8, uzunluk: usize) {
-    // SAFETY: tcp_server, geçerli bir (veri, uzunluk) diliminin işaretçisini verir.
-    let dilim = unsafe { std::slice::from_raw_parts(veri, uzunluk) };
-    telefon_gonder(TelefonOlay::Komut(String::from_utf8_lossy(dilim).trim().to_owned()));
-}
-
-unsafe extern "C" fn tcp_baglanti(_: *mut std::ffi::c_void, bagli: bool) {
-    telefon_gonder(TelefonOlay::Tcp(bagli));
-}
-
-fn telefon_baslat(app: Arc<Uygulama>) -> Option<TcpServer> {
-    let (gonder, al) = mpsc::channel();
-    let _ = TELEFON_KANALI.set(Mutex::new(gonder));
-
-    let tcp = match TcpServer::bind(TELEFON_PORT, Some(tcp_mesaj), Some(tcp_baglanti), 0) {
-        Ok(s) => {
-            let ipler = local_ip_addresses();
-            let adres = format!("{} : {TELEFON_PORT}", if ipler.is_empty() { "?".into() } else { ipler.join(", ") });
-            app.gunluk.yaz(format!(
-                "TCP sunucusu hazır: telefondan {adres} adresine bağlanıp hedef numarası (1–{PARK_SAYISI}) yazın."
-            ));
-            app.telefon.lock().unwrap_or_else(|e| e.into_inner()).tcp_adres = Some(adres);
-            Some(s)
-        }
-        Err(e) => {
-            app.gunluk.yaz(format!("TCP sunucusu başlatılamadı: {e}"));
-            None
-        }
-    };
-
-    bluetooth_baslat(&app);
-
-    thread::spawn(move || {
-        for olay in al {
-            match olay {
-                TelefonOlay::Komut(k) => telefon_komutu(&app, &k),
-                TelefonOlay::Tcp(b) => {
-                    app.telefon.lock().unwrap_or_else(|e| e.into_inner()).tcp_bagli = b;
-                    app.gunluk.yaz(if b { "TCP: telefon bağlandı." } else { "TCP: telefon bağlantısı kesildi." });
-                }
-                TelefonOlay::Bt(b) => {
-                    app.telefon.lock().unwrap_or_else(|e| e.into_inner()).bt_bagli = b;
-                    app.gunluk.yaz(if b { "Bluetooth: telefon bağlandı." } else { "Bluetooth: telefon bağlantısı kesildi." });
-                }
-                TelefonOlay::BtHata(h) => {
-                    app.telefon.lock().unwrap_or_else(|e| e.into_inner()).bt_var = false;
-                    app.gunluk.yaz(format!("Bluetooth sunucusu yok: {h}"));
-                }
-            }
-        }
-    });
-    tcp
-}
-
-/// Bluetooth SPP, BlueZ D-Bus API'si gerektirdiği için küçük bir Python
-/// köprüsünde çalışır (operator_ui/bluetooth_sunucu.py); satırları buradan okunur.
-fn bluetooth_baslat(app: &Arc<Uygulama>) {
-    let betik = app.yol("operator_ui/bluetooth_sunucu.py");
-    if !betik.is_file() {
-        return;
-    }
-    let mut komut = Command::new("python3");
-    komut.arg("-u").arg(&betik).stdout(Stdio::piped()).stderr(Stdio::null()).stdin(Stdio::null()).process_group(0);
-    temiz_ortam(&mut komut);
-    let Ok(mut cocuk) = komut.spawn() else {
-        app.gunluk.yaz("Bluetooth köprüsü başlatılamadı (python3 yok).");
-        return;
-    };
-    app.telefon.lock().unwrap_or_else(|e| e.into_inner()).bt_var = true;
-    app.yan_surecler.lock().unwrap_or_else(|e| e.into_inner()).push(cocuk.id());
-    let Some(cikti) = cocuk.stdout.take() else { return };
-    thread::spawn(move || {
-        let mut hata_bildirildi = false;
-        for satir in BufReader::new(cikti).lines().map_while(Result::ok) {
-            if let Some(k) = satir.strip_prefix("K ") {
-                telefon_gonder(TelefonOlay::Komut(k.trim().to_owned()));
-            } else if let Some(b) = satir.strip_prefix("B ") {
-                telefon_gonder(TelefonOlay::Bt(b.trim() == "1"));
-            } else if let Some(h) = satir.strip_prefix("H ") {
-                hata_bildirildi = true;
-                telefon_gonder(TelefonOlay::BtHata(h.trim().to_owned()));
-            }
-        }
-        let _ = cocuk.wait();
-        if !hata_bildirildi {
-            // dbus/gi modülü yoksa köprü hemen kapanır
-            telefon_gonder(TelefonOlay::BtHata("Bluetooth köprüsü kapandı (python3-dbus / BlueZ yok mu?)".into()));
-        }
-    });
-}
-
-fn telefon_komutu(app: &Arc<Uygulama>, komut: &str) {
+fn park_hedefi_sec(app: &Arc<Uygulama>, komut: &str) {
     match komut.parse::<u32>() {
         Ok(r) if (1..=PARK_SAYISI).contains(&r) => {
-            app.gunluk.yaz(format!("Telefon → hedef {r}"));
+            app.gunluk.yaz(format!("Park hedefi → {r}"));
             let app = Arc::clone(app);
             thread::spawn(move || hedef_degistir(&app, r));
         }
-        _ => app.gunluk.yaz(format!("Telefon: bilinmeyen komut yok sayıldı ({komut:?})")),
+        _ => app.gunluk.yaz(format!("Park hedefi: geçersiz değer yok sayıldı ({komut:?})")),
     }
 }
 
@@ -920,6 +844,23 @@ fn icerik_turu(yol: &Path) -> Option<&'static str> {
 
 fn baglanti_isle(app: Arc<Uygulama>, mut akis: TcpStream) {
     let Ok(istek) = istek_oku(&mut akis) else { return };
+    // Tarayıcıdan erişim yok: anahtar yalnız uygulama penceresine verilir.
+    let cerez_var = istek
+        .basliklar
+        .get("cookie")
+        .is_some_and(|c| c.split(';').any(|p| p.trim().strip_prefix("ogaca=") == Some(app.anahtar.as_str())));
+    if !cerez_var {
+        if istek.sorgu.get("k").is_some_and(|k| k == &app.anahtar) {
+            let b = format!(
+                "HTTP/1.1 302 Found\r\nLocation: /\r\nSet-Cookie: ogaca={}; Path=/; HttpOnly; SameSite=Strict\r\nContent-Length: 0\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n",
+                app.anahtar
+            );
+            let _ = akis.write_all(b.as_bytes());
+        } else {
+            yanit(&mut akis, 403, "text/plain; charset=utf-8", "OGACA: yalnızca uygulama penceresinden açılır.".as_bytes(), "no-store");
+        }
+        return;
+    }
     match istek.yontem.as_str() {
         "GET" => get_isle(&app, &istek, &mut akis),
         "POST" => {
@@ -952,6 +893,10 @@ fn get_isle(app: &Arc<Uygulama>, istek: &Istek, akis: &mut TcpStream) {
             json_yanit(akis, 200, &harita_json(app, anahtar));
         }
         "/api/servisler" => json_yanit(akis, 200, &servisler_json()),
+        "/api/rota/kayit" => {
+            let (aktif, nokta, mesafe) = kayit_ozeti(app);
+            json_yanit(akis, 200, &format!("{{\"aktif\":{aktif},\"nokta\":{nokta},\"mesafe\":{mesafe:.1}}}"));
+        }
         "/api/yol-agi" => match app.yol_agi.bekle(&app.kok, 20) {
             Ok(ag) => json_yanit(akis, 200, &ag.cizgiler_json()),
             Err(e) => hata_yanit(akis, 500, &e),
@@ -1072,6 +1017,40 @@ fn post_isle(app: &Arc<Uygulama>, istek: &Istek, akis: &mut TcpStream) {
                 Err(e) => hata_yanit(akis, 409, &e),
             }
         }
+        ["api", "rota", "kayit", "baslat"] => {
+            if app.telemetri_satiri().is_none() {
+                return hata_yanit(akis, 409, "Telemetri yok: önce MAVROS'u başlatın.");
+            }
+            *app.kayit.lock().unwrap_or_else(|e| e.into_inner()) = Some(Vec::new());
+            app.gunluk.yaz("Rota kaydı başladı: aracı elle sürün.");
+            json_yanit(akis, 200, "{\"tamam\":true}");
+        }
+        ["api", "rota", "kayit", "iptal"] => {
+            *app.kayit.lock().unwrap_or_else(|e| e.into_inner()) = None;
+            app.gunluk.yaz("Rota kaydı iptal edildi.");
+            json_yanit(akis, 200, "{\"tamam\":true}");
+        }
+        ["api", "rota", "kayit", "durdur"] => {
+            let (_, _, mesafe) = kayit_ozeti(app);
+            let noktalar = app.kayit.lock().unwrap_or_else(|e| e.into_inner()).take().unwrap_or_default();
+            if noktalar.len() < 2 {
+                return hata_yanit(akis, 409, "Kayıt çok kısa: araç yeterince hareket etmedi (en az 2 nokta, 0,5 m aralıkla).");
+            }
+            let hedef = app.hedef_rota();
+            if hedef.metadata().is_ok_and(|m| m.len() > 40) {
+                let zaman = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+                let _ = fs::copy(&hedef, app.yol(&format!("navigation/rotalar/gps_log_onceki_{zaman}.csv")));
+            }
+            let zaman = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+            let _ = rota::hedef_rota_kaydet(&app.yol(&format!("navigation/rotalar/kayit_{zaman}.csv")), &noktalar);
+            match rota::hedef_rota_kaydet(&hedef, &noktalar) {
+                Ok(()) => {
+                    app.gunluk.yaz(format!("Rota kaydı bitti: {} nokta, {mesafe:.0} m → navigation/gps_log.csv", noktalar.len()));
+                    json_yanit(akis, 200, &format!("{{\"tamam\":true,\"nokta\":{},\"mesafe\":{mesafe:.1}}}", noktalar.len()));
+                }
+                Err(e) => hata_yanit(akis, 500, &e),
+            }
+        }
         ["api", "rota", "kaydet"] => {
             let govde = match json::coz(&istek.govde) {
                 Ok(j) => j,
@@ -1169,7 +1148,7 @@ fn post_isle(app: &Arc<Uygulama>, istek: &Istek, akis: &mut TcpStream) {
             if !(1..=PARK_SAYISI).contains(&rakam) {
                 return hata_yanit(akis, 400, "geçersiz hedef");
             }
-            telefon_komutu(app, &rakam.to_string());
+            park_hedefi_sec(app, &rakam.to_string());
             json_yanit(akis, 200, "{\"tamam\":true}");
         }
         ["api", "servis", id, islem] => {
@@ -1270,14 +1249,6 @@ fn durum_json(app: &Uygulama) -> String {
     };
     let canli_rota = app.canli_rota.lock().unwrap_or_else(|e| e.into_inner()).clone().unwrap_or_else(|| "null".into());
 
-    let telefon = {
-        let t = app.telefon.lock().unwrap_or_else(|e| e.into_inner());
-        format!(
-            "{{\"bluetooth\":{},\"bt_bagli\":{},\"tcp_bagli\":{},\"tcp_adres\":{}}}",
-            t.bt_var, t.bt_bagli, t.tcp_bagli, js_secenek(t.tcp_adres.as_deref())
-        )
-    };
-
     let kameralar = ["engel", "serit", "tabela"]
         .iter()
         .map(|ad| format!("\"{ad}\":{}", taze(&app.yol(&format!("navigation/logs/{ad}_zed_goruntu.jpg")), KAMERA_BAYAT_S)))
@@ -1289,7 +1260,7 @@ fn durum_json(app: &Uygulama) -> String {
     let zaman = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0);
 
     format!(
-        "{{\"demo\":false,\"ros_yok\":{},\"zaman\":{zaman:.3},\"telemetri\":{},\"kopru\":{{\"bagli\":{bagli},\"hata\":{}}},\"servisler\":{{{servisler}}},\"sirali\":{},\"tabela\":{tabela_json},\"tabela_gecmisi\":{tabela_gecmisi},\"canli_rota\":{canli_rota},\"llm\":{},\"telefon\":{telefon},\"rota_mtime\":{rota_mtime},\"kameralar\":{{{kameralar}}}}}",
+        "{{\"demo\":false,\"ros_yok\":{},\"zaman\":{zaman:.3},\"telemetri\":{},\"kopru\":{{\"bagli\":{bagli},\"hata\":{}}},\"servisler\":{{{servisler}}},\"sirali\":{},\"tabela\":{tabela_json},\"tabela_gecmisi\":{tabela_gecmisi},\"canli_rota\":{canli_rota},\"llm\":{},\"rota_mtime\":{rota_mtime},\"kameralar\":{{{kameralar}}}}}",
         !app.ros_var,
         tele.as_deref().unwrap_or("{}"),
         js_secenek(hata.as_deref()),
@@ -1358,52 +1329,12 @@ fn harita_json(app: &Uygulama, anahtar: &str) -> String {
     )
 }
 
-// ---------------------------------------------------------------- uygulama penceresi
-
-fn uygulama_penceresi_ac(adres: &str, tam_ekran: bool) -> Option<Child> {
-    let profil = PathBuf::from(env::var_os("HOME").unwrap_or_default()).join(".cache/ogaca-ekran");
-    let _ = fs::create_dir_all(&profil);
-    let bul = |ad: &str| -> Option<PathBuf> {
-        env::split_paths(&env::var_os("PATH")?).map(|d| d.join(ad)).find(|p| p.is_file())
-    };
-    for ad in ["chromium-browser", "chromium", "google-chrome", "google-chrome-stable", "microsoft-edge", "brave-browser"] {
-        let Some(yol) = bul(ad) else { continue };
-        let mut k = Command::new(yol);
-        k.arg(format!("--app={adres}"))
-            .arg(format!("--user-data-dir={}", profil.display()))
-            .args(["--no-first-run", "--no-default-browser-check", "--window-size=1440,900", "--class=OGACA"]);
-        if tam_ekran {
-            k.arg("--start-fullscreen");
-        }
-        k.stdout(Stdio::null()).stderr(Stdio::null()).stdin(Stdio::null()).process_group(0);
-        temiz_ortam(&mut k);
-        if let Ok(c) = k.spawn() {
-            return Some(c);
-        }
-    }
-    if let Some(yol) = bul("firefox") {
-        let mut k = Command::new(yol);
-        if tam_ekran {
-            k.arg("--kiosk");
-        }
-        k.args(["--new-instance", "--profile"]).arg(&profil).arg(adres);
-        k.stdout(Stdio::null()).stderr(Stdio::null()).stdin(Stdio::null()).process_group(0);
-        temiz_ortam(&mut k);
-        if let Ok(c) = k.spawn() {
-            return Some(c);
-        }
-    }
-    None
-}
-
 // ---------------------------------------------------------------- başlatma
 
 struct Ayarlar {
-    host: String,
     port: u16,
     pencere: bool,
     tam_ekran: bool,
-    telefon: bool,
     /// Açılışta sırayla başlatılacak servisler (ekransız sürüş için)
     baslat: Vec<String>,
     /// Servisler hazır olunca otonom sürüşü de başlat (yalnız bilerek verilir)
@@ -1412,24 +1343,19 @@ struct Ayarlar {
 
 fn ayarlari_oku() -> Result<Ayarlar, String> {
     let mut a = Ayarlar {
-        host: "127.0.0.1".into(),
         port: VARSAYILAN_PORT,
         pencere: true,
         tam_ekran: false,
-        telefon: true,
         baslat: Vec::new(),
         otonom_basla: false,
     };
     let mut args = env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
-            "--host" => a.host = args.next().ok_or("--host değeri eksik")?,
             "--port" => a.port = args.next().and_then(|p| p.parse().ok()).ok_or("--port geçersiz")?,
-            "--tarayici-acma" => a.pencere = false,
             "--tam-ekran" => a.tam_ekran = true,
-            "--telefon-kapali" => a.telefon = false,
             // Ekransız (araçta, arayüz açmadan): pencere/tarayıcı açılmaz; sunucu
-            // yine çalışır, istenirse başka bir cihazdan ekran bağlanabilir.
+            // yine çalışır (yalnız bu makineden, anahtarsız ekran açılmaz).
             "--ekransiz" => a.pencere = false,
             "--baslat" => {
                 let liste = args.next().ok_or("--baslat değeri eksik (ör. mavros,rslidar,nav2,gps)")?;
@@ -1443,8 +1369,8 @@ fn ayarlari_oku() -> Result<Ayarlar, String> {
             "--otonom-basla" => a.otonom_basla = true,
             "-h" | "--help" => {
                 println!(
-                    "ogaca_ekran [--host ADRES] [--port 8765] [--tam-ekran] [--tarayici-acma]
-                                 [--telefon-kapali] [--ekransiz] [--baslat mavros,rslidar,nav2,gps]
+                    "ogaca_ekran [--port 8765] [--tam-ekran]
+                                 [--ekransiz] [--baslat mavros,rslidar,nav2,gps]
 
                      --ekransiz      pencere açmadan çalış (araçta arayüzsüz sürüş)
                      --baslat LISTE  açılışta bu servisleri sırayla başlat ve hazır olmalarını bekle
@@ -1490,6 +1416,7 @@ fn main() {
     let ros_var = Path::new("/opt/ros/jazzy/setup.bash").is_file();
 
     let app = Arc::new(Uygulama {
+        anahtar: rastgele_anahtar(),
         servisler: Mutex::new(ServiceManager::new(&kok)),
         kok,
         web,
@@ -1499,11 +1426,11 @@ fn main() {
         tele: Mutex::default(),
         sirali: Mutex::default(),
         sirali_calisiyor: AtomicBool::new(false),
-        telefon: Mutex::default(),
         yan_surecler: Mutex::default(),
         kapaniyor: AtomicBool::new(false),
         yol_agi: Arc::default(),
         canli_rota: Mutex::default(),
+        kayit: Mutex::default(),
         tabela_gecmisi: Mutex::default(),
         mqtt: mqtt::Mqtt::new(),
     });
@@ -1514,10 +1441,10 @@ fn main() {
         thread::spawn(move || canli_rota_dongusu(app));
     }
 
-    let dinleyici = match TcpListener::bind((ayarlar.host.as_str(), ayarlar.port)) {
+    let dinleyici = match TcpListener::bind(("127.0.0.1", ayarlar.port)) {
         Ok(d) => d,
         Err(e) => {
-            eprintln!("Port {} açılamadı ({e}). Ekran zaten açık olabilir: http://127.0.0.1:{}/", ayarlar.port, ayarlar.port);
+            eprintln!("Port {} açılamadı ({e}). Ekran zaten açık olabilir.", ayarlar.port);
             std::process::exit(1);
         }
     };
@@ -1534,8 +1461,9 @@ fn main() {
     } else {
         let a = Arc::clone(&app);
         thread::spawn(move || telemetri_dongusu(a));
+        let a = Arc::clone(&app);
+        thread::spawn(move || kayit_dongusu(a));
     }
-    let _tcp = if ayarlar.telefon && app.ros_var { telefon_baslat(Arc::clone(&app)) } else { None };
     if !ayarlar.baslat.is_empty() {
         let app = Arc::clone(&app);
         let liste = ayarlar.baslat.clone();
@@ -1551,9 +1479,9 @@ fn main() {
         });
     }
 
-    let gorunen_host = if ayarlar.host == "0.0.0.0" { "127.0.0.1" } else { ayarlar.host.as_str() };
-    let adres = format!("http://{gorunen_host}:{}/", ayarlar.port);
-    app.gunluk.yaz(format!("OGACA araç ekranı: {adres}"));
+    #[cfg(feature = "pencere")]
+    let adres = format!("http://127.0.0.1:{}/", ayarlar.port);
+    app.gunluk.yaz("OGACA araç ekranı açıldı (yalnız uygulama penceresi; tarayıcıdan açılmaz).");
     app.gunluk.yaz("Uygulama açıldı; hiçbir robot adımı otomatik başlatılmadı.");
 
     {
@@ -1579,30 +1507,30 @@ fn main() {
 
     // Masaüstü penceresi (WebKitGTK). Bu çağrı pencere kapanana kadar döner
     // ve kapanışta servisleri durdurup süreci bitirir.
-    #[cfg(feature = "pencere")]
     if ayarlar.pencere {
-        match pencere::calistir(&adres, ayarlar.tam_ekran, Arc::clone(&app)) {
-            Ok(()) => unreachable!("pencere olay döngüsü dönmez"),
-            Err(e) => app.gunluk.yaz(format!("Masaüstü penceresi açılamadı ({e}); tarayıcı deneniyor.")),
-        }
-    }
-
-    let mut tarayici = if ayarlar.pencere { uygulama_penceresi_ac(&adres, ayarlar.tam_ekran) } else { None };
-    if ayarlar.pencere && tarayici.is_none() {
-        app.gunluk.yaz(format!("Tarayıcı bulunamadı. Ekranı açmak için tarayıcıda {adres} adresine gidin."));
-    }
-
-    // Uygulama penceresi kapanınca ya da sinyal gelince her şey kapanır
-    let cikis_kodu = AtomicI32::new(0);
-    loop {
-        if SINYAL.load(Ordering::SeqCst) {
-            break;
-        }
-        if let Some(t) = tarayici.as_mut() {
-            if !matches!(t.try_wait(), Ok(None)) {
-                break;
+        #[cfg(feature = "pencere")]
+        {
+            let giris = format!("{adres}?k={}", app.anahtar);
+            match pencere::calistir(&adres, &giris, ayarlar.tam_ekran, Arc::clone(&app)) {
+                Ok(()) => unreachable!("pencere olay döngüsü dönmez"),
+                Err(e) => {
+                    eprintln!("Masaüstü penceresi açılamadı: {e}");
+                    kapat(&app);
+                    std::process::exit(1);
+                }
             }
         }
+        #[cfg(not(feature = "pencere"))]
+        {
+            eprintln!("Bu ikili pencere desteği olmadan derlendi (--features pencere, libwebkit2gtk-4.1-dev gerekir). Pencere olmadan --ekransiz kullanın.");
+            kapat(&app);
+            std::process::exit(1);
+        }
+    }
+
+    // Ekransız mod: sinyal gelene kadar çalış
+    let cikis_kodu = AtomicI32::new(0);
+    while !SINYAL.load(Ordering::SeqCst) {
         thread::sleep(Duration::from_millis(300));
     }
 
@@ -1638,7 +1566,7 @@ fn asistan_isle(app: &Arc<Uygulama>, metin: &str, onay: bool) -> String {
         Eylem::OtonomBasla => otonom_komut(app, "otonom_basla").map(|_| "Otonom sürüş başladı.".into()),
         Eylem::ParkHedefi(n) => {
             if (1..=PARK_SAYISI).contains(n) {
-                telefon_komutu(app, &n.to_string());
+                park_hedefi_sec(app, &n.to_string());
                 Ok(format!("Park {n} istendi; sonuç Günlük › Araç olayları’nda."))
             } else {
                 Err(format!("Park numarası 1–{PARK_SAYISI} olmalı."))
@@ -1797,7 +1725,7 @@ mod pencere {
 
     /// Ekranı kendi penceresinde açar (adres çubuğu yok). Pencere kapanınca
     /// ya da SIGINT/SIGTERM gelince servisler durdurulur ve süreç biter.
-    pub fn calistir(adres: &str, tam_ekran: bool, app: Arc<Uygulama>) -> Result<(), String> {
+    pub fn calistir(adres: &str, giris: &str, tam_ekran: bool, app: Arc<Uygulama>) -> Result<(), String> {
         // WSLg ve bazı sürücülerde DMA-BUF çizici boş pencere verir
         if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
             std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
@@ -1814,7 +1742,7 @@ mod pencere {
         let kutu = pencere.default_vbox().ok_or("GTK kutusu yok")?;
         let kok = adres.to_owned();
         let _gorunum = WebViewBuilder::new()
-            .with_url(adres)
+            .with_url(giris)
             .with_devtools(false)
             // Ekrandan başka siteye gidilmesin
             .with_navigation_handler(move |url| url.starts_with(&kok))
@@ -1831,6 +1759,18 @@ mod pencere {
             }
         });
     }
+}
+
+/// /dev/urandom'dan 128 bitlik anahtar (onaltılık).
+fn rastgele_anahtar() -> String {
+    let mut b = [0u8; 16];
+    let ok = fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut b)).is_ok();
+    if !ok {
+        // Okunamazsa tahmin edilmesi zor bir yedek: zaman + süreç no
+        let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+        b.copy_from_slice(&(t ^ ((std::process::id() as u128) << 64)).to_le_bytes());
+    }
+    b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
 fn kapat(app: &Uygulama) {

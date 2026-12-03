@@ -145,13 +145,9 @@ function telemetriGoster(v) {
     kopru.title = 'ros_kopru.py veri göndermiyor';
   }
 
-  // Telefon
-  const tel = v.telefon;
-  $('#telefon').hidden = !(tel && (tel.bt_bagli || tel.tcp_bagli));
-  $('#parkHedef').hidden = !tel;
-  if (tel) yaz('#telefonAdres', tel.tcp_adres ? `Telefon: ${tel.tcp_adres}` : '');
+  $('#parkHedef').hidden = false;
 
-  // Hedef rota dosyası değiştiyse (telefonla park hedefi) yeniden yükle
+  // Hedef rota dosyası değiştiyse (park hedefi değişti) yeniden yükle
   if (durum.rotaMtime !== undefined && v.rota_mtime !== durum.rotaMtime) {
     api(`/api/parkur?harita=${encodeURIComponent(durum.harita)}`)
       .then((p) => {
@@ -1122,3 +1118,41 @@ async function servoTazele(listeKur) {
     kap.append(satir);
   }
 }
+
+
+// ------------------------------------------------------------ elle sürüşle rota kaydı
+let kayitZamanlayici = null;
+function kayitGoster(k) {
+  $('#btnKayitBaslat').hidden = k.aktif;
+  $('#btnKayitDurdur').hidden = !k.aktif;
+  $('#btnKayitIptal').hidden = !k.aktif;
+  yaz('#kayitDurum', k.aktif
+    ? `Kayıtta · ${k.nokta} nokta · ${mesafe(k.mesafe)} · aracı sürmeye devam edin`
+    : 'Kayıt kapalı · aracı elle sürerken GPS izi kaydedilir');
+}
+async function kayitTazele() {
+  try { kayitGoster(await api('/api/rota/kayit')); } catch { /* sunucu yoksa sessiz */ }
+}
+$('#btnKayitBaslat').addEventListener('click', async () => {
+  try {
+    await post('/api/rota/kayit/baslat');
+    bildir('Kayıt başladı: aracı elle sürün');
+    kayitTazele();
+    clearInterval(kayitZamanlayici);
+    kayitZamanlayici = setInterval(kayitTazele, 1000);
+  } catch (e) { bildir(`Başlatılamadı: ${e.message}`, 'hata'); }
+});
+$('#btnKayitDurdur').addEventListener('click', async () => {
+  try {
+    const s = await post('/api/rota/kayit/durdur');
+    clearInterval(kayitZamanlayici);
+    bildir(`Rota kaydedildi: ${s.nokta} nokta · ${mesafe(s.mesafe)}. GPS rota takibini başlatınca araç bu rotayı sürer.`);
+    kayitTazele();
+  } catch (e) { bildir(`Kaydedilemedi: ${e.message}`, 'hata'); kayitTazele(); }
+});
+$('#btnKayitIptal').addEventListener('click', async () => {
+  try { await post('/api/rota/kayit/iptal'); } catch { /* yut */ }
+  clearInterval(kayitZamanlayici);
+  kayitTazele();
+});
+kayitTazele();

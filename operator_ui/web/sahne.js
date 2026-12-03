@@ -376,7 +376,7 @@ export class Sahne {
     this._haritaVarsayilan();
   }
 
-  // Hedef rota (navigation/gps_log.csv). Telefonla park hedefi değişince
+  // Hedef rota (navigation/gps_log.csv). Park hedefi değişince
   // sadece bu yeniden kurulur.
   _hedefRotaKur(hedef_rota) {
     if (this.hedefMesh) {
@@ -543,6 +543,29 @@ export class Sahne {
     }));
     this.lidarNoktalari.frustumCulled = false;
     this.arac.add(this.lidarNoktalari);
+
+    // Nav2'nin engel olarak gördüğü noktalar (2D, yerde): kırmızı, daha büyük
+    this.engelGeo = new THREE.BufferGeometry();
+    this.engelGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 1500), 3));
+    this.engelGeo.setDrawRange(0, 0);
+    this.engelNoktalari = new THREE.Points(this.engelGeo, new THREE.PointsMaterial({
+      size: 0.28, color: 0xef4444, transparent: true, opacity: 0.95, depthWrite: false,
+    }));
+    this.engelNoktalari.frustumCulled = false;
+    this.engelNoktalari.renderOrder = 3;
+    this.arac.add(this.engelNoktalari);
+  }
+
+  /** Nav2'nin engel olarak algıladığı noktalar [[x ileri, y sol], ...] (2D). */
+  engelGoster(noktalar) {
+    const n = Math.min(noktalar?.length || 0, 1500);
+    const p = this.engelGeo.attributes.position.array;
+    for (let i = 0; i < n; i++) {
+      const [x, y] = noktalar[i];
+      p[i * 3] = -y; p[i * 3 + 1] = 0.09; p[i * 3 + 2] = -x;
+    }
+    this.engelGeo.setDrawRange(0, n);
+    this.engelGeo.attributes.position.needsUpdate = true;
   }
 
   /**
@@ -555,11 +578,12 @@ export class Sahne {
     const c = this.lidarGeo.attributes.color.array;
     for (let i = 0; i < n; i++) {
       const [x, y, z] = noktalar[i];
+      // 2D: tüm noktalar yere yassıtılır (üstten bakış düzlemi); yükseklik yalnız tonla gösterilir
       const yer = z + LIDAR_YUKSEKLIK;          // zeminden yükseklik
       p[i * 3] = -y;
-      p[i * 3 + 1] = Math.max(0.03, yer);
+      p[i * 3 + 1] = 0.05;
       p[i * 3 + 2] = -x;
-      const renk = yer < 0.15 ? [0.55, 0.6, 0.66] : yer < 1.6 ? [1.0, 0.55, 0.15] : [0.95, 0.25, 0.25];
+      const renk = yer < 0.15 ? [0.45, 0.5, 0.56] : [0.35, 0.78, 0.92];
       c[i * 3] = renk[0]; c[i * 3 + 1] = renk[1]; c[i * 3 + 2] = renk[2];
     }
     this.lidarGeo.setDrawRange(0, n);
@@ -688,7 +712,7 @@ export class Sahne {
         if (this.takipModu) this._haritaVarsayilan();
       }
       const yonDeg = t.yon ?? t.cog;
-      if (yonDeg != null) this.yon = yonDeg * Math.PI / 180;
+      if (yonDeg != null) { this.yon = yonDeg * Math.PI / 180; this._yonVar = true; }
       const son = this.iz[this.iz.length - 1];
       if (!son || Math.hypot(son.x - p.x, son.z - p.z) > 0.4) {
         this.iz.push(p);
@@ -703,6 +727,7 @@ export class Sahne {
     }
     this.kacinma = t?.kacinma ?? null;
     this.lidarGoster(this.konum ? t?.lidar : null);
+    this.engelGoster(this.konum ? t?.engel : null);
     this._nav2Yol('stable', t?.stable_gps, t?.stable_gps_id, 0.9, 0.07);
     this._nav2Yol('escape', t?.escape_gps, t?.escape_gps_id, 0.9, 0.08);
   }
@@ -742,7 +767,8 @@ export class Sahne {
     const canli = !!this.konum;
     const park = canli ? null : this._parkKonumu();
     const hedefP = canli ? this.konum : park;
-    const hedefYon = canli ? this.yon : park.yon;
+    // Yön bilgisi (LIO-SAM/COG) yoksa araç sabit kuzeye değil rota yönüne bakar
+    const hedefYon = canli && this._yonVar ? this.yon : (park || this._parkKonumu()).yon;
     if (!this.gorunen) {
       this.gorunen = { x: hedefP.x, z: hedefP.z };
       this.gorunenYon = hedefYon;

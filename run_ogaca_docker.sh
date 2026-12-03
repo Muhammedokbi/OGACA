@@ -42,6 +42,7 @@ docker run -it --rm \
   -v "$XAUTH_FILE:$XAUTH_FILE:ro" \
   -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
   -v "$QWEN_DIR:/opt/ogaca/qwen/model" \
+  -v "$HOME/ogaca-data/GeographicLib:/usr/share/GeographicLib:ro" \
   -v "$YOLOP_WEIGHTS_DIR:/opt/ogaca/yolop/data/weights" \
   --mount "type=bind,src=$PROJECT_DIR/gemma4:12b,dst=/opt/ogaca/gemma4:12b" \
   --mount "type=bind,src=$LOG_DIR,dst=/opt/ogaca/operator_ui/loglar" \
