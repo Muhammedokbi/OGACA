@@ -35,3 +35,7 @@ gemma4:12b/Gemma4:12b(HuggingFaca)/model.safetensors
 gemma4:12b/
 *.safetensors
 *.crdownload
+
+# Arayüz sunucusunun rotadaki virajlardan otomatik ürettiği davranışlar (rota değişince yeniden yazılır)
+navigation/viraj_davranislari.csv
+navigation/viraj_davranislari_silinen.csv

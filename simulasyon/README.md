@@ -62,5 +62,52 @@ renkli bloklarla aynıdır. `models/ogaca_arac/model.sdf` içinde:
   araç yaklaşınca geçitten düz ve tek yönde karşıya geçer, araca doğru gelmez. Araç (engel kamerası + derinlik ile)
   görüp durursa yaya geçmeye devam eder, geçince araç yola koyulur.
 - **Tünel:** güneyde, iki ada arasındaki çapraz koridorda, 16 m.
+- **Pist sınırı (duba):** pistin dış kenarını çevreleyen su bariyeri dizisi, kırmızı ve beyaz dönüşümlü, aralarında 20 cm
+  boşlukla (`dunya_uret.rs` içinde `BARIYER_*` sabitleri). Model `Robotaksi_sim/.../WaterBarriers_RED-WHITE.fbx`'ten
+  çevrildi (`operator_ui/web/model/bariyer/`, dokular 512 px'e küçültüldü). Gebze parkurunun en kuzeyindeki giriş
+  (14.2, 13.9) çevresinde ~14 m açık bırakıldı. Konumlar `navigation/gebze_bariyerler.csv`'ye de yazılır, arayüz bunu çizer.
 - Park yeri adadan oyuk (yol seviyesinde), tüm adalar dolgulu.
-- Dünya `rust ... --bin dunya_uret` ile `navigation/gebze.csv`'den üretilir; elle düzenlenmez.
+- Dünya `cd rust && cargo run --release -p ogaca_sim --bin dunya_uret -- ../navigation/gebze.csv ../navigation/gps_log.csv ../simulasyon/worlds ../navigation/gebze_bariyerler.csv`
+  ile `navigation/gebze.csv`'den üretilir; elle düzenlenmez.
+
+## Viraj ve park davranışları (otomatik)
+
+- Hedef rotanın GPS noktalarından viraj bölgeleri bulunur (8 m'lik pencerede yön değişimi > 10°, toplam > 25°; 6 m'den yakın
+  dönüşler birleşir). Arayüz haritada **V1, V2…** diye işaretler; araç virajdayken/2 m kala **VİRAJ** rozeti çıkar.
+- **Hiçbir elle işlem gerekmez:** hedef rota her değiştiğinde sunucu `navigation/viraj_davranislari.csv`'yi üretir:
+  - Virajdan **2 m önce**: `lidar_kapat` + `engel_kapat` (ZED engel algısı). Viraj bitiminden 1 m sonra: `lidar_ac` + `engel_ac`.
+    8 m'den kısa aralıklar birleşir (ZED/LiDAR birkaç metre için açılıp kapanmasın).
+  - **Park alanına girişte** (Gebze parkurunda giriş çizgisini içeri kesen nokta): `lidar_kapat` + `engel_ac`: LiDAR kesin kapanır,
+    ZED açılır. Park alanındaki virajlar için davranış üretilmez; park girişine uzanan viraj için "açma" üretilmez (LiDAR kapalı kalır).
+- Davranışlar Rota → Davranışlar listesinde "viraj/park girişi (otomatik)" diye görünür ve haritada (aynı noktadakiler tek pin) çizilir;
+  **Sil** ile kaldırılabilirler (aynı rota için yeniden eklenmez, rota değişince baştan üretilir; silinenler
+  `navigation/viraj_davranislari_silinen.csv`'de). Elle eklediğin davranışlar `aksiyon_noktalari.csv`'de ayrıdır.
+- Araçtaki `navigation/main.py` (LiDAR için `lidar_kapat`/`lidar_ac`, engel için `engel_kapat`/`engel_ac` zaten vardı) ve
+  simülasyon kontrolcüsü iki dosyayı da okur. Simülasyonda LiDAR yoktur; yalnız durumu rozetle gösterilir.
+- **ZED kamerası:** otonom sürüşte engel durumu "kapalı"ya geçince engel gözlemcisi süreci durdurulur, "açık" noktasından ~6 m
+  önce yeniden başlatılır (açılması birkaç sn sürer). Üstteki **ZED AÇIK/KAPALI** ve **LiDAR AÇIK/KAPALI** rozetleri davranışlara
+  göre anlık durumu gösterir. Araçta `OGACA_ENGEL_KAPALI` varsayılanı 1 (ZED zaten kapalı) olduğundan ZED rozeti KAPALI kalır ve
+  süreç durdurulmaz; ZED'in viraj dışında açık olması için `OGACA_ENGEL_KAPALI=0` verin.
+- İki simülasyon oturumu aynı anda açılamaz (portlar, konteyner adları ve "otonom sür" bayrağı ortaktır); ikinci oturum uyarı verip
+  ilkine dokunmaz.
+
+## Sensörler (gerçek araçla aynı hızlar)
+
+- **GPS** 5 Hz, **IMU** 125 Hz (UI eşiği ≥80 Hz); ölçülen değerler telemetride `gps_hz` / `imu_hz`.
+- **RS-LiDAR 16**: `gpu_lidar` (16 kanal, tavan 1.25 m). Nokta bulutu Nav2 olmadan arayüzde görünür; Servisler'den RSLidar durdurulursa (veya `lidar_kapat` davranışı) sürücü kapanır, nokta gelmez; açılışta ~3 s gecikme.
+- Servisler listesi simülasyonda gerçek duruma göre doludur (mavros/gps/rslidar/şerit/engel çalışıyor; nav2/rviz/llm kapalı).
+- Davranış noktaları 1 m içine girince ya da 6 m içinden en yakın geçiş yapılıp uzaklaşılınca tetiklenir (yanal sapma >1 m olsa da kaçmaz).
+
+## Engel dubası ve Nav2 (gerçek araçtaki yığın aynen)
+
+- Dünyada araç başlangıcından rota boyunca **8 m ileride tek kırmızı duba** (`engel_duba`, `ENGEL_DUBA_MESAFE_M`) durur.
+- **Servisler → Nav2 başlat**: Docker'da `nav2_dry_run.launch.py` (auto_avoidance_supervisor, safety_gate dahil) DEĞİŞTİRİLMEDEN çalışır.
+  `simulasyon/ros_koprusu/sim_ros_koprusu.py` Gazebo verisini gerçek topic'lere çevirir (`/mavros/global_position/raw/fix`, `gps_vel`,
+  `compass_hdg`, `/mavros/local_position/pose`, `/rslidar_points`) ve Nav2'nin `/nav2_avoidance/escape_gps_path` + `state` çıktısını kontrolcüye (TCP 5603) geri verir.
+- Kontrolcü, `navigation/main.py` ile aynı kuralı uygular: engel varken yeni kaçış rotası → `ogaca_smooth_route` + `ogaca_blend_route_end`,
+  kaçış sırasında şerit güveni 0 ve yalnız `mesafe<` ZED DUR'ları yok sayılır (`ogaca_mission_stop_required`), rota bitince (son 9 nokta) orijinal rotaya dönülür ve Nav2'ye reset gider.
+- LiDAR sürücüsü kapalıyken (`lidar_kapat`) köprü bulut yayınlamaz, Nav2 engeli göremez; gerçek araçla aynı.
+- Arayüz Servisler listesinde Nav2 (gerçek ve simülasyon) başlatılınca "Hazırlanıyor…" göstergesi çıkar; günlükte `NAV2 READY` / "Managed nodes are active" görününce yeşil olur.
+  Hazır olmadan "Otonom sür"e basılırsa onay penceresi uyarır (hazır olmayan Nav2 kaçış rotası çizemez; araç yalnız ZED ile durur).
+- Simülasyon aracı Nav2'nin varsaydığı geometriyle çalışır (dingil 1.74 m, ±100 PWM'de 44° → dönüş yarıçapı ≈1.8 m); `navigation/main.py` içindeki `TEKER_ACISI_MAKS_DEG = 28` gerçek araçta ölçülüp güncellenmeli.
+- Kaçış sırasında bakış mesafesi 1 m, kaçıştan sonra 4 sn 6 m; kaçış bitince 5 sn mesafe-DUR'ları yok sayılır (`navigation/main.py` ve kontrolcüde aynı).

@@ -31,13 +31,13 @@
       <visual name="jant_arka_sag"><pose>-0.785 -0.5 0.27 1.5708 0 0</pose><geometry><cylinder><radius>0.13</radius><length>0.19</length></cylinder></geometry>
         <material><ambient>0.6 0.63 0.66 1</ambient><diffuse>0.6 0.63 0.66 1</diffuse></material></visual>
 
-      <!-- GPS (RTK benzeri, gürültüsüz v1) -->
+      <!-- GPS: gerçek araçta main.py uçuş kontrolcüsünden 5 Hz ister (ros_kaynak.py ISTENEN_HZ); gürültüsüz -->
       <sensor name="gps" type="navsat">
-        <always_on>1</always_on><update_rate>10</update_rate><topic>/ogaca/gps</topic>
+        <always_on>1</always_on><update_rate>5</update_rate><topic>/ogaca/gps</topic>
       </sensor>
-      <!-- IMU -->
+      <!-- IMU: gerçek araçta ArduPilot/MAVROS ~125 Hz (navigation/haritalama/README.md) -->
       <sensor name="imu" type="imu">
-        <always_on>1</always_on><update_rate>50</update_rate><topic>/ogaca/imu</topic>
+        <always_on>1</always_on><update_rate>125</update_rate><topic>/ogaca/imu</topic>
       </sensor>
       <!-- Kameraların yeri, araç modelindeki (operator_ui/web/model/arac.obj) renkli bloklarla aynıdır.
            Konumlar araç merkezine göre (m): x ileri, y sol, z yukarı. -->
@@ -65,16 +65,21 @@
           <depth_camera><clip><near>0.3</near><far>20</far></clip></depth_camera></camera>
       </sensor>
 
-      <!-- LiDAR: ŞİMDİLİK EKLENMEDİ. Engel kamerasının üstüne gelecek; tahmini konum x=1.21 y=0.02 z=1.05.
-           Eklemek için aşağıdaki bloğun yorumunu kaldırıp ayarlayın (gz-sim-sensors-system zaten yüklü).
+      <!-- LiDAR: RoboSense RS-LiDAR-16 (rslidar16p): 16 kanal, 360° yatay, dikey ±15°, 0.4–100 m, 10 Hz.
+           Engel kamerasının üstünde, zeminden 1.25 m (arayüzdeki LIDAR_YUKSEKLIK ile aynı). Nokta bulutu /ogaca/lidar/points. Aracın kendi gövdesinden gelen noktalar
+           kontrolcüde süzülür (gerçek sürücüdeki lidarMinRange gibi). -->
       <sensor name="lidar" type="gpu_lidar">
-        <pose>1.21 0.02 1.05 0 0 0</pose>
+        <pose>1.21 0.02 1.25 0 0 0</pose>
         <always_on>1</always_on><update_rate>10</update_rate><topic>/ogaca/lidar</topic>
-        <lidar><scan><horizontal><samples>720</samples><min_angle>-1.5708</min_angle><max_angle>1.5708</max_angle></horizontal>
-          <vertical><samples>16</samples><min_angle>-0.26</min_angle><max_angle>0.26</max_angle></vertical></scan>
-          <range><min>0.2</min><max>30</max></range></lidar>
+        <lidar>
+          <scan>
+            <horizontal><samples>1800</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal>
+            <vertical><samples>16</samples><resolution>1</resolution><min_angle>-0.2618</min_angle><max_angle>0.2618</max_angle></vertical>
+          </scan>
+          <range><min>0.4</min><max>100</max><resolution>0.01</resolution></range>
+        </lidar>
       </sensor>
-      -->
+
     </link>
 
     <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">

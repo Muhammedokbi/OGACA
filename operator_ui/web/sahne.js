@@ -286,7 +286,7 @@ export class Sahne {
   }
 
   // ------------------------------------------------------------- parkur
-  parkurYukle({ kenarlar = [], hedef_rota = [] }, { sadeceRota = false } = {}) {
+  parkurYukle({ kenarlar = [], hedef_rota = [], bariyerler = [] }, { sadeceRota = false } = {}) {
     if (sadeceRota) { this._hedefRotaKur(hedef_rota); return; }
     // Yeni harita = yeni projeksiyon merkezi: iz ve Nav2 yolları yeniden kurulur
     this.iz = [];
@@ -374,6 +374,39 @@ export class Sahne {
     }
     this._hedefRotaKur(hedef_rota);
     this._haritaVarsayilan();
+    this.bariyerlerGoster(bariyerler);
+  }
+
+  /** Pist sınırındaki dubalar: [[lat, lon, yön°, renk 0=kırmızı 1=beyaz], ...]. Gazebo'daki ile aynı OBJ modeli. */
+  async bariyerlerGoster(liste) {
+    const sira = (this._bariyerSirasi = (this._bariyerSirasi || 0) + 1);
+    if (!liste || !liste.length) return;
+    this._bariyerGeo ||= {};
+    const yukle = (ad) => (this._bariyerGeo[ad] ||= fetch(`model/bariyer/bariyer_${ad}.obj`)
+      .then((r) => { if (!r.ok) throw new Error(`bariyer_${ad}.obj`); return r.text(); })
+      .then(bariyerGeometri));
+    let geoler;
+    try {
+      geoler = await Promise.all([yukle('kirmizi'), yukle('beyaz')]);
+    } catch { return; }                        // model yoksa harita duba olmadan çalışır
+    if (sira !== this._bariyerSirasi) return;  // arada başka harita yüklendi
+    const dortlu = new THREE.Quaternion(), olcek = new THREE.Vector3(1, 1, 1), konum = new THREE.Vector3();
+    const matris = new THREE.Matrix4(), euler = new THREE.Euler();
+    [[0, 0xc62828], [1, 0xe9e9e9]].forEach(([renk, hex], k) => {
+      const secili = liste.filter((b) => b[3] === renk);
+      if (!secili.length) return;
+      const mesh = new THREE.InstancedMesh(geoler[k], new THREE.MeshStandardMaterial({ color: hex, roughness: 0.75 }), secili.length);
+      secili.forEach(([la, lo, yon], i) => {
+        const p = this.izdus(la, lo);
+        euler.set(0, (yon * Math.PI) / 180, 0);            // ENU yönü (x'ten saat yönünün tersi) = Y ekseni dönüşü
+        dortlu.setFromEuler(euler);
+        konum.set(p.x, 0, p.z);
+        matris.compose(konum, dortlu, olcek);
+        mesh.setMatrixAt(i, matris);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      this.parkurGrubu.add(mesh);
+    });
   }
 
   // Hedef rota (navigation/gps_log.csv). Park hedefi değişince
@@ -1007,6 +1040,36 @@ function etiketSprite(metin, renk) {
   sprite.center.set(0.5, 0);
   etiketOnbellek.set(anahtar, { malzeme, olcek: sprite.scale.clone() });
   return sprite;
+}
+
+// Duba OBJ'si (Z yukarı, metre) -> three.js geometrisi (Y yukarı). Araç modelindeki dönüşümün aynısı.
+function bariyerGeometri(metin) {
+  const v = [], vn = [], p = [], n = [];
+  for (const satir of metin.split('\n')) {
+    if (satir.startsWith('v ')) {
+      const a = satir.trim().split(/\s+/);
+      v.push(+a[1], +a[3], -a[2]);
+    } else if (satir.startsWith('vn ')) {
+      const a = satir.trim().split(/\s+/);
+      vn.push(+a[1], +a[3], -a[2]);
+    } else if (satir.startsWith('f ')) {
+      const a = satir.trim().split(/\s+/).slice(1).map((t) => {
+        const [pi, , ni] = t.split('/');
+        return [Number(pi) - 1, ni ? Number(ni) - 1 : -1];
+      });
+      for (let k = 1; k + 1 < a.length; k++) {
+        for (const [pi, ni] of [a[0], a[k], a[k + 1]]) {
+          p.push(v[pi * 3], v[pi * 3 + 1], v[pi * 3 + 2]);
+          if (ni >= 0) n.push(vn[ni * 3], vn[ni * 3 + 1], vn[ni * 3 + 2]);
+        }
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  if (n.length === p.length) geo.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+  else geo.computeVertexNormals();
+  return geo;
 }
 
 // Çoklu çizgiden düz şerit (ribbon) geometrisi. Noktalar {x,z}.

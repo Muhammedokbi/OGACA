@@ -303,6 +303,33 @@ struct Telemetri {
     hata: Option<String>,
 }
 
+/// Aracın hedef rotadaki anlık viraj durumu ("VİRAJ" rozeti) ve ZED engel algısının açık/kapalı durumu.
+struct VirajDurumu {
+    durum: &'static str, // "yok" | "yaklasiyor" | "virajda"
+    mesafe: Option<f64>, // yaklaşırken virajın başlangıcına, içindeyken bitişine kalan m
+    zed_kapali: bool,    // davranışlara (viraj dahil) göre engel algısı kapalı mı
+    lidar_kapali: bool,  // davranışlara göre LiDAR kapalı mı
+    zed_bizim_kapattik: bool, // gözlemci sürecini biz durdurduk (viraj bitince yeniden açılacak)
+    zed_acma_bekleme: Option<Instant>,
+}
+
+impl Default for VirajDurumu {
+    fn default() -> Self {
+        Self { durum: "yok", mesafe: None, zed_kapali: false, lidar_kapali: false, zed_bizim_kapattik: false, zed_acma_bekleme: None }
+    }
+}
+
+/// Virajlara otomatik eklenen ZED ve LiDAR kapatma davranışları viraj bölgesinin başından bu kadar ÖNCE konur
+/// (bölgenin kendisi zaten virajın başlamasından ~2 m önce başlar), açma davranışları bitiminden bu kadar SONRA.
+/// Çok erken kapatmak, virajdan önceki düz yolda engele karşı korumasız bırakır.
+const VIRAJ_ERKEN_KAPATMA_M: f64 = 2.0;
+const VIRAJ_GEC_ACMA_M: f64 = 1.0;
+/// Engel durumu "açık"a dönünce gözlemci süreci bu bekleme sonrası yeniden açılır (kısa dalgalanmaları atlar).
+const ZED_ACMA_BEKLEME: Duration = Duration::from_millis(800);
+/// Gözlemcinin açılması birkaç saniye sürer: "engel açık" noktasına bu kadar kala süreç yeniden başlatılır ki
+/// araç noktayı geçtiğinde hazır olsun (davranış ve rozet noktada değişir, yalnız süreç erken ısınır).
+const ZED_ONCEDEN_ACMA_M: f64 = 6.0;
+
 struct Uygulama {
     /// Her açılışta üretilen rastgele anahtar; yalnız uygulama penceresi bilir
     anahtar: String,
@@ -314,6 +341,15 @@ struct Uygulama {
     /// Simülasyon durum yazısı (arayüzde gösterilir) ve kontrolcü süreci canlı mı
     sim_durum: Mutex<String>,
     sim_surus_canli: AtomicBool,
+    /// Bu oturum simülasyon süreçlerini gerçekten başlattı (kapanışta yalnız o zaman konteynerler/süreçler temizlenir;
+    /// başka bir oturumun konteynerlerine dokunulmaz)
+    sim_yurutuldu: AtomicBool,
+    /// Simülasyonda çalışan engel / şerit gözlemcisi konteyneri sayıları
+    engel_gozlemci_sayac: std::sync::atomic::AtomicI32,
+    nav2_sim_sayac: std::sync::atomic::AtomicI32,
+    nav2_sim_hazir: std::sync::atomic::AtomicBool,
+    serit_gozlemci_sayac: std::sync::atomic::AtomicI32,
+    viraj: Mutex<VirajDurumu>,
     servisler: Mutex<ServiceManager>,
     baslangic: Mutex<HashMap<&'static str, Instant>>,
     gunluk: Gunluk,
@@ -336,6 +372,12 @@ impl Uygulama {
     }
 
     fn hedef_rota(&self) -> PathBuf {
+        // Simülasyonda deneme için OGACA_SIM_ROTA ile başka bir rota dosyası verilebilir (kontrolcü de bunu sürer)
+        if self.sim_mi() {
+            if let Some(p) = env::var_os("OGACA_SIM_ROTA") {
+                return PathBuf::from(p);
+            }
+        }
         self.yol("navigation/gps_log.csv")
     }
 
@@ -742,10 +784,159 @@ fn sim_serit_gozlemcisi(app: Arc<Uygulama>) {
     args.extend(["-v".into(), format!("{}:/opt/ogaca/navigation/logs", app.yol("navigation/logs").display())]);
     args.extend(["-w", "/opt/ogaca/navigation", "--entrypoint", "/opt/ogaca/.venv/bin/python3"].map(String::from));
     args.extend([imaj, "-u".into(), "serit_zed_gozlemci.py".into()]);
+    app.serit_gozlemci_sayac.fetch_add(1, Ordering::SeqCst);
     sim_konteyner(&app, SIM_SERIT_KONTEYNER, "Şerit", args);
+    app.serit_gozlemci_sayac.fetch_sub(1, Ordering::SeqCst);
 }
 
 const SIM_ENGEL_KONTEYNER: &str = "ogaca-sim-engel";
+const SIM_NAV2_KONTEYNER: &str = "ogaca-sim-nav2";
+
+/// Simülasyonda Servisler listesindeki bir servis çalışıyor mu? None: simülasyonda bu servis tanımsız (gerçek durumu kullanılır).
+/// Simülasyonda çalışanlar: sensörler (mavros = GPS/IMU), GPS rota takibi (kontrolcü), RSLidar sürücüsü, şerit ve engel
+/// gözlemcileri. Simüle edilmeyenler (Nav2, RViz, LLM, tabela, LIO-SAM) kapalı görünür.
+fn sim_servis_calisiyor(app: &Uygulama, id: &str) -> Option<bool> {
+    let kontrolcu = app.sim_surus_canli.load(Ordering::SeqCst);
+    Some(match id {
+        "mavros" | "gps" => kontrolcu,
+        "rslidar" => kontrolcu && app.telemetri_satiri().is_some_and(|t| t.contains("\"lidar_surucu\":true")),
+        "engel_zed" => app.engel_gozlemci_sayac.load(Ordering::SeqCst) > 0,
+        "serit_zed" => app.serit_gozlemci_sayac.load(Ordering::SeqCst) > 0,
+        "nav2" => app.nav2_sim_sayac.load(Ordering::SeqCst) > 0,
+        "rviz" | "llm_ogaca" | "tabela_zed" | "lio_sam" => false,
+        _ => return None,
+    })
+}
+
+/// Simülasyonda bir servisi başlatır/durdurur (arayüzdeki Servisler düğmeleri).
+fn sim_servis_islem(app: &Arc<Uygulama>, id: &str, baslat: bool) -> Result<(), String> {
+    let komut = |ad: &str| -> Result<(), String> {
+        if !app.sim_surus_canli.load(Ordering::SeqCst) {
+            return Err("Simülasyon kontrolcüsü çalışmıyor.".into());
+        }
+        let dizin = app.yol("navigation/logs");
+        fs::create_dir_all(&dizin).map_err(|e| e.to_string())?;
+        fs::write(dizin.join(ad), b"1").map_err(|e| e.to_string())
+    };
+    match (id, baslat) {
+        ("rslidar", true) => komut("sim_lidar_ac"),
+        ("rslidar", false) => komut("sim_lidar_kapat"),
+        ("engel_zed", true) => {
+            if !zed_engel_calisiyor(app) {
+                zed_engel_ac(app);
+            }
+            Ok(())
+        }
+        ("engel_zed", false) => {
+            zed_engel_kapat(app);
+            Ok(())
+        }
+        ("serit_zed", true) => {
+            if app.serit_gozlemci_sayac.load(Ordering::SeqCst) == 0 {
+                let a = Arc::clone(app);
+                thread::spawn(move || sim_serit_gozlemcisi(a));
+            }
+            Ok(())
+        }
+        ("serit_zed", false) => {
+            let _ = Command::new("docker")
+                .args(["rm", "-f", SIM_SERIT_KONTEYNER])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+            Ok(())
+        }
+        ("nav2", true) => {
+            if !app.sim_surus_canli.load(Ordering::SeqCst) {
+                return Err("Simülasyon kontrolcüsü çalışmıyor.".into());
+            }
+            if app.nav2_sim_sayac.load(Ordering::SeqCst) == 0 {
+                let a = Arc::clone(app);
+                thread::spawn(move || sim_nav2(a));
+            }
+            Ok(())
+        }
+        ("nav2", false) => {
+            let _ = Command::new("docker")
+                .args(["rm", "-f", SIM_NAV2_KONTEYNER])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+            Ok(())
+        }
+        ("mavros" | "gps", _) => Err("Simülasyonda sensörler ve sürüş kontrolcüyle birlikte çalışır; ayrı başlatılmaz.".into()),
+        _ => Err("Bu servis simülasyonda yok (RViz, LLM, tabela ve LIO-SAM simüle edilmiyor).".into()),
+    }
+}
+
+/// Gerçek Nav2 yığını (nav2_dry_run.launch.py, auto_avoidance_supervisor dahil) simülasyonda aynen çalışır:
+/// Docker'da ROS köprüsü (simulasyon/ros_koprusu) Gazebo verisini gerçek MAVROS/RSLidar topic'lerine çevirir.
+fn sim_nav2(app: Arc<Uygulama>) {
+    let docker_var = env::var_os("PATH").is_some_and(|p| env::split_paths(&p).any(|d| d.join("docker").is_file()));
+    let imaj = env::var("OGACA_IMAGE").unwrap_or_else(|_| "ogaca:current".into());
+    let sessiz = |k: &mut Command| k.stdout(Stdio::null()).stderr(Stdio::null()).stdin(Stdio::null()).status();
+    if !docker_var || !sessiz(Command::new("docker").args(["image", "inspect", &imaj])).is_ok_and(|s| s.success()) {
+        app.gunluk.yaz(format!("Nav2 başlatılamadı: Docker ya da '{imaj}' image'ı yok."));
+        return;
+    }
+    let betik = "set -e\nsource /opt/ros/jazzy/setup.bash\nsource /opt/ogaca/install/setup.bash\n\
+        export OGACA_ROOT=/opt/ogaca ROS_DOMAIN_ID=0 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST\n\
+        unset ROS_LOCALHOST_ONLY\n/usr/bin/python3 /sim/sim_ros_koprusu.py &\nexec ros2 launch nav2_dry_run nav2_dry_run.launch.py\n";
+    let args: Vec<String> = vec![
+        "-v".into(),
+        format!("{}:/sim:ro", app.yol("simulasyon/ros_koprusu").display()),
+        "-w".into(),
+        "/opt/ogaca".into(),
+        "--entrypoint".into(),
+        "bash".into(),
+        imaj,
+        "-c".into(),
+        betik.into(),
+    ];
+    app.nav2_sim_hazir.store(false, Ordering::SeqCst);
+    app.nav2_sim_sayac.fetch_add(1, Ordering::SeqCst);
+    sim_konteyner(&app, SIM_NAV2_KONTEYNER, "Nav2", args);
+    app.nav2_sim_sayac.fetch_sub(1, Ordering::SeqCst);
+}
+
+/// ZED engel gözlemcisi şu an çalışıyor mu (simülasyonda konteyner, normal modda `engel_zed` servisi).
+fn zed_engel_calisiyor(app: &Uygulama) -> bool {
+    if app.sim_mi() {
+        app.engel_gozlemci_sayac.load(Ordering::SeqCst) > 0
+    } else {
+        app.calisiyor_mu("engel_zed")
+    }
+}
+
+/// Virajda ZED engel gözlemcisini kapatır. Kapattıysa true.
+fn zed_engel_kapat(app: &Arc<Uygulama>) -> bool {
+    if !zed_engel_calisiyor(app) {
+        return false;
+    }
+    if app.sim_mi() {
+        let _ = Command::new("docker")
+            .args(["rm", "-f", SIM_ENGEL_KONTEYNER])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+        true
+    } else {
+        app.servis_durdur("engel_zed").is_ok()
+    }
+}
+
+/// Viraj bitince ZED engel gözlemcisini yeniden açar.
+fn zed_engel_ac(app: &Arc<Uygulama>) {
+    if app.sim_mi() {
+        let a = Arc::clone(app);
+        thread::spawn(move || sim_engel_gozlemcisi(a));
+    } else if let Err(e) = app.servis_baslat("engel_zed") {
+        app.gunluk.yaz(format!("ZED engel gözlemcisi açılamadı: {e}"));
+    }
+}
 
 /// Mevcut engel gözlemcisini (C++ zed_obstacle_observer, derinlik + Rust filtresi) DEĞİŞTİRMEDEN
 /// Docker image'ında çalıştırır. ZED adaptör kütüphanesinin yerine Gazebo renk+derinlik görüntüsünü
@@ -775,7 +966,9 @@ fn sim_engel_gozlemcisi(app: Arc<Uygulama>) {
         "/opt/ogaca/install/nav2_dry_run_cpp/lib/nav2_dry_run_cpp/zed_obstacle_observer".into(),
         imaj,
     ]);
+    app.engel_gozlemci_sayac.fetch_add(1, Ordering::SeqCst);
     sim_konteyner(&app, SIM_ENGEL_KONTEYNER, "Engel", args);
+    app.engel_gozlemci_sayac.fetch_sub(1, Ordering::SeqCst);
 }
 
 /// Ortak: docker konteyneri başlatır, çıktısını günlüğe etiketle aktarır, bitene kadar bekler.
@@ -818,6 +1011,9 @@ fn sim_konteyner(app: &Arc<Uygulama>, ad: &str, etiket: &str, args: Vec<String>)
                 if sayac > 0 {
                     a.gunluk.yaz(format!("{etiket}: (önceki satır {sayac} kez daha)"));
                     sayac = 0;
+                }
+                if etiket == "Nav2" && (satir.contains("Managed nodes are active") || satir.contains("NAV2 READY")) {
+                    a.nav2_sim_hazir.store(true, Ordering::SeqCst);
                 }
                 a.gunluk.yaz(format!("{etiket}: {satir}"));
                 son = satir;
@@ -868,6 +1064,11 @@ fn sim_baslat(app: Arc<Uygulama>) {
     // Her açılışta temiz başlangıç: önceki oturumdan kalan Gazebo ve kontrolcü varsa kapat
     let _ = fs::create_dir_all(app.yol("navigation/logs"));
     eski_sim_surecleri_kapat(&app, false);
+    // Başka bir canlı OGACA simülasyon oturumu kontrolcü portlarını tutuyorsa ona dokunma: konteyner adları ve
+    // "otonom sür" bayrağı oturumlar arasında ortaktır, iki oturum birbirini bozar.
+    if std::net::TcpListener::bind(("127.0.0.1", 5601)).is_err() {
+        return hata("Başka bir OGACA simülasyonu açık (5601 portu dolu). Önce onu kapatın; o oturuma dokunmadım.".into());
+    }
     durum("Gazebo açılıyor…");
     let kayit = app.yol("navigation/logs/sim_gazebo.log");
     let log = fs::File::create(&kayit).ok();
@@ -912,6 +1113,7 @@ fn sim_baslat(app: Arc<Uygulama>) {
     let pid = cocuk.id();
     app.yan_surecler.lock().unwrap_or_else(|e| e.into_inner()).push(pid);
     app.sim_surus_canli.store(true, Ordering::SeqCst);
+    app.sim_yurutuldu.store(true, Ordering::SeqCst);
     {
         let a = Arc::clone(&app);
         thread::spawn(move || sim_serit_gozlemcisi(a));
@@ -1315,7 +1517,11 @@ fn get_isle(app: &Arc<Uygulama>, istek: &Istek, akis: &mut TcpStream) {
             Ok(ag) => json_yanit(akis, 200, &ag.cizgiler_json()),
             Err(e) => hata_yanit(akis, 500, &e),
         },
-        "/api/davranislar" => json_yanit(akis, 200, &rota::davranislar_json(&rota::davranislari_oku(&app.kok))),
+        "/api/davranislar" => json_yanit(
+            akis,
+            200,
+            &rota::davranislar_json(&rota::davranislari_oku(&app.kok), &rota::viraj_davranislarini_oku(&app.kok)),
+        ),
         "/api/nav2-ayarlar" => json_yanit(akis, 200, &rota::nav2_oku(&app.kok)),
         "/api/servo" => {
             app.mqtt.baslat();
@@ -1512,6 +1718,27 @@ fn post_isle(app: &Arc<Uygulama>, istek: &Istek, akis: &mut TcpStream) {
                 Err(e) => hata_yanit(akis, 400, &e),
             }
         }
+        ["api", "davranislar", "viraj-sil"] => {
+            let govde = match json::coz(&istek.govde) {
+                Ok(j) => j,
+                Err(e) => return hata_yanit(akis, 400, &e),
+            };
+            let (Some(lat), Some(lon), Some(tur)) = (
+                govde.al("lat").and_then(json::Json::sayi),
+                govde.al("lon").and_then(json::Json::sayi),
+                govde.al("tur").and_then(json::Json::metin),
+            ) else {
+                return hata_yanit(akis, 400, "lat, lon ve tur gerekli");
+            };
+            match rota::viraj_davranisi_sil(&app.kok, lat, lon, tur, mtime_s(&app.hedef_rota()).unwrap_or(0.0)) {
+                Ok(true) => {
+                    app.gunluk.yaz("Otomatik viraj davranışı silindi (bu rota için yeniden üretilmez).");
+                    json_yanit(akis, 200, "{\"tamam\":true}");
+                }
+                Ok(false) => hata_yanit(akis, 404, "böyle bir viraj davranışı yok"),
+                Err(e) => hata_yanit(akis, 500, &e),
+            }
+        }
         ["api", "davranislar", "temizle"] => {
             if app.calisiyor_mu("gps") {
                 return hata_yanit(akis, 409, "GPS rota takibi çalışırken hedef rota silinemez. Önce GPS servisini durdurun.");
@@ -1594,9 +1821,9 @@ fn post_isle(app: &Arc<Uygulama>, istek: &Istek, akis: &mut TcpStream) {
                             "{{\"hata\":\"onay gerekli\",\"uyari\":{}}}", js(GPS_UYARI)
                         ));
                     }
-                    app.servis_baslat(id)
+                    if app.sim_mi() { sim_servis_islem(app, id, true) } else { app.servis_baslat(id) }
                 }
-                "durdur" => app.servis_durdur(id),
+                "durdur" => if app.sim_mi() { sim_servis_islem(app, id, false) } else { app.servis_durdur(id) },
                 _ => return hata_yanit(akis, 404, "bilinmeyen işlem"),
             };
             match sonuc {
@@ -1618,6 +1845,17 @@ fn durum_json(app: &Uygulama) -> String {
     };
 
     let sim = app.sim_mi();
+    let viraj_json = {
+        let v = app.viraj.lock().unwrap_or_else(|e| e.into_inner());
+        let mesafe = v.mesafe.map_or("null".to_string(), |m| format!("{m:.1}"));
+        format!(
+            "{{\"durum\":\"{}\",\"mesafe\":{mesafe},\"zed_kapali\":{},\"lidar_kapali\":{},\"zed_varsayilan_kapali\":{}}}",
+            v.durum,
+            v.zed_kapali,
+            v.lidar_kapali,
+            !app.sim_mi() && env::var("OGACA_ENGEL_KAPALI").map_or(true, |x| x == "1")
+        )
+    };
     let mod_json = js_secenek(app.mod_adi());
     let sim_durum = app.sim_durum.lock().unwrap_or_else(|e| e.into_inner()).clone();
     let servisler = {
@@ -1627,9 +1865,15 @@ fn durum_json(app: &Uygulama) -> String {
         yonetici
             .statuses()
             .into_iter()
-            // Simülasyonda "GPS rota takibi" yerine simülasyon kontrolcüsü geçerlidir (aşağıda eklenir)
-            .filter(|s| !(sim && s.definition.id == "gps"))
             .map(|s| {
+                // Simülasyonda servis durumu simülasyon süreçlerinden gelir (sensörler, kontrolcü, RSLidar, şerit/engel gözlemcileri)
+                if sim {
+                    if let Some(c) = sim_servis_calisiyor(app, s.definition.id) {
+                        let durum = if c { "calisiyor" } else { "kapali" };
+                        let hazir = s.definition.id != "nav2" || !c || app.nav2_sim_hazir.load(Ordering::SeqCst);
+                        return format!("{}:{{\"durum\":\"{durum}\",\"sure\":0,\"kod\":null,\"hazir\":{hazir}}}", js(s.definition.id));
+                    }
+                }
                 let (durum, sure) = match s.state {
                     ServiceState::Starting | ServiceState::Running | ServiceState::Stopping => (
                         "calisiyor",
@@ -1643,17 +1887,18 @@ fn durum_json(app: &Uygulama) -> String {
                     },
                 };
                 let kod = s.exit_code.map(|k| k.to_string()).unwrap_or_else(|| "null".into());
-                format!("{}:{{\"durum\":\"{durum}\",\"sure\":{sure},\"kod\":{kod}}}", js(s.definition.id))
+                // Nav2 "çalışıyor" ama henüz hazır değilse arayüz bekleme göstergesi çıkarır
+                let hazir = if s.definition.id == "nav2" && durum == "calisiyor" {
+                    let metin = yonetici.logs("nav2", 600).unwrap_or_default();
+                    let metin = metin.rfind("===== Rust UI launch").map_or(metin.as_str(), |i| &metin[i..]);
+                    metin.contains("Managed nodes are active") || metin.contains("NAV2 READY")
+                } else {
+                    true
+                };
+                format!("{}:{{\"durum\":\"{durum}\",\"sure\":{sure},\"kod\":{kod},\"hazir\":{hazir}}}", js(s.definition.id))
             })
             .collect::<Vec<_>>()
             .join(",")
-    };
-    let servisler = if sim {
-        let durum = if app.sim_surus_canli.load(Ordering::SeqCst) { "calisiyor" } else { "kapali" };
-        let ek = format!("\"gps\":{{\"durum\":\"{durum}\",\"sure\":0,\"kod\":null}}");
-        if servisler.is_empty() { ek } else { format!("{servisler},{ek}") }
-    } else {
-        servisler
     };
 
     let tabela = {
@@ -1704,7 +1949,7 @@ fn durum_json(app: &Uygulama) -> String {
     let zaman = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0);
 
     format!(
-        "{{\"demo\":false,\"mod\":{mod_json},\"sim_durum\":{},\"ros_yok\":{},\"zaman\":{zaman:.3},\"telemetri\":{},\"kopru\":{{\"bagli\":{bagli},\"hata\":{}}},\"servisler\":{{{servisler}}},\"sirali\":{},\"tabela\":{tabela_json},\"tabela_gecmisi\":{tabela_gecmisi},\"canli_rota\":{canli_rota},\"llm\":{},\"rota_mtime\":{rota_mtime},\"kameralar\":{{{kameralar}}}}}",
+        "{{\"demo\":false,\"viraj\":{viraj_json},\"mod\":{mod_json},\"sim_durum\":{},\"ros_yok\":{},\"zaman\":{zaman:.3},\"telemetri\":{},\"kopru\":{{\"bagli\":{bagli},\"hata\":{}}},\"servisler\":{{{servisler}}},\"sirali\":{},\"tabela\":{tabela_json},\"tabela_gecmisi\":{tabela_gecmisi},\"canli_rota\":{canli_rota},\"llm\":{},\"rota_mtime\":{rota_mtime},\"kameralar\":{{{kameralar}}}}}",
         js(&sim_durum),
         !app.ros_var && !sim,
         tele.as_deref().unwrap_or("{}"),
@@ -1754,6 +1999,22 @@ fn servisler_json() -> String {
     format!("{{\"park_sayisi\":{PARK_SAYISI},\"gruplar\":[{}]}}", gruplar.join(","))
 }
 
+/// Pist sınırındaki dubaların konumları (dunya_uret üretir): [[lat, lon, yön°, renk 0=kırmızı 1=beyaz], ...]
+fn bariyerler_json(app: &Uygulama) -> String {
+    let metin = fs::read_to_string(app.yol("navigation/gebze_bariyerler.csv")).unwrap_or_default();
+    let ogeler: Vec<String> = metin
+        .lines()
+        .skip(1)
+        .filter_map(|satir| {
+            let a: Vec<&str> = satir.split(',').collect();
+            let (la, lo, yon): (f64, f64, f64) = (a.first()?.trim().parse().ok()?, a.get(1)?.trim().parse().ok()?, a.get(2)?.trim().parse().ok()?);
+            let renk: u8 = a.get(3)?.trim().parse().ok()?;
+            Some(format!("[{la:.7},{lo:.7},{yon:.2},{renk}]"))
+        })
+        .collect();
+    format!("[{}]", ogeler.join(","))
+}
+
 fn harita_json(app: &Uygulama, anahtar: &str) -> String {
     let (anahtar, ad) = HARITALAR.iter().copied().find(|(a, _)| *a == anahtar).unwrap_or(HARITALAR[0]);
     let dosya = match anahtar {
@@ -1765,12 +2026,16 @@ fn harita_json(app: &Uygulama, anahtar: &str) -> String {
     let kenarlar = dosya.as_deref().map(latlon_oku).unwrap_or_default();
     let goreli = dosya.as_ref().map(|p| p.strip_prefix(&app.kok).unwrap_or(p).to_string_lossy().into_owned());
     format!(
-        "{{\"anahtar\":{},\"ad\":{},\"dosya\":{},\"kenarlar\":{},\"hedef_rota\":{}}}",
+        "{{\"anahtar\":{},\"ad\":{},\"dosya\":{},\"kenarlar\":{},\"hedef_rota\":{},\"bariyerler\":{},\"virajlar\":{}}}",
         js(anahtar),
         js(ad),
         js_secenek(goreli.as_deref()),
         js_noktalar(&kenarlar),
         js_noktalar(&latlon_oku(&app.hedef_rota())),
+        // Duba sınırı yalnız Gebze parkurunda (Zonguldak/Balkon haritalarında yok)
+        if matches!(anahtar, "gebze" | "kayit") { bariyerler_json(app) } else { "[]".into() },
+        // Hedef rotadaki viraj bölgeleri (GPS noktalarından): [[lat, lon, açı°, başlangıç_m, bitiş_m], ...]
+        rota::virajlar_json(&rota::virajlar(&latlon_oku(&app.hedef_rota()))),
     )
 }
 
@@ -1879,6 +2144,12 @@ fn main() {
         mod_: Mutex::new(None),
         sim_durum: Mutex::default(),
         sim_surus_canli: AtomicBool::new(false),
+        sim_yurutuldu: AtomicBool::new(false),
+        engel_gozlemci_sayac: std::sync::atomic::AtomicI32::new(0),
+        nav2_sim_sayac: std::sync::atomic::AtomicI32::new(0),
+        nav2_sim_hazir: std::sync::atomic::AtomicBool::new(false),
+        serit_gozlemci_sayac: std::sync::atomic::AtomicI32::new(0),
+        viraj: Mutex::default(),
         baslangic: Mutex::default(),
         gunluk: Gunluk::default(),
         tele: Mutex::default(),
@@ -2128,11 +2399,68 @@ fn tabela_coz(metin: &str) -> (Option<&'static str>, Option<String>, Option<f64>
     (tur, asama, mesafe)
 }
 
+/// Aracın hedef rotadaki konumundan (1) anlık viraj durumunu, (2) ZED engel algısının açık/kapalı durumunu bulur.
+/// Engel durumu `navigation/main.py` ile aynı kuralla davranış noktalarından (elle eklenenler + virajlar) çıkarılır.
+/// Otonom sürüşte durum "kapalı"ya geçince ZED gözlemci süreci (virajdan önce) kapatılır, "açık"a dönünce yeniden açılır.
+fn viraj_kontrolu(app: &Arc<Uygulama>, hedef: &[(f64, f64)], virajlar: &[rota::Viraj]) {
+    let otonom = app.telemetri_satiri().as_deref().is_some_and(|t| t.contains("\"durum\":\"ACTIVE\""));
+    // Rotada mı? Rotadan 8 m'den fazla sapmışsa (yeniden rotalama) karar verilmez.
+    let konum = app.canli_konum().and_then(|k| rota::rota_boyu(hedef, k)).filter(|(_, sapma)| *sapma < 8.0);
+    let (durum, mesafe) = match (otonom, konum) {
+        (true, Some((s, _))) => rota::viraj_durumu(virajlar, s, VIRAJ_ERKEN_KAPATMA_M, 0.0),
+        _ => ("yok", None),
+    };
+    // Engel algısı: varsayılan, simülasyonda açık; araçta main.py gibi OGACA_ENGEL_KAPALI (varsayılan 1 = kapalı)
+    let varsayilan_kapali = !app.sim_mi() && env::var("OGACA_ENGEL_KAPALI").map_or(true, |v| v == "1");
+    // (şu an kapalı mı, ZED_ONCEDEN_ACMA_M ileride de kapalı mı olacak)
+    let (kapali, kapali_ileride, lidar_kapali) = match (otonom, konum) {
+        (true, Some((s, _))) => {
+            let mut noktalar = rota::davranislari_oku(&app.kok).aksiyon;
+            noktalar.extend(rota::viraj_davranislarini_oku(&app.kok).into_iter().map(|(a, b, t, _)| (a, b, t)));
+            (
+                rota::engel_kapali_mi(hedef, &noktalar, s, varsayilan_kapali),
+                rota::engel_kapali_mi(hedef, &noktalar, s + ZED_ONCEDEN_ACMA_M, varsayilan_kapali),
+                rota::lidar_kapali_mi(hedef, &noktalar, s),
+            )
+        }
+        _ => (varsayilan_kapali, varsayilan_kapali, false),
+    };
+    let mut v = app.viraj.lock().unwrap_or_else(|e| e.into_inner());
+    v.durum = durum;
+    v.mesafe = mesafe;
+    v.zed_kapali = kapali;
+    v.lidar_kapali = lidar_kapali;
+    let engelde = app.telemetri_satiri().as_deref().is_some_and(|t| t.contains("\"guvenlik_dur\":true"));
+    if kapali && kapali_ileride && otonom && !v.zed_bizim_kapattik && !varsayilan_kapali && !engelde {
+        // Açık olması beklenirken kapanıyor: gözlemci sürecini (virajdan önce) durdur
+        drop(v);
+        if zed_engel_kapat(app) {
+            app.viraj.lock().unwrap_or_else(|e| e.into_inner()).zed_bizim_kapattik = true;
+            app.gunluk.yaz(format!("ZED engel kamerası KAPATILDI (viraj{}).", mesafe.map_or(String::new(), |m| format!(", {m:.0} m")) ));
+        }
+        return;
+    }
+    // Açığa dönmesi gerekiyor (ya da sürüş bitti) ve biz kapattıysak: kısa bekleyip yeniden aç
+    if (!kapali_ileride || !otonom) && v.zed_bizim_kapattik {
+        let t0 = *v.zed_acma_bekleme.get_or_insert_with(Instant::now);
+        if t0.elapsed() >= ZED_ACMA_BEKLEME {
+            v.zed_bizim_kapattik = false;
+            v.zed_acma_bekleme = None;
+            drop(v);
+            zed_engel_ac(app);
+            app.gunluk.yaz("ZED engel kamerası AÇILIYOR (viraj bitti).");
+        }
+    } else {
+        v.zed_acma_bekleme = None;
+    }
+}
+
 /// Hedef rotaya göre anlık durum: sapma varsa A* ile yeniden bağlanma yolu
 /// ve sıradaki manevra. Tabela değişimlerini de geçmişe yazar.
 fn canli_rota_dongusu(app: Arc<Uygulama>) {
     let mut hedef: Vec<(f64, f64)> = Vec::new();
     let mut hedef_mtime: Option<f64> = None;
+    let mut virajlar: Vec<rota::Viraj> = Vec::new();
     let mut son_tabela = String::new();
     while !app.kapaniyor.load(Ordering::SeqCst) {
         // Tabela geçmişi
@@ -2157,12 +2485,26 @@ fn canli_rota_dongusu(app: Arc<Uygulama>) {
         if mt != hedef_mtime {
             hedef = latlon_oku(&app.hedef_rota());
             hedef_mtime = mt;
+            virajlar = rota::virajlar(&hedef);
+            // Virajlar için engel kapat/aç davranışlarını otomatik üret (elle eklenenlerden ayrı dosyaya)
+            let park_s = rota::park_girisi(&hedef);
+            let aksiyon = rota::viraj_aksiyonlari(&hedef, &virajlar, VIRAJ_ERKEN_KAPATMA_M, VIRAJ_GEC_ACMA_M, park_s);
+            if let Err(e) = rota::viraj_davranislarini_yaz(&app.kok, &aksiyon, mt.unwrap_or(0.0)) {
+                app.gunluk.yaz(format!("Viraj davranışları yazılamadı: {e}"));
+            }
+            app.gunluk.yaz(format!(
+                "Hedef rotada {} viraj bulundu{}; {} otomatik davranış üretildi.",
+                virajlar.len(),
+                park_s.map_or(String::new(), |p| format!(", park alanı girişi {p:.0}. metrede")),
+                aksiyon.len()
+            ));
         }
         let sonuc = app.canli_konum().map(|konum| {
             let ag = app.yol_agi.al(&app.kok).ok().flatten();
             rota::canli_rota(konum, &hedef, ag.as_deref()).json()
         });
         *app.canli_rota.lock().unwrap_or_else(|e| e.into_inner()) = sonuc;
+        viraj_kontrolu(&app, &hedef, &virajlar);
         thread::sleep(Duration::from_millis(700));
     }
 }
@@ -2262,10 +2604,10 @@ fn kapat(app: &Uygulama) {
     for pid in app.yan_surecler.lock().unwrap_or_else(|e| e.into_inner()).iter() {
         grup_sinyali(*pid, SIGKILL);
     }
-    if app.sim_mi() {
+    if app.sim_mi() && app.sim_yurutuldu.load(Ordering::SeqCst) {
         // docker CLI öldürülse bile şerit gözlemcisi konteyneri arkada kalmasın
         eski_sim_surecleri_kapat(app, true);
-        for ad in [SIM_SERIT_KONTEYNER, SIM_ENGEL_KONTEYNER] {
+        for ad in [SIM_SERIT_KONTEYNER, SIM_ENGEL_KONTEYNER, SIM_NAV2_KONTEYNER] {
             let _ = Command::new("docker")
                 .args(["rm", "-f", ad])
                 .stdin(Stdio::null())

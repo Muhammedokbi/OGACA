@@ -40,6 +40,22 @@ const TUNEL_IC_GENISLIK_M: f64 = 5.8;
 const TUNEL_YUKSEKLIK_M: f64 = 4.5;
 const TUNEL_DUVAR_KALINLIK_M: f64 = 0.5;
 
+// Pist sınırı: dışarıdan çevreleyen duba (su bariyeri) dizisi. Model: operator_ui/web/model/bariyer (FBX'ten çevrildi).
+// Her duba 1.98 m uzunlukta, 0.60 m genişlikte, 1.17 m yüksekliktedir; kırmızı ve beyaz dönüşümlü dizilir.
+const ENGEL_DUBA_POZ: (f64, f64, f64) = (-6.2183, -7.0919, -1.0568); // x, y, yaw (rad)
+const BARIYER_UZUNLUK_M: f64 = 1.98;
+const BARIYER_ARALIK_M: f64 = 0.0;          // dubalar uç uca, aralarında boşluk yok
+const BARIYER_SERIT_BOSLUK_M: f64 = 0.20;   // pistin dış kenar çizgisi ile dubanın iç yüzü arası
+const BARIYER_ENI_M: f64 = 0.60;
+const BARIYER_OFSET_M: f64 = BARIYER_SERIT_BOSLUK_M + BARIYER_ENI_M / 2.0; // dış kenardan duba ekseninin uzaklığı (0.5 m)
+const BARIYER_YUKSEKLIK_M: f64 = 1.17;
+// Giriş: pistin en kuzeyindeki kanca biçimli uç (x=14.2, y=13.9; yol sınırı zinciri burada başlar).
+// Bu noktanın çevresindeki dubalar kaldırılır, giriş açık kalır.
+const BARIYER_GIRIS: Nokta = (14.2, 13.9);
+const BARIYER_GIRIS_YARICAP_M: f64 = 7.0;
+const IZGARA_M: f64 = 0.25;
+const KAPAMA_YARICAP_M: f64 = 3.0;          // dış çizgideki küçük boşlukları (≤ 6 m) kapatır
+
 type Nokta = (f64, f64);
 
 fn csv_oku(yol: &str) -> Vec<(f64, f64)> {
@@ -135,6 +151,183 @@ fn oy(poli: &[Nokta], z: &[Nokta]) -> Option<Vec<Nokta>> {
     Some(if alan(&a).abs() >= alan(&b).abs() { a } else { b })
 }
 
+/// Pistin dış sınırını bulup duba konumlarını (x, y, yön rad) verir. Çizgiler ızgaraya işlenir, küçük boşluklar
+/// kapatılır (genişletip daraltma), dışarıdan doldurma ile dış siluet bulunur ve konturu izlenir; kontur
+/// yumuşatılıp dışarı `BARIYER_OFSET_M` kaydırılır ve duba uzunluğu + aralık adımıyla örneklenir.
+fn bariyer_konumlari(zincirler: &[Vec<Nokta>]) -> Vec<(f64, f64, f64)> {
+    let (mut mnx, mut mxx, mut mny, mut mxy) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
+    for z in zincirler {
+        for p in z {
+            mnx = mnx.min(p.0);
+            mxx = mxx.max(p.0);
+            mny = mny.min(p.1);
+            mxy = mxy.max(p.1);
+        }
+    }
+    let pay = 15.0;
+    let w = ((mxx - mnx + 2.0 * pay) / IZGARA_M).ceil() as isize;
+    let h = ((mxy - mny + 2.0 * pay) / IZGARA_M).ceil() as isize;
+    let dizin = |x: isize, y: isize| (y * w + x) as usize;
+    let ic = |x: isize, y: isize| x >= 0 && y >= 0 && x < w && y < h;
+    let hucre = |p: Nokta| (((p.0 - mnx + pay) / IZGARA_M) as isize, ((p.1 - mny + pay) / IZGARA_M) as isize);
+
+    let mut cizgi = vec![false; (w * h) as usize];
+    for z in zincirler {
+        for k in z.windows(2) {
+            let u = ((k[1].0 - k[0].0).powi(2) + (k[1].1 - k[0].1).powi(2)).sqrt();
+            if u > ZINCIR_ARALIGI_M {
+                continue;
+            }
+            let n = (u / 0.1).ceil() as usize + 1;
+            for i in 0..=n {
+                let t = i as f64 / n as f64;
+                let (x, y) = hucre((k[0].0 + (k[1].0 - k[0].0) * t, k[0].1 + (k[1].1 - k[0].1) * t));
+                if ic(x, y) {
+                    cizgi[dizin(x, y)] = true;
+                }
+            }
+        }
+    }
+    // Disk şeklinde komşuluk
+    let r = (KAPAMA_YARICAP_M / IZGARA_M).round() as isize;
+    let mut disk: Vec<(isize, isize)> = vec![];
+    for dy in -r..=r {
+        for dx in -r..=r {
+            if dx * dx + dy * dy <= r * r {
+                disk.push((dx, dy));
+            }
+        }
+    }
+    let mut genis = vec![false; (w * h) as usize];
+    for y in 0..h {
+        for x in 0..w {
+            if cizgi[dizin(x, y)] {
+                for (dx, dy) in &disk {
+                    if ic(x + dx, y + dy) {
+                        genis[dizin(x + dx, y + dy)] = true;
+                    }
+                }
+            }
+        }
+    }
+    let mut dar = vec![false; (w * h) as usize];
+    for y in 0..h {
+        for x in 0..w {
+            if genis[dizin(x, y)] && disk.iter().all(|(dx, dy)| ic(x + dx, y + dy) && genis[dizin(x + dx, y + dy)]) {
+                dar[dizin(x, y)] = true;
+            }
+        }
+    }
+    // Dışarıdan doldurma: köşeden ulaşılan boş hücreler dış bölgedir
+    let mut dis = vec![false; (w * h) as usize];
+    let mut kuyruk = std::collections::VecDeque::new();
+    dis[0] = true;
+    kuyruk.push_back((0isize, 0isize));
+    while let Some((x, y)) = kuyruk.pop_front() {
+        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            let (nx, ny) = (x + dx, y + dy);
+            if ic(nx, ny) && !dis[dizin(nx, ny)] && !dar[dizin(nx, ny)] {
+                dis[dizin(nx, ny)] = true;
+                kuyruk.push_back((nx, ny));
+            }
+        }
+    }
+    let dolu = |x: isize, y: isize| ic(x, y) && !dis[dizin(x, y)];
+    // Dolu bölgenin sınır kenarları (dolu sol tarafta kalacak yönde)
+    let mut kenar: HashMap<(isize, isize), Vec<(isize, isize)>> = HashMap::new();
+    for y in 0..h {
+        for x in 0..w {
+            if !dolu(x, y) {
+                continue;
+            }
+            if !dolu(x + 1, y) {
+                kenar.entry((x + 1, y)).or_default().push((x + 1, y + 1));
+            }
+            if !dolu(x, y + 1) {
+                kenar.entry((x + 1, y + 1)).or_default().push((x, y + 1));
+            }
+            if !dolu(x - 1, y) {
+                kenar.entry((x, y + 1)).or_default().push((x, y));
+            }
+            if !dolu(x, y - 1) {
+                kenar.entry((x, y)).or_default().push((x + 1, y));
+            }
+        }
+    }
+    // Döngüleri izle; en uzun döngü dış sınırdır
+    let mut en_uzun: Vec<(isize, isize)> = vec![];
+    while let Some(&bas) = kenar.keys().next() {
+        let mut dongu = vec![bas];
+        let mut cur = bas;
+        loop {
+            let Some(liste) = kenar.get_mut(&cur) else { break };
+            let Some(sonraki) = liste.pop() else { break };
+            if liste.is_empty() {
+                kenar.remove(&cur);
+            }
+            if sonraki == bas {
+                break;
+            }
+            dongu.push(sonraki);
+            cur = sonraki;
+        }
+        if dongu.len() > en_uzun.len() {
+            en_uzun = dongu;
+        }
+        kenar.remove(&bas);
+    }
+    if en_uzun.len() < 20 {
+        return vec![];
+    }
+    let koor = |c: (isize, isize)| (mnx - pay + c.0 as f64 * IZGARA_M, mny - pay + c.1 as f64 * IZGARA_M);
+    let ham: Vec<Nokta> = en_uzun.iter().map(|&c| koor(c)).collect();
+    // Basamak etkisini gidermek için hareketli ortalama (±2 m)
+    let n = ham.len();
+    let pen = (2.0 / IZGARA_M) as isize;
+    let yumusak: Vec<Nokta> = (0..n as isize)
+        .map(|i| {
+            let (mut sx, mut sy) = (0.0, 0.0);
+            for j in -pen..=pen {
+                let p = ham[(i + j).rem_euclid(n as isize) as usize];
+                sx += p.0;
+                sy += p.1;
+            }
+            let t = (2 * pen + 1) as f64;
+            (sx / t, sy / t)
+        })
+        .collect();
+    // Kapalı yol boyunca düzenli aralıkla örnekle
+    let mut kum = vec![0.0f64];
+    for i in 0..n {
+        let (a, b) = (yumusak[i], yumusak[(i + 1) % n]);
+        kum.push(kum[i] + ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt());
+    }
+    let toplam = kum[n];
+    let adim = BARIYER_UZUNLUK_M + BARIYER_ARALIK_M;
+    let adet = (toplam / adim).floor() as usize;
+    let nokta_at = |s: f64| -> Nokta {
+        let s = s.rem_euclid(toplam);
+        let i = kum.partition_point(|&k| k <= s).saturating_sub(1).min(n - 1);
+        let (a, b) = (yumusak[i], yumusak[(i + 1) % n]);
+        let u = (kum[i + 1] - kum[i]).max(1e-9);
+        let t = (s - kum[i]) / u;
+        (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t)
+    };
+    let mut sonuc = vec![];
+    for k in 0..adet {
+        let s0 = k as f64 * adim + BARIYER_UZUNLUK_M / 2.0;
+        let (a, b) = (nokta_at(s0 - 0.8), nokta_at(s0 + 0.8));
+        let (tx, ty) = (b.0 - a.0, b.1 - a.1);
+        let u = (tx * tx + ty * ty).sqrt().max(1e-9);
+        let (tx, ty) = (tx / u, ty / u);
+        let m = nokta_at(s0);
+        // Dolu bölge solda kaldığı için sağ yan dışarıdır
+        let (nx, ny) = (ty, -tx);
+        sonuc.push((m.0 + nx * BARIYER_OFSET_M, m.1 + ny * BARIYER_OFSET_M, ty.atan2(tx)));
+    }
+    sonuc
+}
+
 fn alan(p: &[Nokta]) -> f64 {
     let n = p.len();
     (0..n).map(|i| p[i].0 * p[(i + 1) % n].1 - p[(i + 1) % n].0 * p[i].1).sum::<f64>() / 2.0
@@ -214,8 +407,8 @@ impl Obj {
 
 fn main() {
     let a: Vec<String> = env::args().skip(1).collect();
-    if a.len() != 3 {
-        eprintln!("kullanım: dunya_uret <gebze.csv> <rota.csv> <cikti_klasoru>");
+    if a.len() != 3 && a.len() != 4 {
+        eprintln!("kullanım: dunya_uret <gebze.csv> <rota.csv> <cikti_klasoru> [bariyer_konumlari.csv]");
         std::process::exit(2);
     }
     let kenar = csv_oku(&a[0]);
@@ -407,6 +600,45 @@ fn main() {
     let bas = r[0];
     let hedef = r.iter().find(|p| ((p.0 - bas.0).powi(2) + (p.1 - bas.1).powi(2)).sqrt() >= 3.0).copied().unwrap_or(r[1]);
     let yaw = (hedef.1 - bas.1).atan2(hedef.0 - bas.0);
+    // Engel dubası: kullanıcının Gazebo'da verdiği sabit konum ve yön
+    let (engel_x, engel_y, engel_yaw) = ENGEL_DUBA_POZ;
+
+    // Pist sınırı: duba dizisi (kırmızı/beyaz dönüşümlü) + arayüz için konum listesi
+    let mut bariyerler = bariyer_konumlari(&zincirler);
+    bariyerler.retain(|(x, y, _)| ((x - BARIYER_GIRIS.0).powi(2) + (y - BARIYER_GIRIS.1).powi(2)).sqrt() > BARIYER_GIRIS_YARICAP_M);
+    // Yayanın başlangıç yeri bir dubanın içine düşüyorsa (yaya kaldırımda, duba hemen dışında) o dubayı kaldır: 0.6 m pay
+    let (ypx, ypy) = (CW_MERKEZ.0 + (-uy) * YAYA_BASLANGIC_T, CW_MERKEZ.1 + ux * YAYA_BASLANGIC_T);
+    bariyerler.retain(|(x, y, yon)| {
+        let (dx, dy) = (ypx - x, ypy - y);
+        let (c, sn) = (yon.cos(), yon.sin());
+        let (boy, en) = (dx * c + dy * sn, -dx * sn + dy * c);
+        !(boy.abs() < BARIYER_UZUNLUK_M / 2.0 + 0.6 && en.abs() < BARIYER_ENI_M / 2.0 + 0.6)
+    });
+    let mut bariyer_sdf = String::new();
+    let mut bariyer_csv = String::from("lat,lon,yaw_derece,renk\n");
+    if !bariyerler.is_empty() {
+        bariyer_sdf.push_str("    <!-- Pist sınırı: duba (su bariyeri) dizisi; dunya_uret üretir -->\n    <model name=\"bariyerler\"><static>true</static><link name=\"link\">\n");
+        for (i, (x, y, yon)) in bariyerler.iter().enumerate() {
+            let renk = i % 2; // 0 kırmızı, 1 beyaz
+            let dosya = if renk == 0 { "bariyer_kirmizi.obj" } else { "bariyer_beyaz.obj" };
+            let _ = writeln!(
+                bariyer_sdf,
+                "      <visual name=\"b{i}\"><pose>{x:.3} {y:.3} 0 0 0 {yon:.4}</pose><geometry><mesh><uri>../../operator_ui/web/model/bariyer/{dosya}</uri></mesh></geometry></visual>\n      <collision name=\"c{i}\"><pose>{x:.3} {y:.3} {zc:.3} 0 0 {yon:.4}</pose><geometry><box><size>{bu} {be} {by}</size></box></geometry></collision>",
+                zc = BARIYER_YUKSEKLIK_M / 2.0,
+                bu = BARIYER_UZUNLUK_M,
+                be = BARIYER_ENI_M,
+                by = BARIYER_YUKSEKLIK_M
+            );
+            let _ = writeln!(bariyer_csv, "{:.7},{:.7},{:.2},{renk}", lat0 + y / R_ENLEM, lon0 + x / r_lon, yon.to_degrees());
+        }
+        bariyer_sdf.push_str("    </link></model>\n");
+        if let Some(yol) = a.get(3) {
+            if let Some(d) = std::path::Path::new(yol).parent() {
+                let _ = fs::create_dir_all(d);
+            }
+            fs::write(yol, &bariyer_csv).unwrap();
+        }
+    }
 
     let sdf = format!(
         r#"<?xml version="1.0"?>
@@ -439,6 +671,11 @@ fn main() {
       <visual name="yuzey"><geometry><mesh><uri>gebze_parkuru.obj</uri></mesh></geometry></visual>
     </link></model>
     <include><uri>model://ogaca_arac</uri><name>ogaca</name><pose>{x:.3} {y:.3} 0.02 0 0 {yaw:.5}</pose></include>
+    <!-- Engel testi: aracın 8 m ilerisinde, rota ekseninde tek kırmızı duba (Nav2 kaçınma senaryosu) -->
+    <model name="engel_duba"><static>true</static><pose>{ex:.3} {ey:.3} 0 0 0 {eyaw:.5}</pose><link name="link">
+      <collision name="c"><pose>0 0 0.585 0 0 0</pose><geometry><box><size>{bl} {bw} 1.17</size></box></geometry></collision>
+      <visual name="v"><geometry><mesh><uri>../../operator_ui/web/model/bariyer/bariyer_kirmizi.obj</uri></mesh></geometry></visual>
+    </link></model>
     <!-- Yaya: yaya geçidinin sağ kaldırımında bekler; davranışı simulasyon/kontrolcu/surus.cpp yönetir -->
     <model name="yaya">
       <pose>{yx:.3} {yy:.3} 0.02 0 0 {yyaw:.5}</pose>
@@ -482,11 +719,16 @@ fn main() {
       <light type="point" name="lamba3"><pose>5 0 3.9 0 0 0</pose><diffuse>1 0.92 0.7 1</diffuse><specular>0.1 0.1 0.1 1</specular><attenuation><range>14</range><constant>0.4</constant><linear>0.05</linear><quadratic>0.01</quadratic></attenuation><cast_shadows>false</cast_shadows></light>
       </link>
     </model>
-  </world>
+{bariyer}  </world>
 </sdf>
 "#,
         x = bas.0,
         y = bas.1,
+        eyaw = engel_yaw,
+        ex = engel_x,
+        ey = engel_y,
+        bl = BARIYER_UZUNLUK_M,
+        bw = BARIYER_ENI_M,
         yx = CW_MERKEZ.0 + (-uy) * YAYA_BASLANGIC_T,
         yy = CW_MERKEZ.1 + ux * YAYA_BASLANGIC_T,
         yyaw = (CW_YOL_YONU_DERECE + 90.0).to_radians(),
@@ -500,10 +742,11 @@ fn main() {
         tavan_z = TUNEL_YUKSEKLIK_M - TUNEL_DUVAR_KALINLIK_M / 2.0,
         duvar_z = (TUNEL_YUKSEKLIK_M - TUNEL_DUVAR_KALINLIK_M) / 2.0,
         dy = TUNEL_IC_GENISLIK_M / 2.0 + TUNEL_DUVAR_KALINLIK_M / 2.0,
+        bariyer = bariyer_sdf,
     );
     fs::write(format!("{klasor}/gebze_parkuru.sdf"), sdf).unwrap();
     println!(
-        "Parkur: {} zincir ({} çizgi, {} ada), alan {:.0}x{:.0} m; araç başlangıcı x={:.1} y={:.1} yön={:.0}°",
-        zincirler.len(), cizgi_sayisi - ada_sayisi, ada_sayisi, max_x - min_x, max_y - min_y, bas.0, bas.1, yaw.to_degrees()
+        "Parkur: {} zincir ({} çizgi, {} ada), alan {:.0}x{:.0} m; araç başlangıcı x={:.1} y={:.1} yön={:.0}°; {} duba",
+        zincirler.len(), cizgi_sayisi - ada_sayisi, ada_sayisi, max_x - min_x, max_y - min_y, bas.0, bas.1, yaw.to_degrees(), bariyerler.len()
     );
 }

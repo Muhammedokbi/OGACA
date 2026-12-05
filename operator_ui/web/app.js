@@ -151,12 +151,53 @@ function telemetriGoster(v) {
 
   $('#parkHedef').hidden = false;
 
+  // Viraj: araç virajda ya da virajdan 10 m önceyse işaretle (virajda ZED engel gözlemcisi kapatılır)
+  const vj = v.viraj;
+  const virajRozet = $('#virajRozet');
+  if (vj && vj.durum !== 'yok') {
+    virajRozet.textContent = vj.durum === 'virajda' ? 'VİRAJ' : `VİRAJ ${Math.round(vj.mesafe ?? 0)} m`;
+    virajRozet.title = 'Hedef rotadaki viraj: virajda engel algılama davranışla kapatılır (Rota → Davranışlar)';
+    virajRozet.hidden = false;
+  } else {
+    virajRozet.hidden = true;
+  }
+  // ZED engel algısı açık mı kapalı mı (davranışlara ve virajlara göre; viraj başında kapanır, sonunda açılır)
+  const zedRozet = $('#zedRozet');
+  if (vj) {
+    const kapali = !!vj.zed_kapali;
+    zedRozet.hidden = false;
+    zedRozet.dataset.durum = kapali ? 'kapali' : 'acik';
+    zedRozet.textContent = kapali ? 'ZED KAPALI' : 'ZED AÇIK';
+    zedRozet.title = kapali
+      ? (vj.zed_varsayilan_kapali
+        ? 'ZED engel algısı varsayılan KAPALI (araçta OGACA_ENGEL_KAPALI=1); açmak için OGACA_ENGEL_KAPALI=0 verin'
+        : 'ZED engel algısı şu an kapalı: virajda engel gelmez, virajdan önce kapatılır')
+      : 'ZED engel algısı açık: 1.5 m içindeki engelde araç durur; virajlarda otomatik kapanır';
+  } else {
+    zedRozet.hidden = true;
+  }
+  // LiDAR açık mı kapalı mı (davranışlara göre: virajda ve park alanında kapalı)
+  const lidarRozet = $('#lidarRozet');
+  if (vj) {
+    const lk = !!vj.lidar_kapali;
+    lidarRozet.hidden = false;
+    lidarRozet.dataset.durum = lk ? 'kapali' : 'acik';
+    lidarRozet.textContent = lk ? 'LiDAR KAPALI' : 'LiDAR AÇIK';
+    lidarRozet.title = lk
+      ? 'LiDAR şu an kapalı: virajda ya da park alanında (rota davranışlarına göre)'
+      : 'LiDAR açık; virajlarda ve park alanına girişte kapanır';
+  } else {
+    lidarRozet.hidden = true;
+  }
+
   // Hedef rota dosyası değiştiyse (park hedefi değişti) yeniden yükle
   if (durum.rotaMtime !== undefined && v.rota_mtime !== durum.rotaMtime) {
     api(`/api/parkur?harita=${encodeURIComponent(durum.harita)}`)
       .then((p) => {
         sahne.parkurYukle(p, { sadeceRota: true });
         durum.hedefRota = p.hedef_rota;
+        virajlariIsaretle(p.virajlar);
+        setTimeout(virajDavranislariniTazele, 1200);
       })
       .catch(() => {});
   }
@@ -385,8 +426,10 @@ function servisDurumlariniCiz() {
         btn.className = d.durum === 'calisiyor' ? 'btn btn-durdur' : 'btn';
       }
     }
+    const hazirlaniyor = d.durum === 'calisiyor' && d.hazir === false;
+    satir.dataset.hazirlaniyor = hazirlaniyor ? '1' : '';
     yaz(satir.querySelector('.servis-sure'),
-      d.durum === 'calisiyor' ? sureMetni(d.sure) : d.durum === 'hata' ? `çıkış ${d.kod}` : '');
+      hazirlaniyor ? 'Hazırlanıyor…' : d.durum === 'calisiyor' ? sureMetni(d.sure) : d.durum === 'hata' ? `çıkış ${d.kod}` : '');
   }
   durum.calisan = calisan;
   $('#otonomDugmeler').hidden = durum.servisDurum.gps?.durum !== 'calisiyor';
@@ -456,8 +499,12 @@ $('#btnHepsiniDurdur').addEventListener('click', async () => {
 
 // Otonom sürüş: GPS rota takibi servisi açıkken başlat/bitir
 $('#btnOtonomSur').addEventListener('click', async () => {
+  const nav2 = durum.servisDurum.nav2;
+  const nav2Uyari = nav2?.durum === 'calisiyor' && nav2.hazir === false
+    ? '\n\nUYARI: Nav2 henüz hazır değil (Hazırlanıyor…). Hazır olmadan engelden kaçış rotası çizilmez; araç yalnız ZED ile durur.'
+    : '';
   const tamam = await onayIste(
-    'Araç hedef rotayı izleyerek HAREKET EDECEK. Çevrenin boş olduğundan, aracın OTONOM modda ve acil durdurmanın erişilebilir olduğundan emin olun.',
+    'Araç hedef rotayı izleyerek HAREKET EDECEK. Çevrenin boş olduğundan, aracın OTONOM modda ve acil durdurmanın erişilebilir olduğundan emin olun.' + nav2Uyari,
     { baslik: 'Otonom sürüşü başlat', eylem: 'Sürüşe başla' });
   if (!tamam) return;
   try {
@@ -601,6 +648,8 @@ async function haritaYukle(anahtar) {
     const p = await api(`/api/parkur?harita=${encodeURIComponent(anahtar)}`);
     sahne.parkurYukle(p);
     durum.hedefRota = p.hedef_rota;
+    virajlariIsaretle(p.virajlar);
+    virajDavranislariniTazele();
     davranisPinleri();
     const baslik = p.anahtar === 'gebze' ? 'Gebze parkuru'
       : p.anahtar === 'kayit' ? 'Kayıtlı rota' : p.ad.charAt(0) + p.ad.slice(1).toLocaleLowerCase('tr');
@@ -909,6 +958,8 @@ $('#btnAstarKaydet').addEventListener('click', async () => {
   try {
     await post('/api/rota/kaydet', { rota });
     bildir('A* rotası hedef rota olarak kaydedildi');
+    // Virajların engel kapat/aç davranışlarını sunucu kendiliğinden üretir; liste yenilenir
+    setTimeout(virajDavranislariniTazele, 1500);
     durum.astar = { noktalar: [], rota: null };
     astarCiz();
   } catch (e) {
@@ -920,7 +971,7 @@ $('#btnAstarKaydet').addEventListener('click', async () => {
 async function davranislariYukle() {
   try {
     const v = await api('/api/davranislar');
-    durum.davranislar = { bekleme: v.bekleme, aksiyon: v.aksiyon, degisti: false, yuklendi: true };
+    durum.davranislar = { bekleme: v.bekleme, aksiyon: v.aksiyon, viraj: v.viraj || [], degisti: false, yuklendi: true };
   } catch (e) {
     bildir(`Davranışlar okunamadı: ${e.message}`, 'hata');
   }
@@ -932,14 +983,27 @@ function davranisSatirlari() {
   return [
     ...d.bekleme.map(([lat, lon, sn], i) => ({ tur: 'bekle', lat, lon, sn, dizi: 'bekleme', i })),
     ...d.aksiyon.map(([lat, lon, tur], i) => ({ tur, lat, lon, dizi: 'aksiyon', i })),
+    ...(d.viraj || []).map(([lat, lon, tur, kaynak], i) => ({ tur, lat, lon, dizi: 'viraj', i, otomatik: true, kaynak })),
   ];
 }
 
 function davranisPinleri() {
-  sahne.pinlerGoster('davranis', davranisSatirlari().map((s) => ({
-    lat: s.lat, lon: s.lon, renk: DAVRANIS[s.tur]?.renk || '#64748b',
-    etiket: s.tur === 'bekle' ? `Bekle ${s.sn} sn` : (DAVRANIS[s.tur]?.ad || s.tur),
-  })));
+  // Aynı noktadaki (≈1 m) otomatik davranışlar tek pinde birleşir: "Engel algılama kapalı + LiDAR kapalı (viraj)"
+  const pinler = [];
+  const otomatikGruplar = new Map();
+  for (const s of davranisSatirlari()) {
+    const ad = s.tur === 'bekle' ? `Bekle ${s.sn} sn` : (DAVRANIS[s.tur]?.ad || s.tur);
+    const renk = DAVRANIS[s.tur]?.renk || '#64748b';
+    if (!s.otomatik) { pinler.push({ lat: s.lat, lon: s.lon, renk, etiket: ad }); continue; }
+    const anahtar = `${s.lat.toFixed(5)},${s.lon.toFixed(5)}`;
+    const g = otomatikGruplar.get(anahtar) || { lat: s.lat, lon: s.lon, renk, adlar: [], kaynak: s.kaynak };
+    g.adlar.push(ad);
+    otomatikGruplar.set(anahtar, g);
+  }
+  for (const g of otomatikGruplar.values()) {
+    pinler.push({ lat: g.lat, lon: g.lon, renk: g.renk, etiket: `${g.adlar.join(' + ')} (${g.kaynak === 'park' ? 'park' : 'viraj'})` });
+  }
+  sahne.pinlerGoster('davranis', pinler);
 }
 
 function davranisListesiCiz() {
@@ -961,10 +1025,11 @@ function davranisListesiCiz() {
     const secim = document.createElement('select');
     secim.setAttribute('aria-label', 'Davranış türü');
     for (const [k, d] of Object.entries(DAVRANIS)) secim.add(new Option(d.ad, k, false, k === s.tur));
+    secim.disabled = !!s.otomatik;
     secim.addEventListener('change', () => davranisTuruDegistir(s, secim.value));
     const konum = document.createElement('span');
     konum.className = 'konum';
-    konum.textContent = ` ${s.lat.toFixed(6)}, ${s.lon.toFixed(6)}`;
+    konum.textContent = ` ${s.lat.toFixed(6)}, ${s.lon.toFixed(6)}${s.otomatik ? (s.kaynak === 'park' ? ' · park girişi (otomatik)' : ' · viraj (otomatik)') : ''}`;
     sol.append(secim, konum);
     const sure = document.createElement('span');
     if (s.tur === 'bekle') {
@@ -985,7 +1050,15 @@ function davranisListesiCiz() {
     git.addEventListener('click', () => sahne.konumaOdakla?.(s.lat, s.lon));
     const sil = document.createElement('button');
     sil.type = 'button'; sil.className = 'sil'; sil.textContent = 'Sil';
-    sil.addEventListener('click', () => {
+    if (s.otomatik) sil.title = 'Bu rota için yeniden eklenmez (rota değişince baştan üretilir)';
+    sil.addEventListener('click', async () => {
+      if (s.otomatik) {                       // sunucudaki otomatik viraj davranışı: sunucuda silinir
+        try {
+          await post('/api/davranislar/viraj-sil', { lat: s.lat, lon: s.lon, tur: s.tur });
+          await virajDavranislariniTazele();
+        } catch (e) { bildir(`Silinemedi: ${e.message}`, 'hata'); }
+        return;
+      }
       durum.davranislar[s.dizi].splice(s.i, 1);
       durum.davranislar.degisti = true;
       davranisListesiCiz();
@@ -1278,4 +1351,23 @@ for (const kapat of document.querySelectorAll('.kart-eylem .kapat')) {
     ok.setAttribute('aria-label', daraldi ? 'Paneli göster' : 'Paneli gizle');
   });
   kapat.before(ok);
+}
+
+// ------------------------------------------------------------ viraj işaretleri
+// Hedef rotanın GPS noktalarından bulunan viraj bölgeleri haritada "V1, V2, ..." diye işaretlenir.
+function virajlariIsaretle(liste) {
+  const pinler = (liste || []).map(([lat, lon], i) => ({ lat, lon, etiket: `V${i + 1}`, renk: '#f59e0b' }));
+  sahne.pinlerGoster('viraj', pinler.length ? pinler : null);
+}
+
+// ------------------------------------------------------------ viraj davranışları (otomatik)
+// Hedef rotanın virajları için sunucu "Engel algılama kapalı" (virajdan 10 m önce) ve "açık" (viraj bitince 3 m sonra)
+// davranışlarını kendisi üretir (rota değişince yenilenir). Türü değiştirilemez ama Sil ile kaldırılabilir.
+async function virajDavranislariniTazele() {
+  try {
+    const v = await api('/api/davranislar');
+    durum.davranislar.viraj = v.viraj || [];
+    davranisPinleri();
+    if (durum.acikKart === 'rota') davranisListesiCiz();
+  } catch { /* sunucu yoksa sonra */ }
 }

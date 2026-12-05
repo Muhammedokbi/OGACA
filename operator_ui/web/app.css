@@ -472,6 +472,9 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .servis + .servis { border-top: 1px solid var(--cizgi); }
 .servis-nokta { width: 10px; height: 10px; border-radius: 50%; background: var(--yuzey-2); box-shadow: inset 0 0 0 1.5px var(--yazi-3); }
 .servis[data-durum="calisiyor"] .servis-nokta { background: var(--iyi); box-shadow: none; }
+.servis[data-hazirlaniyor="1"] .servis-nokta { background: var(--uyari); animation: servis-bekle 1s ease-in-out infinite; }
+.servis[data-hazirlaniyor="1"] .servis-sure { color: var(--uyari); font-weight: 600; min-width: 96px; white-space: nowrap; }
+@keyframes servis-bekle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
 .servis[data-durum="hata"] .servis-nokta { background: var(--tehlike); box-shadow: none; }
 .servis-ad { font-weight: 600; }
 .servis-aciklama { font-size: 12px; color: var(--yazi-2); }
@@ -899,3 +902,31 @@ input[type="number"], input[type="text"] {
 .kart[data-daralmis] .kart-ust { border-bottom: 0; }
 /* Çok nokta konunca panel haritayı kaplamasın: liste kendi içinde kayar */
 #astarNoktalar { max-height: 96px; overflow: auto; }
+
+/* ------------------------------------------------------------ viraj rozeti */
+.viraj-rozet {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #1a1200;
+  background: #f59e0b;
+  animation: viraj-nabiz 1.2s ease-in-out infinite;
+}
+.viraj-rozet[hidden] { display: none; }
+@keyframes viraj-nabiz { 50% { opacity: .65; } }
+
+/* ------------------------------------------------------------ ZED açık/kapalı rozeti */
+.zed-rozet {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #fff;
+  background: #64748b;
+}
+.zed-rozet[data-durum="acik"] { background: #22a35a; }
+.zed-rozet[data-durum="kapali"] { background: #ef4444; }
+.zed-rozet[hidden] { display: none; }

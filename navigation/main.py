@@ -433,6 +433,9 @@ def main():
     # genis kavisle rotaya girer) gecisi yumusatir.
     SERIDE_DONUS_LOOKAHEAD_M = 6.0
     SERIDE_DONUS_SURE_S = 4.0
+    # Kacis bitince arac rotaya hizalanirken yandaki bariyer ZED mesafe-DUR'unu tetikleyip aracı kilitlemesin
+    KACIS_SONRASI_DUR_YOKSAY_S = 5.0
+    kacis_sonrasi_bitis = 0.0
 
     # Rotanin bittigini kabul etmek icin son noktaya uzaklik esigi
     FINISH_DIST = 1.0
@@ -488,9 +491,16 @@ def main():
     # ZED-engel / rslidar KAPAT-AC noktalari (arayuz.py "Aksiyon noktasi
     # ekle" ile eklenir) - bekleme noktalariyla AYNI dosya deseni.
     AKSIYON_CSV = "aksiyon_noktalari.csv"
-    aksiyon_noktalari = read_aksiyon_noktalari(AKSIYON_CSV)
+    # Elle eklenen davranislara ek olarak, arayuz sunucusunun rotadaki virajlar icin OTOMATIK urettigi
+    # engel_kapat (viraj oncesi) / engel_ac (viraj sonrasi) noktalari da okunur (ayri dosya).
+    aksiyon_noktalari = (read_aksiyon_noktalari(AKSIYON_CSV)
+                         + read_aksiyon_noktalari("viraj_davranislari.csv"))
     aksiyon_ziyaret = [False] * len(aksiyon_noktalari)
     AKSIYON_ESIK_M = 1.0
+    # Yanal sapma 1 m'yi asarsa nokta kacmasin: 6 m icinden en yakin gecis yapilip
+    # uzaklasmaya baslaninca da tetiklenir (simulasyon kontrolcusu ile ayni kural).
+    AKSIYON_YAKIN_GECIS_M = 6.0
+    aksiyon_en_yakin = [float("inf")] * len(aksiyon_noktalari)
     engel_devre_disi = ENGEL_KAPALI   # True iken mesafe-tabanli ENGEL DUR'lar yoksayilir
     lidar_manuel_kontrol = False  # True iken asagidaki OTOMATIK duz/viraj lidar toggle'i devre disi
     if aksiyon_noktalari:
@@ -860,7 +870,7 @@ def main():
             sebep_ham = engel_durumu.get("sebep") or ""
             dur_gerekli = dur_gerekli_mi(
                 engel_durumu["durum"] == "DUR", sebep_ham,
-                nav2_rotada, engel_devre_disi,
+                nav2_rotada or time.time() < kacis_sonrasi_bitis, engel_devre_disi,
             )
             if dur_gerekli:
                 # DUR komutu HER SEYDEN once, ayri thread beklemeden uygulanir.
@@ -1144,6 +1154,16 @@ def main():
                     aksiyon_noktalari, aksiyon_ziyaret,
                     (current_lat, current_lon), AKSIYON_ESIK_M,
                 )
+                if ai is None:
+                    for _k, (_la, _lo, _t) in enumerate(aksiyon_noktalari):
+                        if aksiyon_ziyaret[_k]:
+                            continue
+                        _d = haversine(current_lat, current_lon, _la, _lo)
+                        aksiyon_en_yakin[_k] = min(aksiyon_en_yakin[_k], _d)
+                        if (aksiyon_en_yakin[_k] <= AKSIYON_YAKIN_GECIS_M
+                                and _d > aksiyon_en_yakin[_k] + 0.5):
+                            ai = _k
+                            break
                 if ai is not None:
                     a_lat, a_lon, a_tur = aksiyon_noktalari[ai]
                     aksiyon_ziyaret[ai] = True
@@ -1237,6 +1257,7 @@ def main():
                     idx, _ = find_closest_idx(waypoints, current_lat, current_lon, 0,
                                               search_window=len(waypoints))
                     nav2_rotada = False
+                    kacis_sonrasi_bitis = time.time() + KACIS_SONRASI_DUR_YOKSAY_S
                     seride_donus_bitis = time.time() + SERIDE_DONUS_SURE_S
                     # Nav2/RViz2 zaten rota ALINIR ALINMAZ kapatilmisti
                     # (yukarida) - tekrar kapatmaya/reset istegi gondermeye

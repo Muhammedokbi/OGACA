@@ -19,6 +19,8 @@
 #include <gz/msgs/image.pb.h>
 #include <gz/msgs/boolean.pb.h>
 #include <gz/msgs/clock.pb.h>
+#include <gz/msgs/imu.pb.h>
+#include <gz/msgs/pointcloud_packed.pb.h>
 #include <gz/msgs/navsat.pb.h>
 #include <gz/msgs/pose.pb.h>
 #include <gz/msgs/pose_v.pb.h>
@@ -34,6 +36,9 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <array>
+#include <deque>
+#include <unordered_set>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -55,6 +60,12 @@ int32_t ogaca_route_follow_step(const double *coordinates, size_t point_count, d
     double straight_lookahead_m, double straight_threshold_deg, size_t *output_index,
     double *output_cross_track_m, size_t *output_target_index, double *output_target_distance_m,
     bool *output_straight, double *output_finish_distance_m);
+int32_t ogaca_smooth_route(const double *coordinates, size_t point_count, size_t window, double *output_coordinates,
+    size_t output_capacity, size_t *output_count);
+int32_t ogaca_blend_route_end(const double *escape_coordinates, size_t escape_count, const double *original_coordinates,
+    size_t original_count, size_t blend_count, double max_weight, double *output_coordinates, size_t output_capacity,
+    size_t *output_count);
+bool ogaca_mission_stop_required(bool stop_active, const char *reason, bool nav2_maneuver, bool distance_disabled);
 int32_t ogaca_calculate_steering(double lat, double lon, double heading, double tlat, double tlon,
     double max_angle, double max_deviation, double deadband_deg);
 int32_t ogaca_fuse_drive(bool gps_valid, double gps_steering, bool on_turn, double lane_offset,
@@ -66,9 +77,10 @@ int32_t ogaca_fuse_drive(bool gps_valid, double gps_steering, bool on_turn, doub
 
 // ogaca_sim ve main.py ile aynı sabitler
 static const double STEER_MAX_ANGLE = 40.0, STEER_MAX_DEVIATION = 90.0, STEER_DEADBAND_DEG = 7.0;
+static const double NAV2_LOOKAHEAD_M = 1.0, SERIDE_DONUS_LOOKAHEAD_M = 6.0, SERIDE_DONUS_SURE_S = 4.0;   // navigation/main.py ile aynı
 static const double LOOKAHEAD_M = 3.0, VIRAJ_ILERI_BAKIS_M = 8.0, VIRAJ_ESIK_DERECE = 8.0;
-static const double TEKER_ACISI_MAKS_DEG = 28.0;  // ±100 PWM
-static const double DINGIL_MESAFESI_M = 1.57;
+static const double TEKER_ACISI_MAKS_DEG = 44.0;  // ±100 PWM; Nav2 minimum_turning_radius 1.8 m + dingil 1.74 m ile tutarlı (atan(1.74/1.8))
+static const double DINGIL_MESAFESI_M = 1.74;   // auto_avoidance.yaml wheelbase_m
 static const double HIZ_MPS = 1.2;
 static const double SERIT_YARIM_GENISLIK_M = 1.75;
 // navigation/main.py ile AYNI: şerit güvenilir değil, GPS ağırlıklı
@@ -156,6 +168,102 @@ static const double ENGEL_BAYAT_S = 3.0;
 static std::atomic<bool> g_dunya_sifirlandi{false};
 static double g_sim_t = 0;
 
+// Sensör hızları (gerçek köprüdeki HzCounter gibi: son 1 saniyedeki mesaj sayısı)
+struct HzSayac {
+  std::mutex kilit;
+  std::deque<double> zamanlar;
+  void vur() { std::lock_guard<std::mutex> l(kilit); const double t = now_s_(); zamanlar.push_back(t); while (!zamanlar.empty() && t - zamanlar.front() > 1.0) zamanlar.pop_front(); }
+  double hz() { std::lock_guard<std::mutex> l(kilit); const double t = now_s_(); while (!zamanlar.empty() && t - zamanlar.front() > 1.0) zamanlar.pop_front(); return (double)zamanlar.size(); }
+  static double now_s_() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+};
+static HzSayac g_imu_hz, g_gps_hz;
+
+// RS-LiDAR 16: araç çerçevesinde nokta listesi (operator_telemetry_bridge ile aynı süzgeç: 25 m menzil, 0.25 m hücre, en çok 2500, 2 Hz).
+// Sürücü kapalıyken (lidar_kapat davranışı ya da arayüzden durdur) bulut gelmez; açılınca ~3 sn sonra (sensör başlatma) gelir.
+static std::mutex g_lidar_kilit;
+static std::vector<std::array<float, 3>> g_lidar_noktalar;
+static double g_lidar_zaman = -1e9, g_lidar_son_islem = 0;
+static std::atomic<bool> g_lidar_surucu{true};
+static std::atomic<double> g_lidar_hazir_zaman{0};     // bu zamandan önce (açılış gecikmesi) bulut yok sayılır
+static const double LIDAR_X = 1.21, LIDAR_Y = 0.02;   // araç merkezine göre (model.sdf)
+static const double LIDAR_MENZIL_M = 25.0, LIDAR_HUCRE_M = 0.25;
+static const size_t LIDAR_EN_COK = 2500;
+static const double LIDAR_ACILIS_GECIKME_S = 3.0;
+
+// ---- Nav2 köprüsü (TCP 5603): Docker içindeki sim_ros_koprusu.py bağlanır; GPS/LiDAR gerçek ROS topic'lerine dönüşür,
+// auto_avoidance_supervisor'un kaçış rotası ve durumu geri gelir. Çerçeve: uint8 tür, uint32 uzunluk, yük.
+static std::mutex g_kopru_kilit;
+static int g_kopru_fd = -1;
+static std::mutex g_kacis_kilit;
+static int g_kacis_id = -1;
+static std::vector<double> g_kacis_nokta;   // [lat, lon, ...]
+static std::string g_av_durum;
+static double g_av_zaman = -1e9;
+static bool kopru_bagli() { std::lock_guard<std::mutex> l(g_kopru_kilit); return g_kopru_fd >= 0; }
+static void kopru_gonder(uint8_t tur, const void *yuk, uint32_t n) {
+  std::lock_guard<std::mutex> l(g_kopru_kilit);
+  if (g_kopru_fd < 0) return;
+  std::vector<char> b(5 + n);
+  b[0] = (char)tur; memcpy(&b[1], &n, 4); if (n) memcpy(&b[5], yuk, n);
+  size_t g = 0;
+  while (g < b.size()) {
+    ssize_t r = send(g_kopru_fd, b.data() + g, b.size() - g, MSG_NOSIGNAL);
+    if (r <= 0) { close(g_kopru_fd); g_kopru_fd = -1; return; }
+    g += (size_t)r;
+  }
+}
+static double g_lidar_ros_son = 0;
+
+static void lidar_surucu_ayarla(bool acik) {
+  if (g_lidar_surucu.exchange(acik) == acik) return;
+  if (acik) g_lidar_hazir_zaman = now_s() + LIDAR_ACILIS_GECIKME_S;
+  else { std::lock_guard<std::mutex> l(g_lidar_kilit); g_lidar_noktalar.clear(); }
+}
+
+static void lidar_geldi(const gz::msgs::PointCloudPacked &m) {
+  const double t = now_s();
+  if (!g_lidar_surucu.load() || t < g_lidar_hazir_zaman.load()) return;
+  int ox = -1, oy = -1, oz = -1;
+  for (const auto &f : m.field()) { if (f.name() == "x") ox = (int)f.offset(); else if (f.name() == "y") oy = (int)f.offset(); else if (f.name() == "z") oz = (int)f.offset(); }
+  if (ox < 0 || oy < 0 || oz < 0 || m.point_step() == 0) return;
+  if (t - g_lidar_ros_son >= 0.1 && kopru_bagli()) {   // Nav2 için ham bulut (sensör çerçevesi, kendi gövdesi süzülmüş), 10 Hz
+    g_lidar_ros_son = t;
+    const size_t n = m.data().size() / m.point_step();
+    const char *d = m.data().data();
+    std::vector<float> f; f.reserve(n * 3);
+    for (size_t i = 0; i < n; ++i) {
+      float xl, yl, zl;
+      memcpy(&xl, d + i * m.point_step() + ox, 4); memcpy(&yl, d + i * m.point_step() + oy, 4); memcpy(&zl, d + i * m.point_step() + oz, 4);
+      if (!std::isfinite(xl) || !std::isfinite(yl) || !std::isfinite(zl)) continue;
+      const double x = LIDAR_X + xl, y = LIDAR_Y + yl;
+      if (x > -1.30 && x < 1.30 && std::fabs(y) < 0.75 && zl > -1.25 && zl < 0.30) continue;
+      f.push_back(xl); f.push_back(yl); f.push_back(zl);
+    }
+    kopru_gonder(2, f.data(), (uint32_t)(f.size() * 4));
+  }
+  if (t - g_lidar_son_islem < 0.5) return;                 // 2 Hz
+  g_lidar_son_islem = t;
+  const size_t adet = m.data().size() / m.point_step();
+  const char *d = m.data().data();
+  std::vector<std::array<float, 3>> noktalar;
+  std::unordered_set<int64_t> dolu;
+  for (size_t i = 0; i < adet && noktalar.size() < LIDAR_EN_COK; ++i) {
+    float xl, yl, zl;
+    memcpy(&xl, d + i * m.point_step() + ox, 4); memcpy(&yl, d + i * m.point_step() + oy, 4); memcpy(&zl, d + i * m.point_step() + oz, 4);
+    if (!std::isfinite(xl) || !std::isfinite(yl) || !std::isfinite(zl)) continue;
+    const double x = LIDAR_X + xl, y = LIDAR_Y + yl;
+    // Aracın kendi gövdesi (gerçek sürücüdeki lidarMinRange gibi): araç dikdörtgeninin içindekileri ele
+    if (x > -1.30 && x < 1.30 && std::fabs(y) < 0.75 && zl > -1.25 && zl < 0.30) continue;
+    if (std::hypot(x, y) > LIDAR_MENZIL_M || zl < -3.0 || zl > 3.0) continue;
+    const int64_t ix = (int64_t)std::floor(x / LIDAR_HUCRE_M), iy = (int64_t)std::floor(y / LIDAR_HUCRE_M);
+    if (!dolu.insert((ix << 32) ^ (iy & 0xffffffff)).second) continue;
+    noktalar.push_back({(float)x, (float)y, zl});
+  }
+  std::lock_guard<std::mutex> l(g_lidar_kilit);
+  g_lidar_noktalar = std::move(noktalar);
+  g_lidar_zaman = t;
+}
+
 // Yaya (Gazebo modeli "yaya") konumu
 static double g_yx = 0, g_yy = 0, g_yyaw = 0;
 static bool g_yaya_var = false;
@@ -204,6 +312,43 @@ static int dinle(int port) {
   sockaddr_in a{}; a.sin_family = AF_INET; a.sin_port = htons((uint16_t)port); inet_pton(AF_INET, "127.0.0.1", &a.sin_addr);
   if (bind(s, (sockaddr *)&a, sizeof a) != 0 || listen(s, 4) != 0) { close(s); return -1; }
   return s;
+}
+
+// 5603: Nav2 köprüsü (Docker içi ROS 2 düğümü). Gelen: 10 = kaçış rotası JSON, 11 = avoidance durumu
+static void kopru_sunucusu(int sunucu_fd) {
+  while (true) {
+    int fd = accept(sunucu_fd, nullptr, nullptr);
+    if (fd < 0) continue;
+    int bir = 1; setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &bir, sizeof bir);
+    timeval tv{1, 0}; setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof tv);
+    { std::lock_guard<std::mutex> l(g_kopru_kilit); if (g_kopru_fd >= 0) close(g_kopru_fd); g_kopru_fd = fd; }
+    printf("Nav2 köprüsü bağlandı.\n");
+    std::thread([fd] {
+      auto oku = [&](void *p, size_t n) { size_t g = 0; while (g < n) { ssize_t r = recv(fd, (char *)p + g, n - g, 0); if (r <= 0) return false; g += (size_t)r; } return true; };
+      while (true) {
+        uint8_t baslik[5];
+        if (!oku(baslik, 5)) break;
+        uint32_t n; memcpy(&n, baslik + 1, 4);
+        if (n > (16u << 20)) break;
+        std::string yuk(n, '\0');
+        if (n && !oku(&yuk[0], n)) break;
+        if (baslik[0] == 11) { std::lock_guard<std::mutex> l(g_kacis_kilit); g_av_durum = yuk; g_av_zaman = now_s(); }
+        else if (baslik[0] == 10) {
+          // {"id":N,"noktalar":[[lat,lon],...]}
+          std::vector<double> nk; int id = -1;
+          const size_t a = yuk.find("\"id\":"); if (a != std::string::npos) id = atoi(yuk.c_str() + a + 5);
+          const size_t b = yuk.find("[[");
+          if (b != std::string::npos) {
+            const char *p = yuk.c_str() + b + 1;
+            while ((p = strchr(p, '[')) != nullptr) { double la, lo; if (sscanf(p, "[%lf,%lf]", &la, &lo) == 2) { nk.push_back(la); nk.push_back(lo); } ++p; }
+          }
+          std::lock_guard<std::mutex> l(g_kacis_kilit); g_kacis_id = id; g_kacis_nokta = std::move(nk);
+        }
+      }
+      std::lock_guard<std::mutex> l(g_kopru_kilit);
+      if (g_kopru_fd == fd) { close(fd); g_kopru_fd = -1; printf("Nav2 köprüsü koptu.\n"); }
+    }).detach();
+  }
 }
 
 // 5601: şerit kamerası renk, 5602: engel kamerası renk + derinlik (simulasyon/zed_kamera_sim kütüphanesi bağlanır)
@@ -309,6 +454,26 @@ static void serit_sunucusu(int sunucu_fd) {
   }
 }
 
+// ---- davranış (aksiyon) noktaları: navigation/aksiyon_noktalari.csv (lat,lon,tur), arayüzden (Rota → Davranışlar) kaydedilir.
+// navigation/main.py ile aynı kural: araç noktaya 1 m yaklaşınca bir kez uygulanır.
+// Burada yalnız engel_kapat / engel_ac uygulanır (viraj davranışları bunlar).
+struct Aksiyon { double x, y; std::string tur; bool ziyaret; double en_yakin = 1e18; };
+static const double AKSIYON_ESIK_M = 1.0;
+
+static std::vector<Aksiyon> aksiyonlari_oku(const std::string &dosya) {
+  std::vector<Aksiyon> v;
+  std::ifstream f(dosya);
+  std::string satir; std::getline(f, satir);   // başlık
+  const double r_boylam = R_BOYLAM * std::cos(LAT0 * M_PI / 180.0);
+  while (std::getline(f, satir)) {
+    std::vector<std::string> a; std::stringstream ss(satir); std::string h;
+    while (std::getline(ss, h, ',')) a.push_back(h);
+    if (a.size() < 3) continue;
+    v.push_back({(atof(a[1].c_str()) - LON0) * r_boylam, (atof(a[0].c_str()) - LAT0) * R_ENLEM, a[2], false});
+  }
+  return v;
+}
+
 // ---- rota
 struct Rota {
   std::vector<double> latlon;  // [lat, lon, lat, lon...]
@@ -399,6 +564,8 @@ int main(int argc, char **argv) {
     std::thread(kare_sunucusu, derinlik_fd, true).detach();  // 5602: renk + derinlik (engel gözlemcisi)
     std::thread(engel_sunucusu, engel_fd).detach();
     std::thread(serit_sunucusu, serit_fd).detach();
+    const int kopru_fd = dinle(5603);
+    if (kopru_fd >= 0) std::thread(kopru_sunucusu, kopru_fd).detach(); else fprintf(stderr, "UYARI: 5603 açılamadı, Nav2 köprüsü yok\n");
   }
   setvbuf(stdout, nullptr, _IOLBF, 0);
 
@@ -407,8 +574,12 @@ int main(int argc, char **argv) {
     std::lock_guard<std::mutex> l(kilit);
     g_lat = m.latitude_deg(); g_lon = m.longitude_deg();
     g_gps_t = std::chrono::steady_clock::now(); g_gps_var = true;
+    g_gps_hz.vur();
   };
   node.Subscribe("/ogaca/gps", gps_cb);
+  std::function<void(const gz::msgs::IMU &)> imu_cb = [](const gz::msgs::IMU &) { g_imu_hz.vur(); };
+  std::function<void(const gz::msgs::PointCloudPacked &)> lidar_cb = lidar_geldi;
+  if (sunucu) { node.Subscribe("/ogaca/imu", imu_cb); node.Subscribe("/ogaca/lidar/points", lidar_cb); }
   std::function<void(const gz::msgs::Pose_V &)> poz_cb = [](const gz::msgs::Pose_V &m) {
     for (const auto &p : m.pose()) {
       if (p.name() == "yaya") {
@@ -471,6 +642,16 @@ int main(int argc, char **argv) {
   double son_yaz = 0, son_tele = 0, bas = 0;
   double v_kom = 0, teker_deg = 0;
   int32_t son_mod = 3;
+  std::vector<Aksiyon> aksiyonlar;       // sürüş başlarken okunur
+  bool nav2_rotada = false;              // Nav2 kaçış rotası takip ediliyor (navigation/main.py ile aynı mantık)
+  Rota orijinal_rota;
+  int son_kacis_id = -1;
+  int kacis_say = 0;
+  double son_kopru_gps = 0;
+  double seride_donus_bitis = 0;
+  double kacis_sonrasi_bitis = 0;       // kaçıştan sonra rotaya hizalanana kadar mesafe-DUR'ları yok sayılır (navigation/main.py ile aynı)
+  const double KACIS_SONRASI_DUR_YOKSAY_S = 5.0;
+  bool engel_devre_disi = false;         // engel_kapat davranışından sonra engel DUR'ları yok sayılır
   // Yaya: 0 bekliyor, 1 araca atıldı, 2 karşıya geçiyor, 3 geçti
   int yaya_durum = 0;
   double engel_baslangic = -1;     // aracın engel yüzünden durduğu an
@@ -499,7 +680,14 @@ int main(int argc, char **argv) {
     if (rota_dosya.empty()) rota_duz(rota, rota_m);
     else if (!rota_csv(rota, rota_dosya, hata)) { printf("Sürüş başlatılamadı: %s\n", hata.c_str()); return false; }
     idx = 0; max_hata = toplam_hata = 0; n = 0; bas = now_s(); son_yaz = 0;
-    if (sunucu) yaya_sifirla();
+    nav2_rotada = false; kacis_say = 0; kacis_sonrasi_bitis = 0;
+    if (sunucu) {
+      yaya_sifirla();
+      aksiyonlar = aksiyonlari_oku(kok + "/navigation/aksiyon_noktalari.csv");       // elle eklenenler
+      for (auto &a : aksiyonlari_oku(kok + "/navigation/viraj_davranislari.csv")) aksiyonlar.push_back(a);  // virajlardan otomatik
+      engel_devre_disi = false;
+      printf("%zu davranış noktası yüklendi.\n", aksiyonlar.size());
+    }
     printf("Sürüş başladı: rota %.0f m (%zu nokta)%s, şerit %s, GPS sapması %.2f m\n", rota.uzunluk, rota.nokta(),
            rota_dosya.empty() ? "" : " [dosya]", serit_acik ? "açık" : "kapalı", gps_sapma_m);
     return true;
@@ -525,16 +713,27 @@ int main(int argc, char **argv) {
       gps_taze = std::chrono::duration<double>(std::chrono::steady_clock::now() - g_gps_t).count() < 2.0;
     }
     if (gps_taze) son_gps = now_s();
+    if (sunucu && gps_taze && now_s() - son_kopru_gps >= 0.2 && kopru_bagli()) {   // Nav2: /mavros/... topic'leri için konum, hız, yön
+      son_kopru_gps = now_s();
+      const double v = suruyor ? v_kom : 0.0;
+      char b[320];
+      const int len = snprintf(b, sizeof b, "{\"lat\":%.9f,\"lon\":%.9f,\"ve\":%.3f,\"vn\":%.3f,\"yon\":%.2f,\"x\":%.3f,\"y\":%.3f,\"yaw\":%.5f}",
+                               lat, lon, v * std::cos(yaw), v * std::sin(yaw), std::fmod(std::fmod(90.0 - yaw * 180.0 / M_PI, 360.0) + 360.0, 360.0), x, y, yaw);
+      kopru_gonder(1, b, (uint32_t)len);
+    }
     const double yon = std::fmod(std::fmod(90.0 - yaw * 180.0 / M_PI, 360.0) + 360.0, 360.0);  // pusula
 
     if (g_dunya_sifirlandi.exchange(false)) {
       // Gazebo dünyayı başa aldı: araç/yaya ilk konumda ama eski hız komutları (VelocityControl) ve sürüş durumu takılı kalır
       printf("Gazebo sıfırlandı: kontrolcü başa alındı\n");
-      suruyor = false; v_kom = 0; teker_deg = 0; engel_durdu = false; yaya_durum = 0; idx = 0;
+      suruyor = false; v_kom = 0; teker_deg = 0; engel_durdu = false; yaya_durum = 0; idx = 0; nav2_rotada = false;
       gonder(0, 0); yaya_komut(0, 0);
       { std::lock_guard<std::mutex> l(g_engel_kilit); g_engel_dur = false; g_engel_zaman = -1e9; }
     }
     if (sunucu) {
+      // Arayüzde Servisler → RSLidar durdur/başlat (sim_lidar_kapat / sim_lidar_ac komut dosyaları)
+      if (komut_al(komut_dizin + "/sim_lidar_kapat")) { lidar_surucu_ayarla(false); printf("RSLidar sürücüsü durduruldu (arayüz).\n"); }
+      if (komut_al(komut_dizin + "/sim_lidar_ac")) { lidar_surucu_ayarla(true); printf("RSLidar sürücüsü başlatılıyor (arayüz).\n"); }
       if (komut_al(komut_dizin + "/otonom_dur") && suruyor) surus_durdur("Sürüş bitirildi");
       else if (komut_al(komut_dizin + "/otonom_basla") && !suruyor) suruyor = surus_baslat();
     } else if (now_s() - bas > sure_s) { surus_durdur("SÜRE DOLDU"); return cikis; }
@@ -542,13 +741,44 @@ int main(int argc, char **argv) {
     if (suruyor) {
       const double glat = lat + gps_sapma_m / R_ENLEM;  // GPS'e yanal hata (kuzey = +y)
       size_t yeni_idx, hedef_i; double capraz, hedef_mesafe, bitis; bool duz;
-      if (ogaca_route_follow_step(rota.latlon.data(), rota.nokta(), glat, lon, idx, 200, LOOKAHEAD_M,
+      if (sunucu && !nav2_rotada) {   // auto_avoidance_supervisor gerçek bir engel için devredeyse (ros_kaynak.engel_var_mi) ve yeni kaçış rotası varsa onu al
+        bool engel_var; int kid; std::vector<double> kp;
+        { std::lock_guard<std::mutex> l(g_kacis_kilit);
+          engel_var = now_s() - g_av_zaman < 2.0 && g_av_durum != "" && g_av_durum != "NORMAL" && g_av_durum != "COOLDOWN";
+          kid = g_kacis_id; kp = g_kacis_nokta; }
+        if (engel_var && kid >= 0 && kid != son_kacis_id && kp.size() >= 4) {
+          const size_t sn = kp.size() / 2;
+          std::vector<double> yumusak(kp.size()), son(kp.size() * 1 + 2);
+          size_t c1 = 0, c2 = 0;
+          if (ogaca_smooth_route(kp.data(), sn, 5, yumusak.data(), sn, &c1) == 0 && c1 >= 2 &&
+              ogaca_blend_route_end(yumusak.data(), c1, rota.latlon.data(), rota.nokta(), 3, 0.5, son.data(), sn, &c2) == 0 && c2 >= 2) {
+            orijinal_rota = rota;
+            rota.latlon.assign(son.begin(), son.begin() + c2 * 2);
+            rota_xy_hesapla(rota);
+            idx = 0; nav2_rotada = true; son_kacis_id = kid; ++kacis_say;
+            { std::string d; for (size_t i = 0; i < rota.nokta(); i += 8) { char b[64]; snprintf(b, sizeof b, " (%.1f,%.1f)", rota.xy[i * 2], rota.xy[i * 2 + 1]); d += b; }
+              printf("[KAÇIŞ ROTASI]%s\n", d.c_str()); }
+            printf("[UYARI] NAV2 ROTASI ALINDI (route_id=%d, %zu nokta, %d. kaçış) → kaçış rotası takip ediliyor\n", kid, c2, kacis_say);
+          }
+        }
+      }
+      if (ogaca_route_follow_step(rota.latlon.data(), rota.nokta(), glat, lon, idx, 200, nav2_rotada ? NAV2_LOOKAHEAD_M : (now_s() < seride_donus_bitis ? SERIDE_DONUS_LOOKAHEAD_M : LOOKAHEAD_M),
                                   VIRAJ_ILERI_BAKIS_M, VIRAJ_ESIK_DERECE, &yeni_idx, &capraz, &hedef_i,
                                   &hedef_mesafe, &duz, &bitis) != 0) {
         fprintf(stderr, "route_follow_step hata\n"); suruyor = false; continue;
       }
       idx = yeni_idx;
-      if (bitis < FINISH_DIST_M && idx + 2 >= rota.nokta() - 1) {
+      if (nav2_rotada && idx >= (rota.nokta() > 9 ? rota.nokta() - 9 : 0)) {
+        // Kaçış rotası bitti (son ~9 nokta): orijinal rotaya en yakın noktadan dönülür, Nav2'ye "bitti" denir
+        rota = orijinal_rota; nav2_rotada = false;
+        double en = 1e18; size_t ei = 0;
+        for (size_t i = 0; i < rota.nokta(); ++i) { const double d = std::hypot(x - rota.xy[i * 2], y - rota.xy[i * 2 + 1]); if (d < en) { en = d; ei = i; } }
+        idx = ei; kacis_sonrasi_bitis = now_s() + KACIS_SONRASI_DUR_YOKSAY_S; seride_donus_bitis = now_s() + SERIDE_DONUS_SURE_S;
+        const char *reset = "{\"reset\":true}"; kopru_gonder(20, reset, (uint32_t)strlen(reset));
+        printf("[INFO] %d. kaçış rotası tamamlandı → orijinal GPS rotasına dönülüyor (idx %zu)\n", kacis_say, idx);
+        continue;
+      }
+      if (!nav2_rotada && bitis < FINISH_DIST_M && idx + 2 >= rota.nokta() - 1) {
         cikis = 0; engel_durdu = false; surus_durdur("BİTTİ");
         if (!sunucu) return 0;
         continue;
@@ -575,6 +805,7 @@ int main(int argc, char **argv) {
         serit_ofset = taze ? g_serit_offset : 0.0;
         serit_guven = (taze && serit_acik) ? g_serit_guven : 0.0;
       }
+      if (nav2_rotada) serit_guven = 0.0;   // kaçış rotasında tamamen GPS (main.py: nav2_rotada → şerit güveni yok)
       int32_t mod = 0, pwm = 1301; double hiz_c = 0, w = 0;
       ogaca_fuse_drive(gps_taze, gps_pwm, !duz, serit_ofset, serit_guven, gps_taze ? 0.0 : now_s() - son_gps,
                        SERIT_GUVEN_ESIK, SERIT_AGIRLIK_MAKS, 90.0, STEER_MAX_DEVIATION, 8.0, 0.6, &mod, &pwm, &hiz_c, &w);
@@ -582,9 +813,24 @@ int main(int argc, char **argv) {
       // PWM → teker açısı (sağa +) → bisiklet modeli: angular.z = -v·tan(δ)/L (sol +)
       const double delta = (pwm - 1301) / 100.0 * TEKER_ACISI_MAKS_DEG * M_PI / 180.0;
       v_kom = HIZ_MPS * hiz_c; teker_deg = delta * 180.0 / M_PI;
-      // Engel gözlemcisi (zed_obstacle_observer, derinlik) DUR derse dur; SERBEST/bayatsa devam (main.py ile aynı)
+      // Davranış noktaları (viraj öncesi "engel kapat", viraj sonrası "engel aç"): araç 1 m yaklaşınca bir kez uygulanır
+      for (auto &a : aksiyonlar) {
+        if (a.ziyaret) continue;
+        // 1 m içine girince VEYA 6 m içinden en yakın geçiş yapılıp uzaklaşmaya başlayınca (yanal sapma >1 m'de kaçırılmasın)
+        const double d = std::hypot(x - a.x, y - a.y);
+        a.en_yakin = std::fmin(a.en_yakin, d);
+        if (!(d <= AKSIYON_ESIK_M || (a.en_yakin <= 6.0 && d > a.en_yakin + 0.5))) continue;
+        a.ziyaret = true;
+        if (a.tur == "engel_kapat") { engel_devre_disi = true; printf("[DAVRANIŞ] ENGEL KAPALI (engel DUR'ları yok sayılır)\n"); }
+        else if (a.tur == "engel_ac") { engel_devre_disi = false; printf("[DAVRANIŞ] ENGEL AÇIK\n"); }
+        else if (a.tur == "lidar_kapat") { lidar_surucu_ayarla(false); printf("[DAVRANIŞ] LiDAR KAPALI (sürücü durduruldu)\n"); }
+        else if (a.tur == "lidar_ac") { lidar_surucu_ayarla(true); printf("[DAVRANIŞ] LiDAR AÇIK (sürücü başlatılıyor)\n"); }
+      }
+      // Engel gözlemcisi (zed_obstacle_observer, derinlik) DUR derse dur; SERBEST/bayatsa devam (main.py ile aynı).
+      // engel_kapat davranışıyla kapatılmışsa DUR yok sayılır.
       bool e_dur; std::string e_sebep;
       { std::lock_guard<std::mutex> l(g_engel_kilit); e_dur = now_s() - g_engel_zaman < ENGEL_BAYAT_S && g_engel_dur; e_sebep = g_engel_sebep; }
+      e_dur = ogaca_mission_stop_required(e_dur, e_sebep.c_str(), nav2_rotada || now_s() < kacis_sonrasi_bitis, engel_devre_disi);
       if (e_dur && !engel_durdu) { engel_baslangic = now_s(); printf("ENGEL: araç durdu (%s)\n", e_sebep.c_str()); }
       if (!e_dur && engel_durdu) printf("ENGEL kalktı: araç devam ediyor\n");
       engel_durdu = e_dur; engel_sebep_son = e_sebep;
@@ -639,6 +885,16 @@ int main(int argc, char **argv) {
     if (sunucu && now_s() - son_tele >= 0.2) {
       son_tele = now_s();
       // GPS yolu: aracın önündeki rota parçası (arayüz bunu "Nav2 sabit yol" katmanı olarak çizer)
+      // LiDAR nokta bulutu (sürücü açıksa ve bulut tazeyse; gerçek köprüde de 2 sn bayatsa boş)
+      std::string lidar_json = "[";
+      {
+        std::lock_guard<std::mutex> l(g_lidar_kilit);
+        if (g_lidar_surucu.load() && now_s() - g_lidar_zaman < 2.0) {
+          char b[64]; bool ilk = true;
+          for (const auto &n : g_lidar_noktalar) { snprintf(b, sizeof b, "%s[%.2f,%.2f,%.2f]", ilk ? "" : ",", n[0], n[1], n[2]); lidar_json += b; ilk = false; }
+        }
+      }
+      lidar_json += "]";
       // Aracın ~10 m önündeki yaya: araç çerçevesinde [ileri, sol] (arayüz engel noktası olarak çizer)
       std::string engel_json = "[";
       if (yaya_var) {
@@ -658,7 +914,7 @@ int main(int argc, char **argv) {
       const char *yon_ad = teker_deg > 3 ? "sağ" : (teker_deg < -3 ? "sol" : "düz");
       std::ostringstream o;
       o << "{\"t\":" << json_sayi(std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count(), 3)
-        << ",\"imu_hz\":50.0,\"gps_hz\":10.0,\"lio_hz\":0.0,\"imu_toplam\":0"
+        << ",\"imu_hz\":" << json_sayi(g_imu_hz.hz(), 1) << ",\"gps_hz\":" << json_sayi(g_gps_hz.hz(), 1) << ",\"lio_hz\":0.0,\"imu_toplam\":0"
         << ",\"lat\":" << (gps_taze ? json_sayi(lat, 8) : "null") << ",\"lon\":" << (gps_taze ? json_sayi(lon, 8) : "null")
         << ",\"fix_var\":" << (gps_taze ? "true" : "false") << ",\"sigma\":0.02"
         << ",\"hiz\":" << json_sayi(v_kom, 2) << ",\"cog\":" << json_sayi(yon, 1) << ",\"yon\":" << json_sayi(yon, 1)
@@ -667,8 +923,9 @@ int main(int argc, char **argv) {
         << "\",\"aci\":" << json_sayi(teker_deg, 1) << ",\"gecerli\":true,\"komut_var\":" << (suruyor ? "true" : "false") << "}"
         << ",\"ogaca_hz\":10.0,\"stable_gps\":" << gps_yolu << ",\"stable_gps_id\":" << (suruyor ? std::to_string(idx / 4) : "null")
         << ",\"escape_gps\":[],\"escape_gps_id\":null"
-        << ",\"kacinma\":null,\"guvenlik\":\"" << (engel_durdu ? "ENGEL" : "SERBEST") << "\",\"guvenlik_dur\":" << (engel_durdu ? "true" : "false")
-        << ",\"lidar\":[],\"engel\":" << engel_json << "}";
+        << ",\"kacinma\":null,\"guvenlik\":\"" << (engel_durdu ? "ENGEL" : (engel_devre_disi ? "ENGEL_KAPALI" : "SERBEST")) << "\",\"guvenlik_dur\":" << (engel_durdu ? "true" : "false")
+        << ",\"lidar\":" << lidar_json << ",\"lidar_surucu\":" << (g_lidar_surucu.load() ? "true" : "false")
+        << ",\"engel\":" << engel_json << "}";
       (void)son_mod;
       printf("%s\n", o.str().c_str());
     }
