@@ -27,10 +27,10 @@
     <model name="parkur"><static>true</static><link name="link">
       <visual name="yuzey"><geometry><mesh><uri>gebze_parkuru.obj</uri></mesh></geometry></visual>
     </link></model>
-    <include><uri>model://ogaca_arac</uri><name>ogaca</name><pose>-0.295 -1.611 0.02 0 0 -2.48893</pose></include>
+    <include><uri>model://ogaca_arac</uri><name>ogaca</name><pose>-0.295 -1.611 0.02 0 0 -2.46952</pose></include>
     <!-- Yaya: yaya geçidinin sağ kaldırımında bekler; davranışı simulasyon/kontrolcu/surus.cpp yönetir -->
     <model name="yaya">
-      <pose>20.621 -24.352 0.02 0 0 2.33176</pose>
+      <pose>23.334 -21.793 0.02 0 0 2.33176</pose>
       <link name="govde">
         <gravity>false</gravity>
         <inertial><mass>70</mass><inertia><ixx>12</ixx><iyy>12</iyy><izz>2</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>

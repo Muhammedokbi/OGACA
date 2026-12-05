@@ -39,16 +39,42 @@
       <sensor name="imu" type="imu">
         <always_on>1</always_on><update_rate>50</update_rate><topic>/ogaca/imu</topic>
       </sensor>
-      <!-- Ön kamera (ZED benzeri, HD720): renk + derinlik. Şerit gözlemcisi rengi, engel gözlemcisi
-           (zed_obstacle_observer) derinliği kullanır. -->
-      <sensor name="kamera_on" type="rgbd_camera">
-        <pose>1.0 0 1.5 0 0.15 0</pose>
-        <always_on>1</always_on><update_rate>10</update_rate><topic>/ogaca/kamera_on</topic>
+      <!-- Kameraların yeri, araç modelindeki (operator_ui/web/model/arac.obj) renkli bloklarla aynıdır.
+           Konumlar araç merkezine göre (m): x ileri, y sol, z yukarı. -->
+
+      <!-- Şerit kamerası: çatının ön çubuğunda (modeldeki sarı blok), yere 40° bakar. Yalnız renk. -->
+      <sensor name="kamera_serit" type="camera">
+        <pose>0.92 0.02 1.33 0 0.70 0</pose>
+        <always_on>1</always_on><update_rate>10</update_rate><topic>/ogaca/kamera_serit</topic>
+        <camera><horizontal_fov>1.57</horizontal_fov>
+          <image><width>1280</width><height>720</height><format>R8G8B8</format></image>
+          <clip><near>0.1</near><far>60</far></clip></camera>
+      </sensor>
+
+      <!-- Engel kamerası (ZED benzeri, renk + derinlik): ön tarafta, çatıdaki şerit kamerasından aşağıda, düz ileri bakar.
+           Ön yüz x=1.19 olduğundan kamera hemen önünde. YÜKSEKLİK ÖNEMLİ: modeldeki kırmızı blok z=0.18'de, ama kamera
+           zemine bu kadar yakın ve düz bakarsa zemin 1.5 m'den yakın okunur ve zed_obstacle_observer sürekli "ENGEL VAR" der
+           (denendi). 0.65 m'de ise 16 cm'lik ada (refüj) yüzeyi 1.5 m'den yakın göründüğünde yine "ENGEL VAR" oluyordu.
+           0.85 m'de zemin ve adalar engel bölgesinin dışında kalır, 1.7 m'lik yaya görünür. -->
+      <sensor name="kamera_engel" type="rgbd_camera">
+        <pose>1.21 0.02 0.85 0 0 0</pose>
+        <always_on>1</always_on><update_rate>10</update_rate><topic>/ogaca/kamera_engel</topic>
         <camera><horizontal_fov>1.57</horizontal_fov>
           <image><width>1280</width><height>720</height><format>R8G8B8</format></image>
           <clip><near>0.1</near><far>60</far></clip>
           <depth_camera><clip><near>0.3</near><far>20</far></clip></depth_camera></camera>
       </sensor>
+
+      <!-- LiDAR: ŞİMDİLİK EKLENMEDİ. Engel kamerasının üstüne gelecek; tahmini konum x=1.21 y=0.02 z=1.05.
+           Eklemek için aşağıdaki bloğun yorumunu kaldırıp ayarlayın (gz-sim-sensors-system zaten yüklü).
+      <sensor name="lidar" type="gpu_lidar">
+        <pose>1.21 0.02 1.05 0 0 0</pose>
+        <always_on>1</always_on><update_rate>10</update_rate><topic>/ogaca/lidar</topic>
+        <lidar><scan><horizontal><samples>720</samples><min_angle>-1.5708</min_angle><max_angle>1.5708</max_angle></horizontal>
+          <vertical><samples>16</samples><min_angle>-0.26</min_angle><max_angle>0.26</max_angle></vertical></scan>
+          <range><min>0.2</min><max>30</max></range></lidar>
+      </sensor>
+      -->
     </link>
 
     <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">

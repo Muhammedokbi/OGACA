@@ -622,6 +622,7 @@ fn mod_sec(app: &Arc<Uygulama>, secim: &'static str) -> Result<(), String> {
 /// Snap kütüphane yollarını (VS Code terminali) Gazebo gibi harici programlardan uzak tutar.
 fn sim_ortami(komut: &mut Command) {
     temiz_ortam(komut);
+    komut.env("OGACA_SIM_OTURUM", std::process::id().to_string());
     if let Some(ld) = env::var_os("LD_LIBRARY_PATH") {
         let temiz: Vec<PathBuf> = env::split_paths(&ld).filter(|p| !p.to_string_lossy().contains("/snap/")).collect();
         match env::join_paths(temiz) {
@@ -644,7 +645,11 @@ fn sim_ortami(komut: &mut Command) {
 /// üst süreç kapanınca yetim kalıp arkada çalışmayı sürdürür: yeni açılan pencere o eski sunucuya
 /// (eski araç konumu, eski durum) bağlanır ve hiç sıfırlanmamış görünürdü. Süreçler, bu projenin
 /// simulasyon/models yolunu taşıyan ortamlarından tanınır; başka Gazebo oturumlarına dokunulmaz.
-fn eski_sim_surecleri_kapat(app: &Uygulama) {
+///
+/// Her oturum, açtığı süreçlere OGACA_SIM_OTURUM=<kendi pid'si> etiketi koyar:
+/// - kapanışta (`sadece_benim`) yalnızca kendi etiketli süreçler kapatılır (hemen yeniden açılan yeni oturuma dokunulmaz);
+/// - açılışta etiketi olmayan (eski sürüm) ya da sahibi artık yaşamayan süreçler kapatılır.
+fn eski_sim_surecleri_kapat(app: &Uygulama, sadece_benim: bool) {
     let isaret = format!("GZ_SIM_RESOURCE_PATH={}", app.yol("simulasyon/models").display());
     let benim = std::process::id();
     let mut bulunan: Vec<u32> = vec![];
@@ -661,7 +666,20 @@ fn eski_sim_surecleri_kapat(app: &Uygulama) {
                 continue;
             }
             let ortam = fs::read(format!("/proc/{pid}/environ")).map(|e| String::from_utf8_lossy(&e).replace('\0', "\n")).unwrap_or_default();
-            if surus || ortam.lines().any(|s| s == isaret) {
+            let etiket = ortam.lines().find_map(|s| s.strip_prefix("OGACA_SIM_OTURUM=")).and_then(|v| v.parse::<u32>().ok());
+            if !(surus || etiket.is_some() || ortam.lines().any(|s| s == isaret)) {
+                continue;
+            }
+            let kapat = if sadece_benim {
+                etiket == Some(benim)
+            } else {
+                // başka bir canlı oturumun süreçlerine dokunma
+                match etiket {
+                    Some(sahip) => sahip != benim && !Path::new(&format!("/proc/{sahip}")).exists(),
+                    None => true,
+                }
+            };
+            if kapat {
                 bulunan.push(pid);
             }
         }
@@ -849,7 +867,7 @@ fn sim_baslat(app: Arc<Uygulama>) {
 
     // Her açılışta temiz başlangıç: önceki oturumdan kalan Gazebo ve kontrolcü varsa kapat
     let _ = fs::create_dir_all(app.yol("navigation/logs"));
-    eski_sim_surecleri_kapat(&app);
+    eski_sim_surecleri_kapat(&app, false);
     durum("Gazebo açılıyor…");
     let kayit = app.yol("navigation/logs/sim_gazebo.log");
     let log = fs::File::create(&kayit).ok();
@@ -2246,7 +2264,7 @@ fn kapat(app: &Uygulama) {
     }
     if app.sim_mi() {
         // docker CLI öldürülse bile şerit gözlemcisi konteyneri arkada kalmasın
-        eski_sim_surecleri_kapat(app);
+        eski_sim_surecleri_kapat(app, true);
         for ad in [SIM_SERIT_KONTEYNER, SIM_ENGEL_KONTEYNER] {
             let _ = Command::new("docker")
                 .args(["rm", "-f", ad])

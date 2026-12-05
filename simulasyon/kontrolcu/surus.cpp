@@ -4,7 +4,7 @@
 //   - ogaca_route_follow_step  : rotada ilerleme + hedef nokta
 //   - ogaca_calculate_steering : GPS'e göre direksiyon (PWM, 1301 merkez)
 //   - ogaca_fuse_drive         : GPS + şerit birleştirme
-// Girdiler: /ogaca/gps (NavSat), /world/<dünya>/dynamic_pose/info, /ogaca/kamera_on.
+// Girdiler: /ogaca/gps (NavSat), /world/<dünya>/dynamic_pose/info, /ogaca/kamera_serit (renk) ve /ogaca/kamera_engel (renk + derinlik).
 // Çıktı: /ogaca/cmd_vel.
 //
 // İki kullanım:
@@ -76,10 +76,10 @@ static const double SERIT_GUVEN_ESIK = 0.5, SERIT_AGIRLIK_MAKS = 0.30;
 static const double FINISH_DIST_M = 1.0;
 static const double R_ENLEM = 111132.92, R_BOYLAM = 111412.84;
 // Yaya geçidi (park girişinin 6 m öncesi) — rust/crates/ogaca_sim/src/bin/dunya_uret.rs ile AYNI değerler
-static const double CW_CX = 18.0, CW_CY = -21.6, CW_YAW_DEG = 43.6;   // merkez (m) ve yol yönü
-static const double CW_BASLANGIC_T = -3.8, CW_BITIS_T = 4.4;          // yaya başlangıç / karşı kaldırım (yola dik, sol +)
-static const double YAYA_TETIK_M = 11.0;                              // araç yaya geçidine bu kadar yaklaşınca yaya atılır
-static const double YAYA_KOSU_MPS = 3.0, YAYA_YURUME_MPS = 1.3;
+static const double CW_CX = 20.700, CW_CY = -19.027, CW_YAW_DEG = 43.6;   // merkez (m) ve yol yönü
+static const double CW_BASLANGIC_T = -3.82, CW_BITIS_T = 4.0;         // yaya başlangıç (kullanıcı konumu: X 23.3339, Y -21.7933) / karşı kaldırım (yola dik, sol +)
+static const double YAYA_YURUME_MPS = 1.5;                            // yaya geçitten bu hızla düz geçer
+static const double YAYA_KAMERA_ONU_M = 1.21, YAYA_ALGI_M = 1.5;      // engel kamerası araç merkezinin 1.21 m önünde; engel algısı 1.5 m
 static const double LAT0 = 40.7903189, LON0 = 29.5089511;  // dünya orijini (gebze.csv ilk nokta)
 
 static std::mutex kilit;
@@ -96,7 +96,6 @@ static bool komut_al(const std::string &yol) { return dosya_var(yol) && unlink(y
 
 // ---- ön kamera → JPEG (arayüzün Kameralar bölümü navigation/logs/*_zed_goruntu.jpg okur)
 static std::string g_goruntu_dizin;
-static std::atomic<double> g_son_goruntu{0};
 
 // RGB kareyi bellekte JPEG'e kodlar (1280x720 için iki kez kodlamak gereksizdi)
 static std::vector<unsigned char> jpeg_kodla(const unsigned char *rgb, int w, int h) {
@@ -134,14 +133,17 @@ static double g_serit_offset = 0, g_serit_guven = 0;
 static double g_serit_zaman = -1e9;
 static const double SERIT_BAYAT_S = 1.0;  // serit_durum_kanali.py DURUM_STALE_S ile aynı
 
-// Son kare (BGR) ve sıra numarası: kare sunucusu istemcilere gönderir
-static std::mutex g_kare_kilit;
-static std::vector<unsigned char> g_kare_bgr;
-static uint32_t g_kare_w = 0, g_kare_h = 0;
-static std::atomic<uint64_t> g_kare_sira{0};
-static std::atomic<int> g_kare_istemci{0};
-static std::vector<float> g_derinlik;                  // son derinlik karesi (m), g_kare_kilit ile korunur
-static std::atomic<int> g_derinlik_istemci{0};
+// Her kamera için son kare (BGR) ve sıra numarası: kare sunucusu istemcilere gönderir
+struct KareKaynagi {
+  std::mutex kilit;
+  std::vector<unsigned char> bgr;
+  uint32_t w = 0, h = 0;
+  std::atomic<uint64_t> sira{0};
+  std::atomic<int> istemci{0};
+  std::vector<float> derinlik;          // yalnız engel kamerası: son derinlik karesi (m)
+  std::atomic<double> son{0};           // son işlenen kare zamanı (10 kare/sn sınırı)
+};
+static KareKaynagi g_serit_kamera, g_engel_kamera;
 
 // Engel gözlemcisi (zed_obstacle_observer) DUR/SERBEST gönderir; 3 sn bayatsa yok sayılır
 static std::mutex g_engel_kilit;
@@ -158,38 +160,36 @@ static double g_sim_t = 0;
 static double g_yx = 0, g_yy = 0, g_yyaw = 0;
 static bool g_yaya_var = false;
 
-static void kamera_geldi(const gz::msgs::Image &m) {
+static void kamera_isle(KareKaynagi &k, bool serit, const gz::msgs::Image &m) {
   if (m.pixel_format_type() != gz::msgs::PixelFormatType::RGB_INT8) return;
   const double t = now_s();
-  if (t - g_son_goruntu.load() < 0.1) return;  // en çok 10 görüntü/sn
-  g_son_goruntu = t;
+  if (t - k.son.load() < 0.1) return;  // en çok 10 görüntü/sn
+  k.son = t;
   const auto *v = reinterpret_cast<const unsigned char *>(m.data().data());
   const size_t n = (size_t)m.width() * m.height();
-  if (g_kare_istemci.load() > 0) {  // şerit/engel gözlemcisi bağlıysa BGR kareyi sun
-    std::lock_guard<std::mutex> l(g_kare_kilit);
-    g_kare_bgr.resize(n * 3);
-    for (size_t i = 0; i < n; ++i) { g_kare_bgr[i * 3] = v[i * 3 + 2]; g_kare_bgr[i * 3 + 1] = v[i * 3 + 1]; g_kare_bgr[i * 3 + 2] = v[i * 3]; }
-    g_kare_w = m.width(); g_kare_h = m.height();
-    ++g_kare_sira;
+  if (k.istemci.load() > 0) {  // gözlemci bağlıysa BGR kareyi sun
+    std::lock_guard<std::mutex> l(k.kilit);
+    k.bgr.resize(n * 3);
+    for (size_t i = 0; i < n; ++i) { k.bgr[i * 3] = v[i * 3 + 2]; k.bgr[i * 3 + 1] = v[i * 3 + 1]; k.bgr[i * 3 + 2] = v[i * 3]; }
+    k.w = m.width(); k.h = m.height();
+    ++k.sira;
   }
   if (g_goruntu_dizin.empty()) return;
-  // Gerçek araçta şerit ve engel algılama aynı ön kameradan beslenir. Şerit görüntüsünü
-  // gözlemci (YOLOPv2 çizimli) yazıyorsa ona dokunma.
-  bool serit_gozlemci_var, engel_gozlemci_var;
-  { std::lock_guard<std::mutex> l(g_serit_kilit); serit_gozlemci_var = t - g_serit_zaman < 3.0; }
-  { std::lock_guard<std::mutex> l(g_engel_kilit); engel_gozlemci_var = t - g_engel_zaman < 3.0; }
-  const auto jpg = jpeg_kodla(v, m.width(), m.height());
-  if (!serit_gozlemci_var) dosyaya_yaz(g_goruntu_dizin + "/serit_zed_goruntu.jpg", jpg);
-  if (!engel_gozlemci_var) dosyaya_yaz(g_goruntu_dizin + "/engel_zed_goruntu.jpg", jpg);
+  // İlgili gözlemci (şerit: YOLOPv2, engel: zed_obstacle_observer) çizimli görüntüyü yazıyorsa ona dokunma
+  bool gozlemci_var;
+  if (serit) { std::lock_guard<std::mutex> l(g_serit_kilit); gozlemci_var = t - g_serit_zaman < 3.0; }
+  else { std::lock_guard<std::mutex> l(g_engel_kilit); gozlemci_var = t - g_engel_zaman < 3.0; }
+  if (gozlemci_var) return;
+  dosyaya_yaz(g_goruntu_dizin + (serit ? "/serit_zed_goruntu.jpg" : "/engel_zed_goruntu.jpg"), jpeg_kodla(v, m.width(), m.height()));
 }
 
 static void derinlik_geldi(const gz::msgs::Image &m) {
-  if (m.pixel_format_type() != gz::msgs::PixelFormatType::R_FLOAT32 || g_derinlik_istemci.load() == 0) return;
+  if (m.pixel_format_type() != gz::msgs::PixelFormatType::R_FLOAT32 || g_engel_kamera.istemci.load() == 0) return;
   const size_t n = (size_t)m.width() * m.height();
   if (m.data().size() != n * 4) return;
-  std::lock_guard<std::mutex> l(g_kare_kilit);
-  g_derinlik.resize(n);
-  memcpy(g_derinlik.data(), m.data().data(), n * 4);
+  std::lock_guard<std::mutex> l(g_engel_kamera.kilit);
+  g_engel_kamera.derinlik.resize(n);
+  memcpy(g_engel_kamera.derinlik.data(), m.data().data(), n * 4);
 }
 
 static void saat_geldi(const gz::msgs::Clock &m) {
@@ -206,25 +206,25 @@ static int dinle(int port) {
   return s;
 }
 
-// 5601: kare sunucusu (simulasyon/zed_kamera_sim kütüphanesi bağlanır)
+// 5601: şerit kamerası renk, 5602: engel kamerası renk + derinlik (simulasyon/zed_kamera_sim kütüphanesi bağlanır)
 static void kare_sunucusu(int sunucu_fd, bool derinlikli) {
+  KareKaynagi &k = derinlikli ? g_engel_kamera : g_serit_kamera;
   while (true) {
     int fd = accept(sunucu_fd, nullptr, nullptr);
     if (fd < 0) continue;
-    std::thread([fd, derinlikli] {
+    std::thread([fd, derinlikli, &k] {
       int bir = 1; setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &bir, sizeof bir);
-      ++g_kare_istemci;
-      if (derinlikli) ++g_derinlik_istemci;
-      uint64_t gorulen = g_kare_sira.load();
+      ++k.istemci;
+      uint64_t gorulen = k.sira.load();
       while (true) {
-        if (g_kare_sira.load() == gorulen) { std::this_thread::sleep_for(std::chrono::milliseconds(10)); continue; }
+        if (k.sira.load() == gorulen) { std::this_thread::sleep_for(std::chrono::milliseconds(10)); continue; }
         std::vector<unsigned char> kopya; uint32_t w, h;
         {
-          std::lock_guard<std::mutex> l(g_kare_kilit); kopya = g_kare_bgr; w = g_kare_w; h = g_kare_h; gorulen = g_kare_sira.load();
+          std::lock_guard<std::mutex> l(k.kilit); kopya = k.bgr; w = k.w; h = k.h; gorulen = k.sira.load();
           if (derinlikli) {  // derinlik de aynı mesajda: BGR'nin ardından w*h float32 (m)
-            if (g_derinlik.size() != (size_t)w * h) continue;
-            const unsigned char *d = reinterpret_cast<const unsigned char *>(g_derinlik.data());
-            kopya.insert(kopya.end(), d, d + g_derinlik.size() * 4);
+            if (k.derinlik.size() != (size_t)w * h) continue;
+            const unsigned char *d = reinterpret_cast<const unsigned char *>(k.derinlik.data());
+            kopya.insert(kopya.end(), d, d + k.derinlik.size() * 4);
           }
         }
         uint32_t baslik[2] = {w, h};
@@ -237,7 +237,7 @@ static void kare_sunucusu(int sunucu_fd, bool derinlikli) {
         }
         if (hata) break;
       }
-      --g_kare_istemci; if (derinlikli) --g_derinlik_istemci; close(fd);
+      --k.istemci; close(fd);
     }).detach();
   }
 }
@@ -428,9 +428,14 @@ int main(int argc, char **argv) {
     }
   };
   node.Subscribe("/world/" + dunya + "/dynamic_pose/info", poz_cb);
-  std::function<void(const gz::msgs::Image &)> kam_cb = kamera_geldi;
+  std::function<void(const gz::msgs::Image &)> serit_cb = [](const gz::msgs::Image &m) { kamera_isle(g_serit_kamera, true, m); };
+  std::function<void(const gz::msgs::Image &)> engel_cb = [](const gz::msgs::Image &m) { kamera_isle(g_engel_kamera, false, m); };
   std::function<void(const gz::msgs::Image &)> der_cb = derinlik_geldi;
-  if (sunucu) { node.Subscribe("/ogaca/kamera_on/image", kam_cb); node.Subscribe("/ogaca/kamera_on/depth_image", der_cb); }
+  if (sunucu) {
+    node.Subscribe("/ogaca/kamera_serit", serit_cb);
+    node.Subscribe("/ogaca/kamera_engel/image", engel_cb);
+    node.Subscribe("/ogaca/kamera_engel/depth_image", der_cb);
+  }
   auto yaya_cmd = node.Advertise<gz::msgs::Twist>("/yaya/cmd_vel");
   std::function<void(const gz::msgs::Clock &)> saat_cb = saat_geldi;
   node.Subscribe("/clock", saat_cb);
@@ -594,8 +599,8 @@ int main(int argc, char **argv) {
       }
     }
 
-    // Yaya: araç yaya geçidine yaklaşınca aracın üstüne koşar; araç (ZED engel algısıyla) durursa
-    // o andan itibaren aracın önünden karşıya geçer
+    // Yaya: araç yaya geçidine yaklaşınca geçitten düz ve tek yönde karşıya geçer, araca doğru gelmez.
+    // Araç (ZED engel algısıyla) yayayı görüp durursa yaya yine geçmeye devam eder, geçince araç yola koyulur
     double yx, yy, yyaw; bool yaya_var;
     { std::lock_guard<std::mutex> l(kilit); yx = g_yx; yy = g_yy; yyaw = g_yyaw; yaya_var = g_yaya_var; }
     if (sunucu && yaya_var) {
@@ -607,13 +612,22 @@ int main(int argc, char **argv) {
       const double yl = (yx - CW_CX) * CW_VX + (yy - CW_CY) * CW_VY;
       if (yaya_durum == 0) {
         yaya_komut(0, 0);
-        if (suruyor && a > -YAYA_TETIK_M && a < 1.0 && std::fabs(l) < 4.0) { yaya_durum = 1; printf("YAYA: araca doğru koşuyor\n"); }
-      } else if (yaya_durum == 1) {
-        const double d = std::hypot(x - yx, y - yy);
-        if (d < 2.6) yaya_komut(0, 0); else yaya_git(std::atan2(y - yy, x - yx), YAYA_KOSU_MPS);
-        if (engel_durdu && now_s() - engel_baslangic >= 0.4 && d < 10.0) { yaya_durum = 2; printf("YAYA: araç durdu, yaya karşıya geçiyor\n"); }
+        // Yaya araca doğru gelmez: yaya geçidinden DÜZ geçer. Başlama anı, yayanın aracın şeridine tam araç
+        // engeli görecek mesafeye yaklaştığında varacağı şekilde ayarlanır (araç görür, durur, yaya geçmeye devam eder).
+        const double yaya_varis_s = std::fabs(l - CW_BASLANGIC_T) / YAYA_YURUME_MPS;                       // yayanın aracın şeridine varışı
+        const double arac_varis_s = std::fmax(0.0, -(a + YAYA_KAMERA_ONU_M + YAYA_ALGI_M)) / HIZ_MPS;      // aracın algı mesafesine varışı
+        if (suruyor && a < -0.5 && a > -20.0 && l > CW_BASLANGIC_T - 0.5 && l < CW_BITIS_T + 0.5 && arac_varis_s <= yaya_varis_s) {
+          yaya_durum = 2; printf("YAYA: yaya geçidinden geçmeye başladı\n");
+        }
       } else if (yaya_durum == 2) {
-        if (yl >= CW_BITIS_T - 0.15) { yaya_durum = 3; yaya_komut(0, 0); printf("YAYA: karşıya geçti\n"); }
+        // Geçit boyunca düz, tek yönde (sağdan sola, yola dik). Araç yayayı görüp dursa da yaya geçmeye devam eder.
+        static double son_yaya_log = 0;
+        if (now_s() - son_yaya_log > 0.5) {
+          son_yaya_log = now_s();
+          const double ya = (yx - CW_CX) * CW_UX + (yy - CW_CY) * CW_UY;
+          printf("YAYA: araç a=%.1f l=%.1f | yaya a=%.1f l=%.1f | uzaklık %.1f m | araç engelde=%d\n", a, l, ya, yl, std::hypot(x - yx, y - yy), engel_durdu ? 1 : 0);
+        }
+        if (yl >= CW_BITIS_T - 0.1) { yaya_durum = 3; yaya_komut(0, 0); printf("YAYA: karşıya geçti\n"); }
         else yaya_git(std::atan2(CW_VY, CW_VX), YAYA_YURUME_MPS);
       } else {
         yaya_komut(0, 0);

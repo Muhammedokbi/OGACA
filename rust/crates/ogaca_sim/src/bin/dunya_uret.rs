@@ -20,16 +20,16 @@ const CIZGI_GENISLIK_M: f64 = 0.2;
 const ADA_YUKSEKLIK_M: f64 = 0.16;
 const ASFALT_PAYI_M: f64 = 12.0;
 
-// Yaya geçidi: park girişindeki giriş çizgisinin (22.3, -17.5) 6 m gerisi. Yol 6.4 m genişliğinde.
+// Yaya geçidi: park girişindeki giriş çizgisinin (22.3, -17.5) yaklaşık 2.2 m gerisi (kullanıcı yayayı buraya koydu). Yol ~6.2 m genişliğinde.
 // simulasyon/kontrolcu/surus.cpp ile AYNI değerler.
-const CW_MERKEZ: Nokta = (18.0, -21.6);
+const CW_MERKEZ: Nokta = (20.700, -19.027);
 const CW_YOL_YONU_DERECE: f64 = 43.6;       // yolun gidiş yönü (x ekseninden, saat yönünün tersi)
-const CW_SERIT_BASLANGIC_T: f64 = -2.55;    // ilk çizgi (yola dik eksende, sol +)
-const CW_SERIT_ADIM_M: f64 = 0.85;
-const CW_SERIT_SAYISI: usize = 7;
+const CW_SERIT_BASLANGIC_T: f64 = -2.1;     // ilk çizgi (yola dik eksende, sol +); yol kenarlarına ve orta çizgiye değmez
+const CW_SERIT_ADIM_M: f64 = 0.9;
+const CW_SERIT_SAYISI: usize = 6;
 const CW_SERIT_GENISLIK_M: f64 = 0.45;
 const CW_DERINLIK_M: f64 = 3.0;             // çizgi boyu (yol yönünde)
-const YAYA_BASLANGIC_T: f64 = -3.8;         // yaya sağ kaldırımda başlar
+const YAYA_BASLANGIC_T: f64 = -3.82;        // yaya sağ kaldırımda: X 23.3339, Y -21.7933, yaw 2.33176 (kullanıcının verdiği konum)
 
 // Tünel: parkurun güneyinde, iki adanın (uzun dikdörtgen ve büyük ada) arasındaki çapraz koridor.
 // Koridor 5.8 m genişliğinde; iki adanın örtüştüğü ~19.6 m'nin 16 m'si kapatılır.
