@@ -33,6 +33,16 @@ jobs:
           rosdep install --from-paths src --ignore-src --rosdistro jazzy -r -y
         shell: bash
 
+      # nav2_dry_run_cpp, Rust çekirdek kütüphanelerine bağlanır (CMakeLists:
+      # rust/target/release/libogaca_ui_core.so ve libtraffic_sign_core.so yoksa durur).
+      - name: Build Rust core libraries
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          source "$HOME/.cargo/env"
+          cd rust
+          cargo build --release --locked -p ogaca_ui_core -p traffic_sign_core
+        shell: bash
+
       - name: Build ROS workspace
         run: |
           source /opt/ros/jazzy/setup.bash
