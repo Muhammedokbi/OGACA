@@ -5,3 +5,14 @@ NAV2_STABLE_GPS_PATH.zip filter=lfs diff=lfs merge=lfs -text
 *.pcap filter=lfs diff=lfs merge=lfs -text
 operator_ui/loglar/*.log filter=lfs diff=lfs merge=lfs -text
 gemma4:12b/Gemma4:12b(HuggingFaca)/model.safetensors.part-* filter=lfs diff=lfs merge=lfs -text
+
+# GitHub dil oranı yalnız projenin kendi kodunu saysın (linguist).
+# Dışarıdan alınmış kütüphaneler:
+**/three.module.js linguist-vendored
+**/OrbitControls.js linguist-vendored
+operator_ui/web/vendor/** linguist-vendored
+yolop/clrnet/** linguist-vendored
+src/rslidar_sdk/** linguist-vendored
+# Üretilmiş paket ve .js uzantılı veri dosyaları:
+navigation/rotalar/track_editor.bundle.js linguist-generated
+navigation/rotalar/*_data.js linguist-generated
