@@ -40,12 +40,17 @@ jobs:
             dist/*.tar.gz
             dist/SHA256SUMS.txt
 
-      - name: GitHub Release oluştur
+      - name: GitHub Release oluştur ya da dosyaları ekle
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            dist/*.zip dist/*.tar.gz dist/SHA256SUMS.txt \
-            --title "OGACA ${GITHUB_REF_NAME}" \
-            --notes "Araç ekranı paketleri. Windows: zip'i çıkarıp ogaca_ekran.exe (planlama/izleme; ROS yok). Linux: tar.gz (Ubuntu 24.04, libwebkit2gtk-4.1-0). Tam yığın (ROS 2, Nav2, LiDAR, GLIM) için depodaki Dockerfile kullanılır. İçerik: her paketteki BENIOKU.txt."
+          DOSYALAR="dist/*.zip dist/*.tar.gz dist/SHA256SUMS.txt"
+          # Release web sayfasından elle açıldıysa yalnız dosyaları ekle
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" $DOSYALAR --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" $DOSYALAR \
+              --title "OGACA ${GITHUB_REF_NAME}" \
+              --notes "Araç ekranı paketleri. Windows: zip'i çıkarıp ogaca_ekran.exe (planlama/izleme; ROS yok). Linux: zip ya da tar.gz (Ubuntu 24.04, libwebkit2gtk-4.1-0). Tam yığın (ROS 2, Nav2, LiDAR, GLIM) için depodaki Dockerfile kullanılır. Ayrıntı: her paketteki BENIOKU.txt."
+          fi

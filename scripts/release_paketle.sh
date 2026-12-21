@@ -93,10 +93,10 @@ paketle() {
     cp "$DERLEME/ogaca_ekran" "$p/"
     chmod +x "$p/ogaca_ekran"
     benioku_linux > "$p/BENIOKU.txt"
-    (cd "$DIST" && tar -czf "$ad.tar.gz" "$ad")
+    (cd "$DIST" && tar -czf "$ad.tar.gz" "$ad" && rm -f "$ad.zip" && zip -qr9 "$ad.zip" "$ad")
   fi
   rm -rf "$p"
-  echo "== $DIST/$ad.$([[ $platform == windows ]] && echo zip || echo tar.gz)"
+  echo "== $DIST/$ad.zip$([[ $platform == linux ]] && echo " + .tar.gz")"
 }
 
 benioku_windows() {
