@@ -21,8 +21,8 @@ use std::io::{self, BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -30,6 +30,7 @@ mod asistan;
 mod json;
 mod mqtt;
 mod rota;
+mod sahne_veri;
 
 use ogaca_ui_core::platform::{self, grup_sinyali as grup_sinyali_sonuc, saat_metni, SIGINT, SIGKILL};
 use ogaca_ui_core::{distance_m, service_definitions, GpsPoint, ServiceManager, ServiceState};
@@ -267,9 +268,40 @@ impl Gunluk {
 
 #[derive(Default)]
 struct Telemetri {
+    /// Köprü satırı, sondaki "lidar"/"engel" dizileri çıkarılmış hâli (her yoklamada gönderilir).
     satir: Option<String>,
     zaman: Option<Instant>,
     hata: Option<String>,
+    /// LiDAR/engel noktalarının ekran çerçevesindeki ikili tamponu (sahne_veri::lidar_ikili).
+    lidar: Option<Arc<Vec<u8>>>,
+    /// Son ayrıştırılan "lidar"/"engel" kuyruğu: değişmediyse yeniden ayrıştırılmaz.
+    lidar_kuyruk: Option<String>,
+    lidar_surum: u64,
+}
+
+static LIDAR_SURUMU: AtomicU64 = AtomicU64::new(0);
+
+/// Köprüden (ya da simülasyondan) gelen telemetri satırını kaydeder. LiDAR/engel dizileri
+/// yalnız değiştiklerinde, kilit dışında bir kez ayrıştırılıp ikili tampona çevrilir.
+fn telemetri_kaydet(app: &Uygulama, satir: &str) {
+    let (cekirdek, kuyruk) = sahne_veri::telemetri_ayir(satir);
+    let yeni = kuyruk.filter(|k| {
+        let t = app.tele.lock().unwrap_or_else(|e| e.into_inner());
+        t.lidar_kuyruk.as_deref() != Some(*k)
+    });
+    let ikili = yeni.and_then(|k| {
+        let surum = LIDAR_SURUMU.fetch_add(1, Ordering::SeqCst) + 1;
+        sahne_veri::lidar_ikili(k, surum).ok().map(|b| (k.to_owned(), surum, Arc::new(b)))
+    });
+    let mut t = app.tele.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((k, surum, b)) = ikili {
+        t.lidar = Some(b);
+        t.lidar_kuyruk = Some(k);
+        t.lidar_surum = surum;
+    }
+    t.satir = Some(cekirdek);
+    t.zaman = Some(Instant::now());
+    t.hata = None;
 }
 
 /// Aracın hedef rotadaki anlık viraj durumu ("VİRAJ" rozeti) ve ZED engel algısının açık/kapalı durumu.
@@ -570,10 +602,7 @@ fn telemetri_dongusu(app: Arc<Uygulama>) {
             for satir in BufReader::new(cikti).lines().map_while(Result::ok) {
                 let satir = satir.trim();
                 if satir.starts_with('{') && satir.ends_with('}') {
-                    let mut t = app.tele.lock().unwrap_or_else(|e| e.into_inner());
-                    t.satir = Some(satir.to_owned());
-                    t.zaman = Some(Instant::now());
-                    t.hata = None;
+                    telemetri_kaydet(&app, satir);
                 }
             }
         }
@@ -1108,11 +1137,7 @@ fn sim_baslat(app: Arc<Uygulama>) {
     for satir in BufReader::new(cikti).lines().map_while(Result::ok) {
         let satir = satir.trim();
         if satir.starts_with('{') && satir.ends_with('}') {
-            let mut t = app.tele.lock().unwrap_or_else(|e| e.into_inner());
-            t.satir = Some(satir.to_owned());
-            t.zaman = Some(Instant::now());
-            t.hata = None;
-            drop(t);
+            telemetri_kaydet(&app, satir);
             durum("Hazır");
         } else if !satir.is_empty() {
             app.gunluk.yaz(format!("Simülasyon: {satir}"));
@@ -1541,6 +1566,34 @@ fn get_isle(app: &Arc<Uygulama>, istek: &Istek, akis: &mut TcpStream) {
             let anahtar = istek.sorgu.get("harita").map(String::as_str).unwrap_or("gebze");
             json_yanit(akis, 200, &harita_json(app, anahtar));
         }
+        "/api/parkur-geo" => {
+            let anahtar = istek.sorgu.get("harita").map(String::as_str).unwrap_or("gebze");
+            let sayi = |k: &str| istek.sorgu.get(k).and_then(|v| v.parse::<f64>().ok()).filter(|v| v.is_finite());
+            let merkez = sayi("lat").zip(sayi("lon"));
+            yanit(akis, 200, "application/octet-stream", &parkur_geo(app, anahtar, merkez), "no-store");
+        }
+        "/api/model/arac" => ikili_yanit(akis, model_ikili(&app.web.join("model/arac.obj"), sahne_veri::arac_modeli_ikili)),
+        "/api/model/bariyer" => match istek.sorgu.get("renk").map(String::as_str) {
+            Some(renk @ ("kirmizi" | "beyaz")) => ikili_yanit(
+                akis,
+                model_ikili(&app.web.join(format!("model/bariyer/bariyer_{renk}.obj")), sahne_veri::bariyer_modeli_ikili),
+            ),
+            _ => hata_yanit(akis, 400, "renk kirmizi ya da beyaz olmali"),
+        },
+        "/api/lidar" => {
+            let t = app.tele.lock().unwrap_or_else(|e| e.into_inner());
+            match &t.lidar {
+                Some(veri) => {
+                    let veri = Arc::clone(veri);
+                    drop(t);
+                    yanit(akis, 200, "application/octet-stream", &veri, "no-store");
+                }
+                None => {
+                    drop(t);
+                    yanit(akis, 200, "application/octet-stream", &sahne_veri::lidar_ikili("", 0).unwrap_or_default(), "no-store");
+                }
+            }
+        }
         "/api/servisler" => json_yanit(akis, 200, &servisler_json()),
         "/api/rota/kayit" => {
             let (aktif, nokta, mesafe) = kayit_ozeti(app);
@@ -1872,9 +1925,9 @@ fn post_isle(app: &Arc<Uygulama>, istek: &Istek, akis: &mut TcpStream) {
 
 fn durum_json(app: &Uygulama) -> String {
     let tele = app.telemetri_satiri();
-    let (bagli, hata) = {
+    let (bagli, hata, lidar_surum) = {
         let t = app.tele.lock().unwrap_or_else(|e| e.into_inner());
-        (tele.is_some(), t.hata.clone())
+        (tele.is_some(), t.hata.clone(), t.lidar_surum)
     };
 
     let sim = app.sim_mi();
@@ -1997,7 +2050,7 @@ fn durum_json(app: &Uygulama) -> String {
     let zaman = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0);
 
     format!(
-        "{{\"demo\":false,\"viraj\":{viraj_json},\"mod\":{mod_json},\"sim_durum\":{},\"ros_yok\":{},\"zaman\":{zaman:.3},\"telemetri\":{},\"kopru\":{{\"bagli\":{bagli},\"hata\":{}}},\"servisler\":{{{servisler}}},\"sirali\":{},\"tabela\":{tabela_json},\"tabela_gecmisi\":{tabela_gecmisi},\"canli_rota\":{canli_rota},\"llm\":{},\"rota_mtime\":{rota_mtime},\"kameralar\":{{{kameralar}}},\"zed_engel\":{zed_engel}}}",
+        "{{\"demo\":false,\"lidar_surum\":{lidar_surum},\"viraj\":{viraj_json},\"mod\":{mod_json},\"sim_durum\":{},\"ros_yok\":{},\"zaman\":{zaman:.3},\"telemetri\":{},\"kopru\":{{\"bagli\":{bagli},\"hata\":{}}},\"servisler\":{{{servisler}}},\"sirali\":{},\"tabela\":{tabela_json},\"tabela_gecmisi\":{tabela_gecmisi},\"canli_rota\":{canli_rota},\"llm\":{},\"rota_mtime\":{rota_mtime},\"kameralar\":{{{kameralar}}},\"zed_engel\":{zed_engel}}}",
         js(&sim_durum),
         !app.ros_var && !sim,
         tele.as_deref().unwrap_or("{}"),
@@ -2048,22 +2101,25 @@ fn servisler_json() -> String {
 }
 
 /// Pist sınırındaki dubaların konumları (dunya_uret üretir): [[lat, lon, yön°, renk 0=kırmızı 1=beyaz], ...]
-fn bariyerler_json(app: &Uygulama) -> String {
+/// Gebze parkurundaki dubalar: (lat, lon, yön°, renk 0=kırmızı 1=beyaz).
+fn bariyerler(app: &Uygulama) -> Vec<(f64, f64, f64, u8)> {
     let metin = fs::read_to_string(app.yol("navigation/gebze_bariyerler.csv")).unwrap_or_default();
-    let ogeler: Vec<String> = metin
+    metin
         .lines()
         .skip(1)
         .filter_map(|satir| {
             let a: Vec<&str> = satir.split(',').collect();
-            let (la, lo, yon): (f64, f64, f64) = (a.first()?.trim().parse().ok()?, a.get(1)?.trim().parse().ok()?, a.get(2)?.trim().parse().ok()?);
+            let la: f64 = a.first()?.trim().parse().ok()?;
+            let lo: f64 = a.get(1)?.trim().parse().ok()?;
+            let yon: f64 = a.get(2)?.trim().parse().ok()?;
             let renk: u8 = a.get(3)?.trim().parse().ok()?;
-            Some(format!("[{la:.7},{lo:.7},{yon:.2},{renk}]"))
+            (la.is_finite() && lo.is_finite() && yon.is_finite() && renk <= 1).then_some((la, lo, yon, renk))
         })
-        .collect();
-    format!("[{}]", ogeler.join(","))
+        .collect()
 }
 
-fn harita_json(app: &Uygulama, anahtar: &str) -> String {
+/// Harita anahtarı → (anahtar, ad, kenar dosyası).
+fn harita_dosyasi(app: &Uygulama, anahtar: &str) -> (&'static str, &'static str, Option<PathBuf>) {
     let (anahtar, ad) = HARITALAR.iter().copied().find(|(a, _)| *a == anahtar).unwrap_or(HARITALAR[0]);
     let dosya = match anahtar {
         // KAYIT: hedef rota, arka planda Gebze parkuru
@@ -2071,20 +2127,58 @@ fn harita_json(app: &Uygulama, anahtar: &str) -> String {
         "zonguldak" => Some(app.yol("navigation/rotalar/--rota--zongudak.csv")).filter(|p| p.is_file()),
         _ => Some(app.yol("navigation/rotalar/--rota--balkon.csv")).filter(|p| p.is_file()),
     };
-    let kenarlar = dosya.as_deref().map(latlon_oku).unwrap_or_default();
+    (anahtar, ad, dosya)
+}
+
+/// Harita bilgisi (JSON). Çizim geometrisi ayrıca ikili olarak `/api/parkur-geo`'dan gelir.
+fn harita_json(app: &Uygulama, anahtar: &str) -> String {
+    let (anahtar, ad, dosya) = harita_dosyasi(app, anahtar);
+    let kenar_sayisi = dosya.as_deref().map(|p| latlon_oku(p).len()).unwrap_or(0);
     let goreli = dosya.as_ref().map(|p| p.strip_prefix(&app.kok).unwrap_or(p).to_string_lossy().into_owned());
+    let hedef = latlon_oku(&app.hedef_rota());
     format!(
-        "{{\"anahtar\":{},\"ad\":{},\"dosya\":{},\"kenarlar\":{},\"hedef_rota\":{},\"bariyerler\":{},\"virajlar\":{}}}",
+        "{{\"anahtar\":{},\"ad\":{},\"dosya\":{},\"kenar_sayisi\":{kenar_sayisi},\"hedef_rota\":{},\"virajlar\":{}}}",
         js(anahtar),
         js(ad),
         js_secenek(goreli.as_deref()),
-        js_noktalar(&kenarlar),
-        js_noktalar(&latlon_oku(&app.hedef_rota())),
-        // Duba sınırı yalnız Gebze parkurunda (Zonguldak/Balkon haritalarında yok)
-        if matches!(anahtar, "gebze" | "kayit") { bariyerler_json(app) } else { "[]".into() },
+        js_noktalar(&hedef),
         // Hedef rotadaki viraj bölgeleri (GPS noktalarından): [[lat, lon, açı°, başlangıç_m, bitiş_m], ...]
-        rota::virajlar_json(&rota::virajlar(&latlon_oku(&app.hedef_rota()))),
+        rota::virajlar_json(&rota::virajlar(&hedef)),
     )
+}
+
+/// Parkurun hazır 3B geometrisi (ikili). `merkez`: hedef rota yeniden kurulurken mevcut izdüşüm merkezi.
+fn parkur_geo(app: &Uygulama, anahtar: &str, merkez: Option<(f64, f64)>) -> Vec<u8> {
+    let (anahtar, _, dosya) = harita_dosyasi(app, anahtar);
+    let kenarlar = dosya.as_deref().map(latlon_oku).unwrap_or_default();
+    let hedef = latlon_oku(&app.hedef_rota());
+    // Duba sınırı yalnız Gebze parkurunda (Zonguldak/Balkon haritalarında yok)
+    let dubalar = if matches!(anahtar, "gebze" | "kayit") { bariyerler(app) } else { Vec::new() };
+    sahne_veri::parkur_ikili(&sahne_veri::ParkurGirdi { kenarlar: &kenarlar, hedef: &hedef, bariyerler: &dubalar, merkez })
+}
+
+/// Araç / duba modellerinin ikili hâli: OBJ bir kez ayrıştırılır, dosya değişmedikçe bellekten verilir.
+type ModelOnbellek = Mutex<HashMap<PathBuf, (Option<SystemTime>, Arc<Vec<u8>>)>>;
+fn model_ikili(yol: &Path, uret: fn(&str) -> Vec<u8>) -> Result<Arc<Vec<u8>>, String> {
+    static ONBELLEK: OnceLock<ModelOnbellek> = OnceLock::new();
+    let onbellek = ONBELLEK.get_or_init(Mutex::default);
+    let mtime = fs::metadata(yol).and_then(|m| m.modified()).ok();
+    if let Some((m, veri)) = onbellek.lock().unwrap_or_else(|e| e.into_inner()).get(yol) {
+        if *m == mtime {
+            return Ok(Arc::clone(veri));
+        }
+    }
+    let metin = fs::read_to_string(yol).map_err(|e| format!("{}: {e}", yol.display()))?;
+    let veri = Arc::new(uret(&metin));
+    onbellek.lock().unwrap_or_else(|e| e.into_inner()).insert(yol.to_path_buf(), (mtime, Arc::clone(&veri)));
+    Ok(veri)
+}
+
+fn ikili_yanit(akis: &mut TcpStream, sonuc: Result<Arc<Vec<u8>>, String>) {
+    match sonuc {
+        Ok(veri) => yanit(akis, 200, "application/octet-stream", &veri, "no-cache"),
+        Err(e) => hata_yanit(akis, 404, &e),
+    }
 }
 
 // ---------------------------------------------------------------- başlatma
@@ -2214,6 +2308,13 @@ fn main() {
     });
     // A* yol ağı arka planda hazırlanır (rota çizimi ve anlık rotalama için)
     let _ = app.yol_agi.al(&app.kok);
+    // Araç modeli (6,7 MB OBJ) ekran açılmadan önce arka planda ikiliye çevrilir
+    {
+        let web = app.web.clone();
+        thread::spawn(move || {
+            let _ = model_ikili(&web.join("model/arac.obj"), sahne_veri::arac_modeli_ikili);
+        });
+    }
     {
         let app = Arc::clone(&app);
         thread::spawn(move || canli_rota_dongusu(app));

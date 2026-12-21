@@ -206,6 +206,8 @@ pub struct CanliRota {
     pub mod_: &'static str, // "rotada" | "yeniden" | "yok"
     pub sapma_m: f64,
     pub kalan_m: f64,
+    /// Hedef rotanın toplam uzunluğu (m); ekrandaki ilerleme çubuğu için.
+    pub toplam_m: f64,
     pub yol: Vec<(f64, f64)>,
     pub manevra: Option<(String, f64)>,
 }
@@ -217,10 +219,11 @@ impl CanliRota {
             None => "null".into(),
         };
         format!(
-            "{{\"mod\":\"{}\",\"sapma\":{:.1},\"kalan\":{:.1},\"yol\":{},\"manevra\":{manevra}}}",
+            "{{\"mod\":\"{}\",\"sapma\":{:.1},\"kalan\":{:.1},\"toplam\":{:.1},\"yol\":{},\"manevra\":{manevra}}}",
             self.mod_,
             self.sapma_m,
             self.kalan_m,
+            self.toplam_m,
             crate::js_noktalar(&self.yol)
         )
     }
@@ -228,7 +231,7 @@ impl CanliRota {
 
 pub fn canli_rota(konum: (f64, f64), hedef: &[(f64, f64)], ag: Option<&YolAgi>) -> CanliRota {
     if hedef.len() < 2 {
-        return CanliRota { mod_: "yok", sapma_m: 0.0, kalan_m: 0.0, yol: Vec::new(), manevra: None };
+        return CanliRota { mod_: "yok", sapma_m: 0.0, kalan_m: 0.0, toplam_m: 0.0, yol: Vec::new(), manevra: None };
     }
     let (i, sapma) = hedef
         .iter()
@@ -237,6 +240,7 @@ pub fn canli_rota(konum: (f64, f64), hedef: &[(f64, f64)], ag: Option<&YolAgi>) 
         .min_by(|a, b| a.1.total_cmp(&b.1))
         .unwrap_or((0, 0.0));
     let kalan_hedef: f64 = hedef[i..].windows(2).map(|w| mesafe(w[0], w[1])).sum();
+    let toplam: f64 = kalan_hedef + hedef[..=i].windows(2).map(|w| mesafe(w[0], w[1])).sum::<f64>();
 
     if sapma > SAPMA_ESIGI_M {
         if let Some(ag) = ag {
@@ -252,12 +256,12 @@ pub fn canli_rota(konum: (f64, f64), hedef: &[(f64, f64)], ag: Option<&YolAgi>) 
                 let kalan = baglanti + hedef[j..].windows(2).map(|w| mesafe(w[0], w[1])).sum::<f64>();
                 yol.extend_from_slice(&hedef[j + 1..]);
                 let manevra = manevra(&yol, 0);
-                return CanliRota { mod_: "yeniden", sapma_m: sapma, kalan_m: kalan, yol, manevra };
+                return CanliRota { mod_: "yeniden", sapma_m: sapma, kalan_m: kalan, toplam_m: toplam, yol, manevra };
             }
         }
     }
     let manevra = manevra(hedef, i);
-    CanliRota { mod_: "rotada", sapma_m: sapma, kalan_m: kalan_hedef, yol: Vec::new(), manevra }
+    CanliRota { mod_: "rotada", sapma_m: sapma, kalan_m: kalan_hedef, toplam_m: toplam, yol: Vec::new(), manevra }
 }
 
 /// Rotada `bas` noktasından ilerideki ilk belirgin dönüş (ya da varış).

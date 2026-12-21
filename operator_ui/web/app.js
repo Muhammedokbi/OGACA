@@ -2,6 +2,7 @@
 
 import { Sahne } from './sahne.js';
 import { tabelaCiz, manevraCiz, TABELA_ADLARI } from './tabelalar.js';
+import { ikiliAl } from './ikili.js';
 
 const $ = (s) => document.querySelector(s);
 const YOKLAMA_MS = 250;
@@ -32,29 +33,26 @@ const durum = {
   davranislar: { bekleme: [], aksiyon: [], degisti: false },
   canliYol: null,
   tabelaTur: null,
+  lidarSurum: 0,
 };
 try { durum.harita = localStorage.getItem('ogaca-harita') || 'gebze'; } catch { /* yok */ }
 
 // ------------------------------------------------------------ sahne
-const sahne = new Sahne($('#sahne'));
-sahne.aracModeliYukle('model/arac.obj');
+// Sahne yalnız bir şey değişince çizilir (telemetri, kamera, katman, pencere boyutu).
+// Çizim alanları yalnız çizim anında ölçülür; her karede düzen (layout) okunmaz.
+const takipAlani = $('#takipAlani'), haritaAlani = $('#haritaAlani');
+const sahne = new Sahne($('#sahne'), () => ({
+  takip: takipAlani.getBoundingClientRect(),
+  harita: haritaAlani.getBoundingClientRect(),
+}));
+sahne.aracModeliYukle();
 window.ogacaSahne = sahne;   // hata ayıklama için
 sahne.onHaritaTik = (lat, lon) => haritaTik(lat, lon);
 sahne.onTakipDegisti = (acik) => $('#btnOrtala').dataset.takip = acik ? 'acik' : 'kapali';
 $('#btnOrtala').dataset.takip = 'acik';
-
-let oncekiZaman = performance.now();
-function kare(simdi) {
-  const dt = Math.min(0.1, (simdi - oncekiZaman) / 1000);
-  oncekiZaman = simdi;
-  sahne.ciz({
-    arac: $('.arac').getBoundingClientRect(),
-    takip: $('#takipAlani').getBoundingClientRect(),
-    harita: $('#haritaAlani').getBoundingClientRect(),
-  }, dt);
-  requestAnimationFrame(kare);
-}
-requestAnimationFrame(kare);
+// Paneller açılıp kapanınca ya da pencere boyutu değişince alanlar değişir: bir kare iste
+new ResizeObserver(() => sahne.iste()).observe(takipAlani);
+new ResizeObserver(() => sahne.iste()).observe(haritaAlani);
 
 // ------------------------------------------------------------ yardımcılar
 async function api(yol, secenek) {
@@ -87,8 +85,17 @@ function bildir(metin, tur = 'bilgi') {
 function yaz(sec, metin, renk) {
   const el = typeof sec === 'string' ? $(sec) : sec;
   if (el.textContent !== metin) el.textContent = metin;
-  if (renk === undefined) delete el.dataset.renk; else el.dataset.renk = renk;
+  veri(el, 'renk', renk);
 }
+
+// DOM'a yalnız değer değişince yaz: her yoklamada (4 Hz) aynı değeri yeniden yazmak
+// tarayıcıya stil ve düzen (layout) hesabını boşuna yaptırır.
+function ozellik(el, ad, deger) { if (el[ad] !== deger) el[ad] = deger; }
+function veri(el, ad, deger) {
+  if (deger === undefined || deger === null) { if (ad in el.dataset) delete el.dataset[ad]; }
+  else if (el.dataset[ad] !== String(deger)) el.dataset[ad] = deger;
+}
+function nitelik(el, ad, deger) { if (el.getAttribute(ad) !== deger) el.setAttribute(ad, deger); }
 
 function mesafe(m) {
   if (m == null || !Number.isFinite(m)) return '–';
@@ -125,76 +132,80 @@ function telemetriGoster(v) {
 
   const sim = v.mod === 'sim';
   durum.mod = v.mod;
-  $('#demoRozet').hidden = !(v.demo || sim);
+  ozellik($('#demoRozet'), 'hidden', !(v.demo || sim));
   yaz('#demoRozet', sim ? 'SİMÜLASYON' : 'DEMO');
   $('#demoRozet').title = sim ? (v.sim_durum || 'Gazebo simülasyonu') : 'Telemetri benzetimdir; hiçbir süreç başlatılmaz';
 
   // Köprü
   const kopru = $('#kopru');
   if (v.ros_yok) {
-    kopru.dataset.durum = 'tehlike';
+    veri(kopru, 'durum', 'tehlike');
     yaz('#kopruMetin', 'ROS 2 yok');
     kopru.title = 'Bu bilgisayarda ROS 2 Jazzy yok; ekran araç bilgisayarında çalışmalı.';
   } else if (v.kopru?.hata) {
-    kopru.dataset.durum = 'tehlike';
+    veri(kopru, 'durum', 'tehlike');
     yaz('#kopruMetin', 'Köprü hatası');
-    kopru.title = v.kopru.hata;
+    ozellik(kopru, 'title', v.kopru.hata);
   } else if (v.kopru?.bagli) {
-    kopru.dataset.durum = 'iyi';
+    veri(kopru, 'durum', 'iyi');
     yaz('#kopruMetin', sim ? 'Gazebo bağlı' : (v.demo ? 'Benzetim' : 'ROS bağlı'));
-    kopru.title = '';
+    ozellik(kopru, 'title', '');
   } else {
-    kopru.dataset.durum = sim && /^Hata/.test(v.sim_durum || '') ? 'tehlike' : 'uyari';
+    veri(kopru, 'durum', sim && /^Hata/.test(v.sim_durum || '') ? 'tehlike' : 'uyari');
     yaz('#kopruMetin', sim ? (v.sim_durum || 'Bağlanıyor') : (v.mod ? 'Bağlanıyor' : 'Mod seçin'));
-    kopru.title = sim ? 'Gazebo simülasyonu' : 'ros_kopru.py veri göndermiyor';
+    ozellik(kopru, 'title', sim ? 'Gazebo simülasyonu' : 'ros_kopru.py veri göndermiyor');
   }
 
-  $('#parkHedef').hidden = false;
+  ozellik($('#parkHedef'), 'hidden', false);
 
   // Viraj: araç virajda ya da virajdan 10 m önceyse işaretle (virajda ZED engel gözlemcisi kapatılır)
   const vj = v.viraj;
   const virajRozet = $('#virajRozet');
   if (vj && vj.durum !== 'yok') {
-    virajRozet.textContent = vj.durum === 'virajda' ? 'VİRAJ' : `VİRAJ ${Math.round(vj.mesafe ?? 0)} m`;
-    virajRozet.title = 'Hedef rotadaki viraj: virajda engel algılama davranışla kapatılır (Rota → Davranışlar)';
-    virajRozet.hidden = false;
+    ozellik(virajRozet, 'textContent', vj.durum === 'virajda' ? 'VİRAJ' : `VİRAJ ${Math.round(vj.mesafe ?? 0)} m`);
+    ozellik(virajRozet, 'title', 'Hedef rotadaki viraj: virajda engel algılama davranışla kapatılır (Rota → Davranışlar)');
+    ozellik(virajRozet, 'hidden', false);
   } else {
-    virajRozet.hidden = true;
+    ozellik(virajRozet, 'hidden', true);
   }
   // ZED engel algısı açık mı kapalı mı (davranışlara ve virajlara göre; viraj başında kapanır, sonunda açılır)
   const zedRozet = $('#zedRozet');
   if (vj) {
     const kapali = !!vj.zed_kapali;
-    zedRozet.hidden = false;
-    zedRozet.dataset.durum = kapali ? 'kapali' : 'acik';
-    zedRozet.textContent = kapali ? 'ZED KAPALI' : 'ZED AÇIK';
+    ozellik(zedRozet, 'hidden', false);
+    veri(zedRozet, 'durum', kapali ? 'kapali' : 'acik');
+    ozellik(zedRozet, 'textContent', kapali ? 'ZED KAPALI' : 'ZED AÇIK');
     zedRozet.title = kapali
       ? (vj.zed_varsayilan_kapali
         ? 'ZED engel algısı varsayılan KAPALI (araçta OGACA_ENGEL_KAPALI=1); açmak için OGACA_ENGEL_KAPALI=0 verin'
         : 'ZED engel algısı şu an kapalı: virajda engel gelmez, virajdan önce kapatılır')
       : 'ZED engel algısı açık: 1.5 m içindeki engelde araç durur; virajlarda otomatik kapanır';
   } else {
-    zedRozet.hidden = true;
+    ozellik(zedRozet, 'hidden', true);
   }
   // LiDAR açık mı kapalı mı (davranışlara göre: virajda ve park alanında kapalı)
   const lidarRozet = $('#lidarRozet');
   if (vj) {
     const lk = !!vj.lidar_kapali;
-    lidarRozet.hidden = false;
-    lidarRozet.dataset.durum = lk ? 'kapali' : 'acik';
-    lidarRozet.textContent = lk ? 'LiDAR KAPALI' : 'LiDAR AÇIK';
+    ozellik(lidarRozet, 'hidden', false);
+    veri(lidarRozet, 'durum', lk ? 'kapali' : 'acik');
+    ozellik(lidarRozet, 'textContent', lk ? 'LiDAR KAPALI' : 'LiDAR AÇIK');
     lidarRozet.title = lk
       ? 'LiDAR şu an kapalı: virajda ya da park alanında (rota davranışlarına göre)'
       : 'LiDAR açık; virajlarda ve park alanına girişte kapanır';
   } else {
-    lidarRozet.hidden = true;
+    ozellik(lidarRozet, 'hidden', true);
   }
 
   // Hedef rota dosyası değiştiyse (park hedefi değişti) yeniden yükle
   if (durum.rotaMtime !== undefined && v.rota_mtime !== durum.rotaMtime) {
-    api(`/api/parkur?harita=${encodeURIComponent(durum.harita)}`)
-      .then((p) => {
-        sahne.parkurYukle(p, { sadeceRota: true });
+    const h = encodeURIComponent(durum.harita), m = sahne.merkez;
+    Promise.all([
+      api(`/api/parkur?harita=${h}`),
+      ikiliAl(`/api/parkur-geo?harita=${h}&lat=${m.lat}&lon=${m.lon}`),
+    ])
+      .then(([p, geo]) => {
+        sahne.parkurYukle(geo, { sadeceRota: true });
         durum.hedefRota = p.hedef_rota;
         virajlariIsaretle(p.virajlar);
         setTimeout(virajDavranislariniTazele, 1200);
@@ -213,10 +224,10 @@ function telemetriGoster(v) {
   const mod = $('#mod');
   if (og) {
     const aktif = og.durum === 'ACTIVE';
-    mod.dataset.durum = aktif ? 'aktif' : 'uyari';
+    veri(mod, 'durum', aktif ? 'aktif' : 'uyari');
     yaz('#modMetin', `${aktif ? 'Otonom' : og.durum} · ${og.yon}`);
   } else {
-    mod.dataset.durum = bos ? '' : 'uyari';
+    veri(mod, 'durum', bos ? '' : 'uyari');
     yaz('#modMetin', bos ? 'Veri yok' : 'Nav2 komutu yok');
   }
   if (t.kacinma === 'BLOCKED' || t.kacinma === 'STOPPING') mod.dataset.durum = 'tehlike';
@@ -224,13 +235,13 @@ function telemetriGoster(v) {
   // GPS
   const gps = $('#gpsCip');
   if (bos) {
-    gps.dataset.durum = 'yok';
+    veri(gps, 'durum', 'yok');
     yaz('#gpsMetin', 'GPS yok');
   } else {
     let metin = FIX_ADLARI[t.fix_type] ?? (t.fix_type == null ? 'GPS' : String(t.fix_type));
     if (t.uydu != null) metin += ` · ${t.uydu} uydu`;
     if (t.sigma != null) metin += ` · ±${t.sigma.toFixed(2)} m`;
-    gps.dataset.durum = t.fix_var ? (t.fix_type >= 5 ? 'iyi' : 'uyari') : 'yok';
+    veri(gps, 'durum', t.fix_var ? (t.fix_type >= 5 ? 'iyi' : 'uyari') : 'yok');
     yaz('#gpsMetin', metin);
   }
 
@@ -239,7 +250,7 @@ function telemetriGoster(v) {
   if (aci == null) {
     yaz('#direksiyonAci', '–');
     yaz('#direksiyonYon', 'direksiyon');
-    $('#direksiyonYay').setAttribute('d', 'M60 8 A50 50 0 0 1 60 8');
+    nitelik($('#direksiyonYay'), 'd', 'M60 8 A50 50 0 0 1 60 8');
   } else {
     yaz('#direksiyonAci', `${Math.abs(aci).toFixed(1)}°`, og.gecerli ? undefined : 'tehlike');
     yaz('#direksiyonYon', og.gecerli ? (og.direksiyon || 'direksiyon').toLowerCase() : 'ackermann geçersiz');
@@ -247,7 +258,7 @@ function telemetriGoster(v) {
     const oran = Math.max(-1, Math.min(1, -aci / 35));
     const bitis = (90 - oran * 90) * Math.PI / 180;
     const x = 60 + 50 * Math.cos(bitis), y = 58 - 50 * Math.sin(bitis);
-    $('#direksiyonYay').setAttribute('d', `M60 8 A50 50 0 0 ${oran >= 0 ? 1 : 0} ${x.toFixed(1)} ${y.toFixed(1)}`);
+    nitelik($('#direksiyonYay'), 'd', `M60 8 A50 50 0 0 ${oran >= 0 ? 1 : 0} ${x.toFixed(1)} ${y.toFixed(1)}`);
   }
 
   // Ölçümler
@@ -259,7 +270,7 @@ function telemetriGoster(v) {
 
   // Konum yok: araç rota başında park hâlinde gösterilir
   const konumVar = t.lat != null && t.lon != null;
-  $('#konumYok').hidden = konumVar;
+  ozellik($('#konumYok'), 'hidden', konumVar);
   if (!konumVar) {
     yaz('#konumYokNeden', v.ros_yok
       ? 'bu bilgisayarda ROS 2 yok'
@@ -267,41 +278,44 @@ function telemetriGoster(v) {
   }
 
   sahne.telemetri(t);
+  if (v.lidar_surum !== durum.lidarSurum) lidarTazele(v.lidar_surum);
   sahne.zedDurumu(v.zed_engel, !!v.viraj?.zed_kapali);
   canliRotaGoster(v.canli_rota);
 
-  // Rota kartı
-  const il = sahne.rotaIlerleme();
-  const toplam = sahne.rotaToplam();
+  // Rota kartı: kalan / sapma sunucuda (Rust, rota::canli_rota) hesaplanır
+  const cr = v.canli_rota;
+  const toplam = cr?.toplam || sahne.rotaToplam();
   yaz('#rotaToplam', toplam ? mesafe(toplam) : '–');
-  if (il) {
-    // Yeniden rotalandıysa kalan mesafe yeni yoldan
-    if (v.canli_rota?.kalan != null) il.kalan = v.canli_rota.kalan;
-    yaz('#rotaKalan', mesafe(il.kalan));
-    yaz('#rotaSure', hiz > 0.2 ? sureMetni(il.kalan / hiz) : '–');
-    $('#rotaIlerleme').style.width = `${Math.max(0, Math.min(100, 100 * (1 - il.kalan / il.toplam)))}%`;
-    yaz('#rotaAlt', il.sapma > 5
-      ? `Rotadan ${il.sapma.toFixed(0)} m uzakta`
+  if (konumVar && cr && cr.mod !== 'yok' && toplam) {
+    yaz('#rotaKalan', mesafe(cr.kalan));
+    yaz('#rotaSure', hiz > 0.2 ? sureMetni(cr.kalan / hiz) : '–');
+    ozellik($('#rotaIlerleme').style, 'width', `${Math.max(0, Math.min(100, 100 * (1 - cr.kalan / toplam)))}%`);
+    yaz('#rotaAlt', cr.sapma > 5
+      ? `Rotadan ${cr.sapma.toFixed(0)} m uzakta`
       : `${t.lat.toFixed(6)}, ${t.lon.toFixed(6)}`);
   } else if (toplam) {
     yaz('#rotaKalan', '–');
     yaz('#rotaSure', '–');
-    $('#rotaIlerleme').style.width = '0%';
+    ozellik($('#rotaIlerleme').style, 'width', '0%');
     yaz('#rotaAlt', 'Konum bekleniyor');
   }
 
   // Asistan
   const llm = $('#llmYorum');
   if (v.llm) {
-    llm.innerHTML = '';
-    const b = document.createElement('strong'); b.textContent = 'Son yorum';
-    const s = document.createElement('span'); s.textContent = v.llm;
-    s.style.color = 'var(--yazi)';
-    llm.append(b, s);
-    llm.dataset.dolu = '1';
+    if (llm.dataset.metin !== v.llm) {     // yalnız yorum değişince yeniden kur
+      llm.innerHTML = '';
+      const b = document.createElement('strong'); b.textContent = 'Son yorum';
+      const s = document.createElement('span'); s.textContent = v.llm;
+      s.style.color = 'var(--yazi)';
+      llm.append(b, s);
+      veri(llm, 'metin', v.llm);
+      veri(llm, 'dolu', '1');
+    }
   } else if (llm.dataset.dolu) {
     llm.innerHTML = '<strong>LLM yorumcu kapalı</strong><span>Servisler kartından “LLM-Ogaca yorumcu”yu başlatınca son yorum burada görünür.</span>';
     delete llm.dataset.dolu;
+    delete llm.dataset.metin;
   }
 
   // Kameralar: hangi kamera canlı (kareleri aşağıdaki kameraDongusu çeker)
@@ -310,9 +324,9 @@ function telemetriGoster(v) {
     for (const fig of document.querySelectorAll('.kamera')) {
       const canli = !!durum.kameralar[fig.dataset.kamera];
       if (!canli) {
-        fig.querySelector('img').hidden = true;
+        ozellik(fig.querySelector('img'), 'hidden', true);
         fig.querySelector('img').removeAttribute('src');
-        fig.querySelector('span').hidden = false;
+        ozellik(fig.querySelector('span'), 'hidden', false);
       }
     }
   }
@@ -321,6 +335,22 @@ function telemetriGoster(v) {
   durum.servisDurum = v.servisler || {};
   servisDurumlariniCiz();
   yaz('#siraliDurum', v.sirali || '');
+}
+
+// LiDAR ve Nav2 engel noktaları: sunucu köprü satırını bir kez ikiliye çevirir; burada
+// yalnız sürüm değişince (≈2 Hz) indirilir. Aynı anda tek istek; arada sürüm ilerlerse tekrar.
+let lidarIstek = null;
+async function lidarTazele(surum) {
+  durum.lidarSurum = surum;
+  if (lidarIstek) return;
+  lidarIstek = (async () => {
+    try {
+      const { blok } = await ikiliAl('/api/lidar');
+      sahne.lidarAyarla(blok('lidar'), blok('lidar_renk'), blok('engel'));
+    } catch { /* sonraki sürümde tekrar */ }
+  })();
+  await lidarIstek;
+  lidarIstek = null;
 }
 
 let yoklamaHata = 0;
@@ -420,23 +450,23 @@ function servisDurumlariniCiz() {
     const d = durum.servisDurum[satir.dataset.anahtar] || { durum: 'kapali' };
     if (d.durum === 'calisiyor') calisan++;
     if (satir.dataset.durum !== d.durum) {
-      satir.dataset.durum = d.durum;
+      veri(satir, 'durum', d.durum);
       const btn = satir.querySelector('[data-islem]');
       if (!btn.dataset.bekliyor) {
-        btn.textContent = d.durum === 'calisiyor' ? 'Durdur' : 'Başlat';
+        ozellik(btn, 'textContent', d.durum === 'calisiyor' ? 'Durdur' : 'Başlat');
         btn.className = d.durum === 'calisiyor' ? 'btn btn-durdur' : 'btn';
       }
     }
     const hazirlaniyor = d.durum === 'calisiyor' && d.hazir === false;
-    satir.dataset.hazirlaniyor = hazirlaniyor ? '1' : '';
+    veri(satir, 'hazirlaniyor', hazirlaniyor ? '1' : '');
     yaz(satir.querySelector('.servis-sure'),
       hazirlaniyor ? 'Hazırlanıyor…' : d.durum === 'calisiyor' ? sureMetni(d.sure) : d.durum === 'hata' ? `çıkış ${d.kod}` : '');
   }
   durum.calisan = calisan;
-  $('#otonomDugmeler').hidden = durum.servisDurum.gps?.durum !== 'calisiyor';
+  ozellik($('#otonomDugmeler'), 'hidden', durum.servisDurum.gps?.durum !== 'calisiyor');
   const rozet = $('#calisanSayi');
-  rozet.hidden = calisan === 0;
-  rozet.textContent = String(calisan);
+  ozellik(rozet, 'hidden', calisan === 0);
+  ozellik(rozet, 'textContent', String(calisan));
 }
 
 function onayIste(metin, { baslik = 'Onay gerekli', eylem = 'Onayla' } = {}) {
@@ -597,6 +627,7 @@ function kartAc(ad) {
   }
   rotaKartiDurumu();
   if (durum.acikKart === 'ayarlar') ayarlariYukle();
+  sahne.iste();
 }
 
 for (const b of document.querySelectorAll('.dok-btn[data-ac]')) {
@@ -646,8 +677,9 @@ async function haritaYukle(anahtar) {
     b.setAttribute('aria-checked', String(b.dataset.harita === anahtar));
   }
   try {
-    const p = await api(`/api/parkur?harita=${encodeURIComponent(anahtar)}`);
-    sahne.parkurYukle(p);
+    const h = encodeURIComponent(anahtar);
+    const [p, geo] = await Promise.all([api(`/api/parkur?harita=${h}`), ikiliAl(`/api/parkur-geo?harita=${h}`)]);
+    sahne.parkurYukle(geo);
     durum.hedefRota = p.hedef_rota;
     virajlariIsaretle(p.virajlar);
     virajDavranislariniTazele();
@@ -655,7 +687,7 @@ async function haritaYukle(anahtar) {
     const baslik = p.anahtar === 'gebze' ? 'Gebze parkuru'
       : p.anahtar === 'kayit' ? 'Kayıtlı rota' : p.ad.charAt(0) + p.ad.slice(1).toLocaleLowerCase('tr');
     yaz('#rotaBaslik', baslik);
-    if (!p.kenarlar.length) {
+    if (!p.kenar_sayisi) {
       yaz('#rotaAlt', 'Bu harita için dosya yok');
     } else {
       yaz('#rotaAlt', p.hedef_rota.length ? 'Hedef rota: gps_log.csv' : 'Hedef rota yok (gps_log.csv boş)');
@@ -723,7 +755,7 @@ function tabelaGoster(tabela, gecmis) {
   }
 
   const liste = $('#tabelaGecmisi');
-  const anahtar = JSON.stringify(gecmis || []);
+  const anahtar = (gecmis || []).map((g) => `${g.zaman}|${g.metin}`).join('\n');
   if (liste.dataset.anahtar === anahtar) return;
   liste.dataset.anahtar = anahtar;
   liste.innerHTML = '';
@@ -758,17 +790,17 @@ function canliRotaGoster(cr) {
   const yeniden = cr?.mod === 'yeniden';
   sahne.rotaKatmani('canli', yeniden ? cr.yol : null, 0x22c3ee, 1.1, 0.1);
   durum.canliYol = yeniden ? cr.yol : null;
-  $('#yeniRota').hidden = !yeniden;
-  $('#lejantCanli').hidden = !yeniden;
+  ozellik($('#yeniRota'), 'hidden', !yeniden);
+  ozellik($('#lejantCanli'), 'hidden', !yeniden);
   if (yeniden) yaz('#yeniRotaMetin', `Rotadan ${cr.sapma.toFixed(0)} m çıkıldı · A* ile yeni rota`);
 
   const m = cr?.manevra;
   const kutu = $('#manevra');
-  kutu.hidden = !m;
+  ozellik(kutu, 'hidden', !m);
   if (!m) return;
   if (kutu.dataset.tur !== m.tur) {
     manevraCiz($('#manevraOk').getContext('2d'), m.tur, 112, '#ffffff');
-    kutu.dataset.tur = m.tur;
+    veri(kutu, 'tur', m.tur);
   }
   yaz('#manevraMesafe', m.tur === 'duz' && m.mesafe >= 250 ? '250+ m' : mesafe(m.mesafe));
   yaz('#manevraAciklama', MANEVRA_METNI[m.tur] || m.tur);

@@ -950,7 +950,10 @@ class AutoAvoidanceSupervisor(Node):
         if reason == 4:
             self.get_logger().info(
                 f"ADAY {distance:.1f}m reddedildi: "
-                f"path ratio={length/direct:.2f}"
+                # Oran Rust tarafında length / direct_distance_m (= aday mesafesi) ile hesaplanır.
+                # Eskiden tanımsız `direct` adı kullanılıyordu: bu dalda NameError ile geri çağırma
+                # çöküyor, _candidate_done() hiç çağrılmadığı için kaçış araması takılıyordu.
+                f"path ratio={length / max(distance, 1e-6):.2f}"
             )
             self.candidate_markers.append((gx, gy, False))
             self._publish_avoidance_markers()

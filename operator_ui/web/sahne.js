@@ -1,23 +1,31 @@
 // OGACA araç ekranı: 3D sahne.
 // Tek WebGL tuvali, iki görünüm: soldaki takip kamerası ve sağdaki parkur
 // haritası. Aynı sahne iki kez, makas (scissor) ile ayrı alanlara çizilir.
+//
+// Ağır hesaplar Rust sunucuda yapılır (rust/crates/ogaca_ekran/src/sahne_veri.rs):
+// araç/duba modelleri, parkur geometrisi (adalar, kenar şeritleri, hedef rota, duba
+// matrisleri), LiDAR/engel noktaları ve rota ilerlemesi hazır ikili tampon olarak gelir.
+// Bu dosya yalnız onları ekran kartına verir ve sahneyi YALNIZ bir şey değişince çizer.
 
 import * as THREE from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { tabelaCiz } from './tabelalar.js';
+import { ikiliAl } from './ikili.js';
 
 const M_DERECE_LAT = 111320;
-const ZINCIR_ARALIGI_M = 2.0;   // parkur noktaları arası bu mesafeden büyükse yeni çizgi
-const ADA_KAPANMA_M = 2.0;      // ilk-son noktası bu kadar yakın zincir = kapalı ada
 const ARAC_GENISLIK = 1.22;     // guvenlik_kapisi half_width_m * 2
 const ARAC_BOY = 2.6;
 const GUVENLIK_UFKU_M = 2.0;    // guvenlik_kapisi horizon_m
-const LIDAR_YUKSEKLIK = 1.25;
 // Nav2 pay çizgisi: footprint yarı genişliği (0.62) + global_costmap footprint_padding (0.20), nav2_params.yaml
 const NAV2_PAY_YARI_M = 0.82;
 const NAV2_PAY_RENK = 0xef4444;
 // ZED durma çizgisi: zed_obstacle_observer bu mesafeden yakın engelde DUR yollar (mesafe<1.5m)
-const ZED_DURMA_M = 1.5;   // LiDAR'ın zeminden yüksekliği (m); araçta ölçüp güncelleyin
+const ZED_DURMA_M = 1.5;
+const LIDAR_EN_COK = 4000;
+const ENGEL_EN_COK = 1500;
+// Yumuşatma bitti sayılan eşikler (bunların altında yeni kare istenmez)
+const DURGUN_M = 0.003;
+const DURGUN_RAD = 0.0005;
 
 const PALET = {
   koyu: {
@@ -40,9 +48,34 @@ function aciFarki(a, b) {
   return ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
 }
 
+function geometri(konum, normal = null, indeks = null) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(konum, 3));
+  if (normal && normal.length === konum.length) geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+  if (indeks) geo.setIndex(new THREE.BufferAttribute(indeks, 1));
+  return geo;
+}
+
+function nesneyiSerbestBirak(kok) {
+  kok.traverse((o) => {
+    if (!o.userData?.ortakGeometri) o.geometry?.dispose();   // duba modeli haritalar arasında paylaşılır
+    const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+    for (const m of mats) {
+      if (m.userData?.ortak) continue;   // ortak etiket malzemeleri korunur
+      m.map?.dispose();
+      m.dispose();
+    }
+  });
+}
+
 export class Sahne {
-  constructor(tuval) {
+  /**
+   * @param tuval WebGL tuvali
+   * @param alanlar () => ({ takip: DOMRect, harita: DOMRect }) — yalnız çizim anında okunur
+   */
+  constructor(tuval, alanlar) {
     this.tuval = tuval;
+    this._alanlar = alanlar;
     this.renderer = new THREE.WebGLRenderer({ canvas: tuval, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setScissorTest(true);
@@ -69,8 +102,8 @@ export class Sahne {
     this.merkez = { lat: 40.79, lon: 29.509 };
     this.kosLat = Math.cos(this.merkez.lat * Math.PI / 180);
     this.sinir = { minX: -50, maxX: 50, minZ: -50, maxZ: 50, kosegen: 140 };
-    this.hedefRota = [];          // [{x,z}]
-    this.hedefKumulatif = [0];
+    this.park = null;             // konum yokken aracın durduğu yer {x, z, yon} (sunucudan)
+    this.rotaToplamM = 0;
     this.parkurGrubu = new THREE.Group();
     this.sahne.add(this.parkurGrubu);
     this.yolGrubu = new THREE.Group();
@@ -94,6 +127,12 @@ export class Sahne {
     this.kacinma = null;
     this.iz = [];
 
+    // İsteğe bağlı çizim: kare yalnız bir şey değişince istenir
+    this._kareIstendi = false;
+    this._oncekiZaman = null;
+    this._kareFn = (t) => this._kare(t);
+    this.kareSayisi = 0;          // ölçüm/hata ayıklama için
+
     this._aracKur();
     this._izKur();
     this._koridorKur();
@@ -102,7 +141,7 @@ export class Sahne {
     // Harita kontrolü: sadece harita alanındaki olaylar OrbitControls'a gitsin
     this.haritaAlani = null;
     const filtre = (e) => {
-      if (!this.haritaAlani) return;
+      this.haritaAlani = this._alanlar().harita;   // panel açılıp kapanmışsa güncel alan
       const r = this.haritaAlani;
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
         e.stopImmediatePropagation();
@@ -117,6 +156,7 @@ export class Sahne {
     this.kontrol.maxPolarAngle = 1.25;
     this.kontrol.minDistance = 8;
     this.kontrol.maxDistance = 900;
+    this.kontrol.addEventListener('change', () => this.iste());
     this.takipModu = true;
     this.uc = true;               // 3D mi
     // Tık (seçim) ile sürüklemeyi ayır: kısa ve hareketsizse tık sayılır;
@@ -138,9 +178,28 @@ export class Sahne {
       }
       basla = null;
     });
+    window.addEventListener('resize', () => this.iste());
 
     this.temaUygula();
     this._haritaVarsayilan();
+  }
+
+  // ------------------------------------------------------------ isteğe bağlı çizim
+  /** Bir sonraki ekran yenilemesinde bir kare çizilmesini ister (birden çok çağrı tek kareye iner). */
+  iste() {
+    if (this._kareIstendi) return;
+    this._kareIstendi = true;
+    requestAnimationFrame(this._kareFn);
+  }
+
+  _kare(simdi) {
+    this._kareIstendi = false;
+    // Uzun bir duraklamadan sonra ilk kare: yumuşatma tek karede sıçramasın
+    const dt = this._oncekiZaman == null ? 1 / 60 : Math.min(0.1, (simdi - this._oncekiZaman) / 1000);
+    this._oncekiZaman = simdi;
+    const devam = this.ciz(this._alanlar(), dt);
+    if (devam || this._kareIstendi) this.iste();
+    else this._oncekiZaman = null;
   }
 
   // ------------------------------------------------------------ projeksiyon
@@ -169,13 +228,9 @@ export class Sahne {
     return this.geriIzdus(p.x, p.z);
   }
 
-  // Konum yokken aracın durduğu yer: hedef rotanın başı, rotaya bakar
+  // Konum yokken aracın durduğu yer: hedef rotanın başı, rotaya bakar (sunucu hesaplar)
   _parkKonumu() {
-    const r = this.hedefRota;
-    if (r.length >= 2) {
-      const b = r[Math.min(r.length - 1, 8)];
-      return { x: r[0].x, z: r[0].z, yon: Math.atan2(b.x - r[0].x, -(b.z - r[0].z)) };
-    }
+    if (this.park) return this.park;
     const s = this.sinir;
     return { x: (s.minX + s.maxX) / 2, z: (s.minZ + s.maxZ) / 2, yon: 0 };
   }
@@ -185,14 +240,9 @@ export class Sahne {
     const eski = this.katmanlar[ad];
     if (!eski) return;
     this.planGrubu.remove(eski);
-    eski.traverse((o) => {
-      o.geometry?.dispose();
-      if (o.material && !o.material.userData?.ortak) {   // ortak etiket malzemeleri korunur
-        o.material.map?.dispose();
-        o.material.dispose();
-      }
-    });
+    nesneyiSerbestBirak(eski);
     delete this.katmanlar[ad];
+    this.iste();
   }
 
   _katmanEkle(ad, nesne) {
@@ -200,11 +250,14 @@ export class Sahne {
     if (!nesne) return;
     this.katmanlar[ad] = nesne;
     this.planGrubu.add(nesne);
+    this.iste();
   }
 
   /** A* için kayıtlı yol ağı (null: gizle). */
   yolAgiGoster(cizgiler) {
     if (!cizgiler) return this._katmanSil('ag');
+    if (this.katmanlar.ag && this._agKaynak === cizgiler) return;   // aynı ağ: yeniden kurma
+    this._agKaynak = cizgiler;
     const konumlar = [];
     for (const c of cizgiler) {
       for (let i = 0; i < c.length - 1; i++) {
@@ -213,9 +266,7 @@ export class Sahne {
         konumlar.push(a.x, 0.07, a.z, b.x, 0.07, b.z);
       }
     }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(konumlar, 3));
-    const cizgi = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({
+    const cizgi = new THREE.LineSegments(geometri(new Float32Array(konumlar)), new THREE.LineBasicMaterial({
       color: 0xf0a43a, transparent: true, opacity: 0.75, depthWrite: false,
     }));
     cizgi.renderOrder = 3;
@@ -263,9 +314,10 @@ export class Sahne {
     this._tabelaAnahtar = anahtar;
     if (this.tabela3d) {
       this.arac.remove(this.tabela3d);
-      this.tabela3d.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
+      nesneyiSerbestBirak(this.tabela3d);
       this.tabela3d = null;
     }
+    this.iste();
     if (!tur) return;
     const tuvalT = document.createElement('canvas');
     tuvalT.width = tuvalT.height = 256;
@@ -293,60 +345,34 @@ export class Sahne {
   }
 
   // ------------------------------------------------------------- parkur
-  parkurYukle({ kenarlar = [], hedef_rota = [], bariyerler = [] }, { sadeceRota = false } = {}) {
-    if (sadeceRota) { this._hedefRotaKur(hedef_rota); return; }
+  /**
+   * Sunucunun hazırladığı parkur geometrisi (`/api/parkur-geo`, ikili).
+   * sadeceRota: yalnız hedef rota şeridi, park yeri ve rota uzunluğu güncellenir
+   * (geometri mevcut izdüşüm merkeziyle istenmiş olmalı).
+   */
+  parkurYukle({ meta, blok }, { sadeceRota = false } = {}) {
+    this.park = meta.park;
+    this.rotaToplamM = meta.toplam || 0;
+    if (sadeceRota) {
+      this._hedefRotaKur(blok('hedef'));
+      this.iste();
+      return;
+    }
     // Yeni harita = yeni projeksiyon merkezi: iz ve Nav2 yolları yeniden kurulur
     this.iz = [];
     this.izGeo.setDrawRange(0, 0);
     this.gorunen = null;
     this._gercekKonumVar = false;
     this.nav2Kimlik = { stable: undefined, escape: undefined };
-    const kaynak = kenarlar.length ? kenarlar : hedef_rota;
-    if (kaynak.length) {
-      let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
-      for (const [la, lo] of kaynak) {
-        if (la < minLat) minLat = la; if (la > maxLat) maxLat = la;
-        if (lo < minLon) minLon = lo; if (lo > maxLon) maxLon = lo;
-      }
-      this.merkez = { lat: (minLat + maxLat) / 2, lon: (minLon + maxLon) / 2 };
-      this.kosLat = Math.cos(this.merkez.lat * Math.PI / 180);
-    }
+    this.merkez = { lat: meta.merkez[0], lon: meta.merkez[1] };
+    this.kosLat = Math.cos(this.merkez.lat * Math.PI / 180);
+    this.sinir = meta.sinir;
+    this._agKaynak = null;
 
-    const noktalar = kenarlar.map(([la, lo]) => this.izdus(la, lo));
-    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-    for (const p of noktalar.length ? noktalar : hedef_rota.map(([la, lo]) => this.izdus(la, lo))) {
-      if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
-      if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+    for (const c of [...this.parkurGrubu.children]) {
+      this.parkurGrubu.remove(c);
+      nesneyiSerbestBirak(c);
     }
-    if (Number.isFinite(minX)) {
-      this.sinir = { minX, maxX, minZ, maxZ, kosegen: Math.hypot(maxX - minX, maxZ - minZ) || 100 };
-    }
-
-    // Zincirlere ayır: kapalı olanlar ada (yükseltilmiş refüj), açıklar kenar çizgisi
-    const zincirler = [];
-    let suanki = [];
-    for (let i = 0; i < noktalar.length; i++) {
-      const p = noktalar[i];
-      const o = suanki[suanki.length - 1];
-      if (o && Math.hypot(p.x - o.x, p.z - o.z) > ZINCIR_ARALIGI_M) {
-        zincirler.push(suanki);
-        suanki = [];
-      }
-      suanki.push(p);
-    }
-    if (suanki.length) zincirler.push(suanki);
-
-    const adalar = [];
-    const cizgiler = [];
-    for (const z of zincirler) {
-      if (z.length < 2) continue;
-      const ilk = z[0], son = z[z.length - 1];
-      const kapali = z.length >= 20 && Math.hypot(ilk.x - son.x, ilk.z - son.z) < ADA_KAPANMA_M;
-      if (kapali) adalar.push(z);
-      cizgiler.push(kapali ? [...z, ilk] : z);
-    }
-
-    this.parkurGrubu.clear();
     const s = this.sinir;
     const pay = 400;
     const zemin = new THREE.Mesh(
@@ -359,82 +385,78 @@ export class Sahne {
     zemin.material.userData.renk = 'zemin';
     this.parkurGrubu.add(zemin);
 
-    if (adalar.length) {
+    // Kapalı adalar (yükseltilmiş refüj): üst kapak ve yan duvarlar sunucuda üçgenlenir
+    const adaUst = blok('ada_ust'), adaYan = blok('ada_yan');
+    if (adaUst?.length) {
       const ust = new THREE.MeshStandardMaterial({ color: this.palet.ada, roughness: .95 });
+      ust.userData.renk = 'ada';
+      this.parkurGrubu.add(new THREE.Mesh(geometri(adaUst, blok('ada_ust_normal')), ust));
+    }
+    if (adaYan?.length) {
       const yan = new THREE.MeshStandardMaterial({ color: this.palet.adaYan, roughness: .95 });
-      ust.userData.renk = 'ada'; yan.userData.renk = 'adaYan';
-      for (const ada of adalar) {
-        const sekil = new THREE.Shape(ada.map(p => new THREE.Vector2(p.x, -p.z)));
-        const geo = new THREE.ExtrudeGeometry(sekil, { depth: 0.16, bevelEnabled: false, curveSegments: 1 });
-        geo.rotateX(-Math.PI / 2);
-        const m = new THREE.Mesh(geo, [ust, yan]);
-        this.parkurGrubu.add(m);
-      }
+      yan.userData.renk = 'adaYan';
+      this.parkurGrubu.add(new THREE.Mesh(geometri(adaYan, blok('ada_yan_normal')), yan));
     }
 
-    const cizgiMat = new THREE.MeshBasicMaterial({ color: this.palet.cizgi, side: THREE.DoubleSide });
-    cizgiMat.userData.renk = 'cizgi';
-    this.parkurGrubu.add(new THREE.Mesh(seritGeo(cizgiler, 0.2, 0.03), cizgiMat));
+    const cizgi = blok('cizgi');
+    if (cizgi?.length) {
+      const cizgiMat = new THREE.MeshBasicMaterial({ color: this.palet.cizgi, side: THREE.DoubleSide });
+      cizgiMat.userData.renk = 'cizgi';
+      this.parkurGrubu.add(new THREE.Mesh(geometri(cizgi), cizgiMat));
+    }
 
     for (const ad of ['stable', 'escape']) {
-      if (this.nav2Mesh[ad]) { this.yolGrubu.remove(this.nav2Mesh[ad]); this.nav2Mesh[ad] = null; }
+      if (this.nav2Mesh[ad]) {
+        this.yolGrubu.remove(this.nav2Mesh[ad]);
+        nesneyiSerbestBirak(this.nav2Mesh[ad]);
+        this.nav2Mesh[ad] = null;
+      }
       this._nav2PaySil(ad);
     }
-    this._hedefRotaKur(hedef_rota);
+    this._hedefRotaKur(blok('hedef'));
     this._haritaVarsayilan();
-    this.bariyerlerGoster(bariyerler);
+    this.bariyerlerGoster(blok('duba_0'), blok('duba_1'));
+    this.iste();
   }
 
-  /** Pist sınırındaki dubalar: [[lat, lon, yön°, renk 0=kırmızı 1=beyaz], ...]. Gazebo'daki ile aynı OBJ modeli. */
-  async bariyerlerGoster(liste) {
+  /**
+   * Pist sınırındaki dubalar. Model ve örnek matrisleri sunucudan (Gazebo'daki ile aynı OBJ).
+   * kirmizi/beyaz: 16'şar sayılık sütun öncelikli dönüşüm matrisleri.
+   */
+  async bariyerlerGoster(kirmizi, beyaz) {
     const sira = (this._bariyerSirasi = (this._bariyerSirasi || 0) + 1);
-    if (!liste || !liste.length) return;
+    if (!kirmizi?.length && !beyaz?.length) return;
     this._bariyerGeo ||= {};
-    const yukle = (ad) => (this._bariyerGeo[ad] ||= fetch(`model/bariyer/bariyer_${ad}.obj`)
-      .then((r) => { if (!r.ok) throw new Error(`bariyer_${ad}.obj`); return r.text(); })
-      .then(bariyerGeometri));
+    const yukle = (ad) => (this._bariyerGeo[ad] ||= ikiliAl(`/api/model/bariyer?renk=${ad}`)
+      .then(({ blok }) => geometri(blok('konum'), blok('normal'), blok('indeks'))));
     let geoler;
     try {
       geoler = await Promise.all([yukle('kirmizi'), yukle('beyaz')]);
     } catch { return; }                        // model yoksa harita duba olmadan çalışır
     if (sira !== this._bariyerSirasi) return;  // arada başka harita yüklendi
-    const dortlu = new THREE.Quaternion(), olcek = new THREE.Vector3(1, 1, 1), konum = new THREE.Vector3();
-    const matris = new THREE.Matrix4(), euler = new THREE.Euler();
-    [[0, 0xc62828], [1, 0xe9e9e9]].forEach(([renk, hex], k) => {
-      const secili = liste.filter((b) => b[3] === renk);
-      if (!secili.length) return;
-      const mesh = new THREE.InstancedMesh(geoler[k], new THREE.MeshStandardMaterial({ color: hex, roughness: 0.75 }), secili.length);
-      secili.forEach(([la, lo, yon], i) => {
-        const p = this.izdus(la, lo);
-        euler.set(0, (yon * Math.PI) / 180, 0);            // ENU yönü (x'ten saat yönünün tersi) = Y ekseni dönüşü
-        dortlu.setFromEuler(euler);
-        konum.set(p.x, 0, p.z);
-        matris.compose(konum, dortlu, olcek);
-        mesh.setMatrixAt(i, matris);
-      });
+    [[kirmizi, 0xc62828], [beyaz, 0xe9e9e9]].forEach(([matrisler, hex], k) => {
+      const sayi = (matrisler?.length || 0) / 16;
+      if (!sayi) return;
+      const mesh = new THREE.InstancedMesh(geoler[k], new THREE.MeshStandardMaterial({ color: hex, roughness: 0.75 }), sayi);
+      mesh.instanceMatrix.array.set(matrisler);
       mesh.instanceMatrix.needsUpdate = true;
+      mesh.userData.ortakGeometri = true;
       this.parkurGrubu.add(mesh);
     });
+    this.iste();
   }
 
-  // Hedef rota (navigation/gps_log.csv). Park hedefi değişince
-  // sadece bu yeniden kurulur.
-  _hedefRotaKur(hedef_rota) {
+  // Hedef rota şeridi (navigation/gps_log.csv; üçgenleri sunucu hazırlar).
+  _hedefRotaKur(konumlar) {
     if (this.hedefMesh) {
       this.yolGrubu.remove(this.hedefMesh);
       this.hedefMesh.geometry.dispose();
       this.hedefMesh = null;
     }
-    this.hedefRota = hedef_rota.map(([la, lo]) => this.izdus(la, lo));
-    this.hedefKumulatif = [0];
-    for (let i = 1; i < this.hedefRota.length; i++) {
-      const a = this.hedefRota[i - 1], b = this.hedefRota[i];
-      this.hedefKumulatif.push(this.hedefKumulatif[i - 1] + Math.hypot(b.x - a.x, b.z - a.z));
-    }
-    if (this.hedefRota.length > 1) {
+    if (konumlar?.length) {
       const mat = new THREE.MeshBasicMaterial({ color: this.palet.hedef, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
       mat.userData.renk = 'hedef';
-      const m = new THREE.Mesh(seritGeo([this.hedefRota], 0.55, 0.05), mat);
+      const m = new THREE.Mesh(geometri(konumlar), mat);
       m.renderOrder = 1;
       this.hedefMesh = m;
       this.yolGrubu.add(m);
@@ -442,27 +464,13 @@ export class Sahne {
   }
 
   rotaToplam() {
-    return this.hedefKumulatif[this.hedefKumulatif.length - 1] || 0;
-  }
-
-  // Aracın hedef rotadaki yeri: {kalan, toplam, sapma}
-  rotaIlerleme() {
-    if (!this.konum || this.hedefRota.length < 2) return null;
-    let enIyi = Infinity, enIyiI = 0;
-    const p = this.konum;
-    for (let i = 0; i < this.hedefRota.length; i++) {
-      const q = this.hedefRota[i];
-      const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2;
-      if (d < enIyi) { enIyi = d; enIyiI = i; }
-    }
-    const toplam = this.rotaToplam();
-    return { kalan: toplam - this.hedefKumulatif[enIyiI], toplam, sapma: Math.sqrt(enIyi) };
+    return this.rotaToplamM;
   }
 
   // ------------------------------------------------------------- araç
   _aracKur() {
     const grup = new THREE.Group();
-    // Basit gövde: gerçek model (model/arac.obj) yüklenene kadar ya da yüklenemezse
+    // Basit gövde: gerçek model (sunucudaki model/arac.obj) yüklenene kadar ya da yüklenemezse
     const basit = new THREE.Group();
     grup.add(basit);
     this.basitArac = basit;
@@ -527,7 +535,7 @@ export class Sahne {
     golge.position.y = 0.02;
     grup.add(golge);
 
-    // Haritada da görünsün diye üstten konum halkası
+    // Haritada da görünsün diye üstten konum halkası (sabit: sürekli çizim gerektiren nabız animasyonu yok)
     const halka = new THREE.Mesh(
       new THREE.RingGeometry(2.6, 3.4, 48),
       new THREE.MeshBasicMaterial({ color: 0x3d7bff, transparent: true, opacity: 0.35, depthWrite: false }),
@@ -544,17 +552,45 @@ export class Sahne {
   }
 
   /**
-   * Aracın gerçek 3D modelini (Wavefront OBJ, cm biriminde) yükler.
-   * Uzun eksen X olarak beklenir; ön yön OGACA_MODEL_ON ile seçilir.
+   * Aracın gerçek 3D modeli. OBJ sunucuda ayrıştırılır ve son çerçeveye (metre, Y yukarı,
+   * ön -Z) çevrilmiş indeksli tampon olarak gelir; malzeme renkleri de sunucudan.
    */
-  async aracModeliYukle(url) {
+  async aracModeliYukle(yol = '/api/model/arac') {
     try {
-      const yanit = await fetch(url);
-      if (!yanit.ok) throw new Error(`${yanit.status}`);
-      const model = objModeli(await yanit.text());
-      this.arac.add(model);
+      const { meta, blok } = await ikiliAl(yol);
+      if (!meta.boyut || !meta.parcalar?.length) throw new Error('model boş');
+      const dis = new THREE.Group();
+      meta.parcalar.forEach((p, i) => {
+        const saydam = p.saydam != null;
+        const mat = new THREE.MeshStandardMaterial({
+          color: p.renk, roughness: p.puruz, metalness: p.metal, side: THREE.DoubleSide,
+          ...(saydam ? { transparent: true, opacity: p.saydam, depthWrite: false } : {}),
+        });
+        dis.add(new THREE.Mesh(geometri(blok(`p${i}_konum`), blok(`p${i}_normal`), blok(`p${i}_indeks`)), mat));
+      });
+      dis.userData.boyut = meta.boyut;
+      // Modelde tekerlek yok; çamurlukların içine lastik eklenir (çamurluk merkezleri ~boyun ±%33ü)
+      const { boy, genislik } = meta.boyut;
+      const lastikGeo = new THREE.CylinderGeometry(0.27, 0.27, 0.18, 28);
+      lastikGeo.rotateZ(Math.PI / 2);
+      const lastikMat = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.85 });
+      const jantMat = new THREE.MeshStandardMaterial({ color: 0x9aa1a9, metalness: 0.6, roughness: 0.4 });
+      const jantGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.19, 20);
+      jantGeo.rotateZ(Math.PI / 2);
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          const x = sx * (genislik / 2 - 0.14), z = sz * boy * 0.33;
+          const lastik = new THREE.Mesh(lastikGeo, lastikMat);
+          lastik.position.set(x, 0.27, z);
+          const jant = new THREE.Mesh(jantGeo, jantMat);
+          jant.position.set(x, 0.27, z);
+          dis.add(lastik, jant);
+        }
+      }
+      this.arac.add(dis);
       this.basitArac.visible = false;
-      this.aracModeli = model;
+      this.aracModeli = dis;
+      this.iste();
       return true;
     } catch (e) {
       console.warn('Araç modeli yüklenemedi, basit gövde kullanılıyor:', e);
@@ -574,10 +610,9 @@ export class Sahne {
     })));
 
     // LiDAR bulutu: araç çerçevesinde, aracın etrafında
-    const EN_COK = 4000;
     this.lidarGeo = new THREE.BufferGeometry();
-    this.lidarGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * EN_COK), 3));
-    this.lidarGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(3 * EN_COK), 3));
+    this.lidarGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * LIDAR_EN_COK), 3));
+    this.lidarGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(3 * LIDAR_EN_COK), 3));
     this.lidarGeo.setDrawRange(0, 0);
     this.lidarNoktalari = new THREE.Points(this.lidarGeo, new THREE.PointsMaterial({
       size: 0.12, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false,
@@ -587,7 +622,7 @@ export class Sahne {
 
     // Nav2'nin engel olarak gördüğü noktalar (2D, yerde): kırmızı, daha büyük
     this.engelGeo = new THREE.BufferGeometry();
-    this.engelGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 1500), 3));
+    this.engelGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * ENGEL_EN_COK), 3));
     this.engelGeo.setDrawRange(0, 0);
     this.engelNoktalari = new THREE.Points(this.engelGeo, new THREE.PointsMaterial({
       size: 0.28, color: 0xef4444, transparent: true, opacity: 0.95, depthWrite: false,
@@ -597,39 +632,22 @@ export class Sahne {
     this.arac.add(this.engelNoktalari);
   }
 
-  /** Nav2'nin engel olarak algıladığı noktalar [[x ileri, y sol], ...] (2D). */
-  engelGoster(noktalar) {
-    const n = Math.min(noktalar?.length || 0, 1500);
-    const p = this.engelGeo.attributes.position.array;
-    for (let i = 0; i < n; i++) {
-      const [x, y] = noktalar[i];
-      p[i * 3] = -y; p[i * 3 + 1] = 0.09; p[i * 3 + 2] = -x;
-    }
-    this.engelGeo.setDrawRange(0, n);
-    this.engelGeo.attributes.position.needsUpdate = true;
-  }
-
   /**
-   * LiDAR noktaları [[x ileri, y sol, z], ...] (m, LiDAR yüksekliğine göre).
-   * Yere yakınlar gri, gövde yüksekliğindekiler turuncu, yüksekler kırmızı.
+   * LiDAR ve Nav2 engel noktaları (`/api/lidar`, ikili): sunucu araç çerçevesinden ekran
+   * çerçevesine çevirip renklendirir; burada yalnız tampona kopyalanır.
    */
-  lidarGoster(noktalar) {
-    const n = Math.min(noktalar?.length || 0, 4000);
-    const p = this.lidarGeo.attributes.position.array;
-    const c = this.lidarGeo.attributes.color.array;
-    for (let i = 0; i < n; i++) {
-      const [x, y, z] = noktalar[i];
-      // 2D: tüm noktalar yere yassıtılır (üstten bakış düzlemi); yükseklik yalnız tonla gösterilir
-      const yer = z + LIDAR_YUKSEKLIK;          // zeminden yükseklik
-      p[i * 3] = -y;
-      p[i * 3 + 1] = 0.05;
-      p[i * 3 + 2] = -x;
-      const renk = yer < 0.15 ? [0.45, 0.5, 0.56] : [0.35, 0.78, 0.92];
-      c[i * 3] = renk[0]; c[i * 3 + 1] = renk[1]; c[i * 3 + 2] = renk[2];
-    }
+  lidarAyarla(lidar, lidarRenk, engel) {
+    const kopyala = (geo, ad, kaynak, enCok) => {
+      const n = Math.min((kaynak?.length || 0) / 3, enCok);
+      if (n) geo.attributes[ad].array.set(kaynak.subarray(0, n * 3));
+      geo.attributes[ad].needsUpdate = true;
+      return n;
+    };
+    const n = kopyala(this.lidarGeo, 'position', lidar, LIDAR_EN_COK);
+    kopyala(this.lidarGeo, 'color', lidarRenk, LIDAR_EN_COK);
     this.lidarGeo.setDrawRange(0, n);
-    this.lidarGeo.attributes.position.needsUpdate = true;
-    this.lidarGeo.attributes.color.needsUpdate = true;
+    this.engelGeo.setDrawRange(0, kopyala(this.engelGeo, 'position', engel, ENGEL_EN_COK));
+    this.iste();
   }
 
   /** ZED durma çizgisi: aracın önünden ZED_DURMA_M ileride, araç çerçevesinde enine çizgi + etiket. */
@@ -661,23 +679,28 @@ export class Sahne {
    */
   zedDurumu(z, kapali) {
     const gorunur = !!z?.calisiyor;
-    this.zedCizgi.visible = gorunur;
-    this.zedAlan.visible = gorunur;
-    let metin = null, renk = null;
+    let metin = null, renk = null, cizgiOpak = 0, alanOpak = 0;
     if (gorunur) {
       const esik = z.esik_m ?? ZED_DURMA_M;
       if (z.engel === true) { renk = this.renkTehlike; metin = `ZED DUR · ${esik} m`; }
       else if (z.engel === false) { renk = this.renkIyi; metin = `ZED ${esik} m`; }
       else { renk = new THREE.Color(0x8a919b); metin = 'ZED kamera yok'; }
       if (kapali && z.engel != null) metin += ' (sürüşte kapalı)';
-      this.zedCizgiMat.color.copy(renk);
-      this.zedCizgiMat.opacity = kapali ? 0.55 : 0.95;
-      this.zedAlanMat.color.copy(renk);
-      this.zedAlanMat.opacity = z.engel === true ? 0.28 : z.engel === false ? 0.1 : 0.0;
+      cizgiOpak = kapali ? 0.55 : 0.95;
+      alanOpak = z.engel === true ? 0.28 : z.engel === false ? 0.1 : 0.0;
     }
-    const anahtar = metin ? `${metin}|${renk.getHexString()}` : null;
-    if (anahtar === this.zedEtiketAnahtar) return;
+    const anahtar = metin ? `${metin}|${renk.getHexString()}|${cizgiOpak}|${alanOpak}` : null;
+    if (anahtar === this.zedEtiketAnahtar && this.zedCizgi.visible === gorunur) return;
+    this.zedCizgi.visible = gorunur;
+    this.zedAlan.visible = gorunur;
+    if (gorunur) {
+      this.zedCizgiMat.color.copy(renk);
+      this.zedCizgiMat.opacity = cizgiOpak;
+      this.zedAlanMat.color.copy(renk);
+      this.zedAlanMat.opacity = alanOpak;
+    }
     this.zedEtiketAnahtar = anahtar;
+    this.iste();
     if (this.zedEtiket) { this.arac.remove(this.zedEtiket); this.zedEtiket = null; }
     if (!metin) return;
     this.zedEtiket = etiketSprite(metin, `#${renk.getHexString()}`);
@@ -727,6 +750,7 @@ export class Sahne {
     });
     if (this.nav2Mesh.stable) this.nav2Mesh.stable.material.color.copy(this.renkVurgu);
     if (this.nav2Mesh.escape) this.nav2Mesh.escape.material.color.copy(this.renkUyari);
+    this.iste();
   }
 
   // ------------------------------------------------------------- harita kamerası
@@ -743,6 +767,7 @@ export class Sahne {
     );
     this.haritaKamera.lookAt(merkez.x, 0, merkez.z);
     this.kontrol?.update();
+    this.iste();
   }
 
   boyutAyarla(uc) {
@@ -760,6 +785,7 @@ export class Sahne {
       hedef.z + Math.sin(polar) * Math.cos(azimut) * mesafe,
     );
     this.kontrol.update();
+    this.iste();
   }
 
   ortala() {
@@ -785,6 +811,7 @@ export class Sahne {
     this.takipModu = false;
     this.onTakipDegisti?.(false);
     this.kontrol.update();
+    this.iste();
   }
 
   yakinlastir(oran) {
@@ -794,12 +821,16 @@ export class Sahne {
     ofs.setLength(d);
     this.haritaKamera.position.copy(hedef).add(ofs);
     this.kontrol.update();
+    this.iste();
   }
 
   // ------------------------------------------------------------- telemetri
+  /** Yoklama verisi (≈4 Hz). Yalnız görünen bir şey değiştiyse kare ister. */
   telemetri(t) {
+    let degisti = false;
     if (t && t.lat != null && t.lon != null) {
       const p = this.izdus(t.lat, t.lon);
+      if (!this.konum || this.konum.x !== p.x || this.konum.z !== p.z) degisti = true;
       this.konum = p;
       if (!this._gercekKonumVar) {
         this._gercekKonumVar = true;
@@ -807,44 +838,61 @@ export class Sahne {
         if (this.takipModu) this._haritaVarsayilan();
       }
       const yonDeg = t.yon ?? t.cog;
-      if (yonDeg != null) { this.yon = yonDeg * Math.PI / 180; this._yonVar = true; }
+      if (yonDeg != null) {
+        const yon = yonDeg * Math.PI / 180;
+        if (yon !== this.yon || !this._yonVar) degisti = true;
+        this.yon = yon;
+        this._yonVar = true;
+      }
       const son = this.iz[this.iz.length - 1];
       if (!son || Math.hypot(son.x - p.x, son.z - p.z) > 0.4) {
-        this.iz.push(p);
-        if (this.iz.length > 2000) this.iz.shift();
         const dizi = this.izGeo.attributes.position.array;
-        this.iz.forEach((q, i) => { dizi[i * 3] = q.x; dizi[i * 3 + 1] = 0.06; dizi[i * 3 + 2] = q.z; });
+        if (this.iz.length >= 2000) {
+          // Halka tampon yerine kaydırma: en eskiyi at, kalanı bir nokta öne al (tek kopya)
+          this.iz.shift();
+          dizi.copyWithin(0, 3);
+        }
+        this.iz.push(p);
+        const i = this.iz.length - 1;
+        dizi[i * 3] = p.x; dizi[i * 3 + 1] = 0.06; dizi[i * 3 + 2] = p.z;
         this.izGeo.attributes.position.needsUpdate = true;
         this.izGeo.setDrawRange(0, this.iz.length);
       }
     } else {
+      if (this.konum) degisti = true;
       this.konum = null;
     }
-    this.kacinma = t?.kacinma ?? null;
-    this.lidarGoster(this.konum ? t?.lidar : null);
-    this.engelGoster(this.konum ? t?.engel : null);
-    this._nav2Yol('stable', t?.stable_gps, t?.stable_gps_id, 0.9, 0.07);
-    this._nav2Yol('escape', t?.escape_gps, t?.escape_gps_id, 0.9, 0.08);
+    const kacinma = t?.kacinma ?? null;
+    if (kacinma !== this.kacinma) degisti = true;
+    this.kacinma = kacinma;
+    // LiDAR/engel tamponları ayrıca gelir (lidarAyarla); konum yokken gösterilmez
+    if (this.lidarNoktalari.visible !== !!this.konum) degisti = true;
+    this.lidarNoktalari.visible = !!this.konum;
+    this.engelNoktalari.visible = !!this.konum;
+    if (this._nav2Yol('stable', t?.stable_gps, t?.stable_gps_id, 0.9, 0.07)) degisti = true;
+    if (this._nav2Yol('escape', t?.escape_gps, t?.escape_gps_id, 0.9, 0.08)) degisti = true;
+    if (degisti) this.iste();
   }
 
   _nav2PaySil(ad) {
     const m = this.nav2Pay[ad];
     if (!m) return;
     this.yolGrubu.remove(m);
-    m.geometry.dispose();
+    nesneyiSerbestBirak(m);
     this.nav2Pay[ad] = null;
   }
 
+  /** Nav2 yolunu (kimliği değiştiyse) yeniden kurar; kurduysa true. */
   _nav2Yol(ad, noktalar, kimlik, genislik, y) {
-    if (kimlik === this.nav2Kimlik[ad]) return;
+    if (kimlik === this.nav2Kimlik[ad]) return false;
     this.nav2Kimlik[ad] = kimlik;
     if (this.nav2Mesh[ad]) {
       this.yolGrubu.remove(this.nav2Mesh[ad]);
-      this.nav2Mesh[ad].geometry.dispose();
+      nesneyiSerbestBirak(this.nav2Mesh[ad]);
       this.nav2Mesh[ad] = null;
     }
     this._nav2PaySil(ad);
-    if (!noktalar || noktalar.length < 2) return;
+    if (!noktalar || noktalar.length < 2) return true;
     const p = noktalar.map(([la, lo]) => this.izdus(la, lo));
     // Pay çizgisi: yolun iki yanında aracın Nav2'deki dış sınırı (footprint + padding), kırmızı
     const pay = new THREE.Mesh(
@@ -859,11 +907,13 @@ export class Sahne {
     m.renderOrder = 2;
     this.nav2Mesh[ad] = m;
     this.yolGrubu.add(m);
+    return true;
   }
 
   // ------------------------------------------------------------- çizim
+  /** Bir kare çizer. Yumuşatma ya da kamera hareketi sürüyorsa true döner (bir kare daha gerekir). */
   ciz(alanlar, dt) {
-    const { arac: aracR, takip, harita } = alanlar;
+    const { takip, harita } = alanlar;
     const w = window.innerWidth, h = window.innerHeight;
     const r = this.renderer;
     if (this._boyut?.w !== w || this._boyut?.h !== h) {
@@ -871,6 +921,7 @@ export class Sahne {
       this._boyut = { w, h };
     }
     this.haritaAlani = harita;
+    this.kareSayisi++;
 
     // Yumuşatma
     // Araç her zaman çizilir: konum yoksa hedef rotanın başında park hâlinde
@@ -878,7 +929,7 @@ export class Sahne {
     const canli = !!this.konum;
     const park = canli ? null : this._parkKonumu();
     const hedefP = canli ? this.konum : park;
-    // Yön bilgisi (LIO-SAM/COG) yoksa araç sabit kuzeye değil rota yönüne bakar
+    // Yön bilgisi (LIO/COG) yoksa araç sabit kuzeye değil rota yönüne bakar
     const hedefYon = canli && this._yonVar ? this.yon : (park || this._parkKonumu()).yon;
     if (!this.gorunen) {
       this.gorunen = { x: hedefP.x, z: hedefP.z };
@@ -888,10 +939,20 @@ export class Sahne {
       this.gorunen = { x: hedefP.x, z: hedefP.z };
       this.gorunenYon = hedefYon;
     }
-    this.gorunen.x += (hedefP.x - this.gorunen.x) * k;
-    this.gorunen.z += (hedefP.z - this.gorunen.z) * k;
-    this.gorunenYon += aciFarki(this.gorunenYon, hedefYon) * k;
-    const gorunur = true;
+    const kalanM = Math.hypot(hedefP.x - this.gorunen.x, hedefP.z - this.gorunen.z);
+    const kalanYon = aciFarki(this.gorunenYon, hedefYon);
+    let yumusuyor = true;
+    if (kalanM < DURGUN_M && Math.abs(kalanYon) < DURGUN_RAD) {
+      // Hedefe vardı: tam oturt, kare istemeyi bırak
+      this.gorunen.x = hedefP.x;
+      this.gorunen.z = hedefP.z;
+      this.gorunenYon = hedefYon;
+      yumusuyor = false;
+    } else {
+      this.gorunen.x += (hedefP.x - this.gorunen.x) * k;
+      this.gorunen.z += (hedefP.z - this.gorunen.z) * k;
+      this.gorunenYon += kalanYon * k;
+    }
     this.arac.visible = true;
     this.arac.position.set(this.gorunen.x, 0, this.gorunen.z);
     this.arac.rotation.y = -this.gorunenYon;
@@ -900,18 +961,17 @@ export class Sahne {
       : durum === 'NAVIGATING' || durum === 'PLANNING' ? this.renkUyari : this.renkIyi;
     this.koridorMat.color.copy(renk);
     this.koridorMat.opacity = durum ? 0.32 : 0.0;
-    this.halka.scale.setScalar(1 + 0.08 * Math.sin(performance.now() / 400));
     this._canli = canli;
 
     // Takip modunda harita aracı izler
-    if (this.takipModu && gorunur) {
+    if (this.takipModu) {
       const hedef = this.kontrol.target;
       const dx = this.gorunen.x - hedef.x, dz = this.gorunen.z - hedef.z;
       hedef.x += dx; hedef.z += dz;
       this.haritaKamera.position.x += dx;
       this.haritaKamera.position.z += dz;
     }
-    this.kontrol.update();
+    const kameraOynuyor = this.kontrol.update();
 
     // Tüm tuvali panel rengiyle temizle (araç sütununun yazı alanları)
     r.setScissor(0, 0, w, h);
@@ -928,7 +988,7 @@ export class Sahne {
       this.haritaKamera.updateProjectionMatrix();
       this.sahne.fog = null;
       this.halka.visible = this._canli;
-      for (const k of this.planGrubu.children) k.visible = true;
+      for (const c of this.planGrubu.children) c.visible = true;
       r.render(this.sahne, this.haritaKamera);
     }
 
@@ -947,9 +1007,10 @@ export class Sahne {
       this.takipKamera.updateProjectionMatrix();
       this.sahne.fog = this.takipSis;
       this.halka.visible = false;
-      for (const k of this.planGrubu.children) if (k.userData.sadeceHarita) k.visible = false;
+      for (const c of this.planGrubu.children) if (c.userData.sadeceHarita) c.visible = false;
       r.render(this.sahne, this.takipKamera);
     }
+    return yumusuyor || kameraOynuyor;
   }
 
   _gorunum(alan, h) {
@@ -957,119 +1018,6 @@ export class Sahne {
     this.renderer.setScissor(alan.left, y, alan.width, alan.height);
     this.renderer.setViewport(alan.left, y, alan.width, alan.height);
   }
-}
-
-// ------------------------------------------------------------------ araç modeli
-
-// Modelin ön ucu +X yönündeyse 1, -X yönündeyse -1
-const OGACA_MODEL_ON = 1;
-// CAD dosyası Z-yukarı dışa aktarılmış: (x, y, z) → (x, z, -y) ile Y-yukarıya çevrilir.
-// Model ters görünürse -1 yapın.
-const OGACA_MODEL_Z_YUKARI = 1;
-
-// CAD malzeme adlarından renk (OBJ ile .mtl gelmediği için)
-function malzemeRengi(ad) {
-  const a = ad.toLocaleLowerCase('tr');
-  const renk = (hex, ek = {}) => ({ color: hex, roughness: 0.5, metalness: 0.1, ...ek });
-  if (a.includes('mavi')) return renk(0x2459c8, { roughness: 0.35 });
-  if (a.includes('yeşil')) return renk(0x2f9e55);
-  if (a.includes('siyah')) return renk(0x1b1d20, { roughness: 0.6 });
-  if (a.includes('sarı')) return renk(0xf2c230);
-  if (a.includes('kırmızı')) return renk(0xd8322d);
-  if (a.includes('saydam')) return renk(0x9aa3ad, { transparent: true, opacity: 0.45, roughness: 0.2, depthWrite: false });
-  if (a.includes('kumaş')) return renk(0xc9b08a, { roughness: 0.9 });
-  if (a.includes('çelik') || a.includes('demir')) return renk(0xb8bec6, { metalness: 0.75, roughness: 0.35 });
-  const m = a.match(/opaque\((\d+),(\d+),(\d+)\)/);
-  if (m) return renk((Number(m[1]) << 16) | (Number(m[2]) << 8) | Number(m[3]));
-  return renk(0xd9dde2);
-}
-
-// Küçük OBJ okuyucu: v / vn / f (çokgenleri yelpaze ile üçgenler), usemtl'e göre gruplar
-function objModeli(metin) {
-  const v = [], vn = [];
-  const gruplar = new Map();
-  let aktif = 'varsayilan';
-  const grup = (ad) => {
-    if (!gruplar.has(ad)) gruplar.set(ad, { p: [], n: [] });
-    return gruplar.get(ad);
-  };
-  let g = grup(aktif);
-  const satirlar = metin.split('\n');
-  for (let i = 0; i < satirlar.length; i++) {
-    const satir = satirlar[i];
-    const c0 = satir.charCodeAt(0), c1 = satir.charCodeAt(1);
-    if (c0 === 118 && c1 === 32) {                // "v "
-      const a = satir.trim().split(/\s+/);
-      v.push(+a[1], OGACA_MODEL_Z_YUKARI * +a[3], -OGACA_MODEL_Z_YUKARI * +a[2]);
-    } else if (c0 === 118 && c1 === 110) {        // "vn"
-      const a = satir.trim().split(/\s+/);
-      vn.push(+a[1], OGACA_MODEL_Z_YUKARI * +a[3], -OGACA_MODEL_Z_YUKARI * +a[2]);
-    } else if (c0 === 102 && c1 === 32) {         // "f "
-      const a = satir.trim().split(/\s+/).slice(1).map((t) => {
-        const [pi, , ni] = t.split('/');
-        const pIdx = Number(pi), nIdx = ni ? Number(ni) : 0;
-        return [pIdx < 0 ? v.length / 3 + pIdx : pIdx - 1, nIdx < 0 ? vn.length / 3 + nIdx : nIdx - 1];
-      });
-      for (let k = 1; k + 1 < a.length; k++) {
-        for (const [pi, ni] of [a[0], a[k], a[k + 1]]) {
-          g.p.push(v[pi * 3], v[pi * 3 + 1], v[pi * 3 + 2]);
-          if (ni >= 0) g.n.push(vn[ni * 3], vn[ni * 3 + 1], vn[ni * 3 + 2]);
-        }
-      }
-    } else if (satir.startsWith('usemtl ')) {
-      aktif = satir.slice(7).trim();
-      g = grup(aktif);
-    }
-  }
-
-  // Sınırlar (cm), merkezleme ve ölçek
-  let min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < v.length; i += 3) {
-    for (let k = 0; k < 3; k++) {
-      if (v[i + k] < min[k]) min[k] = v[i + k];
-      if (v[i + k] > max[k]) max[k] = v[i + k];
-    }
-  }
-  const merkezX = (min[0] + max[0]) / 2, merkezZ = (min[2] + max[2]) / 2;
-
-  const model = new THREE.Group();
-  for (const [ad, veri] of gruplar) {
-    if (!veri.p.length) continue;
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(veri.p, 3));
-    if (veri.n.length === veri.p.length) geo.setAttribute('normal', new THREE.Float32BufferAttribute(veri.n, 3));
-    else geo.computeVertexNormals();
-    const mat = new THREE.MeshStandardMaterial({ ...malzemeRengi(ad), side: THREE.DoubleSide });
-    model.add(new THREE.Mesh(geo, mat));
-  }
-  // cm → m; tabanı zemine oturt; uzun ekseni (X) araç ileri eksenine (-Z) çevir
-  const ic = new THREE.Group();
-  ic.add(model);
-  model.position.set(-merkezX, -min[1], -merkezZ);
-  ic.scale.setScalar(0.01);
-  ic.rotation.y = OGACA_MODEL_ON > 0 ? Math.PI / 2 : -Math.PI / 2;
-  const dis = new THREE.Group();
-  dis.add(ic);
-  dis.userData.boyut = { boy: (max[0] - min[0]) / 100, genislik: (max[2] - min[2]) / 100, yukseklik: (max[1] - min[1]) / 100 };
-  // Modelde tekerlek yok; çamurlukların içine lastik eklenir (çamurluk merkezleri ~boyun ±%33ü)
-  const { boy, genislik } = dis.userData.boyut;
-  const lastikGeo = new THREE.CylinderGeometry(0.27, 0.27, 0.18, 28);
-  lastikGeo.rotateZ(Math.PI / 2);
-  const lastikMat = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.85 });
-  const jantMat = new THREE.MeshStandardMaterial({ color: 0x9aa1a9, metalness: 0.6, roughness: 0.4 });
-  const jantGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.19, 20);
-  jantGeo.rotateZ(Math.PI / 2);
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      const x = sx * (genislik / 2 - 0.14), z = sz * boy * 0.33;
-      const lastik = new THREE.Mesh(lastikGeo, lastikMat);
-      lastik.position.set(x, 0.27, z);
-      const jant = new THREE.Mesh(jantGeo, jantMat);
-      jant.position.set(x, 0.27, z);
-      dis.add(lastik, jant);
-    }
-  }
-  return dis;
 }
 
 // Haritada okunaklı kalan, ekranda sabit boyutlu etiket (pin).
@@ -1120,37 +1068,9 @@ function etiketSprite(metin, renk) {
   return sprite;
 }
 
-// Duba OBJ'si (Z yukarı, metre) -> three.js geometrisi (Y yukarı). Araç modelindeki dönüşümün aynısı.
-function bariyerGeometri(metin) {
-  const v = [], vn = [], p = [], n = [];
-  for (const satir of metin.split('\n')) {
-    if (satir.startsWith('v ')) {
-      const a = satir.trim().split(/\s+/);
-      v.push(+a[1], +a[3], -a[2]);
-    } else if (satir.startsWith('vn ')) {
-      const a = satir.trim().split(/\s+/);
-      vn.push(+a[1], +a[3], -a[2]);
-    } else if (satir.startsWith('f ')) {
-      const a = satir.trim().split(/\s+/).slice(1).map((t) => {
-        const [pi, , ni] = t.split('/');
-        return [Number(pi) - 1, ni ? Number(ni) - 1 : -1];
-      });
-      for (let k = 1; k + 1 < a.length; k++) {
-        for (const [pi, ni] of [a[0], a[k], a[k + 1]]) {
-          p.push(v[pi * 3], v[pi * 3 + 1], v[pi * 3 + 2]);
-          if (ni >= 0) n.push(vn[ni * 3], vn[ni * 3 + 1], vn[ni * 3 + 2]);
-        }
-      }
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-  if (n.length === p.length) geo.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
-  else geo.computeVertexNormals();
-  return geo;
-}
-
 // Çizgiyi soluna (ofset > 0) ya da sağına (ofset < 0) paralel kaydırır. Noktalar {x,z}; seritGeo ile aynı yön kuralı.
+// Yalnız küçük, sık değişen katmanlar için (A* önizleme, anlık rota, Nav2 yolları); sabit
+// parkur ve hedef rota şeritleri sunucuda (sahne_veri.rs `serit`) aynı kuralla üretilir.
 function kaydir(c, ofset) {
   return c.map((p, i) => {
     const a = c[Math.max(0, i - 1)], b = c[Math.min(c.length - 1, i + 1)];
@@ -1183,7 +1103,5 @@ function seritGeo(cizgiler, genislik, y) {
       konumlar.push(l2[0], y, l2[1], r1[0], y, r1[1], r2[0], y, r2[1]);
     }
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(konumlar, 3));
-  return geo;
+  return geometri(new Float32Array(konumlar));
 }
