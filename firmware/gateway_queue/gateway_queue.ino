@@ -81,27 +81,33 @@ const char *MQTT_GB_SON_KOMUT_TOPIC    = "/oGaca/geri-bildirim/son-komut-ms";
 const char *MQTT_GB_DIFERANSIYEL_TOPIC = "/oGaca/geri-bildirim/diferansiyel"; // "acik" / "kapali"
 const char *MQTT_GB_SINYAL_TOPIC       = "/oGaca/geri-bildirim/sinyal";       // "sol" / "sag" / "kapali"
 const char *MQTT_GB_FARLAR_TOPIC       = "/oGaca/geri-bildirim/farlar";       // "acik" / "kapali"
+// Elenen (imzasiz/yabanci/tekrar) ESP-NOW paket sayisi, saniyede bir. Artiyorsa
+// cevrede ayni kanalda baska ESP'ler yayin yapiyor demektir.
+const char *MQTT_ESPNOW_RED_TOPIC      = "/oGaca/geri-bildirim/espnow-reddedilen";
 
 // ======================= ESP-NOW (Ana Karta Koprulenme) =======================
-// Tek bir ana kart oldugu icin yayin (broadcast) adresi kullaniliyor;
-// birden fazla alici olursa gercek MAC adresiyle eslenmis peer eklenmeli.
-uint8_t ESP_NOW_YAYIN_ADRESI[] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+// Paketler imzali (ogaca_espnow.h). Ana kartin MAC'i ilk dogrulanmis geri
+// bildirimden ogrenilir ve komutlar o MAC'e (unicast) gider. MAC'i elle
+// sabitlemek istersen ana kartin seri ekraninda yazan adresi buraya yaz;
+// hepsi 0 kalirsa otomatik ogrenilir (imza zaten yabanci paketleri eler).
+#include "ogaca_espnow.h"
+const uint8_t ANA_KART_MAC[6] = {0, 0, 0, 0, 0, 0};
+OgacaBaglanti esp_now_baglanti;
+bool esp_now_baglanti_kuruldu = false;
 
 // Ana karttan gelen: FB,<mod>,<hizSol>,<hizSag>,<sonKomutMs>,<dif>,<sinyal>,<far>
 void esp_now_veri_geldi(const esp_now_recv_info_t *bilgi, const uint8_t *veri, int uzunluk) {
-  (void)bilgi;
-
   // Callback Wi-Fi görevinde çalışır; ISR kuyruğu yerine beklemesiz normal
-  // kuyruk API'si kullanılır ve paket boyutu önce sınırlandırılır.
+  // kuyruk API'si kullanılır.
   EspNowMsg mesaj;
-  if (esp_now_queue == nullptr || veri == nullptr || uzunluk <= 0 ||
-      uzunluk >= static_cast<int>(sizeof(mesaj.msgData))) {
+  if (esp_now_queue == nullptr) {
     return;
   }
-
-  mesaj.msgLen = uzunluk;
-  memcpy(mesaj.msgData, veri, mesaj.msgLen);
-  mesaj.msgData[mesaj.msgLen] = '\0';
+  // Imzasiz/yabanci/tekrar paketler burada elenir (sayi: alici.reddedilen).
+  if (ogaca_baglanti_al(&esp_now_baglanti, bilgi, veri, uzunluk, mesaj.msgData) != OGACA_KABUL) {
+    return;
+  }
+  mesaj.msgLen = strlen(mesaj.msgData);
   xQueueSend(esp_now_queue, &mesaj, 0);
 }
 
@@ -135,17 +141,14 @@ void esp_now_baslat() {
     return;
   }
 
-  esp_now_peer_info_t peer = {};
-  memcpy(peer.peer_addr, ESP_NOW_YAYIN_ADRESI, 6);
-  peer.channel = 0;
-  peer.encrypt = false;
-  esp_err_t peer_sonucu = esp_now_add_peer(&peer);
-  if (peer_sonucu != ESP_OK && peer_sonucu != ESP_ERR_ESPNOW_EXIST) {
-    Serial.printf("[ESPNOW] Yayin peer'i eklenemedi, hata=%d\n", peer_sonucu);
+  if (!ogaca_baglanti_baslat(&esp_now_baglanti, OGACA_TIP_KOMUT, OGACA_TIP_GERI_BILDIRIM,
+                             ANA_KART_MAC, !esp_now_baglanti_kuruldu)) {
+    Serial.println("[ESPNOW] Yayin peer'i eklenemedi");
     esp_now_deinit();
     esp_now_hazir = false;
     return;
   }
+  esp_now_baglanti_kuruldu = true;
   esp_err_t callback_sonucu = esp_now_register_recv_cb(esp_now_veri_geldi);
   if (callback_sonucu != ESP_OK) {
     Serial.printf("[ESPNOW] Alici callback'i kaydedilemedi, hata=%d\n", callback_sonucu);
@@ -165,7 +168,7 @@ void esp_now_surus_komutu_gonder(const String &komut) {
     return;
   }
 
-  esp_err_t sonuc = esp_now_send(ESP_NOW_YAYIN_ADRESI, (const uint8_t *)komut.c_str(), komut.length());
+  esp_err_t sonuc = ogaca_baglanti_gonder(&esp_now_baglanti, komut.c_str(), komut.length());
   if (sonuc != ESP_OK) {
     Serial.print("[ESPNOW] Gonderim HATASI (");
     Serial.print(sonuc);
@@ -604,6 +607,15 @@ void haberlesme_gorevi(void *parametre) {
       if (millis() - son_yayin >= MQTT_YAYIN_PERIYODU_MS) {
         son_yayin = millis();
         mqtt_encoder_yayinla();
+      }
+
+      static unsigned long son_red_yayini = 0;
+      if (esp_now_hazir && millis() - son_red_yayini >= 1000) {
+        son_red_yayini = millis();
+        char sayi[12];
+        snprintf(sayi, sizeof(sayi), "%lu",
+                 static_cast<unsigned long>(esp_now_baglanti.alici.reddedilen));
+        mqtt.publish(MQTT_ESPNOW_RED_TOPIC, sayi);
       }
     }
     onceki_baglanti = ethernet_bagli;

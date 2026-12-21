@@ -187,8 +187,14 @@ int Diferansiyel = 1;
 String EkranVeri = "0,0,0,0,0,0,0";
 int engel_izin = 2000;
 
-// ESP-NOW
-uint8_t ESP_NOW_YAYIN_ADRESI[] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+// ESP-NOW: paketler imzali (ogaca_espnow.h). Eskiden FF:FF:FF:FF:FF:FF'ten gelen
+// HER "SN...." metni kabul ediliyordu; ayni kanaldaki baska ESP'ler araci surdu.
+// Gateway MAC'ini elle sabitlemek istersen gateway'in seri ekraninda yazan
+// adresi buraya yaz; hepsi 0 kalirsa ilk dogrulanmis komuttan ogrenilir.
+#include "ogaca_espnow.h"
+const uint8_t GATEWAY_MAC[6] = {0, 0, 0, 0, 0, 0};
+OgacaBaglanti esp_now_baglanti;
+bool esp_now_baglanti_kuruldu = false;
 
 int esp_now_komut = 500;
 unsigned long esp_now_son_alinma_ms = 0;
@@ -209,13 +215,16 @@ void far_ayarla(bool acik) {
 }
 
 void esp_now_veri_geldi(const esp_now_recv_info_t *bilgi, const uint8_t *veri, int uzunluk) {
-  (void)bilgi;
-  String gelen;
-  gelen.reserve(uzunluk);
-  for (int i = 0; i < uzunluk; i++) gelen += (char)veri[i];
+  char yuk[OGACA_YUK_MAX + 1];
+  // Imzasiz / yabanci MAC / tekrar oynatilan paket: yok say, komut tazelenmez.
+  if (ogaca_baglanti_al(&esp_now_baglanti, bilgi, veri, uzunluk, yuk) != OGACA_KABUL) return;
+  String gelen(yuk);
   gelen.trim();
 
-  if (gelen.substring(0, 2) == "SN") {
+  if (gelen.length() == 6 && gelen.startsWith("SN") &&
+      isDigit(gelen[2]) && isDigit(gelen[3]) && isDigit(gelen[4]) && isDigit(gelen[5])) {
+    // Tam olarak SN + 4 rakam. Eskiden "SNxx" gibi bozuk metin toInt() ile 0
+    // olup tam sol direksiyon komutu oluyordu.
     esp_now_komut = gelen.substring(2, 6).toInt();
     esp_now_son_alinma_ms = millis();
     son_komut_alinma_ms = esp_now_son_alinma_ms;
@@ -263,13 +272,14 @@ void esp_now_baslat() {
     esp_now_hazir = false;
     return;
   }
+  // Durum (oturum, sayac, ogrenilen gateway MAC'i) yalniz ilk seferde sifirlanir;
+  // manuel->otonom gecisindeki yeniden baslatmada korunur.
+  if (!ogaca_baglanti_baslat(&esp_now_baglanti, OGACA_TIP_GERI_BILDIRIM, OGACA_TIP_KOMUT,
+                             GATEWAY_MAC, !esp_now_baglanti_kuruldu)) {
+    Serial.println("ESP-NOW yayin peer'i eklenemedi!");
+  }
+  esp_now_baglanti_kuruldu = true;
   esp_now_register_recv_cb(esp_now_veri_geldi);
-
-  esp_now_peer_info_t peer = {};
-  memcpy(peer.peer_addr, ESP_NOW_YAYIN_ADRESI, 6);
-  peer.channel = 0;
-  peer.encrypt = false;
-  esp_now_add_peer(&peer);
 
   esp_now_hazir = true;
   Serial.print("Bu kartin MAC adresi: ");
@@ -296,7 +306,8 @@ void esp_now_geri_bildirim_gonder() {
            Sinyal_sag ? 2 : (Sinyal_sol ? 1 : 0),
            far_acik ? 1 : 0);
 
-  esp_now_send(ESP_NOW_YAYIN_ADRESI, (const uint8_t *)paket, strlen(paket));
+  if (!esp_now_hazir) return;   // manuelde WiFi kapali
+  ogaca_baglanti_gonder(&esp_now_baglanti, paket, strlen(paket));
 }
 
 unsigned long son_led_kalp_ms = 0;

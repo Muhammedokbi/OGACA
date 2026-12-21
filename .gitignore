@@ -39,3 +39,9 @@ gemma4:12b/
 # Arayüz sunucusunun rotadaki virajlardan otomatik ürettiği davranışlar (rota değişince yeniden yazılır)
 navigation/viraj_davranislari.csv
 navigation/viraj_davranislari_silinen.csv
+
+# ESP-NOW takim anahtari (firmware/ogaca_anahtar.h.ornek)
+firmware/*/ogaca_anahtar.h
+
+# Release paketleri (scripts/release_paketle.sh)
+dist/

@@ -1,0 +1,5 @@
+// ESP-NOW takim anahtari. Bu dosyayi "ogaca_anahtar.h" adiyla HEM
+// gateway_queue/ HEM main_board/ klasorune kopyala (iki kopya AYNI olmali).
+// ogaca_anahtar.h git'e girmez. Yeni anahtar uretmek icin:
+//   echo "#define OGACA_ESPNOW_ANAHTAR \"$(openssl rand -hex 16)\""
+#define OGACA_ESPNOW_ANAHTAR "BURAYA-32-KARAKTERLIK-RASTGELE-ANAHTAR"
