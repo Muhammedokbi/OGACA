@@ -17,6 +17,7 @@ pub mod table_events;
 pub mod status_channel;
 pub mod surus_birlestirme;
 pub mod yon_kestirimi;
+pub mod platform;
 
 pub use route_planner::{
     distance_m, densify_route, GpsPoint, RouteGraph, RoutePlannerError,

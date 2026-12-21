@@ -1,18 +1,22 @@
 use std::collections::BTreeMap;
 use std::fs::{self, OpenOptions};
 use std::io::{self, BufRead};
-use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-const SIGINT: i32 = 2;
-const SIGTERM: i32 = 15;
-const SIGKILL: i32 = 9;
+use crate::platform::{self, SIGINT, SIGKILL, SIGTERM};
 const SIGNAL_GRACE_PERIOD: Duration = Duration::from_secs(2);
+/// Haritalama servisleri SIGINT'te haritayı diske yazar; büyük haritada bu
+/// saniyeler sürer. 2 sn sonra SIGTERM/SIGKILL gelirse kayıt yarım kalırdı.
+const MAP_SAVE_GRACE_PERIOD: Duration = Duration::from_secs(30);
 
-extern "C" {
-    fn kill(process_id: i32, signal: i32) -> i32;
+/// SIGINT'ten sonra SIGTERM'e geçmeden önce beklenecek süre.
+fn interrupt_grace_period(service_id: &str) -> Duration {
+    match service_id {
+        "glim" | "lio_sam" => MAP_SAVE_GRACE_PERIOD,
+        _ => SIGNAL_GRACE_PERIOD,
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -161,6 +165,16 @@ const DEFINITIONS: &[ServiceDefinition] = &[
         requires_confirmation: false,
     },
     ServiceDefinition {
+        id: "glim",
+        name: "GLIM haritalama (GPU)",
+        description: "LiDAR + IMU ile GPU'da harita ve odometri; döngüde haritayı geriye dönük düzeltir. Kendi 3B ekranı açılır; durunca ~/ogaca-haritalar/glim_<tarih>/ altına kaydeder.",
+        language: "C++/CUDA ROS düğümü",
+        language_group: ServiceLanguage::Cpp,
+        command: "./glim_baslat.sh",
+        working_directory: "navigation/haritalama",
+        requires_confirmation: false,
+    },
+    ServiceDefinition {
         id: "llm_ogaca",
         name: "LLM-Ogaca yorumcu",
         description: "Gemma modeliyle araç, engel ve tabela durumunu izleyip yorum yazar; araca komut göndermez.",
@@ -299,6 +313,11 @@ impl ServiceManager {
         if matches!(service.state, ServiceState::Starting | ServiceState::Running) {
             return Ok(());
         }
+        if !platform::SERVISLER_DESTEKLENIR {
+            return Err("Servisler (ROS, LiDAR, sürüş) yalnız Linux araç bilgisayarında çalışır; \
+                        bu sürüm planlama ve izleme içindir."
+                .to_owned());
+        }
 
         fs::create_dir_all(&self.log_directory).map_err(io_message)?;
         let log_path = self.log_directory.join(format!("{}.log", service.definition.id));
@@ -327,7 +346,7 @@ impl ServiceManager {
             .stderr(Stdio::from(stderr_file))
             .stdin(Stdio::null());
         clean_parent_environment(&mut command);
-        command.process_group(0);
+        platform::ayri_surec_grubu(&mut command);
 
         match command.spawn() {
             Ok(child) => {
@@ -360,7 +379,7 @@ impl ServiceManager {
         send_group_signal(child.id(), SIGINT)?;
         service.state = ServiceState::Stopping;
         service.stop_stage = 1;
-        service.stop_deadline = Some(Instant::now() + SIGNAL_GRACE_PERIOD);
+        service.stop_deadline = Some(Instant::now() + interrupt_grace_period(service_id));
         Ok(())
     }
 
@@ -428,7 +447,8 @@ impl ServiceManager {
                 let _ = send_group_signal(child.id(), SIGINT);
                 service.state = ServiceState::Stopping;
                 service.stop_stage = 1;
-                service.stop_deadline = Some(Instant::now() + SIGNAL_GRACE_PERIOD);
+                service.stop_deadline =
+                    Some(Instant::now() + interrupt_grace_period(service.definition.id));
             }
         }
     }
@@ -487,15 +507,8 @@ fn clean_parent_environment(command: &mut Command) {
 }
 
 fn send_group_signal(process_id: u32, signal: i32) -> Result<(), String> {
-    let process_group = i32::try_from(process_id)
-        .map_err(|_| format!("process id is out of range: {process_id}"))?;
-    // `process_group(0)` makes each child the leader of its own process group.
-    let result = unsafe { kill(-process_group, signal) };
-    if result == 0 {
-        Ok(())
-    } else {
-        Err(io::Error::last_os_error().to_string())
-    }
+    // Her servis ayri_surec_grubu ile kendi grubunun lideri yapıldı.
+    platform::grup_sinyali(process_id, signal)
 }
 
 fn timestamp_seconds() -> u64 {

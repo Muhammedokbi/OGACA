@@ -7,13 +7,18 @@
 //!
 //! Harici crate kullanılmaz; yalnızca standart kütüphane ve ogaca_ui_core.
 //! Sunucu varsayılan olarak yalnızca 127.0.0.1'i dinler.
+//!
+//! Windows sürümü (planlama/izleme): ROS ve servisler yoktur; harita, rota (A*),
+//! park hedefi ve viraj davranışları çalışır. Pencere WebView2 ile açılır.
+
+// Windows'ta pencereli sürüm fazladan siyah konsol penceresi açmasın.
+#![cfg_attr(all(windows, feature = "pencere", not(debug_assertions)), windows_subsystem = "windows")]
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::env;
 use std::fs;
 use std::io::{self, BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::net::{TcpListener, TcpStream};
-use std::os::unix::process::CommandExt;
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
@@ -26,6 +31,7 @@ mod json;
 mod mqtt;
 mod rota;
 
+use ogaca_ui_core::platform::{self, grup_sinyali as grup_sinyali_sonuc, saat_metni, SIGINT, SIGKILL};
 use ogaca_ui_core::{distance_m, service_definitions, GpsPoint, ServiceManager, ServiceState};
 
 // ---------------------------------------------------------------- sabitler
@@ -44,7 +50,7 @@ const GRUPLAR: &[(&str, &str, &[&str])] = &[
     ("sirali", "Sırayla başlatılanlar", &["rslidar", "nav2", "rviz"]),
     ("ek", "İsteğe bağlı servisler", &["mavros", "gps"]),
     ("goruntu", "Görüntü işleme", &["engel_zed", "serit_zed", "llm_ogaca", "tabela_zed"]),
-    ("haritalama", "Haritalama", &["lio_sam"]),
+    ("haritalama", "Haritalama", &["glim", "lio_sam"]),
 ];
 const SIRALI: &[&str] = &["rslidar", "nav2", "rviz"];
 
@@ -57,6 +63,7 @@ fn servis_notu(id: &str) -> &'static str {
         "serit_zed" => "Aynı ZED kamerasını kullanan servisleri birlikte başlatmayın.",
         "llm_ogaca" => "Yaklaşık 8 GB GPU belleği kullanır; kamera adımlarıyla aynı GPU'yu paylaşır.",
         "lio_sam" => "Önce uçuş kontrolcüsü ve LiDAR çalışmalı. Ayrıntı: navigation/haritalama/README.md",
+        "glim" => "Önce uçuş kontrolcüsü ve LiDAR çalışmalı. LIO-SAM ile aynı anda açmayın. Ayrıntı: navigation/haritalama/README.md",
         _ => "",
     }
 }
@@ -68,35 +75,8 @@ const HARITALAR: &[(&str, &str)] = &[
     ("kayit", "KAYIT"),
 ];
 
-// ---------------------------------------------------------------- sinyaller (libc)
+// ---------------------------------------------------------------- sinyaller
 
-const SIGHUP: i32 = 1;
-const SIGINT: i32 = 2;
-const SIGKILL: i32 = 9;
-const SIGTERM: i32 = 15;
-
-#[repr(C)]
-struct Tm {
-    tm_sec: i32,
-    tm_min: i32,
-    tm_hour: i32,
-    tm_mday: i32,
-    tm_mon: i32,
-    tm_year: i32,
-    tm_wday: i32,
-    tm_yday: i32,
-    tm_isdst: i32,
-    tm_gmtoff: i64,
-    tm_zone: *const u8,
-}
-
-extern "C" {
-    fn signal(signum: i32, handler: usize) -> usize;
-    fn kill(pid: i32, sig: i32) -> i32;
-    fn localtime_r(time: *const i64, result: *mut Tm) -> *mut Tm;
-}
-
-static SINYAL: AtomicBool = AtomicBool::new(false);
 /// Normal mod seçilince araçta hep takılı olan sensörler kendiliğinden başlatılır ve kapanırsa
 /// yeniden açılır. --baslat verilirse ya da OGACA_SENSOR_OTOBASLAT=0 ise kapalıdır.
 static SENSOR_OTOBASLAT: AtomicBool = AtomicBool::new(true);
@@ -118,29 +98,9 @@ fn devret_acik() -> bool {
     env::var("OGACA_SIM_DEVRET").is_ok_and(|v| v == "1")
 }
 
-extern "C" fn sinyal_yakala(_: i32) {
-    SINYAL.store(true, Ordering::SeqCst);
-}
-
-fn saat_metni() -> String {
-    let simdi = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
-    let mut tm = Tm {
-        tm_sec: 0, tm_min: 0, tm_hour: 0, tm_mday: 0, tm_mon: 0, tm_year: 0,
-        tm_wday: 0, tm_yday: 0, tm_isdst: 0, tm_gmtoff: 0, tm_zone: std::ptr::null(),
-    };
-    // SAFETY: localtime_r yalnızca verilen tm yapısına yazar.
-    let sonuc = unsafe { localtime_r(&simdi, &mut tm) };
-    if sonuc.is_null() {
-        return "--:--:--".into();
-    }
-    format!("{:02}:{:02}:{:02}", tm.tm_hour, tm.tm_min, tm.tm_sec)
-}
-
 fn grup_sinyali(pid: u32, sinyal: i32) {
-    if let Ok(pid) = i32::try_from(pid) {
-        // SAFETY: negatif pid = süreç grubu; başarısızlık yok sayılır.
-        unsafe { kill(-pid, sinyal) };
-    }
+    // Başarısızlık (süreç zaten bitmiş) yok sayılır.
+    let _ = grup_sinyali_sonuc(pid, sinyal);
 }
 
 // ---------------------------------------------------------------- JSON yardımcıları
@@ -518,8 +478,8 @@ fn ros_komutu(kok: &Path, komut: &str) -> Command {
     let mut c = Command::new("bash");
     c.args(["--noprofile", "--norc", "-c", &ortam_betigi(kok, kok, komut)])
         .current_dir(kok)
-        .stdin(Stdio::null())
-        .process_group(0);
+        .stdin(Stdio::null());
+    platform::ayri_surec_grubu(&mut c);
     temiz_ortam(&mut c);
     c
 }
@@ -645,14 +605,14 @@ fn mod_sec(app: &Arc<Uygulama>, secim: &'static str) -> Result<(), String> {
             if devret_acik() {
                 // Bu ortamda Gazebo yok: pencereyi kapat, kısayol betiği simülasyonu bilgisayarda açsın
                 CIKIS.store(CIKIS_SIM_DEVRET, Ordering::SeqCst);
-                SINYAL.store(true, Ordering::SeqCst);
+                platform::kapatma_iste();
                 return Ok(());
             }
             return Err("Gazebo kurulu değil ya da simulasyon/ klasörü eksik (sudo apt install gz-harmonic).".into());
         }
         if secim == "normal" && !app.ros_var && devret_acik() {
             CIKIS.store(CIKIS_NORMAL_DEVRET, Ordering::SeqCst);
-            SINYAL.store(true, Ordering::SeqCst);
+            platform::kapatma_iste();
             return Ok(());
         }
         *m = Some(secim);
@@ -751,14 +711,12 @@ fn eski_sim_surecleri_kapat(app: &Uygulama, sadece_benim: bool) {
     for pid in &bulunan {
         grup_sinyali(*pid, SIGINT);
         // Tek süreç (grup lideri değilse) için de gönder
-        // SAFETY: yalnızca sinyal gönderir; başarısızlık yok sayılır.
-        unsafe { kill(*pid as i32, SIGINT) };
+        platform::surec_sinyali(*pid, SIGINT);
     }
     thread::sleep(Duration::from_millis(1500));
     for pid in &bulunan {
         grup_sinyali(*pid, SIGKILL);
-        // SAFETY: yalnızca sinyal gönderir; başarısızlık yok sayılır.
-        unsafe { kill(*pid as i32, SIGKILL) };
+        platform::surec_sinyali(*pid, SIGKILL);
     }
     thread::sleep(Duration::from_millis(500));
 }
@@ -821,7 +779,7 @@ fn sim_servis_calisiyor(app: &Uygulama, id: &str) -> Option<bool> {
         "engel_zed" => app.engel_gozlemci_sayac.load(Ordering::SeqCst) > 0,
         "serit_zed" => app.serit_gozlemci_sayac.load(Ordering::SeqCst) > 0,
         "nav2" => app.nav2_sim_sayac.load(Ordering::SeqCst) > 0,
-        "rviz" | "llm_ogaca" | "tabela_zed" | "lio_sam" => false,
+        "rviz" | "llm_ogaca" | "tabela_zed" | "lio_sam" | "glim" => false,
         _ => return None,
     })
 }
@@ -885,7 +843,7 @@ fn sim_servis_islem(app: &Arc<Uygulama>, id: &str, baslat: bool) -> Result<(), S
             Ok(())
         }
         ("mavros" | "gps", _) => Err("Simülasyonda sensörler ve sürüş kontrolcüyle birlikte çalışır; ayrı başlatılmaz.".into()),
-        _ => Err("Bu servis simülasyonda yok (RViz, LLM, tabela ve LIO-SAM simüle edilmiyor).".into()),
+        _ => Err("Bu servis simülasyonda yok (RViz, LLM, tabela, LIO-SAM ve GLIM simüle edilmiyor).".into()),
     }
 }
 
@@ -998,8 +956,8 @@ fn sim_konteyner(app: &Arc<Uygulama>, ad: &str, etiket: &str, args: Vec<String>)
         .args(&args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .process_group(0);
+        .stderr(Stdio::piped());
+    platform::ayri_surec_grubu(&mut k);
     sim_ortami(&mut k);
     let mut cocuk = match k.spawn() {
         Ok(c) => c,
@@ -1099,8 +1057,8 @@ fn sim_baslat(app: Arc<Uygulama>) {
     }
     gz.arg(app.yol("simulasyon/worlds/gebze_parkuru.sdf"))
         .env("GZ_SIM_RESOURCE_PATH", app.yol("simulasyon/models"))
-        .stdin(Stdio::null())
-        .process_group(0);
+        .stdin(Stdio::null());
+    platform::ayri_surec_grubu(&mut gz);
     match log.as_ref().and_then(|f| Some((f.try_clone().ok()?, f.try_clone().ok()?))) {
         Some((o, e)) => gz.stdout(o).stderr(e),
         None => gz.stdout(Stdio::null()).stderr(Stdio::null()),
@@ -1121,8 +1079,8 @@ fn sim_baslat(app: Arc<Uygulama>) {
         .arg(env::var_os("OGACA_SIM_ROTA").map(PathBuf::from).unwrap_or_else(|| app.yol("navigation/gps_log.csv")))
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .process_group(0);
+        .stderr(Stdio::piped());
+    platform::ayri_surec_grubu(&mut k);
     sim_ortami(&mut k);
     let mut cocuk = match k.spawn() {
         Ok(c) => c,
@@ -1259,7 +1217,7 @@ fn sensor_bekcisi(app: Arc<Uygulama>) {
     let ad = |id: &str| service_definitions().iter().find(|d| d.id == id).map(|d| d.name).unwrap_or("?");
     app.gunluk.yaz("Takılı sensörler başlatılıyor (MAVROS, LiDAR, ZED engel).");
     for id in SENSORLER {
-        if app.kapaniyor.load(Ordering::SeqCst) || SINYAL.load(Ordering::SeqCst) {
+        if app.kapaniyor.load(Ordering::SeqCst) || platform::kapatma_istendi() {
             return;
         }
         if app.calisiyor_mu(id) {
@@ -1279,7 +1237,7 @@ fn sensor_bekcisi(app: Arc<Uygulama>) {
     let mut durum: HashMap<&str, (Instant, u32, Instant)> = HashMap::new();
     loop {
         thread::sleep(Duration::from_secs(2));
-        if app.kapaniyor.load(Ordering::SeqCst) || SINYAL.load(Ordering::SeqCst) {
+        if app.kapaniyor.load(Ordering::SeqCst) || platform::kapatma_istendi() {
             return;
         }
         let simdi = Instant::now();
@@ -2269,12 +2227,7 @@ fn main() {
         }
     };
 
-    // SAFETY: işleyici yalnızca atomik bir bayrak yazar.
-    unsafe {
-        for s in [SIGINT, SIGTERM, SIGHUP] {
-            signal(s, sinyal_yakala as *const () as usize);
-        }
-    }
+    platform::kapatma_sinyallerini_yakala();
 
     // Mod: ekransız/otomatik başlatmada araç (normal); pencerede açılışta kullanıcıya sorulur
     if !ayarlar.baslat.is_empty() || env::var("OGACA_SENSOR_OTOBASLAT").is_ok_and(|v| v == "0") {
@@ -2353,7 +2306,7 @@ fn main() {
 
     // Ekransız mod: sinyal gelene kadar çalış
     let cikis_kodu = AtomicI32::new(0);
-    while !SINYAL.load(Ordering::SeqCst) {
+    while !platform::kapatma_istendi() {
         thread::sleep(Duration::from_millis(300));
     }
 
@@ -2607,21 +2560,25 @@ fn canli_rota_dongusu(app: Arc<Uygulama>) {
 
 #[cfg(feature = "pencere")]
 mod pencere {
-    use super::{kapat, Uygulama, CIKIS, SINYAL};
+    use super::{kapat, platform, Uygulama, CIKIS};
     use std::sync::atomic::Ordering;
     use std::sync::Arc;
     use std::time::{Duration, Instant};
     use tao::dpi::LogicalSize;
     use tao::event::{Event, WindowEvent};
     use tao::event_loop::{ControlFlow, EventLoopBuilder};
+    #[cfg(target_os = "linux")]
     use tao::platform::unix::WindowExtUnix;
     use tao::window::{Fullscreen, WindowBuilder};
-    use wry::{WebViewBuilder, WebViewBuilderExtUnix};
+    use wry::WebViewBuilder;
+    #[cfg(target_os = "linux")]
+    use wry::WebViewBuilderExtUnix;
 
     /// Ekranı kendi penceresinde açar (adres çubuğu yok). Pencere kapanınca
     /// ya da SIGINT/SIGTERM gelince servisler durdurulur ve süreç biter.
     pub fn calistir(adres: &str, giris: &str, tam_ekran: bool, app: Arc<Uygulama>) -> Result<(), String> {
         // WSLg ve bazı sürücülerde DMA-BUF çizici boş pencere verir
+        #[cfg(target_os = "linux")]
         if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
             std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
         }
@@ -2634,19 +2591,23 @@ mod pencere {
             pencere = pencere.with_fullscreen(Some(Fullscreen::Borderless(None)));
         }
         let pencere = pencere.build(&olay_dongusu).map_err(|e| e.to_string())?;
-        let kutu = pencere.default_vbox().ok_or("GTK kutusu yok")?;
         let kok = adres.to_owned();
-        let _gorunum = WebViewBuilder::new()
+        let kurucu = WebViewBuilder::new()
             .with_url(giris)
             .with_devtools(false)
             // Ekrandan başka siteye gidilmesin
-            .with_navigation_handler(move |url| url.starts_with(&kok))
-            .build_gtk(kutu)
+            .with_navigation_handler(move |url| url.starts_with(&kok));
+        // Linux: WebKitGTK (GTK kutusuna); Windows: WebView2 (Windows 10/11'de hazır gelir)
+        #[cfg(target_os = "linux")]
+        let _gorunum = kurucu
+            .build_gtk(pencere.default_vbox().ok_or("GTK kutusu yok")?)
             .map_err(|e| e.to_string())?;
+        #[cfg(not(target_os = "linux"))]
+        let _gorunum = kurucu.build(&pencere).map_err(|e| e.to_string())?;
 
         olay_dongusu.run(move |olay, _, akis| {
             *akis = ControlFlow::WaitUntil(Instant::now() + Duration::from_millis(300));
-            let kapat_istendi = SINYAL.load(Ordering::SeqCst)
+            let kapat_istendi = platform::kapatma_istendi()
                 || matches!(olay, Event::WindowEvent { event: WindowEvent::CloseRequested, .. });
             if kapat_istendi {
                 kapat(&app);
@@ -2656,7 +2617,7 @@ mod pencere {
     }
 }
 
-/// /dev/urandom'dan 128 bitlik anahtar (onaltılık). Test için OGACA_EKRAN_ANAHTAR
+/// İşletim sisteminin güvenli kaynağından 128 bitlik anahtar (onaltılık). Test için OGACA_EKRAN_ANAHTAR
 /// (en az 16 karakter) verilirse o kullanılır; normal çalışmada ayarlanmaz.
 fn rastgele_anahtar() -> String {
     if let Ok(a) = env::var("OGACA_EKRAN_ANAHTAR") {
@@ -2665,7 +2626,7 @@ fn rastgele_anahtar() -> String {
         }
     }
     let mut b = [0u8; 16];
-    let ok = fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut b)).is_ok();
+    let ok = platform::rastgele_doldur(&mut b);
     if !ok {
         // Okunamazsa tahmin edilmesi zor bir yedek: zaman + süreç no
         let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);

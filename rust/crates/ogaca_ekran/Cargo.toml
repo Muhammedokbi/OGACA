@@ -20,6 +20,7 @@ ogaca_ui_core = { path = "../ogaca_ui_core" }
 default = []
 pencere = ["dep:wry", "dep:tao"]
 
-[target.'cfg(target_os = "linux")'.dependencies]
+# Linux: WebKitGTK; Windows: WebView2 (Windows 10/11'de yüklü gelir).
+[target.'cfg(any(target_os = "linux", windows))'.dependencies]
 wry = { version = "0.47", optional = true }
 tao = { version = "0.30", optional = true }

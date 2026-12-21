@@ -67,10 +67,23 @@ ve şeritsiz), yolda engel. Sonuç (2026-11-25):
 - Sonuçlar teker açısına çok duyarlı: aracın ±100 PWM'deki gerçek teker açısı
   ölçülüp `navigation/main.py` içindeki `TEKER_ACISI_MAKS_DEG` güncellenmeli.
 
-## Haritalama (LIO-SAM)
+## Haritalama (GLIM / LIO-SAM)
 
-`navigation/haritalama/` — ayar dosyası, `harita_baslat.sh` ve kurulum notları.
+`navigation/haritalama/` — GLIM (GPU, `glim_baslat.sh`) ve LIO-SAM (`harita_baslat.sh`) ayarları ve kurulum notları.
 Ekranda *Servisler › Haritalama* satırından da başlatılır.
+
+## Sürümler (Releases)
+
+Araç ekranı iki paket olarak çıkar:
+
+- **Windows** `ogaca-ekran-<sürüm>-windows-x64.zip`: `ogaca_ekran.exe` (planlama ve izleme: harita, A* rota, park hedefi, viraj davranışları; ROS/sürüş yok).
+- **Linux** `ogaca-ekran-<sürüm>-linux-x64.tar.gz`: Ubuntu 24.04 + `libwebkit2gtk-4.1-0`. Araçta tam yığın için Docker imajı (`Dockerfile`) kullanılır; ~44 GB olduğundan Release dosyası değildir.
+
+Yerelde: `scripts/release_paketle.sh 0.1.0` → `dist/`. GitHub'da: `v*` etiketi gönderilince `.github/workflows/release.yml` paketleri derleyip Releases sayfasına yükler.
+
+## ESP-NOW (araç kartları)
+
+Kartlar artık imzalı paketle haberleşir; yabancı ESP'lerin yayını aracı süremez. Ayrıntı ve kurulum: `firmware/README.md`.
 
 ## LLM-Ogaca (canlı yorumcu)
 
