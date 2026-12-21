@@ -42,10 +42,15 @@ docker build -t ogaca:current .
 
 ## 6) Arayüzde ne yapmalı
 
-Arayüz açıldıktan sonra robot otomatik başlamaz. Kullanıcı aşağıdaki servisleri ayrı ayrı başlatır:
+Açılışta **Normal** seçilince araçta hep takılı sensörler kendiliğinden başlar:
+MAVROS (Pixhawk + GPS), LiDAR (RS-Helios-16P) ve ön ZED engel gözlemcisi.
+Biri kendiliğinden kapanırsa ekran onu yeniden açar (10 s'den 2 dk'ya artan bekleme).
+Elle durdurulan, "Tümünü durdur" ile kapatılan ya da viraj/park davranışıyla kapanan
+servis yeniden açılmaz. Bu davranışı kapatmak için `OGACA_SENSOR_OTOBASLAT=0` verin;
+`--baslat` listesi verilirse de yalnız o liste başlatılır.
 
-- MAVROS
-- LiDAR sensörü
+Sürüş (GPS rota takibi) hiçbir zaman kendiliğinden başlamaz. Kalanları kullanıcı başlatır:
+
 - Navigasyon (Nav2)
 - RViz
 - İstersen GPS rota takibi

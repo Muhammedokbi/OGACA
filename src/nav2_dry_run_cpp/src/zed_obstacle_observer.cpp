@@ -47,6 +47,10 @@ constexpr int kSampleStepPx = 40;
 constexpr int kPatchRadiusPx = 4;
 constexpr auto kDetectionWarmup = std::chrono::seconds(5);
 constexpr auto kDetectionWatch = std::chrono::seconds(30);
+// Kamera yoksa ya da koptuysa bu aralıkla yeniden açmayı dener (kablo sonradan takılabilir).
+constexpr auto kCameraRetryInterval = std::chrono::seconds(5);
+// Bu kadar kare art arda alınamazsa (~10 s) kamera kapatılıp yeniden açılır.
+constexpr unsigned kReopenAfterFailedGrabs = 100;
 constexpr auto kLogImageWidth = 480;
 constexpr auto kLogImageHeight = 270;
 
@@ -166,6 +170,9 @@ int run() {
   const auto root = project_root();
   const auto image_path = root / "navigation" / "logs" / "engel_zed_goruntu.jpg";
   const auto sign_path = root / "navigation" / "logs" / "tabela_durum.txt";
+  // Araç ekranı bu dosyayı okuyup ZED durma çizgisini çizer (yalnız kamera kare verirken yazılır).
+  const auto obstacle_state_path =
+      root / "navigation" / "logs" / "engel_zed_durum.txt";
 
   int error = 0;
   const std::string allowed_signs =
@@ -188,16 +195,27 @@ int run() {
 
   std::unique_ptr<void, CameraDeleter> camera(ogaca_zed_camera_create());
   const auto serial = camera_serial();
-  const int camera_status = camera
-      ? ogaca_zed_camera_open(camera.get(), serial, 0, kCameraFps, 1)
-      : -1;
-  const bool camera_open = camera_status == 0;
-  if (camera_open) {
-    std::cout << "[ZED-ENGEL] Kamera açıldı (seri " << serial << ").\n";
-  } else {
-    std::cerr << "[ZED-ENGEL] Kamera açılamadı (" << camera_status
-              << "); yalnız tabela akışı çalışacak.\n";
-  }
+  bool camera_open = false;
+  bool open_failure_logged = false;
+  auto next_open_try = std::chrono::steady_clock::now();
+  // Kamerayı açmayı dener; ilk başarısızlık bir kez yazılır, sonraki denemeler sessizdir.
+  auto try_open_camera = [&]() {
+    next_open_try = std::chrono::steady_clock::now() + kCameraRetryInterval;
+    const int camera_status = camera
+        ? ogaca_zed_camera_open(camera.get(), serial, 0, kCameraFps, 1)
+        : -1;
+    camera_open = camera_status == 0;
+    if (camera_open) {
+      open_failure_logged = false;
+      std::cout << "[ZED-ENGEL] Kamera açıldı (seri " << serial << ").\n";
+    } else if (!open_failure_logged) {
+      open_failure_logged = true;
+      std::cerr << "[ZED-ENGEL] Kamera açılamadı (" << camera_status
+                << "); yalnız tabela akışı çalışıyor, kamera 5 s'de bir"
+                   " yeniden deneniyor.\n";
+    }
+  };
+  try_open_camera();
 
   struct TimedStop {
     std::chrono::steady_clock::time_point show_watch_status;
@@ -211,6 +229,10 @@ int run() {
 
   while (running != 0) {
     const auto tick_start = std::chrono::steady_clock::now();
+    if (!camera_open && camera && tick_start >= next_open_try) {
+      ogaca_zed_camera_close(camera.get());
+      try_open_camera();
+    }
     if (camera_open) {
       const int grab_status = ogaca_zed_camera_grab(camera.get(), 1);
       if (grab_status == 0) {
@@ -222,6 +244,8 @@ int run() {
             ogaca_zed_camera_depth(camera.get()), width, height, &detected);
         if (detect_status == 0) {
           obstacle_detected = detected != 0;
+          write_text_atomically(obstacle_state_path,
+                                obstacle_detected ? "1\n" : "0\n");
         } else {
           std::cerr << "[ZED-ENGEL] Rust derinlik hesabı hata verdi: "
                     << detect_status << '\n';
@@ -237,6 +261,12 @@ int run() {
             failed_grabs % 500 == 0) {
           std::cerr << "[ZED-ENGEL] " << failed_grabs
                     << " kare art arda alınamadı (durum " << grab_status << ").\n";
+        }
+        if (failed_grabs >= kReopenAfterFailedGrabs) {
+          std::cerr << "[ZED-ENGEL] Kamera yanıt vermiyor; kapatılıp yeniden açılacak.\n";
+          failed_grabs = 0;
+          camera_open = false;
+          next_open_try = tick_start;
         }
       }
       publish_stop(stop.get(), "mesafe<1.5m", obstacle_detected);

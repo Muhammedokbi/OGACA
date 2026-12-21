@@ -384,6 +384,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .l-hedef { background: color-mix(in srgb, var(--vurgu) 45%, var(--yazi-3)); opacity: .7; }
 .l-nav2 { background: var(--vurgu); }
 .l-kacis { background: var(--uyari); }
+.l-pay { background: #ef4444; height: 2px !important; }
+.l-zed { background: linear-gradient(90deg, var(--iyi) 50%, var(--tehlike) 50%); }
 
 /* ------------------------------------------------------------ alt kartlar */
 .kart-katmani {

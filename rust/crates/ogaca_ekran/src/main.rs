@@ -8,7 +8,7 @@
 //! Harici crate kullanılmaz; yalnızca standart kütüphane ve ogaca_ui_core.
 //! Sunucu varsayılan olarak yalnızca 127.0.0.1'i dinler.
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::env;
 use std::fs;
 use std::io::{self, BufRead, BufReader, Read, Seek, SeekFrom, Write};
@@ -97,6 +97,15 @@ extern "C" {
 }
 
 static SINYAL: AtomicBool = AtomicBool::new(false);
+/// Normal mod seçilince araçta hep takılı olan sensörler kendiliğinden başlatılır ve kapanırsa
+/// yeniden açılır. --baslat verilirse ya da OGACA_SENSOR_OTOBASLAT=0 ise kapalıdır.
+static SENSOR_OTOBASLAT: AtomicBool = AtomicBool::new(true);
+/// Araçta her zaman bağlı sensör servisleri (başlatma sırası).
+const SENSORLER: &[&str] = &["mavros", "rslidar", "engel_zed"];
+/// ZED engel durum dosyası bu kadar saniyeden eskiyse "bilinmiyor" sayılır.
+const ZED_DURUM_BAYAT_S: f64 = 1.0;
+/// ZED gözlemcisinin durma eşiği (zed_obstacle_observer: mesafe<1.5m).
+const ZED_DURMA_ESIGI_M: f64 = 1.5;
 /// Çıkış kodu: 0 normal; 42 = "Simülasyon seçildi, bu bilgisayarda aç"; 43 = "Normal seçildi, Docker'da aç"
 /// (kısayol betiği ogaca_baslat.sh bunlara göre doğru pencereyi açar)
 static CIKIS: AtomicI32 = AtomicI32::new(0);
@@ -358,6 +367,8 @@ struct Uygulama {
     sirali_calisiyor: AtomicBool,
     yan_surecler: Mutex<Vec<u32>>,
     kapaniyor: AtomicBool,
+    /// Kullanıcının (ya da viraj/park kuralının) durdurduğu servisler: sensör bekçisi bunları yeniden açmaz.
+    elle_durdurulan: Mutex<HashSet<&'static str>>,
     yol_agi: Arc<rota::YolAgiOnbellek>,
     canli_rota: Mutex<Option<String>>,
     /// Elle sürüş rota kaydı: Some = kayıt açık, içinde (lat, lon) noktaları.
@@ -422,6 +433,7 @@ impl Uygulama {
         let mut yonetici = self.servisler.lock().map_err(|_| "kilit hatası")?;
         yonetici.start(id)?;
         drop(yonetici);
+        self.elle_durdurulan.lock().unwrap_or_else(|e| e.into_inner()).remove(tanim.id);
         if let Ok(mut b) = self.baslangic.lock() {
             b.insert(tanim.id, Instant::now());
         }
@@ -432,6 +444,7 @@ impl Uygulama {
     fn servis_durdur(&self, id: &str) -> Result<(), String> {
         let tanim = service_definitions().iter().find(|d| d.id == id).ok_or("bilinmeyen servis")?;
         self.servisler.lock().map_err(|_| "kilit hatası")?.stop(id)?;
+        self.elle_durdurulan.lock().unwrap_or_else(|e| e.into_inner()).insert(tanim.id);
         self.gunluk.yaz(format!("{} için durdurma sinyali gönderildi.", tanim.name));
         Ok(())
     }
@@ -455,6 +468,7 @@ impl Uygulama {
 
     fn hepsini_durdur(&self) {
         *self.sirali.lock().unwrap_or_else(|e| e.into_inner()) = None;
+        self.elle_durdurulan.lock().unwrap_or_else(|e| e.into_inner()).extend(SENSORLER.iter().copied());
         if let Ok(mut y) = self.servisler.lock() {
             y.stop_all();
         }
@@ -657,6 +671,10 @@ fn mod_sec(app: &Arc<Uygulama>, secim: &'static str) -> Result<(), String> {
         thread::spawn(move || telemetri_dongusu(a));
         let a = Arc::clone(app);
         thread::spawn(move || kayit_dongusu(a));
+        if SENSOR_OTOBASLAT.load(Ordering::SeqCst) {
+            let a = Arc::clone(app);
+            thread::spawn(move || sensor_bekcisi(a));
+        }
     }
     Ok(())
 }
@@ -1209,22 +1227,7 @@ fn otomatik_baslat(app: &Uygulama, liste: &[String]) -> bool {
             app.gunluk.yaz(format!("Otomatik başlatma durdu: {ad} başlatılamadı ({e})"));
             return false;
         }
-        let hazir = match id.as_str() {
-            "mavros" => {
-                let son = Instant::now() + Duration::from_secs(30);
-                let mut tamam = false;
-                while Instant::now() < son && app.calisiyor_mu(id) {
-                    if app.telemetri_satiri().is_some_and(|t| json_sayi(&t, "imu_hz").unwrap_or(0.0) > 1.0) {
-                        tamam = true;
-                        break;
-                    }
-                    thread::sleep(Duration::from_secs(1));
-                }
-                tamam
-            }
-            _ => hazir_bekle(app, id),
-        };
-        if !hazir {
+        if !servis_hazir_bekle(app, id) {
             app.gunluk.yaz(format!("Otomatik başlatma durdu: {ad} hazır olmadı."));
             return false;
         }
@@ -1232,6 +1235,78 @@ fn otomatik_baslat(app: &Uygulama, liste: &[String]) -> bool {
     }
     app.gunluk.yaz("Otomatik başlatma tamamlandı.");
     true
+}
+
+/// MAVROS'un hazır olması IMU verisinin telemetriye gelmesiyle anlaşılır; diğerleri hazir_bekle ile.
+fn servis_hazir_bekle(app: &Uygulama, id: &str) -> bool {
+    if id != "mavros" {
+        return hazir_bekle(app, id);
+    }
+    let son = Instant::now() + Duration::from_secs(30);
+    while Instant::now() < son && app.calisiyor_mu(id) {
+        if app.telemetri_satiri().is_some_and(|t| json_sayi(&t, "imu_hz").unwrap_or(0.0) > 1.0) {
+            return true;
+        }
+        thread::sleep(Duration::from_secs(1));
+    }
+    false
+}
+
+/// Normal modda araçta hep takılı sensörleri (MAVROS, LiDAR, ZED engel) sırayla başlatır, sonra
+/// izler: elle durdurulmadığı hâlde kapanan sensörü artan beklemeyle (10 s → 2 dk) yeniden açar.
+/// Sürüş başlatmaz; araç hareket etmez.
+fn sensor_bekcisi(app: Arc<Uygulama>) {
+    let ad = |id: &str| service_definitions().iter().find(|d| d.id == id).map(|d| d.name).unwrap_or("?");
+    app.gunluk.yaz("Takılı sensörler başlatılıyor (MAVROS, LiDAR, ZED engel).");
+    for id in SENSORLER {
+        if app.kapaniyor.load(Ordering::SeqCst) || SINYAL.load(Ordering::SeqCst) {
+            return;
+        }
+        if app.calisiyor_mu(id) {
+            continue;
+        }
+        if let Err(e) = app.servis_baslat(id) {
+            app.gunluk.yaz(format!("{} başlatılamadı: {e}", ad(id)));
+            continue;
+        }
+        if servis_hazir_bekle(&app, id) {
+            app.gunluk.yaz(format!("{} hazır.", ad(id)));
+        } else {
+            app.gunluk.yaz(format!("{} hazır olmadı; bağlantısını kontrol edin.", ad(id)));
+        }
+    }
+    // id -> (sıradaki deneme zamanı, art arda deneme sayısı, son başlatma)
+    let mut durum: HashMap<&str, (Instant, u32, Instant)> = HashMap::new();
+    loop {
+        thread::sleep(Duration::from_secs(2));
+        if app.kapaniyor.load(Ordering::SeqCst) || SINYAL.load(Ordering::SeqCst) {
+            return;
+        }
+        let simdi = Instant::now();
+        for id in SENSORLER {
+            let kayit = durum.entry(id).or_insert((simdi, 0, simdi));
+            if app.calisiyor_mu(id) {
+                // Bir dakika ayakta kaldıysa bekleme sıfırlanır
+                if kayit.1 > 0 && simdi.duration_since(kayit.2) > Duration::from_secs(60) {
+                    kayit.1 = 0;
+                }
+                continue;
+            }
+            if app.elle_durdurulan.lock().unwrap_or_else(|e| e.into_inner()).contains(id) {
+                kayit.1 = 0;
+                continue;
+            }
+            if simdi < kayit.0 {
+                continue;
+            }
+            let bekleme = Duration::from_secs((10u64 << kayit.1.min(4)).min(120));
+            app.gunluk.yaz(format!("{} kapandı; yeniden başlatılıyor.", ad(id)));
+            if let Err(e) = app.servis_baslat(id) {
+                app.gunluk.yaz(format!("{} yeniden başlatılamadı: {e}", ad(id)));
+            }
+            *kayit = (simdi + bekleme, kayit.1 + 1, simdi);
+        }
+    }
 }
 
 fn hazir_bekle(app: &Uygulama, id: &str) -> bool {
@@ -1944,12 +2019,27 @@ fn durum_json(app: &Uygulama) -> String {
         .collect::<Vec<_>>()
         .join(",");
 
+    // ZED durma çizgisi: gözlemci çalışıyor mu, son karede 1.5 m içinde engel var mı (bayatsa null)
+    let zed_engel = {
+        let yol = app.yol("navigation/logs/engel_zed_durum.txt");
+        let engel = if taze(&yol, ZED_DURUM_BAYAT_S) {
+            fs::read_to_string(&yol).ok().and_then(|m| match m.trim() {
+                "1" => Some("true"),
+                "0" => Some("false"),
+                _ => None,
+            })
+        } else {
+            None
+        };
+        let calisiyor = if sim { app.engel_gozlemci_sayac.load(Ordering::SeqCst) > 0 } else { app.calisiyor_mu("engel_zed") };
+        format!("{{\"calisiyor\":{calisiyor},\"engel\":{},\"esik_m\":{ZED_DURMA_ESIGI_M}}}", engel.unwrap_or("null"))
+    };
     let rota_mtime = mtime_s(&app.hedef_rota()).map(|m| format!("{m:.3}")).unwrap_or_else(|| "null".into());
     let sirali = app.sirali.lock().unwrap_or_else(|e| e.into_inner()).clone();
     let zaman = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0);
 
     format!(
-        "{{\"demo\":false,\"viraj\":{viraj_json},\"mod\":{mod_json},\"sim_durum\":{},\"ros_yok\":{},\"zaman\":{zaman:.3},\"telemetri\":{},\"kopru\":{{\"bagli\":{bagli},\"hata\":{}}},\"servisler\":{{{servisler}}},\"sirali\":{},\"tabela\":{tabela_json},\"tabela_gecmisi\":{tabela_gecmisi},\"canli_rota\":{canli_rota},\"llm\":{},\"rota_mtime\":{rota_mtime},\"kameralar\":{{{kameralar}}}}}",
+        "{{\"demo\":false,\"viraj\":{viraj_json},\"mod\":{mod_json},\"sim_durum\":{},\"ros_yok\":{},\"zaman\":{zaman:.3},\"telemetri\":{},\"kopru\":{{\"bagli\":{bagli},\"hata\":{}}},\"servisler\":{{{servisler}}},\"sirali\":{},\"tabela\":{tabela_json},\"tabela_gecmisi\":{tabela_gecmisi},\"canli_rota\":{canli_rota},\"llm\":{},\"rota_mtime\":{rota_mtime},\"kameralar\":{{{kameralar}}},\"zed_engel\":{zed_engel}}}",
         js(&sim_durum),
         !app.ros_var && !sim,
         tele.as_deref().unwrap_or("{}"),
@@ -2157,6 +2247,7 @@ fn main() {
         sirali_calisiyor: AtomicBool::new(false),
         yan_surecler: Mutex::default(),
         kapaniyor: AtomicBool::new(false),
+        elle_durdurulan: Mutex::default(),
         yol_agi: Arc::default(),
         canli_rota: Mutex::default(),
         kayit: Mutex::default(),
@@ -2186,6 +2277,9 @@ fn main() {
     }
 
     // Mod: ekransız/otomatik başlatmada araç (normal); pencerede açılışta kullanıcıya sorulur
+    if !ayarlar.baslat.is_empty() || env::var("OGACA_SENSOR_OTOBASLAT").is_ok_and(|v| v == "0") {
+        SENSOR_OTOBASLAT.store(false, Ordering::SeqCst);
+    }
     let on_mod = ayarlar.mod_.or(if !ayarlar.baslat.is_empty() || !ayarlar.pencere { Some("normal") } else { None });
     if let Some(m) = on_mod {
         if let Err(e) = mod_sec(&app, m) {
@@ -2211,7 +2305,7 @@ fn main() {
     #[cfg(feature = "pencere")]
     let adres = format!("http://127.0.0.1:{}/", ayarlar.port);
     app.gunluk.yaz("OGACA araç ekranı açıldı (yalnız uygulama penceresi; tarayıcıdan açılmaz).");
-    app.gunluk.yaz("Uygulama açıldı; hiçbir robot adımı otomatik başlatılmadı.");
+    app.gunluk.yaz("Uygulama açıldı; sürüş otomatik başlatılmaz (Normal modda yalnız takılı sensörler açılır).");
 
     {
         let app = Arc::clone(&app);

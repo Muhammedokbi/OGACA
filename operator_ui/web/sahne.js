@@ -12,7 +12,12 @@ const ADA_KAPANMA_M = 2.0;      // ilk-son noktası bu kadar yakın zincir = kap
 const ARAC_GENISLIK = 1.22;     // guvenlik_kapisi half_width_m * 2
 const ARAC_BOY = 2.6;
 const GUVENLIK_UFKU_M = 2.0;    // guvenlik_kapisi horizon_m
-const LIDAR_YUKSEKLIK = 1.25;   // LiDAR'ın zeminden yüksekliği (m); araçta ölçüp güncelleyin
+const LIDAR_YUKSEKLIK = 1.25;
+// Nav2 pay çizgisi: footprint yarı genişliği (0.62) + global_costmap footprint_padding (0.20), nav2_params.yaml
+const NAV2_PAY_YARI_M = 0.82;
+const NAV2_PAY_RENK = 0xef4444;
+// ZED durma çizgisi: zed_obstacle_observer bu mesafeden yakın engelde DUR yollar (mesafe<1.5m)
+const ZED_DURMA_M = 1.5;   // LiDAR'ın zeminden yüksekliği (m); araçta ölçüp güncelleyin
 
 const PALET = {
   koyu: {
@@ -72,6 +77,7 @@ export class Sahne {
     this.sahne.add(this.yolGrubu);
     this.nav2Kimlik = { stable: undefined, escape: undefined };
     this.nav2Mesh = { stable: null, escape: null };
+    this.nav2Pay = { stable: null, escape: null };
     // Rota düzenleme katmanları: yol ağı, seçilen noktalar, A* önizleme,
     // davranış noktaları ve anlık (yeniden hesaplanan) rota
     this.planGrubu = new THREE.Group();
@@ -91,6 +97,7 @@ export class Sahne {
     this._aracKur();
     this._izKur();
     this._koridorKur();
+    this._zedCizgiKur();
 
     // Harita kontrolü: sadece harita alanındaki olaylar OrbitControls'a gitsin
     this.haritaAlani = null;
@@ -371,6 +378,7 @@ export class Sahne {
 
     for (const ad of ['stable', 'escape']) {
       if (this.nav2Mesh[ad]) { this.yolGrubu.remove(this.nav2Mesh[ad]); this.nav2Mesh[ad] = null; }
+      this._nav2PaySil(ad);
     }
     this._hedefRotaKur(hedef_rota);
     this._haritaVarsayilan();
@@ -624,6 +632,60 @@ export class Sahne {
     this.lidarGeo.attributes.color.needsUpdate = true;
   }
 
+  /** ZED durma çizgisi: aracın önünden ZED_DURMA_M ileride, araç çerçevesinde enine çizgi + etiket. */
+  _zedCizgiKur() {
+    const on = ARAC_BOY / 2 + ZED_DURMA_M;
+    const geo = new THREE.PlaneGeometry(ARAC_GENISLIK + 0.5, 0.14);
+    geo.rotateX(-Math.PI / 2);
+    geo.translate(0, 0.1, -on);
+    this.zedCizgiMat = new THREE.MeshBasicMaterial({ color: 0x8a919b, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
+    this.zedCizgi = new THREE.Mesh(geo, this.zedCizgiMat);
+    this.zedCizgi.renderOrder = 4;
+    this.zedCizgi.visible = false;
+    this.arac.add(this.zedCizgi);
+    // Araç önünden çizgiye kadar soluk alan (ZED'in baktığı durma bölgesi)
+    const alanGeo = new THREE.PlaneGeometry(ARAC_GENISLIK + 0.5, ZED_DURMA_M);
+    alanGeo.rotateX(-Math.PI / 2);
+    alanGeo.translate(0, 0.04, -(ARAC_BOY / 2 + ZED_DURMA_M / 2));
+    this.zedAlanMat = new THREE.MeshBasicMaterial({ color: 0x8a919b, transparent: true, opacity: 0.0, depthWrite: false });
+    this.zedAlan = new THREE.Mesh(alanGeo, this.zedAlanMat);
+    this.zedAlan.visible = false;
+    this.arac.add(this.zedAlan);
+    this.zedEtiket = null;
+    this.zedEtiketAnahtar = null;
+  }
+
+  /**
+   * ZED durma çizgisi durumu. z = { calisiyor, engel: true|false|null }, kapali = sürüş ZED'i dikkate almıyor.
+   * Engel var: kırmızı · engel yok: yeşil · kamera kare vermiyor: gri · gözlemci kapalı: gizli.
+   */
+  zedDurumu(z, kapali) {
+    const gorunur = !!z?.calisiyor;
+    this.zedCizgi.visible = gorunur;
+    this.zedAlan.visible = gorunur;
+    let metin = null, renk = null;
+    if (gorunur) {
+      const esik = z.esik_m ?? ZED_DURMA_M;
+      if (z.engel === true) { renk = this.renkTehlike; metin = `ZED DUR · ${esik} m`; }
+      else if (z.engel === false) { renk = this.renkIyi; metin = `ZED ${esik} m`; }
+      else { renk = new THREE.Color(0x8a919b); metin = 'ZED kamera yok'; }
+      if (kapali && z.engel != null) metin += ' (sürüşte kapalı)';
+      this.zedCizgiMat.color.copy(renk);
+      this.zedCizgiMat.opacity = kapali ? 0.55 : 0.95;
+      this.zedAlanMat.color.copy(renk);
+      this.zedAlanMat.opacity = z.engel === true ? 0.28 : z.engel === false ? 0.1 : 0.0;
+    }
+    const anahtar = metin ? `${metin}|${renk.getHexString()}` : null;
+    if (anahtar === this.zedEtiketAnahtar) return;
+    this.zedEtiketAnahtar = anahtar;
+    if (this.zedEtiket) { this.arac.remove(this.zedEtiket); this.zedEtiket = null; }
+    if (!metin) return;
+    this.zedEtiket = etiketSprite(metin, `#${renk.getHexString()}`);
+    this.zedEtiket.position.set(ARAC_GENISLIK / 2 + 0.4, 0.15, -(ARAC_BOY / 2 + ZED_DURMA_M));
+    this.zedEtiket.renderOrder = 5;
+    this.arac.add(this.zedEtiket);
+  }
+
   _koridorKur() {
     const geo = new THREE.PlaneGeometry(ARAC_GENISLIK, GUVENLIK_UFKU_M);
     geo.rotateX(-Math.PI / 2);
@@ -765,6 +827,14 @@ export class Sahne {
     this._nav2Yol('escape', t?.escape_gps, t?.escape_gps_id, 0.9, 0.08);
   }
 
+  _nav2PaySil(ad) {
+    const m = this.nav2Pay[ad];
+    if (!m) return;
+    this.yolGrubu.remove(m);
+    m.geometry.dispose();
+    this.nav2Pay[ad] = null;
+  }
+
   _nav2Yol(ad, noktalar, kimlik, genislik, y) {
     if (kimlik === this.nav2Kimlik[ad]) return;
     this.nav2Kimlik[ad] = kimlik;
@@ -773,8 +843,16 @@ export class Sahne {
       this.nav2Mesh[ad].geometry.dispose();
       this.nav2Mesh[ad] = null;
     }
+    this._nav2PaySil(ad);
     if (!noktalar || noktalar.length < 2) return;
     const p = noktalar.map(([la, lo]) => this.izdus(la, lo));
+    // Pay çizgisi: yolun iki yanında aracın Nav2'deki dış sınırı (footprint + padding), kırmızı
+    const pay = new THREE.Mesh(
+      seritGeo([kaydir(p, NAV2_PAY_YARI_M), kaydir(p, -NAV2_PAY_YARI_M)], 0.09, y + 0.005),
+      new THREE.MeshBasicMaterial({ color: NAV2_PAY_RENK, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }));
+    pay.renderOrder = 2;
+    this.nav2Pay[ad] = pay;
+    this.yolGrubu.add(pay);
     const renk = ad === 'stable' ? this.renkVurgu : this.renkUyari;
     const m = new THREE.Mesh(seritGeo([p], genislik, y),
       new THREE.MeshBasicMaterial({ color: renk, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }));
@@ -1070,6 +1148,16 @@ function bariyerGeometri(metin) {
   if (n.length === p.length) geo.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
   else geo.computeVertexNormals();
   return geo;
+}
+
+// Çizgiyi soluna (ofset > 0) ya da sağına (ofset < 0) paralel kaydırır. Noktalar {x,z}; seritGeo ile aynı yön kuralı.
+function kaydir(c, ofset) {
+  return c.map((p, i) => {
+    const a = c[Math.max(0, i - 1)], b = c[Math.min(c.length - 1, i + 1)];
+    const l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    const dx = (b.x - a.x) / l, dz = (b.z - a.z) / l;
+    return { x: p.x - dz * ofset, z: p.z + dx * ofset };
+  });
 }
 
 // Çoklu çizgiden düz şerit (ribbon) geometrisi. Noktalar {x,z}.

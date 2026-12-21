@@ -267,6 +267,7 @@ function telemetriGoster(v) {
   }
 
   sahne.telemetri(t);
+  sahne.zedDurumu(v.zed_engel, !!v.viraj?.zed_kapali);
   canliRotaGoster(v.canli_rota);
 
   // Rota kartı
