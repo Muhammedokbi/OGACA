@@ -118,6 +118,23 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /tmp/gtsam
 
 # ---------------------------------------------------------------------------
+# 6b) GLIM (GPU LiDAR-IMU haritalama) - ISTEGE BAGLI, varsayilan KAPALI.
+#     docker build --build-arg OGACA_GLIM=1 -t ogaca:current .
+# GLIM GTSAM 4.3 ister; LIO-SAM'in 4.2.2'siyle ayni kutuphane adini
+# (libgtsam.so.4) tasidigi icin /opt/glim onekine ayri kurulur.
+# Ayrinti: navigation/haritalama/glim/glim_kur.sh
+# ---------------------------------------------------------------------------
+ARG OGACA_GLIM=0
+ARG GLIM_CUDA_ARCH=86
+COPY navigation/haritalama/glim/glim_kur.sh /tmp/glim_kur.sh
+RUN if [ "${OGACA_GLIM}" = "1" ]; then \
+        GLIM_CUDA_ARCH=${GLIM_CUDA_ARCH} bash /tmp/glim_kur.sh; \
+    else \
+        echo "GLIM atlandi (OGACA_GLIM=0)"; \
+    fi \
+    && rm -f /tmp/glim_kur.sh
+
+# ---------------------------------------------------------------------------
 # 7) ROS2 workspace: mevcut paketler (nav2_dry_run, rslidar_sdk, rslidar_msg, ...)
 #    Not: repodaki build/ ve install/ KASITLI olarak kopyalanmiyor
 #    (.dockerignore) - workspace src/'ten sifirdan derlenir.

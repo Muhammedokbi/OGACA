@@ -1,0 +1,41 @@
+/* OGACA · GLIM sensor ayarlari (glim v1.2.2 config_sensors.json temel alindi)
+
+   T_lidar_imu: IMU cercevesindeki noktayi LiDAR cercevesine tasir,
+   TUM bicimi [x, y, z, qx, qy, qz, qw]  (p_lidar = T_lidar_imu * p_imu).
+   !!! ARACTA OLCULUP DOLDURULACAK !!!  Simdilik lio_sam_params.yaml ile ayni
+   varsayim: Pixhawk ve LiDAR ayni yonde, ust uste (birim donusum). Ornek:
+   Pixhawk LiDAR'in 40 cm onunde ve 30 cm altindaysa (LiDAR'a gore IMU
+   x=+0.40, z=-0.30) -> T_lidar_imu = [0.40, 0.0, -0.30, 0, 0, 0, 1].
+   Yon (donme) yanlissa harita donerek bozulur; oteleme hatasi daha zararsizdir.
+
+   IMU gurultuleri GLIM varsayilani (Ouster dahili IMU'su icin). ArduPilot
+   IMU'su ~125 Hz ve titresimli; harita kayarsa imu_acc_noise/imu_gyro_noise
+   degerlerini 2-3 kat buyutun.
+
+   rslidar_sdk XYZIRT ile derlenmeli (nokta basina zaman alani olsun):
+     colcon build --packages-select rslidar_sdk --cmake-args -DPOINT_TYPE=XYZIRT
+   Zaman alani mutlak/goreli otomatik algilanir (autoconf_perpoint_times).
+*/
+{
+  "sensors": {
+    "imu_acc_noise": 0.05,
+    "imu_gyro_noise": 0.02,
+    "imu_int_noise": 0.001,
+    "imu_bias_noise_acc": 1e-5,
+    "imu_bias_noise_gyro": 1e-6,
+    "global_shutter_lidar": false,
+    "T_lidar_imu": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0],
+    "intensity_field": "intensity",
+    "ring_field": "",
+    "autoconf_perpoint_times": true,
+    "autoconf_prefer_frame_time": false,
+    "perpoint_relative_time": true,
+    "perpoint_time_scale": 1.0,
+    "global_shutter_camera": true,
+    "image_size": [752, 480],
+    "T_lidar_camera": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0],
+    "intrinsics": [500.0, 500.0, 376.0, 240.0],
+    "distortion_model": "plumb_bob",
+    "distortion_coeffs": [0.0, 0.0, 0.0, 0.0, 0.0]
+  }
+}

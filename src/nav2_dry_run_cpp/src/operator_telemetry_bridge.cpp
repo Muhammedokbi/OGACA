@@ -181,16 +181,19 @@ class OperatorTelemetryBridge final : public rclcpp::Node {
           satellites_ = msg->satellites_visible;
         });
 
-    // LIO-SAM yönü (araç ekranındaki yön)
+    // LIDAR odometrisi yönü (araç ekranındaki yön): LIO-SAM ya da GLIM.
+    // İkisi aynı anda çalıştırılmaz; hangisi açıksa o sayılır.
+    auto lio_geldi = [this](nav_msgs::msg::Odometry::ConstSharedPtr msg) {
+      std::lock_guard<std::mutex> l(m_);
+      lio_hz_.hit();
+      double heading = 0.0;
+      const auto &q = msg->pose.pose.orientation;
+      if (ogaca_quaternion_to_compass_degrees(q.x, q.y, q.z, q.w, &heading) == 0) lio_heading_ = heading;
+    };
     lio_sub_ = create_subscription<nav_msgs::msg::Odometry>(
-        "/lio_sam/mapping/odometry", sensor_qos,
-        [this](nav_msgs::msg::Odometry::ConstSharedPtr msg) {
-          std::lock_guard<std::mutex> l(m_);
-          lio_hz_.hit();
-          double heading = 0.0;
-          const auto &q = msg->pose.pose.orientation;
-          if (ogaca_quaternion_to_compass_degrees(q.x, q.y, q.z, q.w, &heading) == 0) lio_heading_ = heading;
-        });
+        "/lio_sam/mapping/odometry", sensor_qos, lio_geldi);
+    glim_sub_ = create_subscription<nav_msgs::msg::Odometry>(
+        "/glim_ros/odom", sensor_qos, lio_geldi);
 
     // Nav2 GPS odometrisi: CSV çıktısının eski yön kaynağı
     nav_odom_sub_ = create_subscription<nav_msgs::msg::Odometry>(
@@ -493,7 +496,7 @@ class OperatorTelemetryBridge final : public rclcpp::Node {
   rclcpp::Subscription<sensor_msgs::msg::NavSatFix>::SharedPtr fix_sub_;
   rclcpp::Subscription<geometry_msgs::msg::TwistStamped>::SharedPtr vel_sub_;
   rclcpp::Subscription<mavros_msgs::msg::GPSRAW>::SharedPtr gpsraw_sub_;
-  rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr lio_sub_, nav_odom_sub_;
+  rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr lio_sub_, glim_sub_, nav_odom_sub_;
   rclcpp::Subscription<nav2_dry_run_msgs::msg::OgacaCommand>::SharedPtr ogaca_sub_;
   rclcpp::Subscription<nav2_dry_run_msgs::msg::StableGpsPath>::SharedPtr stable_sub_, escape_sub_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr avoidance_sub_, safety_state_sub_;

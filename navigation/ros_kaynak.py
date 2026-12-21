@@ -64,6 +64,9 @@ except Exception:
     StableGpsPath = None
 
 ODOM_TOPIC = "/lio_sam/mapping/odometry"
+# GLIM (GPU LiDAR-IMU) odometrisi. LIO-SAM ile ayni anda calistirilmaz; hangisi
+# aciksa ondan yon gelir. Cercevesi LIO-SAM gibi keyfi (baslangic yonu = 0).
+GLIM_ODOM_TOPIC = "/glim_ros/odom"
 # ArduPilot EKF (IMU+kompas+GPS fuzyonu), kuzeye gore, arac dururken/yavasken
 # de gecerli - COG (GPS Doppler) hiz esiginin altina dusunce donus sirasinda
 # yon "son bilinen"de donup kaliyordu, bu kaynak onun yerine kullanilir.
@@ -193,6 +196,7 @@ class RosKaynak:
                          durability=DurabilityPolicy.VOLATILE)
 
         self._node.create_subscription(Odometry, ODOM_TOPIC, self._odom_geldi, qos)
+        self._node.create_subscription(Odometry, GLIM_ODOM_TOPIC, self._odom_geldi, qos)
         self._node.create_subscription(PoseStamped, EKF_POSE_TOPIC, self._ekf_pose_geldi, qos)
         self._node.create_subscription(NavSatFix, FIX_TOPIC, self._fix_geldi, qos)
         self._node.create_subscription(TwistStamped, VEL_TOPIC, self._vel_geldi, qos)
@@ -474,7 +478,7 @@ if __name__ == "__main__":
     # Aracin hangi yone baktigini terminalden izlemek icin.
     rk = RosKaynak(node_adi="rtk_ros_kaynak_test").baslat()
     print("[TEST] Dinleniyor...")
-    print(f"  yon  ({ODOM_TOPIC}): {'VAR' if rk.bekle_yon(5.0) else 'YOK - LIO-SAM calismiyor'}")
+    print(f"  yon  ({ODOM_TOPIC} | {GLIM_ODOM_TOPIC}): {'VAR' if rk.bekle_yon(5.0) else 'YOK - LIO-SAM/GLIM calismiyor'}")
     print(f"  gps  ({FIX_TOPIC}): {'VAR' if rk.bekle_gps(5.0) else 'YOK - mavros calismiyor'}")
     print()
     print("  LIO   : LIO-SAM ham acisi (kuzeye gore DEGIL, cerceve keyfi)")
