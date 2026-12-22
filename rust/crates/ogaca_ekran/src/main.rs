@@ -1191,6 +1191,40 @@ fn sirali_baslat(app: Arc<Uygulama>) -> bool {
         for id in SIRALI {
             let ad = service_definitions().iter().find(|d| d.id == *id).map(|d| d.name).unwrap_or(id);
             *app.sirali.lock().unwrap_or_else(|e| e.into_inner()) = Some(format!("{ad} başlatılıyor"));
+            // Simülasyonda servisler ROS ile değil simülasyon süreçleriyle açılır
+            if app.sim_mi() {
+                let simde_yok = matches!(*id, "rviz" | "glim" | "lio_sam" | "llm_ogaca" | "tabela_zed");
+                match if simde_yok { None } else { sim_servis_calisiyor(&app, id) } {
+                    None => {
+                        app.gunluk.yaz(format!("{ad} simülasyonda yok, atlandı."));
+                        continue;
+                    }
+                    Some(false) => {
+                        if let Err(e) = sim_servis_islem(&app, id, true) {
+                            app.gunluk.yaz(format!("{ad} başlatılamadı: {e}"));
+                            *app.sirali.lock().unwrap_or_else(|e| e.into_inner()) = Some(format!("{ad} başlatılamadı"));
+                            app.sirali_calisiyor.store(false, Ordering::SeqCst);
+                            return;
+                        }
+                    }
+                    Some(true) => {}
+                }
+                if *id == "nav2" {
+                    let son = Instant::now() + Duration::from_secs(90);
+                    while !app.nav2_sim_hazir.load(Ordering::SeqCst) && Instant::now() < son {
+                        thread::sleep(Duration::from_millis(500));
+                    }
+                    if !app.nav2_sim_hazir.load(Ordering::SeqCst) {
+                        let mesaj = format!("{ad} hazır olmadı, sıra durdu");
+                        app.gunluk.yaz(&mesaj);
+                        *app.sirali.lock().unwrap_or_else(|e| e.into_inner()) = Some(mesaj);
+                        app.sirali_calisiyor.store(false, Ordering::SeqCst);
+                        return;
+                    }
+                }
+                app.gunluk.yaz(format!("{ad} hazır."));
+                continue;
+            }
             if !app.calisiyor_mu(id) {
                 if let Err(e) = app.servis_baslat(id) {
                     app.gunluk.yaz(format!("{ad} başlatılamadı: {e}"));
@@ -1737,7 +1771,7 @@ fn post_isle(app: &Arc<Uygulama>, istek: &Istek, akis: &mut TcpStream) {
             json_yanit(akis, 200, "{\"tamam\":true}");
         }
         ["api", "sirayla-baslat"] => {
-            if !app.ros_var {
+            if !app.ros_var && !app.sim_mi() {
                 return hata_yanit(akis, 500, "Bu bilgisayarda ROS 2 Jazzy yok (/opt/ros/jazzy).");
             }
             let tamam = sirali_baslat(Arc::clone(app));
