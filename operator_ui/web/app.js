@@ -513,7 +513,7 @@ async function servisTikla(adim, btn) {
 $('#btnSirali').addEventListener('click', async () => {
   try {
     const v = await post('/api/sirayla-baslat');
-    bildir(v.tamam ? 'Sıralı başlatma başladı: LiDAR → Nav2 → RViz' : 'Sıralı başlatma zaten sürüyor');
+    bildir(v.tamam ? 'Sıralı başlatma başladı: LiDAR → Nav2 → GLIM' : 'Sıralı başlatma zaten sürüyor');
   } catch (e) {
     bildir(`Sıralı başlatma: ${e.message}`, 'hata');
   }

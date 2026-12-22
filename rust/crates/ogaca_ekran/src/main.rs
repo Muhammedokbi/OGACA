@@ -48,12 +48,13 @@ const OLAY_ANAHTARI: &str = "arayuz";
 
 /// Ekranda gösterilen gruplar; `operator_telemetry` ekranın kendi köprüsüdür, listede yok.
 const GRUPLAR: &[(&str, &str, &[&str])] = &[
-    ("sirali", "Sırayla başlatılanlar", &["rslidar", "nav2", "rviz"]),
-    ("ek", "İsteğe bağlı servisler", &["mavros", "gps"]),
+    ("sirali", "Sırayla başlatılanlar", &["rslidar", "nav2", "glim"]),
+    ("ek", "İsteğe bağlı servisler", &["mavros", "gps", "rviz"]),
     ("goruntu", "Görüntü işleme", &["engel_zed", "serit_zed", "llm_ogaca", "tabela_zed"]),
-    ("haritalama", "Haritalama", &["glim", "lio_sam"]),
+    ("haritalama", "Haritalama", &["lio_sam"]),
 ];
-const SIRALI: &[&str] = &["rslidar", "nav2", "rviz"];
+// GLIM kendi 3B harita ekranını açar; RViz artık sıralı başlatmada değil (isteğe bağlı)
+const SIRALI: &[&str] = &["rslidar", "nav2", "glim"];
 
 const GPS_UYARI: &str = "Bu işlem GPS rotasını takip ederek aracı hareket ettirebilir. Devam etmeden önce doğru harita, hedef ve GPS konumunu kontrol edin.";
 
