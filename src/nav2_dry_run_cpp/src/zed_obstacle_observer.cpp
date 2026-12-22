@@ -6,6 +6,7 @@
 #include <chrono>
 #include <csignal>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
@@ -34,6 +35,17 @@ void ogaca_zed_camera_destroy(void *camera);
 }
 
 namespace {
+
+/// Durma mesafesi: araç ekranı Ayarlar kartı (navigation/ogaca_ayarlar.env → OGACA_ZED_DURMA_M).
+float zed_durma_m() {
+  static const float esik = [] {
+    const char *d = std::getenv("OGACA_ZED_DURMA_M");
+    char *son = nullptr;
+    const float v = d ? std::strtof(d, &son) : 0.0f;
+    return (d && son != d && v > 0.05f && v < 20.0f) ? v : 1.5f;
+  }();
+  return esik;
+}
 constexpr std::uint16_t kTablePort = 5003;
 constexpr std::uint16_t kStopPort = 5008;
 constexpr std::uint32_t kDefaultCameraSerial = 14913510;
@@ -124,7 +136,9 @@ void draw_obstacle_overlay(cv::Mat &image, bool detected) {
   const auto color = detected ? cv::Scalar(0, 0, 255) : cv::Scalar(0, 255, 0);
   cv::putText(image, detected ? "ENGEL VAR" : "engel yok", {10, 30},
               cv::FONT_HERSHEY_SIMPLEX, 0.9, color, 2);
-  cv::putText(image, "esik: 1.5m  min nokta: 3", {10, 55},
+  char esik_metni[48];
+  std::snprintf(esik_metni, sizeof esik_metni, "esik: %.1fm  min nokta: 3", zed_durma_m());
+  cv::putText(image, esik_metni, {10, 55},
               cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(200, 200, 200), 1);
 }
 
@@ -240,8 +254,8 @@ int run() {
         const auto width = ogaca_zed_camera_width(camera.get());
         const auto height = ogaca_zed_camera_height(camera.get());
         std::uint8_t detected = 0;
-        const int detect_status = ogaca_obstacle_detected_in_depth_roi(
-            ogaca_zed_camera_depth(camera.get()), width, height, &detected);
+        const int detect_status = ogaca_obstacle_detected_in_depth_roi_threshold(
+            ogaca_zed_camera_depth(camera.get()), width, height, zed_durma_m(), &detected);
         if (detect_status == 0) {
           obstacle_detected = detected != 0;
           write_text_atomically(obstacle_state_path,
@@ -269,7 +283,9 @@ int run() {
           next_open_try = tick_start;
         }
       }
-      publish_stop(stop.get(), "mesafe<1.5m", obstacle_detected);
+      char sebep[32];
+      std::snprintf(sebep, sizeof sebep, "mesafe<%.1fm", zed_durma_m());   // "mesafe<" öneki DUR kuralı için şart
+      publish_stop(stop.get(), sebep, obstacle_detected);
     }
 
     if (table) {

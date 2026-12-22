@@ -19,6 +19,11 @@ int ogaca_obstacle_detected_in_depth_roi(
     const float *depth_m, size_t image_width, size_t image_height,
     uint8_t *output_detected);
 
+/* Same rule with a caller-supplied stop distance in metres (must be > 0). */
+int ogaca_obstacle_detected_in_depth_roi_threshold(
+    const float *depth_m, size_t image_width, size_t image_height,
+    float distance_threshold_m, uint8_t *output_detected);
+
 #ifdef __cplusplus
 }
 #endif

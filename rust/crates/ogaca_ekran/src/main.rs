@@ -27,6 +27,7 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 mod asistan;
+mod ayarlar;
 mod json;
 mod mqtt;
 mod rota;
@@ -986,6 +987,9 @@ fn sim_engel_gozlemcisi(app: Arc<Uygulama>) {
         return;
     }
     let mut args: Vec<String> = vec!["-e".into(), "OGACA_ROOT=/opt/ogaca".into()];
+    if let Some(esik) = ayarlar::ortam_degeri(&app.kok, "OGACA_ZED_DURMA_M") {
+        args.extend(["-e".into(), format!("OGACA_ZED_DURMA_M={esik}")]);
+    }
     // Gözlemci ZED adaptörünü RUNPATH'ten (/opt/ogaca/build/nav2_dry_run_cpp) yükler: yerine sim kütüphanesi bağlanır
     args.extend(["-v".into(), format!("{}:/opt/ogaca/build/nav2_dry_run_cpp/libogaca_zed_camera.so:ro", kutuphane.display())]);
     args.extend(["-v".into(), format!("{}:/opt/ogaca/navigation/logs", app.yol("navigation/logs").display())]);
@@ -1671,7 +1675,7 @@ fn get_isle(app: &Arc<Uygulama>, istek: &Istek, akis: &mut TcpStream) {
             200,
             &rota::davranislar_json(&rota::davranislari_oku(&app.kok), &rota::viraj_davranislarini_oku(&app.kok)),
         ),
-        "/api/nav2-ayarlar" => json_yanit(akis, 200, &rota::nav2_oku(&app.kok)),
+        "/api/ayarlar" => json_yanit(akis, 200, &ayarlar::oku_json(&app.kok)),
         "/api/servo" => {
             app.mqtt.baslat();
             let d = app.mqtt.durum.lock().unwrap_or_else(|e| e.into_inner());
@@ -1900,15 +1904,22 @@ fn post_isle(app: &Arc<Uygulama>, istek: &Istek, akis: &mut TcpStream) {
                 Err(e) => hata_yanit(akis, 500, &e),
             }
         }
-        ["api", "nav2-ayarlar"] => {
+        ["api", "ayarlar"] | ["api", "ayarlar", "hesap"] => {
             let govde = match json::coz(&istek.govde) {
                 Ok(j) => j,
                 Err(e) => return hata_yanit(akis, 400, &e),
             };
-            match rota::nav2_kaydet(&app.kok, &govde) {
-                Ok(()) => {
-                    app.gunluk.yaz("Nav2 sürüş ayarları kaydedildi; Nav2 yeniden başlatılınca uygulanır.");
-                    json_yanit(akis, 200, "{\"tamam\":true}");
+            if parcalar.len() == 3 {
+                // Kaydetmeden önizleme: girilen değerlerle gereken mesafeler
+                return match ayarlar::hesap_onizle(&app.kok, &govde) {
+                    Ok(h) => json_yanit(akis, 200, &format!("{{\"hesap\":{h}}}")),
+                    Err(e) => hata_yanit(akis, 400, &e),
+                };
+            }
+            match ayarlar::kaydet(&app.kok, &govde) {
+                Ok(j) => {
+                    app.gunluk.yaz("Ayarlar kaydedildi; Nav2, ZED ve güvenlik servisleri yeniden başlatılınca uygulanır.");
+                    json_yanit(akis, 200, &j);
                 }
                 Err(e) => hata_yanit(akis, 400, &e),
             }
@@ -2106,7 +2117,8 @@ fn durum_json(app: &Uygulama) -> String {
             None
         };
         let calisiyor = if sim { app.engel_gozlemci_sayac.load(Ordering::SeqCst) > 0 } else { app.calisiyor_mu("engel_zed") };
-        format!("{{\"calisiyor\":{calisiyor},\"engel\":{},\"esik_m\":{ZED_DURMA_ESIGI_M}}}", engel.unwrap_or("null"))
+        let esik = ayarlar::ortam_degeri(&app.kok, "OGACA_ZED_DURMA_M").unwrap_or(ZED_DURMA_ESIGI_M);
+        format!("{{\"calisiyor\":{calisiyor},\"engel\":{},\"esik_m\":{esik}}}", engel.unwrap_or("null"))
     };
     let rota_mtime = mtime_s(&app.hedef_rota()).map(|m| format!("{m:.3}")).unwrap_or_else(|| "null".into());
     let sirali = app.sirali.lock().unwrap_or_else(|e| e.into_inner()).clone();

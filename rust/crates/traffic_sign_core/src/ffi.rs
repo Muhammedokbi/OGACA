@@ -44,9 +44,29 @@ pub unsafe extern "C" fn ogaca_obstacle_detected_in_depth_roi(
     image_height: usize,
     output_detected: *mut u8,
 ) -> i32 {
+    ogaca_obstacle_detected_in_depth_roi_threshold(
+        depth_m, image_width, image_height,
+        ObstacleDetectionConfig::default().distance_threshold_m, output_detected,
+    )
+}
+
+/// Aynı kural, durma mesafesi çağırandan (araç ekranı Ayarlar → OGACA_ZED_DURMA_M).
+///
+/// # Safety
+/// `depth_m`, `image_width * image_height` float okunabilir olmalı; `output_detected` yazılabilir.
+#[no_mangle]
+pub unsafe extern "C" fn ogaca_obstacle_detected_in_depth_roi_threshold(
+    depth_m: *const f32,
+    image_width: usize,
+    image_height: usize,
+    distance_threshold_m: f32,
+    output_detected: *mut u8,
+) -> i32 {
     if output_detected.is_null()
         || (image_width > 0 && image_height > 0 && depth_m.is_null())
         || image_width.checked_mul(image_height).is_none()
+        || !distance_threshold_m.is_finite()
+        || distance_threshold_m <= 0.0
     {
         return -1;
     }
@@ -60,12 +80,34 @@ pub unsafe extern "C" fn ogaca_obstacle_detected_in_depth_roi(
         samples,
         image_width,
         image_height,
-        ObstacleDetectionConfig::default(),
+        ObstacleDetectionConfig { distance_threshold_m, ..ObstacleDetectionConfig::default() },
     ) {
         Ok(detected) => {
             *output_detected = u8::from(detected);
             0
         }
         Err(_) => -2,
+    }
+}
+
+#[cfg(test)]
+mod esik_testleri {
+    use super::*;
+
+    #[test]
+    fn durma_mesafesi_cagirandan_gelir() {
+        // 2 m uzakta düz bir engel: 1,5 m eşikte yok, 2,5 m eşikte var
+        let (w, h) = (320usize, 240usize);
+        let derinlik = vec![2.0f32; w * h];
+        let mut var = 9u8;
+        unsafe {
+            assert_eq!(ogaca_obstacle_detected_in_depth_roi_threshold(derinlik.as_ptr(), w, h, 1.5, &mut var), 0);
+            assert_eq!(var, 0);
+            assert_eq!(ogaca_obstacle_detected_in_depth_roi_threshold(derinlik.as_ptr(), w, h, 2.5, &mut var), 0);
+            assert_eq!(var, 1);
+            assert_eq!(ogaca_obstacle_detected_in_depth_roi(derinlik.as_ptr(), w, h, &mut var), 0);
+            assert_eq!(var, 0, "varsayılan eşik 1,5 m");
+            assert_eq!(ogaca_obstacle_detected_in_depth_roi_threshold(derinlik.as_ptr(), w, h, -1.0, &mut var), -1);
+        }
     }
 }

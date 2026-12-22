@@ -701,76 +701,9 @@ pub fn hepsini_temizle(kok: &Path) -> Result<(), String> {
 
 // ---------------------------------------------------------------- Nav2 ayarları
 
-pub const NAV2_AYARLARI: &[(&str, &str, f64)] = &[
-    ("minimum_turning_radius", "En küçük dönüş yarıçapı (m)", 1.8),
-    ("desired_linear_vel", "İstenen hız (m/s)", 0.5),
-    ("lookahead_dist", "İleri bakış mesafesi (m)", 2.5),
-    ("inflation_radius", "Engel güvenlik payı (m)", 0.55),
-];
-
-pub fn nav2_dosyasi(kok: &Path) -> PathBuf {
-    kok.join("src/nav2_dry_run/config/nav2_params.yaml")
-}
-
-/// `anahtar: deger` satırındaki değeri bulur (yorumlar ve girinti korunur).
-fn yaml_deger(satir: &str, anahtar: &str) -> Option<(usize, usize)> {
-    let girinti = satir.len() - satir.trim_start().len();
-    let govde = &satir[girinti..];
-    let kalan = govde.strip_prefix(anahtar)?.strip_prefix(':')?;
-    let bosluk = kalan.len() - kalan.trim_start().len();
-    let bas = girinti + anahtar.len() + 1 + bosluk;
-    let uzunluk = satir[bas..].find(|c: char| c.is_whitespace() || c == '#').unwrap_or(satir.len() - bas);
-    (uzunluk > 0).then_some((bas, bas + uzunluk))
-}
-
-pub fn nav2_oku(kok: &Path) -> String {
-    let metin = fs::read_to_string(nav2_dosyasi(kok)).unwrap_or_default();
-    let alanlar: Vec<String> = NAV2_AYARLARI
-        .iter()
-        .map(|(anahtar, etiket, varsayilan)| {
-            let deger = metin
-                .lines()
-                .find_map(|s| yaml_deger(s, anahtar).and_then(|(a, b)| s[a..b].parse::<f64>().ok()))
-                .unwrap_or(*varsayilan);
-            format!("{{\"anahtar\":{},\"etiket\":{},\"deger\":{deger}}}", js(anahtar), js(etiket))
-        })
-        .collect();
-    format!("{{\"dosya\":\"src/nav2_dry_run/config/nav2_params.yaml\",\"ayarlar\":[{}]}}", alanlar.join(","))
-}
-
-pub fn nav2_kaydet(kok: &Path, govde: &Json) -> Result<(), String> {
-    let yol = nav2_dosyasi(kok);
-    let metin = fs::read_to_string(&yol).map_err(|e| format!("{} okunamadı: {e}", yol.display()))?;
-    let mut satirlar: Vec<String> = metin.lines().map(str::to_owned).collect();
-    for (anahtar, etiket, _) in NAV2_AYARLARI {
-        let Some(deger) = govde.al(anahtar).and_then(Json::sayi) else { continue };
-        if deger <= 0.0 || deger > 100.0 {
-            return Err(format!("{etiket}: 0'dan büyük ve makul bir değer girin."));
-        }
-        for s in satirlar.iter_mut() {
-            if let Some((a, b)) = yaml_deger(s, anahtar) {
-                *s = format!("{}{deger}{}", &s[..a], &s[b..]);
-            }
-        }
-    }
-    let mut yeni = satirlar.join("\n");
-    if metin.ends_with('\n') {
-        yeni.push('\n');
-    }
-    atomik_yaz(&yol, &yeni)
-}
-
 #[cfg(test)]
 mod testler {
     use super::*;
-
-    #[test]
-    fn yaml_degeri_yorum_korunarak_bulunur() {
-        let s = "    desired_linear_vel: 0.5   # m/s";
-        let (a, b) = yaml_deger(s, "desired_linear_vel").unwrap();
-        assert_eq!(&s[a..b], "0.5");
-        assert!(yaml_deger("    desired_linear_vel_max: 1.0", "desired_linear_vel").is_none());
-    }
 
     #[test]
     fn dik_donus_viraj_bolgesi_olur_duz_yol_olmaz() {

@@ -139,6 +139,9 @@ export class Sahne {
     this._aracKur();
     this._izKur();
     this._koridorKur();
+    this.zedM = ZED_DURMA_M;
+    this.ufukM = GUVENLIK_UFKU_M;
+    this.kacinmaM = LIDAR_KACINMA_M;
     this._zedCizgiKur();
     this._lidarCizgiKur();
 
@@ -656,7 +659,7 @@ export class Sahne {
 
   /** ZED durma çizgisi: aracın önünden ZED_DURMA_M ileride, araç çerçevesinde enine çizgi + etiket. */
   _zedCizgiKur() {
-    const on = ARAC_BOY / 2 + ZED_DURMA_M;
+    const on = ARAC_BOY / 2 + this.zedM;
     const geo = new THREE.PlaneGeometry(ARAC_GENISLIK + 0.5, 0.14);
     geo.rotateX(-Math.PI / 2);
     geo.translate(0, 0.1, -on);
@@ -666,9 +669,9 @@ export class Sahne {
     this.zedCizgi.visible = false;
     this.arac.add(this.zedCizgi);
     // Araç önünden çizgiye kadar soluk alan (ZED'in baktığı durma bölgesi)
-    const alanGeo = new THREE.PlaneGeometry(ARAC_GENISLIK + 0.5, ZED_DURMA_M);
+    const alanGeo = new THREE.PlaneGeometry(ARAC_GENISLIK + 0.5, this.zedM);
     alanGeo.rotateX(-Math.PI / 2);
-    alanGeo.translate(0, 0.04, -(ARAC_BOY / 2 + ZED_DURMA_M / 2));
+    alanGeo.translate(0, 0.04, -(ARAC_BOY / 2 + this.zedM / 2));
     this.zedAlanMat = new THREE.MeshBasicMaterial({ color: 0x8a919b, transparent: true, opacity: 0.0, depthWrite: false });
     this.zedAlan = new THREE.Mesh(alanGeo, this.zedAlanMat);
     this.zedAlan.visible = false;
@@ -685,7 +688,7 @@ export class Sahne {
     const gorunur = !!z?.calisiyor;
     let metin = null, renk = null, cizgiOpak = 0, alanOpak = 0;
     if (gorunur) {
-      const esik = z.esik_m ?? ZED_DURMA_M;
+      const esik = z.esik_m ?? this.zedM;
       if (z.engel === true) { renk = this.renkTehlike; metin = `ZED DUR · ${esik} m`; }
       else if (z.engel === false) { renk = this.renkIyi; metin = `ZED ${esik} m`; }
       else { renk = new THREE.Color(0x8a919b); metin = 'ZED kamera yok'; }
@@ -708,14 +711,14 @@ export class Sahne {
     if (this.zedEtiket) { this.arac.remove(this.zedEtiket); this.zedEtiket = null; }
     if (!metin) return;
     this.zedEtiket = etiketSprite(metin, `#${renk.getHexString()}`);
-    this.zedEtiket.position.set(ARAC_GENISLIK / 2 + 0.4, 0.15, -(ARAC_BOY / 2 + ZED_DURMA_M));
+    this.zedEtiket.position.set(ARAC_GENISLIK / 2 + 0.4, 0.15, -(ARAC_BOY / 2 + this.zedM));
     this.zedEtiket.renderOrder = 5;
     this.arac.add(this.zedEtiket);
   }
 
-  /** LiDAR kaçınma çizgisi: aracın önünden LIDAR_KACINMA_M ileride enine çizgi, arası soluk alan + etiket. */
+  /** LiDAR kaçınma çizgisi: aracın önünden this.kacinmaM ileride enine çizgi, arası soluk alan + etiket. */
   _lidarCizgiKur() {
-    const on = ARAC_BOY / 2 + LIDAR_KACINMA_M;
+    const on = ARAC_BOY / 2 + this.kacinmaM;
     const geo = new THREE.PlaneGeometry(ARAC_GENISLIK + 0.9, 0.12);
     geo.rotateX(-Math.PI / 2);
     geo.translate(0, 0.11, -on);
@@ -724,9 +727,9 @@ export class Sahne {
     this.lidarCizgi.renderOrder = 4;
     this.lidarCizgi.visible = false;
     this.arac.add(this.lidarCizgi);
-    const alanGeo = new THREE.PlaneGeometry(ARAC_GENISLIK + 0.9, LIDAR_KACINMA_M);
+    const alanGeo = new THREE.PlaneGeometry(ARAC_GENISLIK + 0.9, this.kacinmaM);
     alanGeo.rotateX(-Math.PI / 2);
-    alanGeo.translate(0, 0.03, -(ARAC_BOY / 2 + LIDAR_KACINMA_M / 2));
+    alanGeo.translate(0, 0.03, -(ARAC_BOY / 2 + this.kacinmaM / 2));
     this.lidarAlanMat = new THREE.MeshBasicMaterial({ color: 0x35c46a, transparent: true, opacity: 0.0, depthWrite: false });
     this.lidarAlan = new THREE.Mesh(alanGeo, this.lidarAlanMat);
     this.lidarAlan.visible = false;
@@ -746,7 +749,7 @@ export class Sahne {
       if (durum === 'STOPPING' || durum === 'BLOCKED') { renk = this.renkTehlike; metin = 'Nav2 DUR'; }
       else if (durum === 'PLANNING') { renk = this.renkUyari; metin = 'Nav2 ENGEL · rota'; }
       else if (durum === 'NAVIGATING') { renk = this.renkUyari; metin = 'Nav2 KAÇIŞ'; }
-      else { renk = this.renkIyi; metin = `Nav2 ${LIDAR_KACINMA_M} m`; }
+      else { renk = this.renkIyi; metin = `Nav2 ${this.kacinmaM} m`; }
       if (kapali) metin += ' (kapalı)';
     }
     const anahtar = metin ? `${metin}|${renk.getHexString()}` : null;
@@ -763,17 +766,37 @@ export class Sahne {
     if (this.lidarEtiket) { this.arac.remove(this.lidarEtiket); this.lidarEtiket = null; }
     if (metin) {
       this.lidarEtiket = etiketSprite(metin, `#${renk.getHexString()}`);
-      this.lidarEtiket.position.set(-(ARAC_GENISLIK / 2 + 0.5), 0.15, -(ARAC_BOY / 2 + LIDAR_KACINMA_M));
+      this.lidarEtiket.position.set(-(ARAC_GENISLIK / 2 + 0.5), 0.15, -(ARAC_BOY / 2 + this.kacinmaM));
       this.lidarEtiket.renderOrder = 5;
       this.arac.add(this.lidarEtiket);
     }
     this.iste();
   }
 
+  /** Ayarlar panelinden gelen ölçüler: ZED durma ve Nav2 kaçınma çizgileri yeni mesafeye taşınır. */
+  olculeriAyarla({ zed, kacinma, ufuk } = {}) {
+    const z = Number.isFinite(zed) && zed > 0 ? zed : this.zedM;
+    const k = Number.isFinite(kacinma) && kacinma > 0 ? kacinma : this.kacinmaM;
+    const u = Number.isFinite(ufuk) && ufuk > 0 ? ufuk : this.ufukM;
+    if (z === this.zedM && k === this.kacinmaM && u === this.ufukM) return;
+    for (const m of [this.zedCizgi, this.zedAlan, this.zedEtiket, this.lidarCizgi, this.lidarAlan, this.lidarEtiket, this.koridor]) {
+      if (!m) continue;
+      this.arac.remove(m);
+      m.geometry?.dispose?.();
+    }
+    this.zedM = z;
+    this.kacinmaM = k;
+    this.ufukM = u;
+    this._koridorKur();
+    this._zedCizgiKur();
+    this._lidarCizgiKur();
+    this.iste();
+  }
+
   _koridorKur() {
-    const geo = new THREE.PlaneGeometry(ARAC_GENISLIK, GUVENLIK_UFKU_M);
+    const geo = new THREE.PlaneGeometry(ARAC_GENISLIK, this.ufukM);
     geo.rotateX(-Math.PI / 2);
-    geo.translate(0, 0.035, -(ARAC_BOY / 2 + GUVENLIK_UFKU_M / 2));
+    geo.translate(0, 0.035, -(ARAC_BOY / 2 + this.ufukM / 2));
     this.koridorMat = new THREE.MeshBasicMaterial({ color: 0x35c46a, transparent: true, opacity: 0.0, depthWrite: false });
     this.koridor = new THREE.Mesh(geo, this.koridorMat);
     this.arac.add(this.koridor);

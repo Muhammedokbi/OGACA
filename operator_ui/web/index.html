@@ -235,15 +235,16 @@
           <div class="kart-eylem"><button class="kapat" type="button" data-kapat aria-label="Kapat">×</button></div>
         </header>
         <div class="kart-icerik ayarlar">
-          <section class="ayar-bolum" aria-labelledby="nav2Baslik">
-            <h3 id="nav2Baslik">Nav2 sürüş ayarları</h3>
-            <div class="ayar-izgara" id="nav2Alanlar"></div>
-            <div class="eylem-satiri">
-              <span class="ipucu">Yeni değerler Nav2 yeniden başlatılınca uygulanır.</span>
-              <span class="bosluk"></span>
-              <button class="btn btn-birincil" type="button" id="btnNav2Kaydet">Kaydet</button>
-            </div>
+          <section class="ayar-bolum" aria-labelledby="hesapBaslik">
+            <h3 id="hesapBaslik">Mesafe hesabı <small>değerleri değiştirdikçe güncellenir</small></h3>
+            <ul class="ayar-hesap" id="ayarHesap" aria-live="polite"></ul>
           </section>
+          <div id="ayarGruplari"></div>
+          <div class="eylem-satiri ayar-kaydet">
+            <span class="ipucu">Nav2, ZED ve güvenlik servisleri yeniden başlatılınca uygulanır. Araç ölçüleri Nav2, kaçınma denetçisi ve güvenlik kapısına birlikte yazılır.</span>
+            <span class="bosluk"></span>
+            <button class="btn btn-birincil" type="button" id="btnAyarKaydet">Kaydet</button>
+          </div>
           <section class="ayar-bolum" aria-labelledby="servoBaslik">
             <h3 id="servoBaslik">Servo konumları <small>500–2500 µs</small></h3>
             <p class="ipucu" id="servoDurum">MQTT bağlanıyor…</p>

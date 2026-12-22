@@ -459,8 +459,10 @@ fn launch_script(project_root: &Path, working_directory: &Path, service_command:
     let root = shell_quote(&project_root.to_string_lossy());
     let venv = shell_quote(&project_root.join(".venv/bin").to_string_lossy());
     let install_setup = shell_quote(&project_root.join("install/setup.bash").to_string_lossy());
+    // Araç ekranı Ayarlar kartının yazdığı değerler (ör. OGACA_ZED_DURMA_M)
+    let ayarlar = shell_quote(&project_root.join("navigation/ogaca_ayarlar.env").to_string_lossy());
     format!(
-        "set -e\ncd {directory}\nexport OGACA_ROOT={root}\nexport PATH={venv}:$PATH\nsource /opt/ros/jazzy/setup.bash\nsource {install_setup}\nexport ROS_DOMAIN_ID=0\nunset ROS_LOCALHOST_ONLY\nexport ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST\nexec {service_command}\n"
+        "set -e\ncd {directory}\nexport OGACA_ROOT={root}\nexport PATH={venv}:$PATH\nif [ -f {ayarlar} ]; then source {ayarlar}; fi\nsource /opt/ros/jazzy/setup.bash\nsource {install_setup}\nexport ROS_DOMAIN_ID=0\nunset ROS_LOCALHOST_ONLY\nexport ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST\nexec {service_command}\n"
     )
 }
 

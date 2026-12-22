@@ -725,6 +725,7 @@ window.addEventListener('beforeunload', (e) => {
     parkDugmeleriCiz(servisler.park_sayisi || 0);
     durum.gunlukAnahtar = 'arayuz';
     await haritaYukle(durum.harita);
+    api('/api/ayarlar').then(sahneyeUygula).catch(() => {});
   } catch (e) {
     bildir(`Açılış verisi alınamadı: ${e.message}`, 'hata');
   }
@@ -1183,23 +1184,79 @@ $('#btnDavranisTemizle').addEventListener('click', async () => {
 // ------------------------------------------------------------ ayarlar (Nav2 + servo)
 let servoZamanlayici = null;
 
+// Ayarlar: araç ölçüleri, dönüş, Nav2 kaçış ve durma mesafeleri (Rust: ayarlar.rs)
+function hesapCiz(hesap) {
+  const ul = $('#ayarHesap');
+  ul.innerHTML = '';
+  for (const h of hesap || []) {
+    const li = document.createElement('li');
+    li.dataset.durum = h.durum;
+    const a = document.createElement('span'); a.textContent = h.etiket;
+    const b = document.createElement('span'); b.textContent = h.metin;
+    li.append(a, b);
+    ul.append(li);
+  }
+}
+
+function ayarDegerleri() {
+  const govde = {};
+  for (const g of document.querySelectorAll('#ayarGruplari input[data-anahtar]')) {
+    const d = Number(g.value);
+    if (g.value !== '' && Number.isFinite(d)) govde[g.dataset.anahtar] = d;
+  }
+  return govde;
+}
+
+/** Kaydedilen ölçüleri 3B sahneye uygular (araç kutusu, ZED ve Nav2 çizgileri). */
+function sahneyeUygula(v) {
+  const d = {};
+  for (const g of v.gruplar || []) for (const a of g.ayarlar) d[a.anahtar] = a.deger;
+  sahne.olculeriAyarla?.({
+    genislik: d.arac_genislik_m, on: d.arac_on_m, arka: d.arac_arka_m,
+    zed: d.zed_durma_m, kacinma: d.collision_horizon_m, ufuk: d.guvenlik_ufuk_m, pay: d.footprint_padding,
+  });
+}
+
+let hesapZamanlayici = null;
 async function ayarlariYukle() {
   try {
-    const v = await api('/api/nav2-ayarlar');
-    const kap = $('#nav2Alanlar');
+    const v = await api('/api/ayarlar');
+    const kap = $('#ayarGruplari');
     kap.innerHTML = '';
-    for (const a of v.ayarlar) {
-      const l = document.createElement('label');
-      const ad = document.createElement('span');
-      ad.textContent = a.etiket;
-      const g = document.createElement('input');
-      g.type = 'number'; g.step = '0.05'; g.min = '0.01'; g.value = String(a.deger);
-      g.dataset.anahtar = a.anahtar;
-      l.append(ad, g);
-      kap.append(l);
+    for (const grup of v.gruplar) {
+      const bolum = document.createElement('section');
+      bolum.className = 'ayar-bolum';
+      const h = document.createElement('h3');
+      h.textContent = grup.ad;
+      const izgara = document.createElement('div');
+      izgara.className = 'ayar-izgara';
+      for (const a of grup.ayarlar) {
+        const l = document.createElement('label');
+        const ad = document.createElement('span'); ad.className = 'ayar-ad'; ad.textContent = a.etiket;
+        const g = document.createElement('input');
+        g.type = 'number'; g.step = String(a.adim); g.min = String(a.min); g.max = String(a.max);
+        g.value = String(a.deger);
+        g.dataset.anahtar = a.anahtar;
+        g.setAttribute('aria-label', `${a.etiket} (${a.birim})`);
+        g.addEventListener('input', () => {
+          clearTimeout(hesapZamanlayici);
+          hesapZamanlayici = setTimeout(async () => {
+            try { hesapCiz((await post('/api/ayarlar/hesap', ayarDegerleri())).hesap); }
+            catch (e) { hesapCiz([{ etiket: 'Hesap', metin: e.message, durum: 'tehlike' }]); }
+          }, 250);
+        });
+        const birim = document.createElement('span'); birim.className = 'birim'; birim.textContent = a.birim;
+        const ac = document.createElement('small'); ac.textContent = a.aciklama;
+        l.append(ad, g, birim, ac);
+        izgara.append(l);
+      }
+      bolum.append(h, izgara);
+      kap.append(bolum);
     }
+    hesapCiz(v.hesap);
+    sahneyeUygula(v);
   } catch (e) {
-    bildir(`Nav2 ayarları okunamadı: ${e.message}`, 'hata');
+    bildir(`Ayarlar okunamadı: ${e.message}`, 'hata');
   }
   await servoTazele(true);
   clearInterval(servoZamanlayici);
@@ -1209,16 +1266,12 @@ async function ayarlariYukle() {
   }, 1500);
 }
 
-$('#btnNav2Kaydet').addEventListener('click', async () => {
-  const govde = {};
-  for (const g of document.querySelectorAll('#nav2Alanlar input')) {
-    const d = Number(g.value);
-    if (!(d > 0)) { bildir('Değerler sıfırdan büyük olmalı.', 'hata'); g.focus(); return; }
-    govde[g.dataset.anahtar] = d;
-  }
+$('#btnAyarKaydet').addEventListener('click', async () => {
   try {
-    await post('/api/nav2-ayarlar', govde);
-    bildir('Nav2 ayarları kaydedildi; Nav2 yeniden başlatılınca uygulanır');
+    const v = await post('/api/ayarlar', ayarDegerleri());
+    hesapCiz(v.hesap);
+    sahneyeUygula(v);
+    bildir('Ayarlar kaydedildi; Nav2, ZED ve güvenlik servisleri yeniden başlatılınca uygulanır');
   } catch (e) {
     bildir(`Kaydedilemedi: ${e.message}`, 'hata');
   }
