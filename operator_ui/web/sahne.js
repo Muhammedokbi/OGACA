@@ -989,6 +989,7 @@ export class Sahne {
       this.sahne.fog = null;
       this.halka.visible = this._canli;
       for (const c of this.planGrubu.children) c.visible = true;
+      this._etiketleriAyikla(harita);
       r.render(this.sahne, this.haritaKamera);
     }
 
@@ -1013,6 +1014,31 @@ export class Sahne {
     return yumusuyor || kameraOynuyor;
   }
 
+  /**
+   * Harita etiketleri (pinler) ekranda üst üste binmesin: her etiketin ekrandaki kutusu
+   * hesaplanır, öncekiyle çakışan gizlenir. Yakınlaşınca yer açılır, etiket geri gelir.
+   * Önce eklenen katmanlar (A* noktaları, davranışlar) öncelikli.
+   */
+  _etiketleriAyikla(alan) {
+    const k = alan.height / (2 * Math.tan(THREE.MathUtils.degToRad(this.haritaKamera.fov / 2)));
+    const p = new THREE.Vector3();
+    const yerlesen = [];
+    for (const g of this.planGrubu.children) {
+      if (!g.userData.sadeceHarita) continue;
+      for (const s of g.children) {
+        if (!s.isSprite) continue;
+        p.copy(s.position).project(this.haritaKamera);
+        if (p.z > 1) { s.visible = false; continue; }
+        const x = (p.x + 1) / 2 * alan.width, y = (1 - p.y) / 2 * alan.height;
+        const w = s.scale.x * k, h = s.scale.y * k;   // sizeAttenuation kapalı: piksel boyu sabit
+        const r = { l: x - w / 2 - 2, r: x + w / 2 + 2, t: y - h - 2, b: y + 2 };
+        const cakisiyor = yerlesen.some((q) => r.l < q.r && r.r > q.l && r.t < q.b && r.b > q.t);
+        s.visible = !cakisiyor;
+        if (!cakisiyor) yerlesen.push(r);
+      }
+    }
+  }
+
   _gorunum(alan, h) {
     const y = h - alan.bottom;
     this.renderer.setScissor(alan.left, y, alan.width, alan.height);
@@ -1035,12 +1061,12 @@ function etiketSprite(metin, renk) {
   const olcek = 2;
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d');
-  ctx.font = `700 ${13 * olcek}px system-ui, sans-serif`;
+  ctx.font = `600 ${12 * olcek}px system-ui, sans-serif`;
   const w = Math.max(26 * olcek, ctx.measureText(metin).width + 18 * olcek);
   const h = 26 * olcek;
   c.width = w;
   c.height = h + 8 * olcek;
-  ctx.font = `700 ${13 * olcek}px system-ui, sans-serif`;
+  ctx.font = `600 ${12 * olcek}px system-ui, sans-serif`;
   ctx.fillStyle = renk;
   ctx.beginPath();
   ctx.roundRect(0, 0, w, h, h / 2);
@@ -1061,7 +1087,7 @@ function etiketSprite(metin, renk) {
   });
   malzeme.userData.ortak = true;
   const sprite = new THREE.Sprite(malzeme);
-  const yukseklik = 0.045;
+  const yukseklik = 0.03;
   sprite.scale.set(yukseklik * c.width / c.height, yukseklik, 1);
   sprite.center.set(0.5, 0);
   etiketOnbellek.set(anahtar, { malzeme, olcek: sprite.scale.clone() });

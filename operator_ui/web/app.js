@@ -1020,12 +1020,18 @@ function davranisSatirlari() {
   ];
 }
 
+// Haritadaki kısa etiketler (uzun adlar listede kalır)
+const DAVRANIS_KISA = {
+  engel_kapat: 'Engel kapalı', engel_ac: 'Engel açık', lidar_kapat: 'LiDAR kapalı', lidar_ac: 'LiDAR açık',
+  geri_vites: 'Geri vites', ileri_vites: 'İleri vites',
+};
+
 function davranisPinleri() {
-  // Aynı noktadaki (≈1 m) otomatik davranışlar tek pinde birleşir: "Engel algılama kapalı + LiDAR kapalı (viraj)"
+  // Aynı noktadaki (≈1 m) otomatik davranışlar tek pinde birleşir: "LiDAR kapalı · Engel kapalı"
   const pinler = [];
   const otomatikGruplar = new Map();
   for (const s of davranisSatirlari()) {
-    const ad = s.tur === 'bekle' ? `Bekle ${s.sn} sn` : (DAVRANIS[s.tur]?.ad || s.tur);
+    const ad = s.tur === 'bekle' ? `Bekle ${s.sn} sn` : (DAVRANIS_KISA[s.tur] || DAVRANIS[s.tur]?.ad || s.tur);
     const renk = DAVRANIS[s.tur]?.renk || '#64748b';
     if (!s.otomatik) { pinler.push({ lat: s.lat, lon: s.lon, renk, etiket: ad }); continue; }
     const anahtar = `${s.lat.toFixed(5)},${s.lon.toFixed(5)}`;
@@ -1034,7 +1040,7 @@ function davranisPinleri() {
     otomatikGruplar.set(anahtar, g);
   }
   for (const g of otomatikGruplar.values()) {
-    pinler.push({ lat: g.lat, lon: g.lon, renk: g.renk, etiket: `${g.adlar.join(' + ')} (${g.kaynak === 'park' ? 'park' : 'viraj'})` });
+    pinler.push({ lat: g.lat, lon: g.lon, renk: g.renk, etiket: `${g.kaynak === 'park' ? 'Park: ' : ''}${g.adlar.join(' · ')}` });
   }
   sahne.pinlerGoster('davranis', pinler);
 }

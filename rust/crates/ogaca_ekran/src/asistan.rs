@@ -82,8 +82,9 @@ fn sade(metin: &str) -> String {
 
 /// Servis anahtar kelimeleri (sadeleştirilmiş, kelime başı eşleşir)
 const SERVISLER: &[(&str, &[&str])] = &[
-    ("glim", &["glim"]),
-    ("lio_sam", &["lio", "harita cikar", "haritalama", "haritala"]),
+    // Varsayılan haritalama GLIM (GPU); LIO-SAM yalnız adıyla istenince
+    ("glim", &["glim", "harita cikar", "haritalama", "haritala"]),
+    ("lio_sam", &["lio"]),
     ("rslidar", &["lidar"]),
     ("nav2", &["nav2", "navigasyon"]),
     ("rviz", &["rviz"]),
@@ -166,7 +167,8 @@ mod testler {
         assert_eq!(anla("park iki"), Some(Eylem::ParkHedefi(2)));
         assert_eq!(anla("LiDAR'ı başlat"), Some(Eylem::ServisBaslat("rslidar")));
         assert_eq!(anla("şerit kamerasını kapat"), Some(Eylem::ServisDurdur("serit_zed")));
-        assert_eq!(anla("haritalamayı başlat"), Some(Eylem::ServisBaslat("lio_sam")));
+        assert_eq!(anla("haritalamayı başlat"), Some(Eylem::ServisBaslat("glim")));
+        assert_eq!(anla("lio sam başlat"), Some(Eylem::ServisBaslat("lio_sam")));
         assert_eq!(anla("glim başlat"), Some(Eylem::ServisBaslat("glim")));
         assert_eq!(anla("otonom sür"), Some(Eylem::OtonomBasla));
         assert_eq!(anla("durum nedir"), Some(Eylem::Durum));
