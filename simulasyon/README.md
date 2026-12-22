@@ -82,7 +82,7 @@ renkli bloklarla aynıdır. `models/ogaca_arac/model.sdf` içinde:
 - Davranışlar Rota → Davranışlar listesinde "viraj/park girişi (otomatik)" diye görünür ve haritada (aynı noktadakiler tek pin) çizilir;
   **Sil** ile kaldırılabilirler (aynı rota için yeniden eklenmez, rota değişince baştan üretilir; silinenler
   `navigation/viraj_davranislari_silinen.csv`'de). Elle eklediğin davranışlar `aksiyon_noktalari.csv`'de ayrıdır.
-- Araçtaki `navigation/main.py` (LiDAR için `lidar_kapat`/`lidar_ac`, engel için `engel_kapat`/`engel_ac` zaten vardı) ve
+- Araçtaki `src/nav2_dry_run_cpp/src/gps_surus.cpp` (LiDAR için `lidar_kapat`/`lidar_ac`, engel için `engel_kapat`/`engel_ac` zaten vardı) ve
   simülasyon kontrolcüsü iki dosyayı da okur. Simülasyonda LiDAR yoktur; yalnız durumu rozetle gösterilir.
 - **ZED kamerası:** otonom sürüşte engel durumu "kapalı"ya geçince engel gözlemcisi süreci durdurulur, "açık" noktasından ~6 m
   önce yeniden başlatılır (açılması birkaç sn sürer). Üstteki **ZED AÇIK/KAPALI** ve **LiDAR AÇIK/KAPALI** rozetleri davranışlara
@@ -104,10 +104,10 @@ renkli bloklarla aynıdır. `models/ogaca_arac/model.sdf` içinde:
 - **Servisler → Nav2 başlat**: Docker'da `nav2_dry_run.launch.py` (auto_avoidance_supervisor, safety_gate dahil) DEĞİŞTİRİLMEDEN çalışır.
   `simulasyon/ros_koprusu/sim_ros_koprusu.py` Gazebo verisini gerçek topic'lere çevirir (`/mavros/global_position/raw/fix`, `gps_vel`,
   `compass_hdg`, `/mavros/local_position/pose`, `/rslidar_points`) ve Nav2'nin `/nav2_avoidance/escape_gps_path` + `state` çıktısını kontrolcüye (TCP 5603) geri verir.
-- Kontrolcü, `navigation/main.py` ile aynı kuralı uygular: engel varken yeni kaçış rotası → `ogaca_smooth_route` + `ogaca_blend_route_end`,
+- Kontrolcü, `src/nav2_dry_run_cpp/src/gps_surus.cpp` ile aynı kuralı uygular: engel varken yeni kaçış rotası → `ogaca_smooth_route` + `ogaca_blend_route_end`,
   kaçış sırasında şerit güveni 0 ve yalnız `mesafe<` ZED DUR'ları yok sayılır (`ogaca_mission_stop_required`), rota bitince (son 9 nokta) orijinal rotaya dönülür ve Nav2'ye reset gider.
 - LiDAR sürücüsü kapalıyken (`lidar_kapat`) köprü bulut yayınlamaz, Nav2 engeli göremez; gerçek araçla aynı.
 - Arayüz Servisler listesinde Nav2 (gerçek ve simülasyon) başlatılınca "Hazırlanıyor…" göstergesi çıkar; günlükte `NAV2 READY` / "Managed nodes are active" görününce yeşil olur.
   Hazır olmadan "Otonom sür"e basılırsa onay penceresi uyarır (hazır olmayan Nav2 kaçış rotası çizemez; araç yalnız ZED ile durur).
-- Simülasyon aracı Nav2'nin varsaydığı geometriyle çalışır (dingil 1.74 m, ±100 PWM'de 44° → dönüş yarıçapı ≈1.8 m); `navigation/main.py` içindeki `TEKER_ACISI_MAKS_DEG = 28` gerçek araçta ölçülüp güncellenmeli.
-- Kaçış sırasında bakış mesafesi 1 m, kaçıştan sonra 4 sn 6 m; kaçış bitince 5 sn mesafe-DUR'ları yok sayılır (`navigation/main.py` ve kontrolcüde aynı).
+- Simülasyon aracı Nav2'nin varsaydığı geometriyle çalışır (dingil 1.74 m, ±100 PWM'de 44° → dönüş yarıçapı ≈1.8 m); `src/nav2_dry_run_cpp/src/gps_surus.cpp` içindeki `TEKER_ACISI_MAKS_DEG = 28` gerçek araçta ölçülüp güncellenmeli.
+- Kaçış sırasında bakış mesafesi 1 m, kaçıştan sonra 4 sn 6 m; kaçış bitince 5 sn mesafe-DUR'ları yok sayılır (`src/nav2_dry_run_cpp/src/gps_surus.cpp` ve kontrolcüde aynı).

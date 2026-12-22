@@ -12,7 +12,7 @@ from pathlib import Path
 
 import anthropic
 
-# navigation/'deki main.py'nin DUR/SERBEST kanali (engel_durum_kanali.py) ve
+# surus dugumunun (gps_surus) DUR/SERBEST kanali (engel_durum_kanali.py) ve
 # yaya gecidinde "onden gecen var mi" kontrolu icin engel_zed.py'nin
 # derinlik-ROI mantigini burada TEKRAR YAZMAK yerine DOGRUDAN import
 # ediyoruz - iki yerde ayni mantigin birbirinden sapmasini onlemek icin.
@@ -67,10 +67,10 @@ def tabela_durumu_yaz(metin):
 MESAFE_ESIGI = 13.0        # metre - bu degerin altinda tabela kabul edilir
 
 # --- Aracin GERCEKTEN durup gitmesini saglayan DUR/SERBEST kanali ---
-# main.py'nin ENGEL_DURUM_PORT'u (bkz. navigation/main.py) -
+# gps_surus'un ENGEL_DURUM_PORT'u (bkz. src/nav2_dry_run_cpp/src/gps_surus.cpp) -
 # C++ gozlemci ile AYNI kanal. Bu makinede ikisi ayni anda ZED
 # kamerayi acamayacagi icin (bkz. arayuz.py main()), o calismazken bu
-# dogrudan main.py'ye DUR/SERBEST bildirir.
+# dogrudan gps_surus'a DUR/SERBEST bildirir.
 ENGEL_DURUM_IP = "127.0.0.1"
 ENGEL_DURUM_PORT = 5008
 
@@ -430,7 +430,7 @@ def calistir():
         istemci = TabelaIstemci(TCP_HEDEF_IP, TCP_HEDEF_PORT, TCP_YENIDEN_BAGLAN)
         istemci.basla()
 
-    # main.py'ye DUR/SERBEST bildiren kanal (kirmizi isik / yaya gecidi).
+    # gps_surus'a DUR/SERBEST bildiren kanal (kirmizi isik / yaya gecidi).
     birlestirici = EngelDurumBirlestiricisi(
         ENGEL_DURUM_IP, ENGEL_DURUM_PORT
     ).basla()
@@ -485,7 +485,7 @@ def calistir():
                     isim, {"son_gorulme": simdi, "durum": "yok"})
                 kayit["son_gorulme"] = simdi
 
-                # --- Kirmizi/yesil isik: main.py'ye DOGRUDAN DUR/SERBEST.
+                # --- Kirmizi/yesil isik: gps_surus'a DOGRUDAN DUR/SERBEST.
                 # Statesiz - C++ gozlemcideki davranisla ayni:
                 # kirmizi goruldukce DUR tekrarlanir, sadece yesil GORULDUGUNDE
                 # (kirmizinin kaybolmasiyla DEGIL) SERBEST birakilir. ---

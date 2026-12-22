@@ -29,7 +29,6 @@ setup(
     entry_points={
         'console_scripts': [
             'auto_avoidance_supervisor = nav2_dry_run.auto_avoidance:main',
-            'gps_route_viewer = nav2_dry_run.gps_route_viewer:main',
         ],
     },
 )

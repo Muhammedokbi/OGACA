@@ -3,8 +3,8 @@ kamerasindan AYRI) surekli goruntu okuyup YOLOPv2 ile suruleblir-alan (drivable
 area) maskesinden aracin serit icindeki YATAY (lateral) sapmasini hesaplar.
 
 main.py'den TAMAMEN AYRI bir surec olarak calisir (C++ ZED gozlemcisi ile
-ayni sebep: main.py'nin surus dongusunu kamera/model islemesiyle YAVASLATMAMAK
-icin). Sonuc (offset, guven) serit_durum_kanali.py uzerinden main.py'ye
+ayni sebep: gps_surus'un surus dongusunu kamera/model islemesiyle YAVASLATMAMAK
+icin). Sonuc (offset, guven) serit_durum_kanali.py uzerinden gps_surus'a
 gonderilir; main.py bunu SADECE DUZ yolda (rota viraja girmemisken) GPS
 direksiyonuna EK bir duzeltme olarak kullanir - virajlarda tamamen GPS'e
 guvenilir (bkz. main.py rota_egriligi_duz_mu).
@@ -85,7 +85,7 @@ GORUNTU_DOSYASI = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 GORUNTU_GENISLIK = 480
 GORUNTU_YUKSEKLIK = 270
 GORUNTU_YAZMA_ARALIGI_S = 0.1
-GONDERME_ARALIGI_S = 0.1        # main.py'nin PUB_INTERVAL'iyla ayni mertebede
+GONDERME_ARALIGI_S = 0.1        # gps_surus'un PUB_INTERVAL'iyla ayni mertebede
 
 # Ham da_mask (arayuz onizlemesinde gorulen yesil alan) parcali/delikli
 # cikiyor - asfalt dokusu/golge/beyaz cizgi uzerinde YOLOPv2 tek tek

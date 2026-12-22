@@ -116,11 +116,11 @@ const DEFINITIONS: &[ServiceDefinition] = &[
         id: "gps",
         name: "GPS rota takibi",
         description: "Araca sürüş komutu verebilir; güvenli test alanı gerekir.",
-        language: "Python GPS sürüş süreci",
-        language_group: ServiceLanguage::Python,
+        language: "C++ sürüş düğümü + Rust karar çekirdeği",
+        language_group: ServiceLanguage::Cpp,
         // Pencere açmadan çalışır; başlatma tetiği araç ekranındaki "Otonom sür"
-        // düğmesinden (navigation/logs/otonom_basla) gelir.
-        command: "env OGACA_EKRANSIZ=1 python3 main.py",
+        // düğmesinden (navigation/logs/otonom_basla) gelir. Kaynak: src/nav2_dry_run_cpp/src/gps_surus.cpp
+        command: "../install/nav2_dry_run_cpp/lib/nav2_dry_run_cpp/gps_surus",
         working_directory: "navigation",
         requires_confirmation: true,
     },

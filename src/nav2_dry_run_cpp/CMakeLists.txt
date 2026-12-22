@@ -97,6 +97,16 @@ target_link_libraries(command_reporter ogaca_ui_core)
 set_target_properties(command_reporter PROPERTIES
   INSTALL_RPATH "$ORIGIN/../../../../rust/target/release")
 
+# Araç sürüş döngüsü (eski navigation/main.py): GPS rota takibi + MQTT komutları
+add_executable(gps_surus src/gps_surus.cpp)
+target_compile_features(gps_surus PUBLIC cxx_std_17)
+ament_target_dependencies(gps_surus rclcpp geometry_msgs sensor_msgs std_msgs mavros_msgs nav2_dry_run_msgs)
+target_include_directories(gps_surus PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../rust/include")
+target_link_libraries(gps_surus ogaca_ui_core)
+set_target_properties(gps_surus PROPERTIES
+  INSTALL_RPATH "$ORIGIN/../../../../rust/target/release")
+
 add_executable(safety_gate src/safety_gate.cpp)
 target_compile_features(safety_gate PUBLIC cxx_std_17)
 ament_target_dependencies(safety_gate rclcpp geometry_msgs sensor_msgs std_msgs)
@@ -170,6 +180,7 @@ install(TARGETS
   forward_only_filter
   remaining_plan_publisher
   command_reporter
+  gps_surus
   safety_gate
   navgoal_abs
   navgoal_rel

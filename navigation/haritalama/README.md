@@ -91,4 +91,4 @@ colcon build --packages-select rslidar_sdk --cmake-args -DPOINT_TYPE=XYZIRT
   önce IMU gürültü değerlerini artırın.
 
 Sürüş GPS rota takibiyle yapılır; LIO-SAM şimdilik yalnızca harita çıkarmak
-içindir (`navigation/main.py` yönü konumdan hesaplar).
+içindir (`src/nav2_dry_run_cpp/src/gps_surus.cpp` yönü konumdan hesaplar).

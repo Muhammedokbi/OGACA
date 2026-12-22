@@ -51,7 +51,6 @@ Her başlatmadan önce bu yapılmalı.
       -r /tf:=/nav2_gps/tf \
       -r /tf_static:=/nav2_gps/tf_static
 
-    ros2 run nav2_dry_run gps_route_viewer
 
 
 requirements-arayuz.txt

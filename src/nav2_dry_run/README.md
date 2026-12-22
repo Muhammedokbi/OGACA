@@ -111,12 +111,6 @@ ros2 topic list | grep lio_sam
 
 Son komutun boş dönmesi beklenir.
 
-## Ayrı GPS rota görüntüleyici
+## GPS rota görüntüleme
 
-```bash
-ros2 run nav2_dry_run gps_route_viewer
-```
-
-Uygulama stable GPS rotasını,
-kaçış GPS rotasını ve anlık RTK/GPS konumunu gösterir; internet harita servisine
-bağımlı değildir.
+Stable GPS rotası, kaçış GPS rotası ve anlık konum araç ekranında (ogaca_ekran) görünür.

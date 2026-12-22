@@ -46,7 +46,7 @@ GPS ve şerit kamerası tek başına zorunlu değil (`rust/crates/ogaca_ui_core/
 | İkisi de yok | DUR |
 
 Yön, son 1,5 m yolun doğrultusundan hesaplanır (`yon_kestirimi.rs`; eski üstel
-kestirici `navigation/main.py` içinde `YON_KESTIRICI = "ussel"` ile geri alınabilir).
+kestirici `src/nav2_dry_run_cpp/src/gps_surus.cpp` içinde pencere kestiricisi kullanılır).
 
 ## Simülasyon
 
@@ -65,7 +65,7 @@ ve şeritsiz), yolda engel. Sonuç (2026-11-25):
   sapma sınırını aşıyor (ort. 0,49 m, %95 2,75 m). Bu rota yeniden çizilmeli ya da
   A* ile oluşturulmalı.
 - Sonuçlar teker açısına çok duyarlı: aracın ±100 PWM'deki gerçek teker açısı
-  ölçülüp `navigation/main.py` içindeki `TEKER_ACISI_MAKS_DEG` güncellenmeli.
+  ölçülüp `rust/crates/ogaca_sim/src/main.rs` içindeki `TEKER_ACISI_MAKS_DEG` güncellenmeli.
 
 ## Haritalama (GLIM / LIO-SAM)
 
@@ -179,8 +179,8 @@ Dışarıdan gelenler dahil edilirse JavaScript ağırlıkta görünür, ama bu 
 
 | Parça | Durum |
 |---|---|
-| GPS filtresi, jeodezi, rota planlama, direksiyon hesabı, kaçınma kontrolcüsü, TCP sunucusu | Rust'ta (`rust/crates/ogaca_ui_core`). Python dosyaları (`drive_math.py`, `gps_filter.py`, `avoidance_geometry.py`) ince sarmalayıcı. |
-| `navigation/main.py` (1.361 satır), `navigation/ros_kaynak.py` (526) | **Python.** MQTT, UDP/TCP, OpenCV HUD ve rclpy iç içe. Araçta test edilmeden taşınmadı. |
+| GPS filtresi, jeodezi, rota planlama, direksiyon hesabı, kaçınma kontrolcüsü, TCP sunucusu | Rust'ta (`rust/crates/ogaca_ui_core`). |
+| Araç sürüş döngüsü (GPS takibi, MQTT, UDP/TCP DUR, görev noktaları) | **C++** `src/nav2_dry_run_cpp/src/gps_surus.cpp` (eski `navigation/main.py`); kararlar Rust çekirdeğinde. Benzetimde eski sürümle aynı sonucu verdi (`dist/test/`). |
 | `src/nav2_dry_run/.../auto_avoidance.py` (1.542) | **Python.** Taşınmadı. Aynı sebep. |
 | `traffic_sign_detection/zed_tabela.py`, `navigation/serit_zed_gozlemci.py` | **Python.** PyTorch/YOLO çalıştırıyor. Taşıma için model ONNX/TensorRT'ye çevrilmeli. |
 | `operator_ui/` | Rust'a taşındı (2026-11-25): sunucu `ogaca_ekran`, ekran HTML/JS. |

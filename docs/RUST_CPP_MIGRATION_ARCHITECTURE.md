@@ -44,7 +44,7 @@ ecosystem compatibility, maintainability, and measured performance.
 |---|---|---|
 | Operator interface | `rust/crates/ogaca_ekran` (Rust server), `operator_ui/web` (screen), `src/nav2_dry_run_cpp/src/operator_telemetry_bridge.cpp` (C++ telemetry) | Done: operator screen, telemetry and service control run in Rust/C++; only the Bluetooth D-Bus bridge stays Python |
 | UI configuration and process utilities | `operator_ui/adimlar.py`, `operator_ui/surec.py` | UI step definitions and process utilities; do not design their operational workflows here |
-| Main GPS driving logic | `navigation/main.py`, `navigation/ros_kaynak.py`, `navigation/gps_filter.py` | GPS/IMU input, filtering, route tracking, and driving decisions |
+| Main GPS driving logic | `src/nav2_dry_run_cpp/src/gps_surus.cpp`, `navigation/ros_kaynak.py`, `navigation/gps_filter.py` | GPS/IMU input, filtering, route tracking, and driving decisions |
 | Obstacle and lane perception | `src/nav2_dry_run_cpp/src/zed_obstacle_observer.cpp`, `src/nav2_dry_run_cpp/src/zed_camera_adapter.cpp`, `rust/crates/traffic_sign_core/`, `navigation/serit_zed.py`, `navigation/serit_zed_gozlemci.py` | C++ ZED obstacle observer with Rust depth rule; Python YOLOPv2 lane pipeline remains |
 | Existing traffic-sign perception | `traffic_sign_detection/zed_tabela.py`, `traffic_sign_detection/tabela_model.pt` | Python/Ultralytics detection, depth-based distance estimation, and optional LLM verification |
 | ROS 2 navigation packages | `src/nav2_dry_run/nav2_dry_run/` | Python ROS nodes for GPS/odometry bridges, safety gate, route, and avoidance utilities |
@@ -66,7 +66,7 @@ ecosystem compatibility, maintainability, and measured performance.
   Python bindings remain in the lane and traffic-sign paths. Do not assume a
   supported Rust camera interface exists; verify SDK support before changing
   the adapter boundary.
-- `navigation/main.py` can generate vehicle motion commands. It is a high-risk
+- `src/nav2_dry_run_cpp/src/gps_surus.cpp` can generate vehicle motion commands. It is a high-risk
   component and must not be an early migration target.
 - Preserve current Python UI, GPS driving code, ROS Python nodes, and
   YOLOPv2/CLRNet code until individual replacements meet their acceptance

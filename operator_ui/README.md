@@ -34,7 +34,7 @@ ROS çalışmıyorsa ekran “veri yok / ROS 2 yok” der.
 ## Ekransız sürüş
 
 `surus_baslat.sh` (varsayılan: mavros, rslidar, nav2, gps) servisleri sırayla başlatır,
-her birinin hazır olmasını bekler. GPS takibi (`navigation/main.py`) pencere açmaz ve
+her birinin hazır olmasını bekler. GPS takibi (`src/nav2_dry_run_cpp/src/gps_surus.cpp`) pencere açmaz ve
 **“Otonom sür” komutu gelmeden aracı hareket ettirmez**. Komut: ekrandaki düğme,
 asistan, ya da `--otonom-basla` (yalnız güvenli alanda). Açılışta çalışması için
 `ogaca-surus.service` dosyasındaki adımlar.
@@ -47,7 +47,7 @@ Sunucu yalnız `127.0.0.1`'i dinler ve anahtarsız hiçbir isteğe (tarayıcı d
   genişliğinde 2 m içinde nokta görürse ya da veri bayatlarsa `/guvenlik/dur`.
 - **GPS + şerit** (`rust/.../surus_birlestirme.rs`): düzde ikisi birlikte, virajda
   yalnız GPS, GPS kaybında en çok 8 sn yavaş şeritle, hiçbiri yoksa DUR.
-- **Engel/tabela DUR**, UDP DUR, MQTT mod kontrolü: `navigation/main.py`.
+- **Engel/tabela DUR**, UDP DUR, MQTT mod kontrolü: `src/nav2_dry_run_cpp/src/gps_surus.cpp`.
 
 ## Dosyalar
 

@@ -16,7 +16,7 @@ The main workspace contains two dependency-free crates:
   is a temporary API binding used by the existing GPS driving process. The
   Nav2 collision geometry binding also routes its computation through Rust.
   GPS route distance, bearing, and steering calculations are exposed to
-  `navigation/main.py` through `navigation/drive_math.py`. The native C++ Nav2 forward-only
+  `src/nav2_dry_run_cpp/src/gps_surus.cpp` through `navigation/drive_math.py`. The native C++ Nav2 forward-only
   velocity filter calls Rust for its speed/yaw-rate limiting calculation.
   The independent obstacle-stop reasons and DUR/SERBEST heartbeat are also
   owned by Rust; Python ZED observers use a temporary FFI adapter until their

@@ -5,7 +5,7 @@ Gazebo kontrolcüsünden (surus.cpp, TCP 5603) gelen GPS/hız/yön/LiDAR verisin
 topic'lerle yayınlar; böylece Nav2 + auto_avoidance_supervisor DEĞİŞTİRİLMEDEN çalışır:
   /mavros/global_position/raw/fix, /raw/gps_vel, /compass_hdg, /mavros/local_position/pose, /rslidar_points
 Nav2'nin ürettiği kaçış rotası (/nav2_avoidance/escape_gps_path) ve durumu (/nav2_avoidance/state)
-kontrolcüye geri gönderilir (navigation/main.py'nin ros_kaynak.py'den okuduğu şeyler).
+kontrolcüye geri gönderilir (gps_surus surus dugumunun okudugu şeyler).
 
 Çerçeve: uint8 tür, uint32 uzunluk (little endian), yük.
   → köprü: 1 = JSON (gps/hız/yön), 2 = float32 xyz LiDAR (sensör çerçevesi)
