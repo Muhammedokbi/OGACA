@@ -21,6 +21,9 @@ const NAV2_PAY_YARI_M = 0.82;
 const NAV2_PAY_RENK = 0xef4444;
 // ZED durma çizgisi: zed_obstacle_observer bu mesafeden yakın engelde DUR yollar (mesafe<1.5m)
 const ZED_DURMA_M = 1.5;
+// LiDAR kaçınma çizgisi: auto_avoidance bu mesafede (öngörülen yol üstünde) engel görünce kaçış
+// rotası arar (src/nav2_dry_run/config/auto_avoidance.yaml collision_horizon_m)
+const LIDAR_KACINMA_M = 6.0;
 const LIDAR_EN_COK = 4000;
 const ENGEL_EN_COK = 1500;
 // Yumuşatma bitti sayılan eşikler (bunların altında yeni kare istenmez)
@@ -137,6 +140,7 @@ export class Sahne {
     this._izKur();
     this._koridorKur();
     this._zedCizgiKur();
+    this._lidarCizgiKur();
 
     // Harita kontrolü: sadece harita alanındaki olaylar OrbitControls'a gitsin
     this.haritaAlani = null;
@@ -707,6 +711,63 @@ export class Sahne {
     this.zedEtiket.position.set(ARAC_GENISLIK / 2 + 0.4, 0.15, -(ARAC_BOY / 2 + ZED_DURMA_M));
     this.zedEtiket.renderOrder = 5;
     this.arac.add(this.zedEtiket);
+  }
+
+  /** LiDAR kaçınma çizgisi: aracın önünden LIDAR_KACINMA_M ileride enine çizgi, arası soluk alan + etiket. */
+  _lidarCizgiKur() {
+    const on = ARAC_BOY / 2 + LIDAR_KACINMA_M;
+    const geo = new THREE.PlaneGeometry(ARAC_GENISLIK + 0.9, 0.12);
+    geo.rotateX(-Math.PI / 2);
+    geo.translate(0, 0.11, -on);
+    this.lidarCizgiMat = new THREE.MeshBasicMaterial({ color: 0x35c46a, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
+    this.lidarCizgi = new THREE.Mesh(geo, this.lidarCizgiMat);
+    this.lidarCizgi.renderOrder = 4;
+    this.lidarCizgi.visible = false;
+    this.arac.add(this.lidarCizgi);
+    const alanGeo = new THREE.PlaneGeometry(ARAC_GENISLIK + 0.9, LIDAR_KACINMA_M);
+    alanGeo.rotateX(-Math.PI / 2);
+    alanGeo.translate(0, 0.03, -(ARAC_BOY / 2 + LIDAR_KACINMA_M / 2));
+    this.lidarAlanMat = new THREE.MeshBasicMaterial({ color: 0x35c46a, transparent: true, opacity: 0.0, depthWrite: false });
+    this.lidarAlan = new THREE.Mesh(alanGeo, this.lidarAlanMat);
+    this.lidarAlan.visible = false;
+    this.arac.add(this.lidarAlan);
+    this.lidarEtiket = null;
+    this.lidarEtiketAnahtar = null;
+  }
+
+  /**
+   * LiDAR kaçınma durumu (auto_avoidance /nav2_avoidance/state). null: denetçi çalışmıyor → gizli.
+   * NORMAL/COOLDOWN yeşil · PLANNING/NAVIGATING turuncu · STOPPING/BLOCKED kırmızı. kapali: virajda/parkta LiDAR kapalı.
+   */
+  lidarKacinmaDurumu(durum, kapali) {
+    const gorunur = durum != null;
+    let metin = null, renk = null;
+    if (gorunur) {
+      if (durum === 'STOPPING' || durum === 'BLOCKED') { renk = this.renkTehlike; metin = 'LiDAR DUR'; }
+      else if (durum === 'PLANNING') { renk = this.renkUyari; metin = 'LiDAR ENGEL · rota'; }
+      else if (durum === 'NAVIGATING') { renk = this.renkUyari; metin = 'LiDAR KAÇIŞ'; }
+      else { renk = this.renkIyi; metin = `LiDAR ${LIDAR_KACINMA_M} m`; }
+      if (kapali) metin += ' (kapalı)';
+    }
+    const anahtar = metin ? `${metin}|${renk.getHexString()}` : null;
+    if (anahtar === this.lidarEtiketAnahtar && this.lidarCizgi.visible === gorunur) return;
+    this.lidarEtiketAnahtar = anahtar;
+    this.lidarCizgi.visible = gorunur;
+    this.lidarAlan.visible = gorunur;
+    if (gorunur) {
+      this.lidarCizgiMat.color.copy(renk);
+      this.lidarCizgiMat.opacity = kapali ? 0.4 : 0.9;
+      this.lidarAlanMat.color.copy(renk);
+      this.lidarAlanMat.opacity = kapali ? 0.0 : (metin.startsWith('LiDAR ') && renk === this.renkIyi ? 0.06 : 0.18);
+    }
+    if (this.lidarEtiket) { this.arac.remove(this.lidarEtiket); this.lidarEtiket = null; }
+    if (metin) {
+      this.lidarEtiket = etiketSprite(metin, `#${renk.getHexString()}`);
+      this.lidarEtiket.position.set(-(ARAC_GENISLIK / 2 + 0.5), 0.15, -(ARAC_BOY / 2 + LIDAR_KACINMA_M));
+      this.lidarEtiket.renderOrder = 5;
+      this.arac.add(this.lidarEtiket);
+    }
+    this.iste();
   }
 
   _koridorKur() {

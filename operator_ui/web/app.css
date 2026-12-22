@@ -386,6 +386,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .l-kacis { background: var(--uyari); }
 .l-pay { background: #ef4444; height: 2px !important; }
 .l-zed { background: linear-gradient(90deg, var(--iyi) 50%, var(--tehlike) 50%); }
+.l-lidar { background: linear-gradient(90deg, var(--iyi) 34%, var(--uyari) 34% 67%, var(--tehlike) 67%); }
 
 /* ------------------------------------------------------------ alt kartlar */
 .kart-katmani {
