@@ -882,6 +882,39 @@ fn sim_servis_islem(app: &Arc<Uygulama>, id: &str, baslat: bool) -> Result<(), S
 /// Varsayılan Gazebo arayüzündeki CameraTracking eklentisinin hizmetleri: önce uzaklık
 /// (araç çerçevesinde: 7 m arkada, 3.5 m yukarıda), sonra takip. Arayüz geç açıldığından
 /// 90 sn boyunca yeniden denenir.
+/// Her simülasyon açılışında yeni park düzeni: dunya_uret rastgele tohumla yalnız
+/// simulasyon/worlds/gebze_parkuru_oturum.sdf yazar (park tabelaları ve dubaları değişir).
+/// Kayıtlı parkur dosyalarına dokunulmaz. dunya_uret derlenmemişse bir kez derlenir.
+fn oturum_dunyasi(app: &Uygulama, rota: &Path) -> Result<PathBuf, String> {
+    let uretici = app.yol(if cfg!(windows) { "rust/target/release/dunya_uret.exe" } else { "rust/target/release/dunya_uret" });
+    if !uretici.is_file() {
+        let derlendi = Command::new("cargo")
+            .args(["build", "--quiet", "--release", "-p", "ogaca_sim", "--bin", "dunya_uret"])
+            .current_dir(app.yol("rust"))
+            .stdin(Stdio::null())
+            .status()
+            .is_ok_and(|s| s.success());
+        if !derlendi || !uretici.is_file() {
+            return Err("dunya_uret derlenemedi".into());
+        }
+    }
+    let tohum = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64 % 1_000_000_007);
+    let cikti = Command::new(&uretici)
+        .arg(app.yol("navigation/gebze.csv"))
+        .arg(rota)
+        .arg(app.yol("simulasyon/worlds"))
+        .args(["--oturum", &tohum.to_string()])
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| e.to_string())?;
+    let dunya = app.yol("simulasyon/worlds/gebze_parkuru_oturum.sdf");
+    if !cikti.status.success() || !dunya.is_file() {
+        return Err(String::from_utf8_lossy(&cikti.stderr).trim().to_owned());
+    }
+    app.gunluk.yaz(format!("Park düzeni bu oturum için yeniden dağıtıldı (tohum {tohum})."));
+    Ok(dunya)
+}
+
 fn gazebo_kamerasi_takip(app: &Uygulama) {
     let hizmet = |ad: &str, istek_turu: &str, istek: &str| -> bool {
         let mut k = Command::new("gz");
@@ -1103,6 +1136,15 @@ fn sim_baslat(app: Arc<Uygulama>) {
     if std::net::TcpListener::bind(("127.0.0.1", 5601)).is_err() {
         return hata("Başka bir OGACA simülasyonu açık (5601 portu dolu). Önce onu kapatın; o oturuma dokunmadım.".into());
     }
+    durum("Parkur hazırlanıyor…");
+    let rota_dosyasi = env::var_os("OGACA_SIM_ROTA").map(PathBuf::from).unwrap_or_else(|| app.yol("navigation/gps_log.csv"));
+    let dunya_dosyasi = match oturum_dunyasi(&app, &rota_dosyasi) {
+        Ok(d) => d,
+        Err(e) => {
+            app.gunluk.yaz(format!("Oturum parkuru üretilemedi ({e}); kayıtlı parkur açılıyor (park düzeni sabit)."));
+            app.yol("simulasyon/worlds/gebze_parkuru.sdf")
+        }
+    };
     durum("Gazebo açılıyor…");
     let kayit = app.yol("navigation/logs/sim_gazebo.log");
     let log = fs::File::create(&kayit).ok();
@@ -1113,7 +1155,7 @@ fn sim_baslat(app: Arc<Uygulama>) {
     } else {
         gz.args(["sim", "-r"]);
     }
-    gz.arg(app.yol("simulasyon/worlds/gebze_parkuru.sdf"))
+    gz.arg(&dunya_dosyasi)
         .env("GZ_SIM_RESOURCE_PATH", app.yol("simulasyon/models"))
         .stdin(Stdio::null());
     platform::ayri_surec_grubu(&mut gz);
@@ -1138,7 +1180,7 @@ fn sim_baslat(app: Arc<Uygulama>) {
         .arg(&app.kok)
         .arg("--rota")
         // Varsayılan: arayüzden kaydedilen hedef rota; OGACA_SIM_ROTA ile (deneme için) başka dosya verilebilir
-        .arg(env::var_os("OGACA_SIM_ROTA").map(PathBuf::from).unwrap_or_else(|| app.yol("navigation/gps_log.csv")))
+        .arg(&rota_dosyasi)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

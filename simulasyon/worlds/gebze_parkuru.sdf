@@ -373,8 +373,8 @@
       <visual name="levha"><pose>0.045 0 1.500 0 0 0</pose><geometry><mesh><uri>tabela/durak.obj</uri></mesh></geometry></visual>
     </link></model>
     <model name="tabela3_tunel"><static>true</static><pose>-22.200 -51.000 0 0 0 2.2864</pose><link name="link">
-      <visual name="direk"><pose>0 0 0.842 0 0 0</pose><geometry><cylinder><radius>0.035</radius><length>1.683</length></cylinder></geometry><material><ambient>0.55 0.56 0.58 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>
-      <collision name="c"><pose>0 0 0.842 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>1.683</length></cylinder></geometry></collision>
+      <visual name="direk"><pose>0 0 0.915 0 0 0</pose><geometry><cylinder><radius>0.035</radius><length>1.830</length></cylinder></geometry><material><ambient>0.55 0.56 0.58 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>
+      <collision name="c"><pose>0 0 0.915 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>1.830</length></cylinder></geometry></collision>
       <visual name="levha"><pose>0.045 0 1.500 0 0 0</pose><geometry><mesh><uri>tabela/tunel.obj</uri></mesh></geometry></visual>
     </link></model>
     <model name="tabela4_yaya"><static>true</static><pose>23.400 -20.800 0 0 0 -2.4260</pose><link name="link">
@@ -383,23 +383,23 @@
       <visual name="levha"><pose>0.045 0 1.500 0 0 0</pose><geometry><mesh><uri>tabela/yaya.obj</uri></mesh></geometry></visual>
     </link></model>
     <model name="tabela5_kavsak"><static>true</static><pose>4.620 -61.700 0 0 0 -2.4260</pose><link name="link">
-      <visual name="direk"><pose>0 0 0.842 0 0 0</pose><geometry><cylinder><radius>0.035</radius><length>1.683</length></cylinder></geometry><material><ambient>0.55 0.56 0.58 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>
-      <collision name="c"><pose>0 0 0.842 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>1.683</length></cylinder></geometry></collision>
+      <visual name="direk"><pose>0 0 0.885 0 0 0</pose><geometry><cylinder><radius>0.035</radius><length>1.770</length></cylinder></geometry><material><ambient>0.55 0.56 0.58 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>
+      <collision name="c"><pose>0 0 0.885 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>1.770</length></cylinder></geometry></collision>
       <visual name="levha"><pose>0.045 0 1.500 0 0 0</pose><geometry><mesh><uri>tabela/kavsak.obj</uri></mesh></geometry></visual>
     </link></model>
     <model name="tabela6_kavsak"><static>true</static><pose>19.070 -57.890 0 0 0 -0.8552</pose><link name="link">
-      <visual name="direk"><pose>0 0 0.842 0 0 0</pose><geometry><cylinder><radius>0.035</radius><length>1.683</length></cylinder></geometry><material><ambient>0.55 0.56 0.58 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>
-      <collision name="c"><pose>0 0 0.842 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>1.683</length></cylinder></geometry></collision>
+      <visual name="direk"><pose>0 0 0.885 0 0 0</pose><geometry><cylinder><radius>0.035</radius><length>1.770</length></cylinder></geometry><material><ambient>0.55 0.56 0.58 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>
+      <collision name="c"><pose>0 0 0.885 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>1.770</length></cylinder></geometry></collision>
       <visual name="levha"><pose>0.045 0 1.500 0 0 0</pose><geometry><mesh><uri>tabela/kavsak.obj</uri></mesh></geometry></visual>
     </link></model>
     <model name="tabela7_kavsak"><static>true</static><pose>15.260 -43.440 0 0 0 0.7156</pose><link name="link">
-      <visual name="direk"><pose>0 0 0.842 0 0 0</pose><geometry><cylinder><radius>0.035</radius><length>1.683</length></cylinder></geometry><material><ambient>0.55 0.56 0.58 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>
-      <collision name="c"><pose>0 0 0.842 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>1.683</length></cylinder></geometry></collision>
+      <visual name="direk"><pose>0 0 0.885 0 0 0</pose><geometry><cylinder><radius>0.035</radius><length>1.770</length></cylinder></geometry><material><ambient>0.55 0.56 0.58 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>
+      <collision name="c"><pose>0 0 0.885 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>1.770</length></cylinder></geometry></collision>
       <visual name="levha"><pose>0.045 0 1.500 0 0 0</pose><geometry><mesh><uri>tabela/kavsak.obj</uri></mesh></geometry></visual>
     </link></model>
     <model name="tabela8_kavsak"><static>true</static><pose>0.810 -47.250 0 0 0 2.2864</pose><link name="link">
-      <visual name="direk"><pose>0 0 0.842 0 0 0</pose><geometry><cylinder><radius>0.035</radius><length>1.683</length></cylinder></geometry><material><ambient>0.55 0.56 0.58 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>
-      <collision name="c"><pose>0 0 0.842 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>1.683</length></cylinder></geometry></collision>
+      <visual name="direk"><pose>0 0 0.885 0 0 0</pose><geometry><cylinder><radius>0.035</radius><length>1.770</length></cylinder></geometry><material><ambient>0.55 0.56 0.58 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>
+      <collision name="c"><pose>0 0 0.885 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>1.770</length></cylinder></geometry></collision>
       <visual name="levha"><pose>0.045 0 1.500 0 0 0</pose><geometry><mesh><uri>tabela/kavsak.obj</uri></mesh></geometry></visual>
     </link></model>
     <model name="tabela9_sag_mecburi"><static>true</static><pose>8.200 -54.080 0 0 0 -2.4260</pose><link name="link">

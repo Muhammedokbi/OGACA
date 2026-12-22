@@ -45,3 +45,4 @@ firmware/*/ogaca_anahtar.h
 
 # Release paketleri (scripts/release_paketle.sh)
 dist/
+simulasyon/worlds/gebze_parkuru_oturum.sdf

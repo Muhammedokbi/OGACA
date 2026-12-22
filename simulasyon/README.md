@@ -68,7 +68,8 @@ renkli bloklarla aynıdır. `models/ogaca_arac/model.sdf` içinde:
   (14.2, 13.9) çevresinde ~14 m açık bırakıldı. Konumlar `navigation/gebze_bariyerler.csv`'ye de yazılır, arayüz bunu çizer.
 - Park yeri adadan oyuk (yol seviyesinde), tüm adalar dolgulu.
 - Elle eklenenler: `simulasyon/parkur_ekleri.txt` (çizgi, tabela, trafik ışığı, park tabelası/dubası, tohum). `dunya_uret` okur; park tabelaları (park / park yasak / engelli park / girilmez) ve 2-3 park dubası tohuma göre rastgele dağılır.
-- Tabela görselleri: `simulasyon/tabela/<tür>.png|jpg` varsa o kullanılır, yoksa `worlds/tabela/<tür>.png` (çizilmiş). Levha 0.6 m, merkezi 1.5 m yükseklikte.
+- Tabela görselleri: `simulasyon/tabela/<tür>.png|jpg` varsa o kullanılır (beyaz kenarı kırpılıp `worlds/tabela/<tür>_foto.png` olarak çevrilir; ImageMagick), yoksa `worlds/tabela/<tür>.png` (çizilmiş). Daire/kare 0.6 m, üçgen 0.9 m, tünel 0.6×0.9 m; levha merkezi 1.5 m yükseklikte. `*Boyut*` dosyaları ölçü çizimidir, kullanılmaz.
+- Her simülasyon açılışında ekran uygulaması `dunya_uret --oturum <rastgele>` ile `worlds/gebze_parkuru_oturum.sdf` üretir: park tabelaları ve dubaları her seferinde farklı dağılır (kayıtlı `gebze_parkuru.sdf` değişmez).
 - Trafik ışıkları: 40 s döngü (kırmızı 17, kırmızı+sarı 2, yeşil 18, sarı 3), her ışığın faz kayması farklı. Kontrolcü (`surus --sunucu`) `/world/<dünya>/material_color` ile lambaları yakar, durumu `/ogaca/isiklar` konusuna JSON yayınlar.
 - Parkur işaretçi: `simulasyon/isaretci.html` tarayıcıda açılır (menüde "OGACA Parkur İşaretçi"). Kuşbakışı haritada çizgi, tabela (yönüyle) ve nokta işaretlenir; "Listeyi kopyala" metni Claude'a/ekibe verilir. Verisi `worlds/isaretci_veri.js`, `dunya_uret` ile birlikte üretilir.
 - Dünya `cd rust && cargo run --release -p ogaca_sim --bin dunya_uret -- ../navigation/gebze.csv ../navigation/gps_log.csv ../simulasyon/worlds ../navigation/gebze_bariyerler.csv`

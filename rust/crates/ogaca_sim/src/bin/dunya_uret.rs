@@ -517,7 +517,10 @@ impl Rastgele {
 fn tabela_bicimi(tur: &str) -> (&'static str, f64, [f64; 4]) {
     match tur {
         "dur" => ("sekizgen", 0.6, [0.012, 0.988, 0.012, 0.988]),
-        "tunel" | "kavsak" | "calisma" | "engel" => ("ucgen", 0.7, [0.004, 0.996, 0.0625, 0.996]),
+        // Tünel bilgi levhası 0.6 × 0.9 m dikey dikdörtgen (boy = genişlik)
+        "tunel" => ("dikdortgen", 0.6, [0.0, 1.0, 0.0, 1.0]),
+        // Üçgen uyarı levhaları kenarı 0.9 m (ölçü çizimi: kavsakBoyut)
+        "kavsak" | "calisma" | "engel" => ("ucgen", 0.9, [0.004, 0.996, 0.0625, 0.996]),
         "park" | "engelli_park" | "yaya" | "durak" => ("kare", 0.6, [0.0, 1.0, 0.0, 1.0]),
         _ => ("daire", 0.6, [0.012, 0.988, 0.012, 0.988]),
     }
@@ -536,6 +539,7 @@ fn tabela_obj(klasor: &str, tur: &str, doku: &str, foto: bool) {
             vec![(-r, -h / 2.0), (r, -h / 2.0), (0.0, h / 2.0)]
         }
         "kare" => vec![(-r, -r), (r, -r), (r, r), (-r, r)],
+        "dikdortgen" => vec![(-r, -1.5 * r), (r, -1.5 * r), (r, 1.5 * r), (-r, 1.5 * r)],
         // Düz üst kenarlı sekizgen: r iç yarıçap (kenara uzaklık), köşeler 22.5° + 45°·i
         "sekizgen" => (0..8)
             .map(|i| {
@@ -588,7 +592,18 @@ fn tabela_obj(klasor: &str, tur: &str, doku: &str, foto: bool) {
 }
 
 fn main() {
-    let a: Vec<String> = env::args().skip(1).collect();
+    // --oturum N: simülasyon her açılışta başka tohumla yalnız gebze_parkuru_oturum.sdf yazar
+    // (park tabelaları/dubaları değişir; kayıtlı dosyalara dokunulmaz)
+    let mut a: Vec<String> = env::args().skip(1).collect();
+    let mut oturum: Option<u64> = None;
+    if let Some(i) = a.iter().position(|s| s == "--oturum") {
+        oturum = a.get(i + 1).and_then(|s| s.parse().ok());
+        if oturum.is_none() {
+            eprintln!("--oturum sayı ister");
+            std::process::exit(2);
+        }
+        a.drain(i..=i + 1);
+    }
     if !(3..=5).contains(&a.len()) {
         eprintln!("kullanım: dunya_uret <gebze.csv> <rota.csv> <cikti_klasoru> [bariyer_konumlari.csv] [parkur_ekleri.txt]");
         std::process::exit(2);
@@ -741,7 +756,10 @@ fn main() {
     let ekler_yolu = a.get(4).cloned().unwrap_or_else(|| {
         std::path::Path::new(&a[2]).parent().unwrap_or(std::path::Path::new(".")).join("parkur_ekleri.txt").display().to_string()
     });
-    let ekler = ekler_oku(&ekler_yolu);
+    let mut ekler = ekler_oku(&ekler_yolu);
+    if let Some(t) = oturum {
+        ekler.tohum = t;
+    }
     for c in &ekler.cizgiler {
         // Uçlar 0.6 m içindeki mevcut çizgi noktasına yapışır (boşluk tam kapansın)
         let yapistir = |p: Nokta| -> Nokta {
@@ -789,15 +807,17 @@ fn main() {
     }
     let klasor = &a[2];
     let _ = fs::create_dir_all(klasor);
-    fs::write(format!("{klasor}/gebze_parkuru.obj"), format!("# gebze.csv'den üretildi (dunya_uret)\nmtllib gebze_parkuru.mtl\n{v}{vn}{f}")).unwrap();
-    fs::write(
-        format!("{klasor}/gebze_parkuru.mtl"),
-        "newmtl asfalt\nKa 0.13 0.13 0.14\nKd 0.13 0.13 0.14\nKs 0 0 0\nd 1\n\n\
-         newmtl cizgi\nKa 1 1 1\nKd 1 1 1\nKs 0 0 0\nd 1\n\n\
-         newmtl ada\nKa 0.71 0.72 0.74\nKd 0.71 0.72 0.74\nKs 0 0 0\nd 1\n\n\
-         newmtl ada_yan\nKa 0.45 0.46 0.48\nKd 0.45 0.46 0.48\nKs 0 0 0\nd 1\n",
-    )
-    .unwrap();
+    if oturum.is_none() {
+        fs::write(format!("{klasor}/gebze_parkuru.obj"), format!("# gebze.csv'den üretildi (dunya_uret)\nmtllib gebze_parkuru.mtl\n{v}{vn}{f}")).unwrap();
+        fs::write(
+            format!("{klasor}/gebze_parkuru.mtl"),
+            "newmtl asfalt\nKa 0.13 0.13 0.14\nKd 0.13 0.13 0.14\nKs 0 0 0\nd 1\n\n\
+             newmtl cizgi\nKa 1 1 1\nKd 1 1 1\nKs 0 0 0\nd 1\n\n\
+             newmtl ada\nKa 0.71 0.72 0.74\nKd 0.71 0.72 0.74\nKs 0 0 0\nd 1\n\n\
+             newmtl ada_yan\nKa 0.45 0.46 0.48\nKd 0.45 0.46 0.48\nKs 0 0 0\nd 1\n",
+        )
+        .unwrap();
+    }
 
     // Araç başlangıcı: rotanın ilk noktası, yön ilk ≥3 m uzaktaki noktaya
     let r: Vec<Nokta> = rota.iter().copied().map(enu).collect();
@@ -836,7 +856,7 @@ fn main() {
             let _ = writeln!(bariyer_csv, "{:.7},{:.7},{:.2},{renk}", lat0 + y / R_ENLEM, lon0 + x / r_lon, yon.to_degrees());
         }
         bariyer_sdf.push_str("    </link></model>\n");
-        if let Some(yol) = a.get(3) {
+        if let Some(yol) = a.get(3).filter(|_| oturum.is_none()) {
             if let Some(d) = std::path::Path::new(yol).parent() {
                 let _ = fs::create_dir_all(d);
             }
@@ -864,13 +884,25 @@ fn main() {
     let foto_klasor = std::path::Path::new(klasor).parent().unwrap_or(std::path::Path::new(".")).join("tabela");
     let mut yazilan: Vec<String> = vec![];
     for (i, (tur, x, y, yon)) in tabelalar.iter().enumerate() {
-        if !yazilan.contains(tur) {
+        if !yazilan.contains(tur) && (oturum.is_none() || !std::path::Path::new(&format!("{tabela_klasor}/{tur}.obj")).is_file()) {
             // Önce kullanıcının görseli (simulasyon/tabela/<tür>.png|jpg), yoksa çizilmiş görsel
             let foto = ["png", "jpg", "jpeg"].iter().map(|u| foto_klasor.join(format!("{tur}.{u}"))).find(|p| p.is_file());
             let doku = match &foto {
                 Some(p) => {
-                    let ad = format!("{tur}_foto.{}", p.extension().and_then(|e| e.to_str()).unwrap_or("png"));
-                    let _ = fs::copy(p, format!("{tabela_klasor}/{ad}"));
+                    // Beyaz kenar kırpılır (levha görselin tamamını kaplar) ve gerçek PNG'ye çevrilir:
+                    // uzantısı .png olup içi WEBP/JPEG olan dosyaları Gazebo okuyamayabilir
+                    let ad = format!("{tur}_foto.png");
+                    let hedef = format!("{tabela_klasor}/{ad}");
+                    let cevrildi = std::process::Command::new("convert")
+                        .arg(p)
+                        .args(["-background", "white", "-alpha", "remove", "-fuzz", "12%", "-trim", "+repage", "-resize", "512x512!", "-strip"])
+                        .arg(format!("png24:{hedef}"))
+                        .status()
+                        .is_ok_and(|s| s.success());
+                    if !cevrildi {
+                        eprintln!("uyarı: {} çevrilemedi (ImageMagick 'convert' yok?); olduğu gibi kopyalandı", p.display());
+                        let _ = fs::copy(p, &hedef);
+                    }
                     ad
                 }
                 None => format!("{tur}.png"),
@@ -884,7 +916,11 @@ fn main() {
         // Direk levhanın üst kenarının biraz altında biter (üçgende tepeden taşmasın)
         let (bicim, boy, _) = tabela_bicimi(tur);
         let levha_z = TABELA_MERKEZ_Z_M;
-        let ust = if bicim == "ucgen" { boy * 3f64.sqrt() / 4.0 } else { boy / 2.0 };
+        let ust = match bicim {
+            "ucgen" => boy * 3f64.sqrt() / 4.0,
+            "dikdortgen" => boy * 0.75,
+            _ => boy / 2.0,
+        };
         let direk = levha_z + ust - 0.12;
         let _ = writeln!(
             ekler_sdf,
@@ -915,7 +951,9 @@ fn main() {
              <visual name=\"kasa\"><pose>0.04 0 2.17 0 0 0</pose><geometry><box><size>0.16 0.28 0.82</size></box></geometry><material><ambient>0.06 0.06 0.07 1</ambient><diffuse>0.06 0.06 0.07 1</diffuse></material></visual>{lambalar}\n    </link></model>"
         );
     }
-    fs::write(format!("{klasor}/gebze_parkuru_isiklar.txt"), isik_listesi).unwrap();
+    if oturum.is_none() {
+        fs::write(format!("{klasor}/gebze_parkuru_isiklar.txt"), isik_listesi).unwrap();
+    }
     // Park dubaları: rastgele 2-3 park yerinin ağzına (yeri kapatır), renk rastgele
     let mut dubalar: Vec<(f64, f64, f64, usize)> = vec![];
     let mut adaylar: Vec<usize> = (0..ekler.park_dubalari.len()).collect();
@@ -1049,6 +1087,11 @@ fn main() {
         dy = TUNEL_IC_GENISLIK_M / 2.0 + TUNEL_DUVAR_KALINLIK_M / 2.0,
         bariyer = bariyer_sdf + &ekler_sdf,
     );
+    if oturum.is_some() {
+        fs::write(format!("{klasor}/gebze_parkuru_oturum.sdf"), sdf).unwrap();
+        println!("Oturum dünyası: tohum {}, {} park dubası", ekler.tohum, dubalar.len());
+        return;
+    }
     fs::write(format!("{klasor}/gebze_parkuru.sdf"), sdf).unwrap();
 
     // Parkur işaretçisi (simulasyon/isaretci.html) için kuşbakışı veri: aynı koordinatlarla
