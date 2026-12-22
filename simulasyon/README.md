@@ -67,6 +67,9 @@ renkli bloklarla aynıdır. `models/ogaca_arac/model.sdf` içinde:
   çevrildi (`operator_ui/web/model/bariyer/`, dokular 512 px'e küçültüldü). Gebze parkurunun en kuzeyindeki giriş
   (14.2, 13.9) çevresinde ~14 m açık bırakıldı. Konumlar `navigation/gebze_bariyerler.csv`'ye de yazılır, arayüz bunu çizer.
 - Park yeri adadan oyuk (yol seviyesinde), tüm adalar dolgulu.
+- Elle eklenenler: `simulasyon/parkur_ekleri.txt` (çizgi, tabela, trafik ışığı, park tabelası/dubası, tohum). `dunya_uret` okur; park tabelaları (park / park yasak / engelli park / girilmez) ve 2-3 park dubası tohuma göre rastgele dağılır.
+- Tabela görselleri: `simulasyon/tabela/<tür>.png|jpg` varsa o kullanılır, yoksa `worlds/tabela/<tür>.png` (çizilmiş). Levha 0.6 m, merkezi 1.5 m yükseklikte.
+- Trafik ışıkları: 40 s döngü (kırmızı 17, kırmızı+sarı 2, yeşil 18, sarı 3), her ışığın faz kayması farklı. Kontrolcü (`surus --sunucu`) `/world/<dünya>/material_color` ile lambaları yakar, durumu `/ogaca/isiklar` konusuna JSON yayınlar.
 - Parkur işaretçi: `simulasyon/isaretci.html` tarayıcıda açılır (menüde "OGACA Parkur İşaretçi"). Kuşbakışı haritada çizgi, tabela (yönüyle) ve nokta işaretlenir; "Listeyi kopyala" metni Claude'a/ekibe verilir. Verisi `worlds/isaretci_veri.js`, `dunya_uret` ile birlikte üretilir.
 - Dünya `cd rust && cargo run --release -p ogaca_sim --bin dunya_uret -- ../navigation/gebze.csv ../navigation/gps_log.csv ../simulasyon/worlds ../navigation/gebze_bariyerler.csv`
   ile `navigation/gebze.csv`'den üretilir; elle düzenlenmez.

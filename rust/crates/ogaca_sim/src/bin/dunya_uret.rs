@@ -54,7 +54,10 @@ const BARIYER_YUKSEKLIK_M: f64 = 1.17;
 const BARIYER_GIRIS: Nokta = (14.2, 13.9);
 const BARIYER_GIRIS_YARICAP_M: f64 = 7.0;
 const IZGARA_M: f64 = 0.25;
-const KAPAMA_YARICAP_M: f64 = 3.0;          // dış çizgideki küçük boşlukları (≤ 6 m) kapatır
+const KAPAMA_YARICAP_M: f64 = 3.0;
+// Tabela levhasının merkez yüksekliği ve trafik ışığı döngüsü (kırmızı + kırmızı-sarı + yeşil + sarı; surus.cpp ile aynı)
+const TABELA_MERKEZ_Z_M: f64 = 1.5;
+const ISIK_DONGU_S: f64 = 40.0;          // dış çizgideki küçük boşlukları (≤ 6 m) kapatır
 
 type Nokta = (f64, f64);
 
@@ -256,7 +259,8 @@ fn bariyer_konumlari(zincirler: &[Vec<Nokta>]) -> Vec<(f64, f64, f64)> {
     }
     // Döngüleri izle; en uzun döngü dış sınırdır
     let mut en_uzun: Vec<(isize, isize)> = vec![];
-    while let Some(&bas) = kenar.keys().next() {
+    // En küçük köşeden başla: HashMap sırası her çalıştırmada değişir, dubalar kaymasın
+    while let Some(bas) = kenar.keys().min().copied() {
         let mut dongu = vec![bas];
         let mut cur = bas;
         loop {
@@ -278,6 +282,9 @@ fn bariyer_konumlari(zincirler: &[Vec<Nokta>]) -> Vec<(f64, f64, f64)> {
     }
     if en_uzun.len() < 20 {
         return vec![];
+    }
+    if let Some(i) = en_uzun.iter().enumerate().min_by_key(|(_, c)| **c).map(|(i, _)| i) {
+        en_uzun.rotate_left(i);
     }
     let koor = |c: (isize, isize)| (mnx - pay + c.0 as f64 * IZGARA_M, mny - pay + c.1 as f64 * IZGARA_M);
     let ham: Vec<Nokta> = en_uzun.iter().map(|&c| koor(c)).collect();
@@ -405,10 +412,185 @@ impl Obj {
     }
 }
 
+/// Beyaz çizgi parçası: p→r ekseninde CIZGI_GENISLIK_M genişliğinde, iki yüzlü dörtgen.
+fn serit_parcasi(cizgi: &mut Obj, p: Nokta, r: Nokta, zz: f64, cy: usize, ca: usize) {
+    let (dx, dy) = (r.0 - p.0, r.1 - p.1);
+    let u = (dx * dx + dy * dy).sqrt();
+    if u < 1e-6 {
+        return;
+    }
+    let (nx, ny) = (-dy / u * CIZGI_GENISLIK_M / 2.0, dx / u * CIZGI_GENISLIK_M / 2.0);
+    let t = [
+        cizgi.nokta(p.0 + nx, p.1 + ny, zz),
+        cizgi.nokta(r.0 + nx, r.1 + ny, zz),
+        cizgi.nokta(r.0 - nx, r.1 - ny, zz),
+        cizgi.nokta(p.0 - nx, p.1 - ny, zz),
+    ];
+    cizgi.yuz(&t, ca); // sağa dönen sıra: alta bakar
+    cizgi.yuz(&[t[3], t[2], t[1], t[0]], cy); // saat yönünün tersi: yukarı bakar
+}
+
+/// simulasyon/parkur_ekleri.txt içeriği (biçim dosyanın başında anlatılır)
+#[derive(Default)]
+struct Ekler {
+    cizgiler: Vec<Vec<Nokta>>,
+    tabelalar: Vec<(String, f64, f64, f64)>,
+    isiklar: Vec<(f64, f64, f64)>,
+    park_tabelalari: Vec<(f64, f64, f64)>,
+    park_dubalari: Vec<(f64, f64, f64)>,
+    tohum: u64,
+}
+
+fn ekler_oku(yol: &str) -> Ekler {
+    let mut e = Ekler { tohum: 1, ..Default::default() };
+    let Ok(metin) = fs::read_to_string(yol) else {
+        eprintln!("{yol} yok; elle eklenen çizgi/tabela olmadan üretiliyor");
+        return e;
+    };
+    for (no, satir) in metin.lines().enumerate() {
+        let satir = satir.split('#').next().unwrap_or("").trim();
+        if satir.is_empty() {
+            continue;
+        }
+        let k: Vec<&str> = satir.split_whitespace().collect();
+        let sayilar: Vec<f64> = k.iter().skip(if k[0] == "tabela" { 2 } else { 1 }).filter_map(|s| s.parse().ok()).collect();
+        let xyy = |s: &[f64]| (s[0], s[1], s[2].to_radians());
+        let tamam = match k[0] {
+            "cizgi" if sayilar.len() >= 4 && sayilar.len() % 2 == 0 => {
+                let mut n: Vec<Nokta> = sayilar.chunks(2).map(|c| (c[0], c[1])).collect();
+                n.dedup_by(|b, a| ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt() < 0.2);
+                if n.len() >= 2 {
+                    e.cizgiler.push(n);
+                }
+                true
+            }
+            "tabela" if k.len() >= 5 && sayilar.len() == 3 => {
+                let (x, y, yon) = xyy(&sayilar);
+                e.tabelalar.push((k[1].to_owned(), x, y, yon));
+                true
+            }
+            "isik" if sayilar.len() == 3 => {
+                e.isiklar.push(xyy(&sayilar));
+                true
+            }
+            "park_tabelasi" if sayilar.len() == 3 => {
+                e.park_tabelalari.push(xyy(&sayilar));
+                true
+            }
+            "park_dubasi" if sayilar.len() == 3 => {
+                e.park_dubalari.push(xyy(&sayilar));
+                true
+            }
+            "tohum" if sayilar.len() == 1 => {
+                e.tohum = sayilar[0] as u64;
+                true
+            }
+            _ => false,
+        };
+        if !tamam {
+            eprintln!("{yol}:{}: anlaşılmadı, atlandı: {satir}", no + 1);
+        }
+    }
+    e
+}
+
+/// Küçük, tohumlu rastgele sayı (xorshift64*): aynı tohum aynı parkuru üretir
+struct Rastgele(u64);
+impl Rastgele {
+    fn yeni(tohum: u64) -> Self {
+        Rastgele(tohum.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1)
+    }
+    fn sonraki(&mut self) -> u64 {
+        let mut x = self.0;
+        x ^= x >> 12;
+        x ^= x << 25;
+        x ^= x >> 27;
+        self.0 = x;
+        x.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    }
+    fn kesir(&mut self) -> f64 {
+        (self.sonraki() >> 11) as f64 / (1u64 << 53) as f64
+    }
+}
+
+/// Tabela levhasının biçimi ve görseldeki kapladığı alan (u0, u1, v0, v1; v=0 görselin altı)
+fn tabela_bicimi(tur: &str) -> (&'static str, f64, [f64; 4]) {
+    match tur {
+        "dur" => ("sekizgen", 0.6, [0.012, 0.988, 0.012, 0.988]),
+        "tunel" | "kavsak" | "calisma" | "engel" => ("ucgen", 0.7, [0.004, 0.996, 0.0625, 0.996]),
+        "park" | "engelli_park" | "yaya" | "durak" => ("kare", 0.6, [0.0, 1.0, 0.0, 1.0]),
+        _ => ("daire", 0.6, [0.012, 0.988, 0.012, 0.988]),
+    }
+}
+
+/// Levha OBJ'si: yerel YZ düzleminde, yüzü +X'e bakar (model yönü = tabelanın baktığı yön).
+/// Ön yüz görselle kaplanır, arka yüz gri. Görsel {tur}.png aynı klasörde olmalı.
+fn tabela_obj(klasor: &str, tur: &str, doku: &str, foto: bool) {
+    let (bicim, boy, alan) = tabela_bicimi(tur);
+    // Kullanıcının fotoğrafı tabelanın kendisi (kırpılmış): görselin tamamı levhaya gerilir
+    let [u0, u1, v0, v1] = if foto { [0.0, 1.0, 0.0, 1.0] } else { alan };
+    let r = boy / 2.0;
+    let kenar: Vec<(f64, f64)> = match bicim {
+        "ucgen" => {
+            let h = boy * 3f64.sqrt() / 2.0;
+            vec![(-r, -h / 2.0), (r, -h / 2.0), (0.0, h / 2.0)]
+        }
+        "kare" => vec![(-r, -r), (r, -r), (r, r), (-r, r)],
+        // Düz üst kenarlı sekizgen: r iç yarıçap (kenara uzaklık), köşeler 22.5° + 45°·i
+        "sekizgen" => (0..8)
+            .map(|i| {
+                let a = (22.5 + 45.0 * i as f64).to_radians();
+                let dis = r / 22.5f64.to_radians().cos();
+                (dis * a.cos(), dis * a.sin())
+            })
+            .collect(),
+        _ => (0..32).map(|i| {
+            let a = (i as f64 / 32.0) * std::f64::consts::TAU - std::f64::consts::FRAC_PI_2;
+            (r * a.cos(), r * a.sin())
+        }).collect(),
+    };
+    let (ymin, ymax) = kenar.iter().fold((f64::MAX, f64::MIN), |m, p| (m.0.min(p.0), m.1.max(p.0)));
+    let (zmin, zmax) = kenar.iter().fold((f64::MAX, f64::MIN), |m, p| (m.0.min(p.1), m.1.max(p.1)));
+    let uv = |y: f64, z: f64| (u0 + (y - ymin) / (ymax - ymin) * (u1 - u0), v0 + (z - zmin) / (zmax - zmin) * (v1 - v0));
+    let (my, mz) = (kenar.iter().map(|p| p.0).sum::<f64>() / kenar.len() as f64, kenar.iter().map(|p| p.1).sum::<f64>() / kenar.len() as f64);
+    let mut o = format!("# dunya_uret: {tur} levhası\nmtllib {tur}.mtl\nvn 1 0 0\nvn -1 0 0\n");
+    // Ön yüz (x=+0.006): merkez + kenar; arka yüz (x=-0.006)
+    for x in [0.006, -0.006] {
+        let _ = writeln!(o, "v {x} {my:.4} {mz:.4}");
+        for &(y, z) in &kenar {
+            let _ = writeln!(o, "v {x} {y:.4} {z:.4}");
+        }
+    }
+    let (cu, cv) = uv(my, mz);
+    let _ = writeln!(o, "vt {cu:.4} {cv:.4}");
+    for &(y, z) in &kenar {
+        let (u, v) = uv(y, z);
+        let _ = writeln!(o, "vt {u:.4} {v:.4}");
+    }
+    let n = kenar.len();
+    let _ = writeln!(o, "usemtl yuz");
+    for i in 0..n {
+        let (a, b) = (2 + i, 2 + (i + 1) % n);
+        let _ = writeln!(o, "f 1/1/1 {a}/{a}/1 {b}/{b}/1");
+    }
+    let _ = writeln!(o, "usemtl arka");
+    let k = n + 1;
+    for i in 0..n {
+        let (a, b) = (k + 2 + i, k + 2 + (i + 1) % n);
+        let _ = writeln!(o, "f {}//2 {b}//2 {a}//2", k + 1);
+    }
+    fs::write(format!("{klasor}/{tur}.obj"), o).unwrap();
+    fs::write(
+        format!("{klasor}/{tur}.mtl"),
+        format!("newmtl yuz\nKa 1 1 1\nKd 1 1 1\nKs 0 0 0\nd 1\nmap_Kd {doku}\n\nnewmtl arka\nKa 0.55 0.56 0.58\nKd 0.55 0.56 0.58\nKs 0 0 0\nd 1\n"),
+    )
+    .unwrap();
+}
+
 fn main() {
     let a: Vec<String> = env::args().skip(1).collect();
-    if a.len() != 3 && a.len() != 4 {
-        eprintln!("kullanım: dunya_uret <gebze.csv> <rota.csv> <cikti_klasoru> [bariyer_konumlari.csv]");
+    if !(3..=5).contains(&a.len()) {
+        eprintln!("kullanım: dunya_uret <gebze.csv> <rota.csv> <cikti_klasoru> [bariyer_konumlari.csv] [parkur_ekleri.txt]");
         std::process::exit(2);
     }
     let kenar = csv_oku(&a[0]);
@@ -502,7 +684,6 @@ fn main() {
             if u < 1e-6 {
                 continue;
             }
-            let (nx, ny) = (-dy / u * CIZGI_GENISLIK_M / 2.0, dx / u * CIZGI_GENISLIK_M / 2.0);
             let orta = ((p.0 + r.0) / 2.0, (p.1 + r.1) / 2.0);
             let zz = if kapali {
                 ADA_YUKSEKLIK_M + 0.01
@@ -511,14 +692,7 @@ fn main() {
             } else {
                 0.015
             };
-            let t = [
-                cizgi.nokta(p.0 + nx, p.1 + ny, zz),
-                cizgi.nokta(r.0 + nx, r.1 + ny, zz),
-                cizgi.nokta(r.0 - nx, r.1 - ny, zz),
-                cizgi.nokta(p.0 - nx, p.1 - ny, zz),
-            ];
-            cizgi.yuz(&t, ca); // sağa dönen sıra: alta bakar
-            cizgi.yuz(&[t[3], t[2], t[1], t[0]], cy); // saat yönünün tersi: yukarı bakar
+            serit_parcasi(&mut cizgi, p, r, zz, cy, ca);
         }
         cizgi_sayisi += 1;
         if kapali {
@@ -561,6 +735,36 @@ fn main() {
         let i: Vec<usize> = c.iter().map(|p| cizgi.nokta(p.0, p.1, 0.017)).collect();
         cizgi.yuz(&i, cy);
         cizgi.yuz(&[i[3], i[2], i[1], i[0]], ca);
+    }
+
+    // Elle eklenenler (simulasyon/parkur_ekleri.txt): çizgiler burada, tabela/ışık/duba SDF'te
+    let ekler_yolu = a.get(4).cloned().unwrap_or_else(|| {
+        std::path::Path::new(&a[2]).parent().unwrap_or(std::path::Path::new(".")).join("parkur_ekleri.txt").display().to_string()
+    });
+    let ekler = ekler_oku(&ekler_yolu);
+    for c in &ekler.cizgiler {
+        // Uçlar 0.6 m içindeki mevcut çizgi noktasına yapışır (boşluk tam kapansın)
+        let yapistir = |p: Nokta| -> Nokta {
+            let mut en = (0.6f64, p);
+            for z in zincirler.iter().chain(ada_poliler.iter()) {
+                for &q in z {
+                    let d = ((q.0 - p.0).powi(2) + (q.1 - p.1).powi(2)).sqrt();
+                    if d < en.0 {
+                        en = (d, q);
+                    }
+                }
+            }
+            en.1
+        };
+        let mut n = c.clone();
+        let son = n.len() - 1;
+        n[0] = yapistir(n[0]);
+        n[son] = yapistir(n[son]);
+        for w in n.windows(2) {
+            let orta = ((w[0].0 + w[1].0) / 2.0, (w[0].1 + w[1].1) / 2.0);
+            let zz = if ada_poliler.iter().any(|poli| icinde(poli, orta)) { ADA_YUKSEKLIK_M + 0.012 } else { 0.016 };
+            serit_parcasi(&mut cizgi, w[0], w[1], zz, cy, ca);
+        }
     }
 
     // OBJ: her parça ayrı malzeme (köşe ve normal indeksleri global olduğundan kaydırılır)
@@ -638,6 +842,107 @@ fn main() {
             }
             fs::write(yol, &bariyer_csv).unwrap();
         }
+    }
+
+    // Tabelalar, trafik ışıkları ve park dubaları (parkur_ekleri.txt)
+    let mut ekler_sdf = String::new();
+    let mut rs = Rastgele::yeni(ekler.tohum);
+    let mut tabelalar = ekler.tabelalar.clone();
+    const PARK_TURLERI: [&str; 4] = ["park", "park_yasak", "engelli_park", "girilmez"];
+    // Her tür en az bir kez (yer yeterse), kalanı rastgele; sonra karıştır
+    let mut park_turleri: Vec<&str> = (0..ekler.park_tabelalari.len())
+        .map(|i| if i < PARK_TURLERI.len() { PARK_TURLERI[i] } else { PARK_TURLERI[(rs.sonraki() % PARK_TURLERI.len() as u64) as usize] })
+        .collect();
+    for i in (1..park_turleri.len()).rev() {
+        park_turleri.swap(i, (rs.sonraki() % (i as u64 + 1)) as usize);
+    }
+    for (&(x, y, yon), tur) in ekler.park_tabelalari.iter().zip(park_turleri) {
+        tabelalar.push((tur.to_owned(), x, y, yon));
+    }
+    let tabela_klasor = format!("{klasor}/tabela");
+    let _ = fs::create_dir_all(&tabela_klasor);
+    let foto_klasor = std::path::Path::new(klasor).parent().unwrap_or(std::path::Path::new(".")).join("tabela");
+    let mut yazilan: Vec<String> = vec![];
+    for (i, (tur, x, y, yon)) in tabelalar.iter().enumerate() {
+        if !yazilan.contains(tur) {
+            // Önce kullanıcının görseli (simulasyon/tabela/<tür>.png|jpg), yoksa çizilmiş görsel
+            let foto = ["png", "jpg", "jpeg"].iter().map(|u| foto_klasor.join(format!("{tur}.{u}"))).find(|p| p.is_file());
+            let doku = match &foto {
+                Some(p) => {
+                    let ad = format!("{tur}_foto.{}", p.extension().and_then(|e| e.to_str()).unwrap_or("png"));
+                    let _ = fs::copy(p, format!("{tabela_klasor}/{ad}"));
+                    ad
+                }
+                None => format!("{tur}.png"),
+            };
+            if foto.is_none() && !std::path::Path::new(&format!("{tabela_klasor}/{doku}")).is_file() {
+                eprintln!("uyarı: {tur} için görsel yok ({tabela_klasor}/{doku}); levha beyaz görünür");
+            }
+            tabela_obj(&tabela_klasor, tur, &doku, foto.is_some());
+            yazilan.push(tur.clone());
+        }
+        // Direk levhanın üst kenarının biraz altında biter (üçgende tepeden taşmasın)
+        let (bicim, boy, _) = tabela_bicimi(tur);
+        let levha_z = TABELA_MERKEZ_Z_M;
+        let ust = if bicim == "ucgen" { boy * 3f64.sqrt() / 4.0 } else { boy / 2.0 };
+        let direk = levha_z + ust - 0.12;
+        let _ = writeln!(
+            ekler_sdf,
+            "    <model name=\"tabela{i}_{tur}\"><static>true</static><pose>{x:.3} {y:.3} 0 0 0 {yon:.4}</pose><link name=\"link\">\n      \
+             <visual name=\"direk\"><pose>0 0 {dz:.3} 0 0 0</pose><geometry><cylinder><radius>0.035</radius><length>{direk:.3}</length></cylinder></geometry><material><ambient>0.55 0.56 0.58 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>\n      \
+             <collision name=\"c\"><pose>0 0 {dz:.3} 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>{direk:.3}</length></cylinder></geometry></collision>\n      \
+             <visual name=\"levha\"><pose>0.045 0 {levha_z:.3} 0 0 0</pose><geometry><mesh><uri>tabela/{tur}.obj</uri></mesh></geometry></visual>\n    </link></model>",
+            dz = direk / 2.0
+        );
+    }
+    // Trafik ışıkları: direk + kasa + 3 lamba; yanan lambayı kontrolcü material_color ile değiştirir
+    let mut isik_listesi = String::from("# dunya_uret üretir: trafik ışığı modeli ve faz kayması (s); kontrolcü (surus) okur\n");
+    for (i, &(x, y, yon)) in ekler.isiklar.iter().enumerate() {
+        let faz = (rs.kesir() * ISIK_DONGU_S).round();
+        let _ = writeln!(isik_listesi, "isik{i} {faz}");
+        let mut lambalar = String::new();
+        for (ad, z, renk) in [("kirmizi", 2.42, "0.25 0.04 0.04"), ("sari", 2.17, "0.25 0.2 0.03"), ("yesil", 1.92, "0.03 0.2 0.06")] {
+            let _ = write!(
+                lambalar,
+                "\n      <visual name=\"{ad}\"><pose>0.13 0 {z} 0 1.5708 0</pose><geometry><cylinder><radius>0.085</radius><length>0.03</length></cylinder></geometry><material><ambient>{renk} 1</ambient><diffuse>{renk} 1</diffuse><emissive>0 0 0 1</emissive></material></visual>"
+            );
+        }
+        let _ = writeln!(
+            ekler_sdf,
+            "    <model name=\"isik{i}\"><static>true</static><pose>{x:.3} {y:.3} 0 0 0 {yon:.4}</pose><link name=\"link\">\n      \
+             <visual name=\"direk\"><pose>0 0 1.3 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>2.6</length></cylinder></geometry><material><ambient>0.3 0.3 0.32 1</ambient><diffuse>0.3 0.3 0.32 1</diffuse></material></visual>\n      \
+             <collision name=\"c\"><pose>0 0 1.3 0 0 0</pose><geometry><cylinder><radius>0.06</radius><length>2.6</length></cylinder></geometry></collision>\n      \
+             <visual name=\"kasa\"><pose>0.04 0 2.17 0 0 0</pose><geometry><box><size>0.16 0.28 0.82</size></box></geometry><material><ambient>0.06 0.06 0.07 1</ambient><diffuse>0.06 0.06 0.07 1</diffuse></material></visual>{lambalar}\n    </link></model>"
+        );
+    }
+    fs::write(format!("{klasor}/gebze_parkuru_isiklar.txt"), isik_listesi).unwrap();
+    // Park dubaları: rastgele 2-3 park yerinin ağzına (yeri kapatır), renk rastgele
+    let mut dubalar: Vec<(f64, f64, f64, usize)> = vec![];
+    let mut adaylar: Vec<usize> = (0..ekler.park_dubalari.len()).collect();
+    for i in (1..adaylar.len()).rev() {
+        adaylar.swap(i, (rs.sonraki() % (i as u64 + 1)) as usize);
+    }
+    let adet = (2 + (rs.sonraki() % 2) as usize).min(adaylar.len());
+    adaylar.truncate(adet);
+    adaylar.sort_unstable();
+    for i in adaylar {
+        let (x, y, yon) = ekler.park_dubalari[i];
+        dubalar.push((x, y, yon, (rs.sonraki() % 2) as usize));
+    }
+    if !dubalar.is_empty() {
+        ekler_sdf.push_str("    <model name=\"park_dubalari\"><static>true</static><link name=\"link\">\n");
+        for (i, (x, y, yon, renk)) in dubalar.iter().enumerate() {
+            let dosya = if *renk == 0 { "bariyer_kirmizi.obj" } else { "bariyer_beyaz.obj" };
+            let _ = writeln!(
+                ekler_sdf,
+                "      <visual name=\"d{i}\"><pose>{x:.3} {y:.3} 0 0 0 {yon:.4}</pose><geometry><mesh><uri>../../operator_ui/web/model/bariyer/{dosya}</uri></mesh></geometry></visual>\n      <collision name=\"c{i}\"><pose>{x:.3} {y:.3} {zc:.3} 0 0 {yon:.4}</pose><geometry><box><size>{bu} {be} {by}</size></box></geometry></collision>",
+                zc = BARIYER_YUKSEKLIK_M / 2.0,
+                bu = BARIYER_UZUNLUK_M,
+                be = BARIYER_ENI_M,
+                by = BARIYER_YUKSEKLIK_M
+            );
+        }
+        ekler_sdf.push_str("    </link></model>\n");
     }
 
     let sdf = format!(
@@ -742,7 +1047,7 @@ fn main() {
         tavan_z = TUNEL_YUKSEKLIK_M - TUNEL_DUVAR_KALINLIK_M / 2.0,
         duvar_z = (TUNEL_YUKSEKLIK_M - TUNEL_DUVAR_KALINLIK_M) / 2.0,
         dy = TUNEL_IC_GENISLIK_M / 2.0 + TUNEL_DUVAR_KALINLIK_M / 2.0,
-        bariyer = bariyer_sdf,
+        bariyer = bariyer_sdf + &ekler_sdf,
     );
     fs::write(format!("{klasor}/gebze_parkuru.sdf"), sdf).unwrap();
 
@@ -759,17 +1064,26 @@ fn main() {
         let z = if ada { &ada_poliler[ada_indeks[&zi]] } else { z0 };
         zj.push(format!("{{\"ada\":{ada},\"n\":[{}]}}", liste(z)));
     }
+    for c in &ekler.cizgiler {
+        zj.push(format!("{{\"ada\":false,\"ek\":true,\"n\":[{}]}}", liste(c)));
+    }
     let mut seyrek: Vec<Nokta> = Vec::new();
     for p in &r {
         if seyrek.last().is_none_or(|q| ((p.0 - q.0).powi(2) + (p.1 - q.1).powi(2)).sqrt() >= 0.5) {
             seyrek.push(*p);
         }
     }
+    let tj: Vec<String> = tabelalar.iter().map(|(t, x, y, yon)| format!("[\"{t}\",{x:.2},{y:.2},{:.0}]", yon.to_degrees())).collect();
+    let ij: Vec<String> = ekler.isiklar.iter().map(|(x, y, yon)| format!("[{x:.2},{y:.2},{:.0}]", yon.to_degrees())).collect();
+    let dj: Vec<String> = dubalar.iter().map(|(x, y, yon, _)| format!("[{x:.2},{y:.2},{:.0}]", yon.to_degrees())).collect();
     let veri = format!(
-        "// dunya_uret üretir; elle düzenlemeyin.\nconst VERI = {{\"lat0\":{lat0:.7},\"lon0\":{lon0:.7},\"sinir\":[{min_x:.1},{max_x:.1},{min_y:.1},{max_y:.1}],\"zincirler\":[{}],\"rota\":[{}],\"bariyer\":[{}]}};\n",
+        "// dunya_uret üretir; elle düzenlemeyin.\nconst VERI = {{\"lat0\":{lat0:.7},\"lon0\":{lon0:.7},\"sinir\":[{min_x:.1},{max_x:.1},{min_y:.1},{max_y:.1}],\"zincirler\":[{}],\"rota\":[{}],\"bariyer\":[{}],\"tabelalar\":[{}],\"isiklar\":[{}],\"park_dubalari\":[{}]}};\n",
         zj.join(","),
         liste(&seyrek),
         bariyerler.iter().map(|(x, y, _)| nk(&(*x, *y))).collect::<Vec<_>>().join(","),
+        tj.join(","),
+        ij.join(","),
+        dj.join(","),
     );
     fs::write(format!("{klasor}/isaretci_veri.js"), veri).unwrap();
     println!(

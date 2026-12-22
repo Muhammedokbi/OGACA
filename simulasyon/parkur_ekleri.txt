@@ -1,0 +1,60 @@
+# Gazebo parkuruna elle eklenenler (dunya_uret okur). Konumlar metre: gebze.csv ilk noktası
+# orijin, x doğu, y kuzey. yön: tabelanın yüzünün baktığı yön (derece, doğudan saat yönünün
+# tersine; aracın geldiği taraf). Yollar 41° ekseninde olduğu için yönler 41/131/-139/-49.
+# Yerleri işaretlemek için: simulasyon/isaretci.html
+#
+#   cizgi x1 y1 x2 y2 [x3 y3 ...]          beyaz yol çizgisi (uçlar 0.6 m içindeki çizgiye yapışır)
+#   tabela <tür> x y yön                   tür: simulasyon/worlds/tabela/*.png adları
+#   isik x y yön                           trafik ışığı (kırmızı/sarı/yeşil; süreleri kontrolcü yönetir)
+#   park_tabelasi x y yön                  park yerinin arkası: park / park_yasak / engelli_park / girilmez rastgele
+#   park_dubasi x y yön                    park yerinin ağzı: rastgele bazılarına duba (yeri kapatır)
+#   tohum N                                rastgele seçimlerin tohumu (değiştirince başka dağılım)
+
+tohum 7
+
+# Çizgiler: boşluk doldurma
+cizgi 5.1 -3.8 9.7 0.4
+cizgi 6.2 -43.6 -2.7 -33.6
+cizgi 14.9 13.0 13.2 11.6
+
+# Duraklar, tünel, yaya geçidi
+tabela durak -1.10 -33.50 -49
+tabela durak 13.10 -78.00 -139
+tabela durak -18.90 -79.40 131
+tabela tunel -22.20 -51.00 131
+tabela yaya 23.40 -20.80 -139
+
+# Trafik ışıkları
+isik 5.50 -21.70 -139
+isik -30.70 -30.70 41
+isik 18.50 -67.80 -139
+
+# Göbek (merkez 9.94 -52.57): dört yaklaşımda simetrik
+tabela kavsak 4.62 -61.70 -139
+tabela kavsak 19.07 -57.89 -49
+tabela kavsak 15.26 -43.44 41
+tabela kavsak 0.81 -47.25 131
+tabela sag_mecburi 8.20 -54.08 -139
+tabela sag_mecburi 11.45 -54.31 -49
+tabela sag_mecburi 11.68 -51.06 41
+tabela sag_mecburi 8.43 -50.83 131
+
+# Park alanı: 9 park yeri (ayırıcı çizgilerden hesaplandı)
+park_tabelasi 19.67 7.35 -139
+park_tabelasi 21.29 5.33 -139
+park_tabelasi 23.00 3.39 -139
+park_tabelasi 24.62 1.36 -139
+park_tabelasi 26.33 -0.58 -139
+park_tabelasi 28.18 -2.45 -139
+park_tabelasi 29.83 -4.44 -139
+park_tabelasi 31.48 -6.42 -139
+park_tabelasi 33.07 -8.50 -139
+park_dubasi 15.92 4.04 131
+park_dubasi 17.54 2.08 131
+park_dubasi 19.18 0.15 131
+park_dubasi 20.91 -1.73 131
+park_dubasi 22.65 -3.69 131
+park_dubasi 24.31 -5.67 131
+park_dubasi 25.93 -7.62 131
+park_dubasi 27.61 -9.59 131
+park_dubasi 29.41 -11.50 131

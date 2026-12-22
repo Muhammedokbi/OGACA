@@ -95,6 +95,7 @@ const TABELALAR = {
   park_yasak: 'Park yasak', saga_donulmez: 'Sağa dönülmez', sola_donulmez: 'Sola dönülmez', ileri_mecburi: 'İleri mecburi',
   sag_mecburi: 'Sağa mecburi', sol_mecburi: 'Sola mecburi', ileri_sag: 'İleri veya sağ', ileri_sol: 'İleri veya sol',
   ileriden_saga: 'İleriden sağa', ileriden_sola: 'İleriden sola', durak: 'Durak', calisma: 'Yol çalışması',
+  park: 'Park', engelli_park: 'Engelli park',
   kavsak: 'Kavşak', tunel: 'Tünel', engel: 'Engel',
 };
 const $ = (s) => document.querySelector(s);
@@ -156,6 +157,24 @@ function ciz() {
   // bariyerler
   c.fillStyle = renk('--bariyer');
   for (const [x, y] of VERI.bariyer) { const [sx, sy] = ekran(x, y); c.fillRect(sx - 1.5, sy - 1.5, 3, 3); }
+  // parkurda zaten olanlar (parkur_ekleri.txt): tabela, trafik ışığı, park dubası
+  const rm = renk('--yazi-2');
+  for (const [tur, x, y, yon] of VERI.tabelalar || []) {
+    const [sx, sy] = ekran(x, y), a = yon * Math.PI / 180;
+    c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + Math.cos(a) * 12, sy - Math.sin(a) * 12); c.strokeStyle = rm; c.lineWidth = 1.5; c.stroke();
+    c.beginPath(); c.arc(sx, sy, 4, 0, 7); c.fillStyle = rm; c.fill();
+    if (g.olcek > 14) { c.font = '11px system-ui'; c.fillText(TABELALAR[tur] || tur, sx + 6, sy + 12); }
+  }
+  for (const [x, y] of VERI.isiklar || []) {
+    const [sx, sy] = ekran(x, y);
+    c.fillStyle = '#222'; c.fillRect(sx - 4, sy - 9, 8, 18);
+    ['#e33', '#eb3', '#3c6'].forEach((r, k) => { c.beginPath(); c.arc(sx, sy - 5 + k * 5, 2, 0, 7); c.fillStyle = r; c.fill(); });
+  }
+  for (const [x, y, yon] of VERI.park_dubalari || []) {
+    const [sx, sy] = ekran(x, y);
+    c.save(); c.translate(sx, sy); c.rotate(-yon * Math.PI / 180);
+    c.fillStyle = renk('--bariyer'); c.fillRect(-0.99 * g.olcek, -0.3 * g.olcek, 1.98 * g.olcek, 0.6 * g.olcek); c.restore();
+  }
   // işaretler
   isaretler.forEach((m, i) => isaretCiz(m, i + 1));
   // taslak

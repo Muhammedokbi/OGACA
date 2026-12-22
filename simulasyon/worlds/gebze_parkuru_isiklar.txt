@@ -1,0 +1,4 @@
+# dunya_uret üretir: trafik ışığı modeli ve faz kayması (s); kontrolcü (surus) okur
+isik0 9
+isik1 8
+isik2 17

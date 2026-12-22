@@ -20,6 +20,8 @@
 #include <gz/msgs/boolean.pb.h>
 #include <gz/msgs/clock.pb.h>
 #include <gz/msgs/imu.pb.h>
+#include <gz/msgs/material_color.pb.h>
+#include <gz/msgs/stringmsg.pb.h>
 #include <gz/msgs/pointcloud_packed.pb.h>
 #include <gz/msgs/navsat.pb.h>
 #include <gz/msgs/pose.pb.h>
@@ -305,6 +307,64 @@ static void saat_geldi(const gz::msgs::Clock &m) {
   const double t = m.sim().sec() + m.sim().nsec() * 1e-9;
   if (t < g_sim_t - 0.5) g_dunya_sifirlandi = true;   // zaman geri sardı: dünya sıfırlandı
   g_sim_t = t;
+}
+
+// Trafik ışıkları: dunya_uret'in yazdığı <dünya>_isiklar.txt (model adı + faz kayması s).
+// Döngü 40 s (dunya_uret ISIK_DONGU_S): kırmızı 17 s, kırmızı+sarı 2 s, yeşil 18 s, sarı 3 s.
+// Yanan lamba Gazebo'da /world/<dünya>/material_color ile parlatılır; durum /ogaca/isiklar'a
+// JSON olarak yayınlanır (ör. {"isik0":"kirmizi","isik1":"yesil"}).
+static void isik_dongusu(gz::transport::Node *node, std::string dunya, std::string dosya) {
+  std::ifstream f(dosya);
+  if (!f) return;
+  std::vector<std::pair<std::string, double>> isiklar;
+  for (std::string satir; std::getline(f, satir);) {
+    if (satir.empty() || satir[0] == '#') continue;
+    char ad[64]; double faz = 0;
+    if (sscanf(satir.c_str(), "%63s %lf", ad, &faz) == 2) isiklar.emplace_back(ad, faz);
+  }
+  if (isiklar.empty()) return;
+  printf("Trafik ışıkları: %zu ışık, 40 s döngü\n", isiklar.size());
+  auto renk_pub = node->Advertise<gz::msgs::MaterialColor>("/world/" + dunya + "/material_color");
+  auto durum_pub = node->Advertise<gz::msgs::StringMsg>("/ogaca/isiklar");
+  struct Lamba { const char *ad; float r, g, b; };
+  const Lamba lambalar[3] = {{"kirmizi", 1.0f, 0.08f, 0.05f}, {"sari", 1.0f, 0.75f, 0.05f}, {"yesil", 0.1f, 1.0f, 0.3f}};
+  auto evre = [](double t) {  // yanan lambalar: bit 0 kırmızı, 1 sarı, 2 yeşil
+    t = std::fmod(t, 40.0); if (t < 0) t += 40.0;
+    if (t < 17.0) return 1; if (t < 19.0) return 3; if (t < 37.0) return 4; return 2;
+  };
+  std::vector<int> onceki(isiklar.size(), -1);
+  double son_tam = -1e9, son_durum = -1e9;
+  while (true) {
+    const double t = g_sim_t;
+    const bool tazele = t - son_tam > 5.0 || t < son_tam;  // Gazebo geç açılır/sıfırlanırsa yeniden gönder
+    if (tazele) son_tam = t;
+    std::string json = "{";
+    for (size_t i = 0; i < isiklar.size(); ++i) {
+      const int e = evre(t + isiklar[i].second);
+      json += (i ? ",\"" : "\"") + isiklar[i].first + "\":\"" + (e == 1 ? "kirmizi" : e == 3 ? "kirmizi_sari" : e == 4 ? "yesil" : "sari") + "\"";
+      if (e == onceki[i] && !tazele) continue;
+      onceki[i] = e;
+      for (int k = 0; k < 3; ++k) {
+        const Lamba &l = lambalar[k];
+        const bool yanik = e & (1 << k);
+        const float c = yanik ? 1.0f : 0.22f;
+        gz::msgs::MaterialColor m;
+        m.mutable_entity()->set_name(isiklar[i].first + "::link::" + l.ad);
+        m.mutable_entity()->set_type(gz::msgs::Entity::VISUAL);
+        for (auto *col : {m.mutable_ambient(), m.mutable_diffuse()}) { col->set_r(l.r * c); col->set_g(l.g * c); col->set_b(l.b * c); col->set_a(1); }
+        auto *em = m.mutable_emissive();
+        em->set_r(yanik ? l.r : 0); em->set_g(yanik ? l.g : 0); em->set_b(yanik ? l.b : 0); em->set_a(1);
+        m.set_entity_match(gz::msgs::MaterialColor::FIRST);
+        renk_pub.Publish(m);
+      }
+    }
+    json += "}";
+    if (t - son_durum >= 0.5 || t < son_durum) {
+      son_durum = t;
+      gz::msgs::StringMsg d; d.set_data(json); durum_pub.Publish(d);
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+  }
 }
 
 static int dinle(int port) {
@@ -612,6 +672,7 @@ int main(int argc, char **argv) {
   std::function<void(const gz::msgs::Clock &)> saat_cb = saat_geldi;
   node.Subscribe("/clock", saat_cb);
   auto cmd = node.Advertise<gz::msgs::Twist>("/ogaca/cmd_vel");
+  if (sunucu) std::thread(isik_dongusu, &node, dunya, kok + "/simulasyon/worlds/" + dunya + "_isiklar.txt").detach();
   auto gonder = [&](double v, double w) {
     gz::msgs::Twist t; t.mutable_linear()->set_x(v); t.mutable_angular()->set_z(w); cmd.Publish(t);
   };
