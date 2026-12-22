@@ -745,6 +745,33 @@ fn main() {
         bariyer = bariyer_sdf,
     );
     fs::write(format!("{klasor}/gebze_parkuru.sdf"), sdf).unwrap();
+
+    // Parkur işaretçisi (simulasyon/isaretci.html) için kuşbakışı veri: aynı koordinatlarla
+    // adalar, çizgiler, rota ve dubalar. file:// ile açılabilsin diye düz <script> dosyası.
+    let nk = |p: &Nokta| format!("[{:.2},{:.2}]", p.0, p.1);
+    let liste = |n: &[Nokta]| n.iter().map(nk).collect::<Vec<_>>().join(",");
+    let mut zj = Vec::new();
+    for (zi, z0) in zincirler.iter().enumerate() {
+        if z0.len() < 2 || tuketilen[zi] {
+            continue;
+        }
+        let ada = kapali_mi(z0);
+        let z = if ada { &ada_poliler[ada_indeks[&zi]] } else { z0 };
+        zj.push(format!("{{\"ada\":{ada},\"n\":[{}]}}", liste(z)));
+    }
+    let mut seyrek: Vec<Nokta> = Vec::new();
+    for p in &r {
+        if seyrek.last().is_none_or(|q| ((p.0 - q.0).powi(2) + (p.1 - q.1).powi(2)).sqrt() >= 0.5) {
+            seyrek.push(*p);
+        }
+    }
+    let veri = format!(
+        "// dunya_uret üretir; elle düzenlemeyin.\nconst VERI = {{\"lat0\":{lat0:.7},\"lon0\":{lon0:.7},\"sinir\":[{min_x:.1},{max_x:.1},{min_y:.1},{max_y:.1}],\"zincirler\":[{}],\"rota\":[{}],\"bariyer\":[{}]}};\n",
+        zj.join(","),
+        liste(&seyrek),
+        bariyerler.iter().map(|(x, y, _)| nk(&(*x, *y))).collect::<Vec<_>>().join(","),
+    );
+    fs::write(format!("{klasor}/isaretci_veri.js"), veri).unwrap();
     println!(
         "Parkur: {} zincir ({} çizgi, {} ada), alan {:.0}x{:.0} m; araç başlangıcı x={:.1} y={:.1} yön={:.0}°; {} duba",
         zincirler.len(), cizgi_sayisi - ada_sayisi, ada_sayisi, max_x - min_x, max_y - min_y, bas.0, bas.1, yaw.to_degrees(), bariyerler.len()
