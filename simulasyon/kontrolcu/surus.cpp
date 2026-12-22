@@ -36,6 +36,7 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <cctype>
 #include <array>
 #include <deque>
 #include <unordered_set>
@@ -912,6 +913,25 @@ int main(int argc, char **argv) {
       }
       gps_yolu += "]";
       const char *yon_ad = teker_deg > 3 ? "sağ" : (teker_deg < -3 ? "sol" : "düz");
+      // Nav2 kaçınma durumu ve kaçış rotası (köprüden): ekran Nav2 çizgisini ve kaçış yolunu çizsin
+      std::string kacinma_json = "null", kacis_json = "[]", kacis_id_json = "null";
+      {
+        std::lock_guard<std::mutex> l(g_kacis_kilit);
+        if (now_s() - g_av_zaman < 2.0 && !g_av_durum.empty()) {
+          kacinma_json = "\"";
+          for (char c : g_av_durum) if (std::isalnum(static_cast<unsigned char>(c)) || c == '_') kacinma_json += c;
+          kacinma_json += "\"";
+        }
+        if (g_kacis_id >= 0 && g_kacis_nokta.size() >= 4) {
+          kacis_id_json = std::to_string(g_kacis_id);
+          kacis_json = "[";
+          for (size_t i = 0; i + 1 < g_kacis_nokta.size(); i += 2) {
+            char b[64]; snprintf(b, sizeof b, "%s[%.7f,%.7f]", i ? "," : "", g_kacis_nokta[i], g_kacis_nokta[i + 1]);
+            kacis_json += b;
+          }
+          kacis_json += "]";
+        }
+      }
       std::ostringstream o;
       o << "{\"t\":" << json_sayi(std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count(), 3)
         << ",\"imu_hz\":" << json_sayi(g_imu_hz.hz(), 1) << ",\"gps_hz\":" << json_sayi(g_gps_hz.hz(), 1) << ",\"lio_hz\":0.0,\"imu_toplam\":0"
@@ -922,8 +942,8 @@ int main(int argc, char **argv) {
         << "\",\"yon\":\"ileri\",\"hiz\":" << json_sayi(v_kom, 2) << ",\"direksiyon\":\"" << yon_ad
         << "\",\"aci\":" << json_sayi(teker_deg, 1) << ",\"gecerli\":true,\"komut_var\":" << (suruyor ? "true" : "false") << "}"
         << ",\"ogaca_hz\":10.0,\"stable_gps\":" << gps_yolu << ",\"stable_gps_id\":" << (suruyor ? std::to_string(idx / 4) : "null")
-        << ",\"escape_gps\":[],\"escape_gps_id\":null"
-        << ",\"kacinma\":null,\"guvenlik\":\"" << (engel_durdu ? "ENGEL" : (engel_devre_disi ? "ENGEL_KAPALI" : "SERBEST")) << "\",\"guvenlik_dur\":" << (engel_durdu ? "true" : "false")
+        << ",\"escape_gps\":" << kacis_json << ",\"escape_gps_id\":" << kacis_id_json
+        << ",\"kacinma\":" << kacinma_json << ",\"guvenlik\":\"" << (engel_durdu ? "ENGEL" : (engel_devre_disi ? "ENGEL_KAPALI" : "SERBEST")) << "\",\"guvenlik_dur\":" << (engel_durdu ? "true" : "false")
         << ",\"lidar\":" << lidar_json << ",\"lidar_surucu\":" << (g_lidar_surucu.load() ? "true" : "false")
         << ",\"engel\":" << engel_json << "}";
       (void)son_mod;

@@ -280,7 +280,9 @@ function telemetriGoster(v) {
   sahne.telemetri(t);
   if (v.lidar_surum !== durum.lidarSurum) lidarTazele(v.lidar_surum);
   sahne.zedDurumu(v.zed_engel, !!v.viraj?.zed_kapali);
-  sahne.lidarKacinmaDurumu(t.kacinma ?? null, !!v.viraj?.lidar_kapali);
+  // Nav2 çalışıyorsa kaçınma çizgisi hep çizilir (denetçi henüz durum yollamadıysa "normal" sayılır)
+  const nav2Acik = v.servisler?.nav2?.durum === 'calisiyor';
+  sahne.lidarKacinmaDurumu(t.kacinma ?? (nav2Acik ? 'NORMAL' : null), !!v.viraj?.lidar_kapali);
   canliRotaGoster(v.canli_rota);
 
   // Rota kartı: kalan / sapma sunucuda (Rust, rota::canli_rota) hesaplanır

@@ -877,6 +877,30 @@ fn sim_servis_islem(app: &Arc<Uygulama>, id: &str, baslat: bool) -> Result<(), S
     }
 }
 
+/// Gazebo penceresinin kamerası aracın arkasından takip etsin (elle ayarlamak gerekmesin).
+/// Varsayılan Gazebo arayüzündeki CameraTracking eklentisinin hizmetleri: önce uzaklık
+/// (araç çerçevesinde: 7 m arkada, 3.5 m yukarıda), sonra takip. Arayüz geç açıldığından
+/// 90 sn boyunca yeniden denenir.
+fn gazebo_kamerasi_takip(app: &Uygulama) {
+    let hizmet = |ad: &str, istek_turu: &str, istek: &str| -> bool {
+        let mut k = Command::new("gz");
+        k.args(["service", "-s", ad, "--reqtype", istek_turu, "--reptype", "gz.msgs.Boolean", "--timeout", "2000", "--req", istek]);
+        sim_ortami(&mut k);
+        k.output().is_ok_and(|o| o.status.success() && String::from_utf8_lossy(&o.stdout).contains("data: true"))
+    };
+    let son = Instant::now() + Duration::from_secs(90);
+    while Instant::now() < son && !app.kapaniyor.load(Ordering::SeqCst) {
+        if hizmet("/gui/follow/offset", "gz.msgs.Vector3d", "x: -7.0, y: 0.0, z: 3.5")
+            && hizmet("/gui/follow", "gz.msgs.StringMsg", "data: \"ogaca\"")
+        {
+            app.gunluk.yaz("Gazebo kamerası aracı arkadan takip ediyor.");
+            return;
+        }
+        thread::sleep(Duration::from_secs(2));
+    }
+    app.gunluk.yaz("Gazebo kamera takibi açılamadı (arayüz hazır olmadı); Gazebo'da araca sağ tıklayıp Follow seçebilirsiniz.");
+}
+
 /// Gerçek Nav2 yığını (nav2_dry_run.launch.py, auto_avoidance_supervisor dahil) simülasyonda aynen çalışır:
 /// Docker'da ROS köprüsü (simulasyon/ros_koprusu) Gazebo verisini gerçek MAVROS/RSLidar topic'lerine çevirir.
 fn sim_nav2(app: Arc<Uygulama>) {
@@ -1099,6 +1123,10 @@ fn sim_baslat(app: Arc<Uygulama>) {
         Err(e) => return hata(format!("gz çalıştırılamadı: {e}")),
     };
     app.yan_surecler.lock().unwrap_or_else(|e| e.into_inner()).push(gz_pid);
+    if !env::var("OGACA_SIM_PENCERESIZ").is_ok_and(|v| v == "1") {
+        let a = Arc::clone(&app);
+        thread::spawn(move || gazebo_kamerasi_takip(&a));
+    }
 
     durum("Kontrolcü bağlanıyor…");
     let mut k = Command::new(&surus);

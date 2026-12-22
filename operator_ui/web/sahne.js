@@ -743,10 +743,10 @@ export class Sahne {
     const gorunur = durum != null;
     let metin = null, renk = null;
     if (gorunur) {
-      if (durum === 'STOPPING' || durum === 'BLOCKED') { renk = this.renkTehlike; metin = 'LiDAR DUR'; }
-      else if (durum === 'PLANNING') { renk = this.renkUyari; metin = 'LiDAR ENGEL · rota'; }
-      else if (durum === 'NAVIGATING') { renk = this.renkUyari; metin = 'LiDAR KAÇIŞ'; }
-      else { renk = this.renkIyi; metin = `LiDAR ${LIDAR_KACINMA_M} m`; }
+      if (durum === 'STOPPING' || durum === 'BLOCKED') { renk = this.renkTehlike; metin = 'Nav2 DUR'; }
+      else if (durum === 'PLANNING') { renk = this.renkUyari; metin = 'Nav2 ENGEL · rota'; }
+      else if (durum === 'NAVIGATING') { renk = this.renkUyari; metin = 'Nav2 KAÇIŞ'; }
+      else { renk = this.renkIyi; metin = `Nav2 ${LIDAR_KACINMA_M} m`; }
       if (kapali) metin += ' (kapalı)';
     }
     const anahtar = metin ? `${metin}|${renk.getHexString()}` : null;
@@ -758,7 +758,7 @@ export class Sahne {
       this.lidarCizgiMat.color.copy(renk);
       this.lidarCizgiMat.opacity = kapali ? 0.4 : 0.9;
       this.lidarAlanMat.color.copy(renk);
-      this.lidarAlanMat.opacity = kapali ? 0.0 : (metin.startsWith('LiDAR ') && renk === this.renkIyi ? 0.06 : 0.18);
+      this.lidarAlanMat.opacity = kapali ? 0.0 : (renk === this.renkIyi ? 0.06 : 0.18);
     }
     if (this.lidarEtiket) { this.arac.remove(this.lidarEtiket); this.lidarEtiket = null; }
     if (metin) {
