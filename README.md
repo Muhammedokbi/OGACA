@@ -8,7 +8,7 @@
 cd ~/Desktop/OGACA
 xhost +si:localuser:"$(id -u)" && ./run_ogaca_docker.sh
 ```
-![Diyagram](docs/muhammedokbi-ogaca-diagram.png)
+![Diyagram](docs/img/muhammedokbi-ogaca-diagram.png)
 
 ## Araç ekranı
 
