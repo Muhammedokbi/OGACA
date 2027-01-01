@@ -4,7 +4,7 @@
   <version>0.1.0</version>
   <description>Messages used by nav2_dry_run automatic obstacle avoidance.</description>
   <maintainer email="user@example.com">yapaygaca</maintainer>
-  <license>Apache-2.0</license>
+  <license>Muhammed Okbi License 1.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
